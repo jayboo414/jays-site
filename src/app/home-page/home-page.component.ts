@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { NavBarComponent } from '../nav-bar/nav-bar.component';
 
 interface NavItem {
@@ -14,7 +14,10 @@ interface NavItem {
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss'
 })
-export class HomePageComponent implements OnInit {
+export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('scrollSentinel') scrollSentinel!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+  private lastScrollY = 0;
   availableImages: string[] = [
     'images/flower_backgrounds/IMG_7433.JPG',
     'images/flower_backgrounds/P1011785.JPG',
@@ -32,23 +35,69 @@ export class HomePageComponent implements OnInit {
     'images/flower_backgrounds/P1015111.JPG',
     'images/flower_backgrounds/P1015112.JPG'
   ];
-
-  today: Date = new Date();
   
-  navItems: NavItem[] = [
+  private baseNavItems: NavItem[] = [
     { title: 'About', link: '/about' },
     { title: 'Photos', link: '/photos' },
     { title: 'Writing', link: '/writing' },
     { title: 'Games', link: '/games' }
   ];
 
+  navItems: NavItem[] = [];
+
   ngOnInit(): void {
     // Fisher-Yates shuffle algorithm to randomize images without duplicates
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
 
-    this.navItems = this.navItems.map((item, index) => ({
+    this.baseNavItems = this.baseNavItems.map((item, index) => ({
       ...item,
       bgImage: shuffled[index % shuffled.length] // Assigns a unique random photo
     }));
+
+    // Start with two sets so the page is immediately scrollable
+    this.navItems = [...this.baseNavItems, ...this.baseNavItems];
   }
+
+  ngAfterViewInit(): void {
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          this.navItems = [...this.navItems, ...this.baseNavItems];
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    this.observer.observe(this.scrollSentinel.nativeElement);
+    document.addEventListener('scroll', this.onScroll, true);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    document.removeEventListener('scroll', this.onScroll, true);
+  }
+
+  private onScroll = (event: Event): void => {
+    const target = event.target === document ? document.documentElement : (event.target as HTMLElement);
+    const currentScrollY = target.scrollTop;
+    const scrollingUp = currentScrollY < this.lastScrollY;
+    this.lastScrollY = currentScrollY;
+
+    if (!scrollingUp || currentScrollY === 0) {
+      return;
+    }
+
+    const navElements = document.querySelectorAll('app-nav-bar');
+    const cycleLength = this.baseNavItems.length;
+
+    for (let i = cycleLength; i < navElements.length; i += cycleLength) {
+      const rect = navElements[i].getBoundingClientRect();
+      // If a duplicate "About" reaches the top area while scrolling up, snap to the real top
+      if (rect.top >= 0 && rect.top <= 120) {
+        this.navItems = [...this.baseNavItems, ...this.baseNavItems];
+        target.scrollTo({ top: 0, behavior: 'instant' });
+        this.lastScrollY = 0;
+        break;
+      }
+    }
+  };
 }

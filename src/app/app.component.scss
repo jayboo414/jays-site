@@ -5,9 +5,12 @@
 }
 
 .persistent-header {
+  position: sticky;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 2rem;
   height: 1in;
   background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
   padding: 0 1.5rem;
@@ -40,11 +43,10 @@
 
 .header-date {
   position: relative;
-  /* Equal padding creates symmetrical gaps on both sides of date text */
-  padding: 0 2rem; 
+  padding: 0 4rem;
+  /* adjust this to space the bars from the date */
 }
 
-/* Full-height vertical bars sitting right in the middle of text gaps */
 .header-date::before,
 .header-date::after {
   content: '';
@@ -56,11 +58,11 @@
 }
 
 .header-date::before {
-  left: 0; /* Placed exactly at the midpoint of left gap */
+  left: 0;
 }
 
 .header-date::after {
-  right: 0; /* Placed exactly at the midpoint of right gap */
+  right: 0;
 }
 
 .content-container {
