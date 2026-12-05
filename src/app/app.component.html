@@ -1,13 +1,14 @@
-<header class="persistent-header">
-  <a [routerLink]="['/']" class="site-title">
+<header class="persistent-header" [routerLink]="['/']">
+  <div class="site-title">
     <h1>Jay van Adrichem Boogaert</h1>
-  </a>
-  <a class="header-date">
+  </div>
+  <div class="header-date">
     <h1>{{ today | date:'fullDate' }}</h1>
-  </a>
-  <a [routerLink]="['/']" class="home-logo">
-    <h1>← HOME</h1>
-  </a>
+  </div>
+  <div class="header-arrow"></div>
+  <div class="home-logo">
+    <h1><span class="home-arrow-text">← </span>HOME</h1>
+  </div>
 </header>
 
 <!-- Routed pages (Home, About, Photos, Writing, Games) render below -->

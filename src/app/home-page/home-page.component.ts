@@ -40,7 +40,9 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
     { title: 'About', link: '/about' },
     { title: 'Photos', link: '/photos' },
     { title: 'Writing', link: '/writing' },
-    { title: 'Games', link: '/games' }
+    { title: 'Games', link: '/games' },
+    { title: 'MAP', link: '/map' },
+    { title: 'SHOP', link: '/shop' }
   ];
 
   navItems: NavItem[] = [];
@@ -62,7 +64,7 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          this.navItems = [...this.navItems, ...this.baseNavItems];
+          this.navItems.push(...this.baseNavItems);
         }
       },
       { rootMargin: '200px' }
@@ -93,7 +95,6 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
       const rect = navElements[i].getBoundingClientRect();
       // If a duplicate "About" reaches the top area while scrolling up, snap to the real top
       if (rect.top >= 0 && rect.top <= 120) {
-        this.navItems = [...this.baseNavItems, ...this.baseNavItems];
         target.scrollTo({ top: 0, behavior: 'instant' });
         this.lastScrollY = 0;
         break;

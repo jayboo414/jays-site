@@ -1,12 +1,6 @@
-<html>
-
-<body>
-  <div class="navigation-container">
-    @for (item of navItems; track $index) {
-    <app-nav-bar [title]="item.title" [link]="item.link" [bgImage]="item.bgImage!" />
-    }
-    <div #scrollSentinel class="scroll-sentinel"></div>
-  </div>
-</body>
-
-</html>
+<div class="navigation-container">
+  @for (item of navItems; track $index) {
+  <app-nav-bar [title]="item.title" [link]="item.link" [bgImage]="item.bgImage!" />
+  }
+  <div #scrollSentinel class="scroll-sentinel"></div>
+</div>
