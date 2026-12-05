@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.content-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: center;
+  width: 100%;
+  height: 4rem;
+  padding: 0 2rem;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  color: #000000;
+  text-decoration: none;
+  border-bottom: 2px solid #000000;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.row-author {
+  text-align: center;
+}
+
+.row-date {
+  text-align: right;
+}

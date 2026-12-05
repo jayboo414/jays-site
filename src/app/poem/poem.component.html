@@ -1,0 +1,8 @@
+<article class="poem-container">
+  <p class="poem-meta">{{ author }} — {{ date }}</p>
+  <div class="poem-body">
+    @for (line of lines; track $index) {
+      <p class="poem-line">{{ line }}</p>
+    }
+  </div>
+</article>

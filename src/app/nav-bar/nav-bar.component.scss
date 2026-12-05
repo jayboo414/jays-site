@@ -35,23 +35,37 @@
 
 .nav-arrow {
   flex: 1;
-  height: 6px;
-  background-color: #000000;
+  height: 56px;
   position: relative;
   opacity: 0;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.25s ease, opacity 0.2s ease;
+  transition: transform 2s ease, opacity 0.3s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    right: 6px;
+    background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='56' viewBox='0 0 80 56'%3E%3Cpolyline points='0,28 20,8 40,48 60,8 80,28' fill='none' stroke='black' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='56' viewBox='0 0 80 56'%3E%3Cpolyline points='0,28 20,8 40,48 60,8 80,28' fill='none' stroke='black' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-position: right center;
+    mask-position: right center;
+  }
 
   &::after {
     content: '';
     position: absolute;
-    right: 0;
+    right: 2px;
     top: 50%;
-    width: 24px;
-    height: 24px;
-    border-top: 6px solid #000000;
-    border-right: 6px solid #000000;
+    width: 36px;
+    height: 36px;
+    border-top: 10px solid #ae2206;
+    border-right: 10px solid #ae2206;
+    border-radius: 2px;
     transform: translateY(-50%) rotate(45deg);
   }
 }

@@ -1,13 +1,21 @@
-<header class="persistent-header" [routerLink]="['/']">
-  <div class="site-title">
-    <h1>Jay van Adrichem Boogaert</h1>
+<header class="persistent-header">
+  <div class="header-left" (click)="goBack()">
+    <div class="site-title">
+      <h1>Jay van Adrichem Boogaert</h1>
+    </div>
+    <div class="header-arrow"></div>
+    <div class="back-button">
+      <h1><span class="arrow-text">← </span>BACK</h1>
+    </div>
   </div>
-  <div class="header-date">
-    <h1>{{ today | date:'fullDate' }}</h1>
-  </div>
-  <div class="header-arrow"></div>
-  <div class="home-logo">
-    <h1><span class="home-arrow-text">← </span>HOME</h1>
+  <div class="header-right" [routerLink]="['/']">
+    <div class="header-date">
+      <h1>{{ today | date:'fullDate' }}</h1>
+    </div>
+    <div class="header-arrow"></div>
+    <div class="home-logo">
+      <h1><span class="arrow-text">← </span>HOME</h1>
+    </div>
   </div>
 </header>
 
