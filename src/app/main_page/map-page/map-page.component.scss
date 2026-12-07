@@ -1,0 +1,26 @@
+.viewport {
+    width: 800px;
+    height: 600px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #ccc;
+    user-select: none;
+    touch-action: none;
+    /* Prevents mobile scroll interference */
+}
+
+.viewport img {
+    transform-origin: center center;
+    transition: transform 0.1s ease-out;
+    cursor: zoom-in;
+}
+
+.viewport img.can-drag {
+    cursor: grab;
+}
+
+.viewport img.dragging {
+    transition: none;
+    /* Instant response while dragging */
+    cursor: grabbing;
+}

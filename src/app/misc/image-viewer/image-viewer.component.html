@@ -1,0 +1,12 @@
+<div
+  class="image-viewer"
+  (click)="onLeftClick($event)"
+  (contextmenu)="onRightClick($event)"
+>
+  <img
+    [src]="src"
+    [alt]="alt"
+    draggable="false"
+    [style.transform]="'translate(' + panX + 'px, ' + panY + 'px) scale(' + scale + ')'"
+  />
+</div>

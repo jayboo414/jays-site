@@ -1,0 +1,30 @@
+<div class="ttt-container">
+  <div class="mode-toggle">
+    <button [class.active]="mode === 'pvc'" (click)="setMode('pvc')">
+      Player vs Computer
+    </button>
+    <button [class.active]="mode === 'pvp'" (click)="setMode('pvp')">
+      Player vs Player
+    </button>
+  </div>
+
+  <div class="status">
+    @if (winner === 'Draw') {
+      It's a Draw!
+    } @else if (winner) {
+      {{ mode === 'pvc' && winner === 'O' ? 'Computer (O)' : 'Player ' + winner }} Wins!
+    } @else {
+      {{ mode === 'pvc' && currentPlayer === 'O' ? "Computer's Turn (O)" : 'Player ' + currentPlayer + "'s Turn" }}
+    }
+  </div>
+
+  <div class="board">
+    @for (cell of board; track $index) {
+      <button class="cell" (click)="makeMove($index)" [disabled]="cell !== null || winner !== null">
+        {{ cell }}
+      </button>
+    }
+  </div>
+
+  <button class="reset-btn" (click)="resetGame()">Reset</button>
+</div>

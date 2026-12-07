@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ContentRowComponent } from '../content-row/content-row.component';
+import { ContentRowComponent } from '../../misc/content-row/content-row.component';
 
 export const POEMS = [
   {

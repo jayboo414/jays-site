@@ -1,16 +1,20 @@
 import { Routes } from '@angular/router';
 import { AppComponent } from './app.component';
-import { AboutPageComponent } from './about-page/about-page.component';
-import { PhotosPageComponent } from './photos-page/photos-page.component';
+import { AboutPageComponent } from './main_page/about-page/about-page.component';
+import { PhotosPageComponent } from './main_page/photos-page/photos-page.component';
 import { WritingPageComponent } from './writing-page/writing-page.component';
-import { GamesPageComponent } from './games-page/games-page.component';
-import { HomePageComponent } from './home-page/home-page.component';
-import { MapPageComponent } from './map-page/map-page.component';
-import { ShopPageComponent } from './shop-page/shop-page.component';
-import { ArticlesPageComponent } from './articles-page/articles-page.component';
-import { ArticleComponent } from './article/article.component';
-import { PoemsPageComponent } from './poems-page/poems-page.component';
-import { PoemComponent } from './poem/poem.component';
+import { GamesPageComponent } from './main_page/games-page/games-page.component';
+import { HomePageComponent } from './main_page/home-page/home-page.component';
+import { MapPageComponent } from './main_page/map-page/map-page.component';
+import { ShopPageComponent } from './main_page/shop-page/shop-page.component';
+import { ArticlesPageComponent } from './writing-page/articles-page/articles-page.component';
+import { ArticleComponent } from './writing-page/article/article.component';
+import { TicTacToeComponent } from './games/tic-tac-toe/tic-tac-toe.component';
+import { WordGuesserComponent } from './games/word-guesser/word-guesser.component';
+import { PenguinFlyComponent } from './games/penguin-fly/penguin-fly.component';
+import { CoinFlipComponent } from './games/coin-flip/coin-flip.component';
+import { PoemsPageComponent } from './writing-page/poems-page/poems-page.component';
+import { PoemComponent } from './writing-page/poem/poem.component';
 
 export const routes: Routes = [
   { path: '', component: HomePageComponent },
@@ -22,6 +26,10 @@ export const routes: Routes = [
   { path: 'writing/poems', component: PoemsPageComponent },
   { path: 'writing/poems/:id', component: PoemComponent },
   { path: 'games', component: GamesPageComponent },
+  { path: 'games/tic-tac-toe', component: TicTacToeComponent },
+  { path: 'games/word-guesser', component: WordGuesserComponent },
+  { path: 'games/penguin-fly', component: PenguinFlyComponent },
+  { path: 'games/coin-flip', component: CoinFlipComponent },
   { path: 'map', component: MapPageComponent },
   { path: 'shop', component: ShopPageComponent }
 ];

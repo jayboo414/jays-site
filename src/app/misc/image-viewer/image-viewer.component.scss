@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.image-viewer {
+  width: 100%;
+  overflow: hidden;
+  cursor: zoom-in;
+  user-select: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.1s ease-out;
+    transform-origin: center center;
+  }
+}
