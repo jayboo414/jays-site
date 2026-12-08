@@ -19,6 +19,32 @@
   </div>
 </header>
 
+<div #searchContainer class="search-bar-container">
+  <input
+    class="search-input"
+    type="text"
+    [value]="searchQuery"
+    (input)="onSearchInput($event)"
+    (keydown.enter)="onSearchEnter()"
+    placeholder="Search pages or writing..."
+  />
+  @if (isLaunching) {
+    <div class="rocket-trail">
+      <div class="pixel-rocket"></div>
+    </div>
+  }
+  @if (suggestions.length > 0) {
+    <div class="search-dropdown">
+      @for (item of suggestions; track item.route + item.title) {
+        <div class="search-item" (click)="selectSuggestion(item)">
+          <span class="search-item-title">{{ item.title }}</span>
+          <span class="search-item-path">{{ item.displayPath }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>
+
 <!-- Routed pages (Home, About, Photos, Writing, Games) render below -->
 <main class="content-container">
   <router-outlet></router-outlet>
