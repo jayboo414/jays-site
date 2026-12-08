@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.conway-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 1in);
+  background: #0b0914;
+}

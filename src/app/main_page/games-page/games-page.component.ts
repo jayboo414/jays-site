@@ -53,10 +53,12 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
-    this.baseNavItems = this.baseNavItems.map((item, index) => ({
-      ...item,
-      bgImage: shuffled[index % shuffled.length]
-    }));
+    this.baseNavItems = [...this.baseNavItems]
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map((item, index) => ({
+        ...item,
+        bgImage: shuffled[index % shuffled.length]
+      }));
 
     this.navItems = [...this.baseNavItems, ...this.baseNavItems];
   }

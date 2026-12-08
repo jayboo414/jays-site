@@ -41,9 +41,11 @@ export class PhotosPageComponent implements OnInit {
 
   ngOnInit(): void {
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
-    this.navItems = this.navItems.map((item, index) => ({
-      ...item,
-      bgImage: shuffled[index % shuffled.length]
-    }));
+    this.navItems = [...this.navItems]
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map((item, index) => ({
+        ...item,
+        bgImage: shuffled[index % shuffled.length]
+      }));
   }
 }

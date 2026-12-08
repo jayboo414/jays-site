@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.galaxy-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 1in);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #050510;
+}

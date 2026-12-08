@@ -36,6 +36,14 @@ import { WeatherComponent } from './main_page/misc-page/weather/weather.componen
 import { ClockComponent } from './main_page/misc-page/clock/clock.component';
 import { PoemsPageComponent } from './main_page/writing-page/poems-page/poems-page.component';
 import { PoemComponent } from './main_page/writing-page/poem/poem.component';
+import { AnimationPageComponent } from './main_page/animation-page/animation-page.component';
+import { SnowyCabinComponent } from './main_page/animation-page/snowy-cabin/snowy-cabin.component';
+import { FireComponent } from './main_page/animation-page/fire/fire.component';
+import { RainComponent } from './main_page/animation-page/rain/rain.component';
+import { GalaxyComponent } from './main_page/animation-page/galaxy/galaxy.component';
+import { NeonComponent } from './main_page/animation-page/neon/neon.component';
+import { ConwayComponent } from './main_page/animation-page/conway/conway.component';
+import { LoadingComponent } from './main_page/animation-page/loading/loading.component';
 
 export const routes: Routes = [
   { path: '', component: HomePageComponent },
@@ -44,6 +52,14 @@ export const routes: Routes = [
   { path: 'about/site', component: ArticleComponent, data: { aboutIndex: 1 } },
   { path: 'photos', component: PhotosPageComponent },
   { path: 'photos/:category', component: PhotosPageComponent },
+  { path: 'animation', component: AnimationPageComponent },
+  { path: 'animation/snowy-cabin', component: SnowyCabinComponent },
+  { path: 'animation/fire', component: FireComponent },
+  { path: 'animation/rain', component: RainComponent },
+  { path: 'animation/galaxy', component: GalaxyComponent },
+  { path: 'animation/neon', component: NeonComponent },
+  { path: 'animation/conway', component: ConwayComponent },
+  { path: 'animation/loading', component: LoadingComponent },
   { path: 'writing', component: WritingPageComponent },
   { path: 'writing/articles', component: ArticlesPageComponent },
   { path: 'writing/articles/:id', component: ArticleComponent },

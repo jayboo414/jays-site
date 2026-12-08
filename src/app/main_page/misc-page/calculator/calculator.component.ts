@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { evaluate, format } from 'mathjs';
+import functionPlot from 'function-plot';
 
 @Component({
   selector: 'app-calculator',
@@ -7,72 +9,95 @@ import { Component } from '@angular/core';
   templateUrl: './calculator.component.html',
   styleUrl: './calculator.component.scss'
 })
-export class CalculatorComponent {
-  display = '0';
-  private firstOperand: number | null = null;
-  private operator: string | null = null;
-  private waitingForSecond = false;
+export class CalculatorComponent implements AfterViewInit {
+  @ViewChild('graphTarget') graphTarget?: ElementRef<HTMLDivElement>;
 
-  readonly buttons = [
-    '7', '8', '9', '÷',
-    '4', '5', '6', '×',
+  expression = '';
+  result = '0';
+  history: { expr: string; res: string }[] = [];
+
+  graphEquation = 'x^2';
+  graphError = '';
+
+  readonly sciButtons = [
+    'sin(', 'cos(', 'tan(', 'log(',
+    'sqrt(', '(', ')', '^',
+    'pi', 'e', '!', '%',
+    'deg', 'rad', '⌫', 'C'
+  ];
+
+  readonly numButtons = [
+    '7', '8', '9', '/',
+    '4', '5', '6', '*',
     '1', '2', '3', '-',
     '0', '.', '=', '+'
   ];
 
+  ngAfterViewInit(): void {
+    this.plotGraph();
+  }
+
+  onInput(event: Event): void {
+    this.expression = (event.target as HTMLInputElement).value;
+  }
+
+  onGraphInput(event: Event): void {
+    this.graphEquation = (event.target as HTMLInputElement).value;
+  }
+
   press(btn: string): void {
-    if (['+', '-', '×', '÷'].includes(btn)) {
-      this.handleOperator(btn);
-    } else if (btn === '=') {
+    if (btn === 'C') {
+      this.expression = '';
+      this.result = '0';
+      return;
+    }
+    if (btn === '⌫') {
+      this.expression = this.expression.slice(0, -1);
+      return;
+    }
+    if (btn === '=') {
       this.calculate();
-    } else if (btn === '.') {
-      if (this.waitingForSecond) {
-        this.display = '0.';
-        this.waitingForSecond = false;
-      } else if (!this.display.includes('.')) {
-        this.display += '.';
-      }
-    } else {
-      if (this.waitingForSecond || this.display === '0') {
-        this.display = btn;
-        this.waitingForSecond = false;
-      } else {
-        this.display += btn;
-      }
+      return;
+    }
+    if (btn === 'deg' || btn === 'rad') {
+      this.expression += ' ' + btn;
+      return;
+    }
+    this.expression += btn;
+  }
+
+  calculate(): void {
+    const expr = this.expression.trim();
+    if (!expr) return;
+    try {
+      const value = evaluate(expr);
+      const formatted = format(value, { precision: 12 });
+      this.result = formatted;
+      this.history = [{ expr, res: formatted }, ...this.history].slice(0, 6);
+    } catch {
+      this.result = 'Error';
     }
   }
 
-  clear(): void {
-    this.display = '0';
-    this.firstOperand = null;
-    this.operator = null;
-    this.waitingForSecond = false;
-  }
-
-  private handleOperator(op: string): void {
-    const val = parseFloat(this.display);
-    if (this.firstOperand === null) {
-      this.firstOperand = val;
-    } else if (this.operator && !this.waitingForSecond) {
-      this.calculate();
-      this.firstOperand = parseFloat(this.display);
+  plotGraph(): void {
+    const target = this.graphTarget?.nativeElement;
+    const fn = this.graphEquation.trim().replace(/^y\s*=\s*/i, '');
+    if (!target || !fn) return;
+    try {
+      this.graphError = '';
+      functionPlot({
+        target,
+        width: target.clientWidth || 480,
+        height: target.clientHeight || 500,
+        grid: true,
+        data: [{ fn }]
+      });
+    } catch {
+      this.graphError = 'Invalid equation';
     }
-    this.operator = op;
-    this.waitingForSecond = true;
   }
 
-  private calculate(): void {
-    if (this.firstOperand === null || !this.operator) return;
-    const second = parseFloat(this.display);
-    let result = second;
-    if (this.operator === '+') result = this.firstOperand + second;
-    else if (this.operator === '-') result = this.firstOperand - second;
-    else if (this.operator === '×') result = this.firstOperand * second;
-    else if (this.operator === '÷') result = second === 0 ? NaN : this.firstOperand / second;
-
-    this.display = Number.isNaN(result) ? 'Error' : String(Number(result.toFixed(10)));
-    this.firstOperand = null;
-    this.operator = null;
-    this.waitingForSecond = true;
+  useHistory(expr: string): void {
+    this.expression = expr;
   }
 }

@@ -1,0 +1,14 @@
+<div class="loading-grid">
+  @for (cell of cells; track cell.id) {
+    <div class="cell">
+      <div
+        class="spinner"
+        [class]="'spinner v' + cell.variant + ' r' + cell.rowVariant"
+        [style.--c1]="cell.c1"
+        [style.--c2]="cell.c2"
+        [style.--dur]="cell.dur"
+        [style.--dir]="cell.dir"
+      ></div>
+    </div>
+  }
+</div>

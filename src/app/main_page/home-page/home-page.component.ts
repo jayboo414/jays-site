@@ -43,7 +43,8 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
     { title: 'Games', link: '/games' },
     { title: 'MAP', link: '/map' },
     { title: 'SHOP', link: '/shop' },
-    { title: 'MISC', link: '/misc' }
+    { title: 'MISC', link: '/misc' },
+    { title: 'ANIMATION', link: '/animation' }
   ];
 
   navItems: NavItem[] = [];
@@ -52,10 +53,12 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
     // Fisher-Yates shuffle algorithm to randomize images without duplicates
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
 
-    this.baseNavItems = this.baseNavItems.map((item, index) => ({
-      ...item,
-      bgImage: shuffled[index % shuffled.length] // Assigns a unique random photo
-    }));
+    this.baseNavItems = [...this.baseNavItems]
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map((item, index) => ({
+        ...item,
+        bgImage: shuffled[index % shuffled.length] // Assigns a unique random photo
+      }));
 
     // Start with two sets so the page is immediately scrollable
     this.navItems = [...this.baseNavItems, ...this.baseNavItems];

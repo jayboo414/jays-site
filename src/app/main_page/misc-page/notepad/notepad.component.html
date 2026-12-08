@@ -1,13 +1,32 @@
-<div class="np-container">
-  <div class="np-card">
-    <div class="np-header">
-      <h1>Note Pad</h1>
-      <button (click)="clear()">Clear</button>
-    </div>
-    <textarea
-      [value]="text"
-      (input)="onInput($event)"
-      placeholder="Write your notes here..."
-    ></textarea>
+<div
+  class="np-container"
+  (mousemove)="onDrag($event)"
+  (mouseup)="stopDrag()"
+  (mouseleave)="stopDrag()"
+>
+  <div class="np-toolbar">
+    <button (click)="addNote()" [disabled]="notes.length >= 8">
+      + Add Sticky Note ({{ notes.length }}/8)
+    </button>
   </div>
+
+  @for (note of notes; track note.id) {
+    <div class="sticky-note" [style.left.px]="note.x" [style.top.px]="note.y">
+      <div class="note-header" (mousedown)="startDrag(note, $event)">
+        <span class="drag-hint">⋮⋮</span>
+        <button
+          class="delete-btn"
+          (click)="deleteNote(note.id)"
+          (mousedown)="$event.stopPropagation()"
+        >
+          X
+        </button>
+      </div>
+      <textarea
+        [value]="note.text"
+        (input)="onTextInput(note, $event)"
+        placeholder="Write note..."
+      ></textarea>
+    </div>
+  }
 </div>

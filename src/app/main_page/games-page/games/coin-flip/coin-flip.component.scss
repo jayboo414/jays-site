@@ -77,45 +77,57 @@
 }
 
 @keyframes coinFlipX {
-  0% { transform: rotateX(0deg) scale(1); }
-  50% { transform: rotateX(540deg) scale(1.15); }
-  100% { transform: rotateX(1080deg) scale(1); }
+  0% {
+    transform: rotateX(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotateX(540deg) scale(1.15);
+  }
+
+  100% {
+    transform: rotateX(1080deg) scale(1);
+  }
 }
 
 @keyframes coinFlipY {
-  0% { transform: rotateY(0deg) scale(1); }
-  50% { transform: rotateY(540deg) scale(1.15); }
-  100% { transform: rotateY(1080deg) scale(1); }
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotateY(540deg) scale(1.15);
+  }
+
+  100% {
+    transform: rotateY(1080deg) scale(1);
+  }
 }
 
 @keyframes coinFlipXRev {
-  0% { transform: rotateX(0deg) scale(1); }
-  50% { transform: rotateX(-540deg) scale(1.15); }
-  100% { transform: rotateX(-1080deg) scale(1); }
+  0% {
+    transform: rotateX(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotateX(-540deg) scale(1.15);
+  }
+
+  100% {
+    transform: rotateX(-1080deg) scale(1);
+  }
 }
 
 @keyframes coinFlipYRev {
-  0% { transform: rotateY(0deg) scale(1); }
-  50% { transform: rotateY(-540deg) scale(1.15); }
-  100% { transform: rotateY(-1080deg) scale(1); }
-}
-
-.flip-btn {
-  padding: 0.7rem 2rem;
-  font-size: 1.15rem;
-  font-weight: bold;
-  background: #ffffff;
-  color: #000000;
-  border: 4px solid #000000;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: #000000;
-    color: #ffffff;
+  0% {
+    transform: rotateY(0deg) scale(1);
   }
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
+  50% {
+    transform: rotateY(-540deg) scale(1.15);
+  }
+
+  100% {
+    transform: rotateY(-1080deg) scale(1);
   }
 }

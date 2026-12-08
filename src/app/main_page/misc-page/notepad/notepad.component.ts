@@ -1,5 +1,14 @@
 import { Component } from '@angular/core';
 
+interface StickyNote {
+  id: number;
+  text: string;
+  x: number;
+  y: number;
+}
+
+const STORAGE_KEY = 'jays_site_sticky_notes';
+
 @Component({
   selector: 'app-notepad',
   standalone: true,
@@ -8,19 +17,85 @@ import { Component } from '@angular/core';
   styleUrl: './notepad.component.scss'
 })
 export class NotepadComponent {
-  text = '';
+  notes: StickyNote[] = [];
+  private draggingId: number | null = null;
+  private dragOffsetX = 0;
+  private dragOffsetY = 0;
 
   constructor() {
-    this.text = localStorage.getItem('jays_site_notepad') ?? '';
+    this.loadNotes();
   }
 
-  onInput(event: Event): void {
-    this.text = (event.target as HTMLTextAreaElement).value;
-    localStorage.setItem('jays_site_notepad', this.text);
+  addNote(): void {
+    if (this.notes.length >= 8) return;
+    const pos = this.randomPosition();
+    this.notes.push({
+      id: Date.now() + Math.random(),
+      text: '',
+      x: pos.x,
+      y: pos.y
+    });
+    this.saveNotes();
   }
 
-  clear(): void {
-    this.text = '';
-    localStorage.removeItem('jays_site_notepad');
+  deleteNote(id: number): void {
+    this.notes = this.notes.filter((n) => n.id !== id);
+    this.saveNotes();
+  }
+
+  onTextInput(note: StickyNote, event: Event): void {
+    note.text = (event.target as HTMLTextAreaElement).value;
+    this.saveNotes();
+  }
+
+  startDrag(note: StickyNote, event: MouseEvent): void {
+    this.draggingId = note.id;
+    this.dragOffsetX = event.clientX - note.x;
+    this.dragOffsetY = event.clientY - note.y;
+  }
+
+  onDrag(event: MouseEvent): void {
+    if (this.draggingId === null) return;
+    const note = this.notes.find((n) => n.id === this.draggingId);
+    if (!note) return;
+    note.x = Math.max(0, event.clientX - this.dragOffsetX);
+    note.y = Math.max(0, event.clientY - this.dragOffsetY);
+  }
+
+  stopDrag(): void {
+    if (this.draggingId !== null) {
+      this.draggingId = null;
+      this.saveNotes();
+    }
+  }
+
+  private randomPosition(): { x: number; y: number } {
+    const maxX = Math.max(100, window.innerWidth - 280);
+    const maxY = Math.max(100, window.innerHeight - 360);
+    return {
+      x: Math.floor(20 + Math.random() * (maxX - 20)),
+      y: Math.floor(70 + Math.random() * (maxY - 70))
+    };
+  }
+
+  private loadNotes(): void {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as StickyNote[];
+        this.notes = parsed.slice(0, 8).map((n) => {
+          const pos = this.randomPosition();
+          return { ...n, x: pos.x, y: pos.y };
+        });
+        return;
+      } catch {
+        // Fallback to empty
+      }
+    }
+    this.addNote();
+  }
+
+  private saveNotes(): void {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.notes));
   }
 }

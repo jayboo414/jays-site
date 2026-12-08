@@ -67,13 +67,23 @@
     <div class="wx-card">
       <h3>Hourly Forecast</h3>
       <div class="hourly-strip">
-        @for (h of hourly; track $index) {
-          <div class="hour-item">
-            <span class="hour-time">{{ h.time }}</span>
-            <span class="hour-temp">{{ h.tempF }}°F</span>
-            <span class="hour-cond">{{ h.icon }} {{ h.condition }}</span>
-          </div>
-        }
+        <div class="hourly-track">
+          <svg
+            class="hourly-curve"
+            [attr.viewBox]="'0 0 ' + (hourly.length * 100) + ' 100'"
+            preserveAspectRatio="none"
+          >
+            <path [attr.d]="hourlyAreaPath" fill="rgba(128, 128, 128, 0.35)" />
+            <path [attr.d]="hourlyCurvePath" fill="none" stroke="#888888" stroke-width="2.5" />
+          </svg>
+          @for (h of hourly; track $index) {
+            <div class="hour-item">
+              <span class="hour-time">{{ h.time }}</span>
+              <span class="hour-temp">{{ h.tempF }}°F</span>
+              <span class="hour-cond">{{ h.icon }} {{ h.condition }}</span>
+            </div>
+          }
+        </div>
       </div>
     </div>
 

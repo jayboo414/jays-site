@@ -13,6 +13,7 @@ interface HourlyItem {
   tempF: number;
   condition: string;
   icon: string;
+  fillPercent: number;
 }
 
 interface DailyItem {
@@ -54,6 +55,8 @@ export class WeatherComponent implements OnDestroy {
   } | null = null;
 
   hourly: HourlyItem[] = [];
+  hourlyCurvePath = '';
+  hourlyAreaPath = '';
   weekly: DailyItem[] = [];
 
   private debounceId: ReturnType<typeof setTimeout> | null = null;
@@ -165,7 +168,7 @@ export class WeatherComponent implements OnDestroy {
       let startIdx = times.findIndex((t) => t.startsWith(nowIso));
       if (startIdx < 0) startIdx = 0;
 
-      this.hourly = times.slice(startIdx, startIdx + 24).map((t, idx) => {
+      const hourlySlice = times.slice(startIdx, startIdx + 24).map((t, idx) => {
         const i = startIdx + idx;
         const hourNum = Number(t.slice(11, 13));
         const label =
@@ -177,6 +180,18 @@ export class WeatherComponent implements OnDestroy {
           icon: this.getWeatherIcon(wx.hourly.weather_code[i], wx.hourly.is_day[i] === 1)
         };
       });
+
+      const temps = hourlySlice.map((h) => h.tempF);
+      const minH = Math.min(...temps);
+      const maxH = Math.max(...temps);
+      const span = maxH - minH;
+
+      this.hourly = hourlySlice.map((h) => ({
+        ...h,
+        fillPercent: span === 0 ? 50 : Math.round(((h.tempF - minH) / span) * 100)
+      }));
+
+      this.buildHourlyCurve();
 
       this.weekly = (wx.daily.time as string[]).map((d, i) => {
         const date = new Date(d + 'T12:00:00');
@@ -194,6 +209,31 @@ export class WeatherComponent implements OnDestroy {
     } finally {
       this.loading = false;
     }
+  }
+
+  private buildHourlyCurve(): void {
+    if (this.hourly.length === 0) {
+      this.hourlyCurvePath = '';
+      this.hourlyAreaPath = '';
+      return;
+    }
+    const pts = this.hourly.map((h, i) => ({
+      x: i * 100 + 50,
+      y: 92 - (h.fillPercent / 100) * 78
+    }));
+
+    let d = `M 0 ${pts[0].y} L ${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      const cx = (p0.x + p1.x) / 2;
+      d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+    }
+    const last = pts[pts.length - 1];
+    d += ` L ${this.hourly.length * 100} ${last.y}`;
+
+    this.hourlyCurvePath = d;
+    this.hourlyAreaPath = `${d} L ${this.hourly.length * 100} 100 L 0 100 Z`;
   }
 
   private degreesToCompass(deg: number): string {

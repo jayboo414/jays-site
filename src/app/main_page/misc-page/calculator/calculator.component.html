@@ -1,11 +1,55 @@
 <div class="calc-container">
   <div class="calculator">
-    <div class="display">{{ display }}</div>
-    <button class="clear-btn" (click)="clear()">C</button>
-    <div class="keys">
-      @for (btn of buttons; track btn) {
+    <input
+      class="expr-input"
+      type="text"
+      [value]="expression"
+      (input)="onInput($event)"
+      (keydown.enter)="calculate()"
+      placeholder="e.g. sin(45 deg) + sqrt(16)"
+    />
+    <div class="display">{{ result }}</div>
+
+    <div class="sci-keys">
+      @for (btn of sciButtons; track btn) {
         <button (click)="press(btn)">{{ btn }}</button>
       }
     </div>
+
+    <div class="keys">
+      @for (btn of numButtons; track btn) {
+        <button (click)="press(btn)">{{ btn }}</button>
+      }
+    </div>
+
+    @if (history.length > 0) {
+      <div class="history">
+        @for (item of history; track $index) {
+          <div class="history-row" (click)="useHistory(item.expr)">
+            <span>{{ item.expr }}</span>
+            <span>= {{ item.res }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="graph-panel">
+    <div class="graph-controls">
+      <span class="graph-label">y =</span>
+      <input
+        class="expr-input graph-input"
+        type="text"
+        [value]="graphEquation"
+        (input)="onGraphInput($event)"
+        (keydown.enter)="plotGraph()"
+        placeholder="e.g. x^2, sin(x), 2*x + 1"
+      />
+      <button class="plot-btn" (click)="plotGraph()">Plot</button>
+    </div>
+    @if (graphError) {
+      <div class="graph-error">{{ graphError }}</div>
+    }
+    <div #graphTarget class="graph-target"></div>
   </div>
 </div>

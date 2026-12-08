@@ -4,37 +4,22 @@
 }
 
 .np-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   min-height: calc(100vh - 1in);
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
-  padding: 2rem 1rem;
-  box-sizing: border-box;
-}
-
-.np-card {
   width: 100%;
-  max-width: 750px;
-  background: #ffffff;
-  border: 6px solid #000000;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  padding: 1rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
 }
 
-.np-header {
+.np-toolbar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  h1 {
-    margin: 0;
-  }
+  justify-content: flex-start;
 
   button {
-    padding: 0.5rem 1.25rem;
+    padding: 0.6rem 1.25rem;
     font-size: 1rem;
     font-weight: bold;
     background: #ffffff;
@@ -42,20 +27,79 @@
     border: 3px solid #000000;
     cursor: pointer;
 
-    &:hover {
+    &:hover:not(:disabled) {
       background: #000000;
       color: #ffffff;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
     }
   }
 }
 
-textarea {
-  width: 100%;
-  min-height: 400px;
-  padding: 1rem;
-  font-size: 1.1rem;
-  font-family: inherit;
+.sticky-note {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  background-color: #fff9b1;
+  color: #000000;
   border: 3px solid #000000;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3rem 0.4rem;
+  border-bottom: 2px solid #000000;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  .drag-hint {
+    font-weight: bold;
+    font-size: 1rem;
+    letter-spacing: 2px;
+  }
+}
+
+.delete-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: bold;
+  background: #fff9b1;
+  color: #000000;
+  border: 2px solid #000000;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+textarea {
+  flex: 1;
+  width: 100%;
+  padding: 0.6rem;
+  border: none;
+  background: transparent;
+  color: #000000;
+  font-size: 1rem;
+  font-family: inherit;
   box-sizing: border-box;
-  resize: vertical;
+  resize: none;
+  outline: none;
 }
