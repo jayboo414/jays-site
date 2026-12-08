@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.amcharts-wrapper {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 1in);
+  background-color: #ffffff;
+}
+
+.chart-div {
+  width: 100%;
+  height: 100%;
+}
+
+.drill-bar {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.back-btn {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  font-weight: bold;
+  background: #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.state-label {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #000000;
+}
+
+.hint-message {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  font-size: 1.1rem;
+  font-weight: bold;
+  background: #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+}

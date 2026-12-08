@@ -1,5 +1,8 @@
-<a [routerLink]="link" class="content-row">
+<a [routerLink]="link" class="content-row" (click)="markRead()">
   <span class="row-title">{{ title }}</span>
   <span class="row-author">{{ author }}</span>
   <span class="row-date">{{ date }}</span>
+  <span class="row-read" (click)="$event.stopPropagation()">
+    <input type="checkbox" [checked]="isRead" (change)="onToggleRead($event)" />
+  </span>
 </a>

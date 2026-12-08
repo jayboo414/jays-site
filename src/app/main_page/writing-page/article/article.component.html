@@ -1,0 +1,24 @@
+<article class="article-container">
+  <h1 class="article-title">{{ title }}</h1>
+  <p class="article-meta">{{ author }} — {{ date }}</p>
+  <div class="article-body">
+    @for (paragraph of paragraphs; track $index) {
+    <p class="article-paragraph">{{ paragraph }}</p>
+    }
+  </div>
+
+  @if (showResetCookies) {
+  <section class="cookies-section">
+    <h2>Cookies</h2>
+    <p class="article-paragraph">
+      This site uses cookies to save which pages you visited and your high scores in games. No data is collected. To opt
+      out of this feature turn off cookies for this website. Unvisited pages have a red flag in the top right and bottom
+      left corner. Click the below button to reset your cookies, note all high scores and other stored data will be lost
+    </p>
+    <button class="reset-cookies-btn" (click)="resetCookies()">RESET COOKIES</button>
+    @if (cookiesReset) {
+    <span class="reset-confirm">Cookies reset!</span>
+    }
+  </section>
+  }
+</article>

@@ -1,0 +1,12 @@
+<div class="amcharts-wrapper">
+  @if (!hasClickedState) {
+    <div class="hint-message">Try clicking on a state!</div>
+  }
+  @if (selectedState) {
+    <div class="drill-bar">
+      <button class="back-btn" (click)="backToUSA()">← Back to USA</button>
+      <span class="state-label">{{ selectedState }}</span>
+    </div>
+  }
+  <div #chartDiv class="chart-div"></div>
+</div>

@@ -1,0 +1,29 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="tetris"
+    title="Tetris"
+    instructions="Rotate and place falling blocks to complete horizontal lines and clear them for points."
+    [controls]="['Left / Right Arrows (or A / D) to move', 'Up Arrow (or W) to rotate', 'Down Arrow (or S) to soft drop', 'Spacebar to hard drop']"
+    (start)="showInstructions = false"
+  />
+}
+<div class="tetris-container">
+  <div class="hud">
+    <span>Score: {{ score }}</span>
+    <span>Best: {{ bestScore }}</span>
+    <span>Games: {{ totalGames }}</span>
+    <button class="reset-btn" (click)="resetGame()">New Game</button>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas #gameCanvas [width]="width" [height]="height"></canvas>
+
+    @if (gameOver) {
+      <div class="overlay">
+        <p class="overlay-title">Game Over!</p>
+        <p>Score: {{ score }}</p>
+        <button class="reset-btn" (click)="resetGame()">Play Again</button>
+      </div>
+    }
+  </div>
+</div>

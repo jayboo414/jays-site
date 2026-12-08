@@ -1,0 +1,134 @@
+import { Injectable } from '@angular/core';
+import { CookieService } from 'ngx-cookie-service';
+
+export interface UserData {
+  highScores: Record<string, number>;
+  visitedNavs: Record<string, boolean>;
+  readWritings: Record<string, boolean>;
+  stats: Record<string, number>;
+  skipInstructions: Record<string, boolean>;
+}
+
+const COOKIE_KEY = 'jays_site_data';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UserDataService {
+  private data: UserData = {
+    highScores: {},
+    visitedNavs: {},
+    readWritings: {},
+    stats: {},
+    skipInstructions: {}
+  };
+
+  constructor(private cookieService: CookieService) {
+    this.load();
+  }
+
+  private load(): void {
+    const raw = this.cookieService.get(COOKIE_KEY);
+    if (!raw) {
+      this.save();
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw) as Partial<UserData>;
+      this.data = {
+        highScores: parsed.highScores ?? {},
+        visitedNavs: parsed.visitedNavs ?? {},
+        readWritings: parsed.readWritings ?? {},
+        stats: parsed.stats ?? {},
+        skipInstructions: parsed.skipInstructions ?? {}
+      };
+    } catch {
+      this.save();
+    }
+  }
+
+  private save(): void {
+    this.cookieService.set(COOKIE_KEY, JSON.stringify(this.data), 365, '/');
+  }
+
+  getHighScore(game: string): number {
+    return this.data.highScores[game] ?? 0;
+  }
+
+  setHighScore(game: string, score: number): void {
+    this.data.highScores[game] = score;
+    this.save();
+  }
+
+  getBestReactionTime(): number | null {
+    return this.data.highScores['reaction'] ?? null;
+  }
+
+  setBestReactionTime(ms: number): void {
+    this.data.highScores['reaction'] = ms;
+    this.save();
+  }
+
+  isNavVisited(link: string): boolean {
+    return !!this.data.visitedNavs[link];
+  }
+
+  markNavVisited(link: string): void {
+    if (!link) return;
+    this.data.visitedNavs[link] = true;
+    this.save();
+  }
+
+  isWritingRead(link?: string): boolean {
+    if (!link) return false;
+    return !!this.data.readWritings[link];
+  }
+
+  setWritingRead(link: string | undefined, read: boolean): void {
+    if (!link) return;
+    this.data.readWritings[link] = read;
+    this.save();
+  }
+
+  getStat(key: string): number {
+    return this.data.stats[key] ?? 0;
+  }
+
+  incrementStat(key: string): number {
+    const next = (this.data.stats[key] ?? 0) + 1;
+    this.data.stats[key] = next;
+    this.save();
+    return next;
+  }
+
+  resetAll(): void {
+    this.data = {
+      highScores: {},
+      visitedNavs: {},
+      readWritings: {},
+      stats: {},
+      skipInstructions: {}
+    };
+    this.save();
+  }
+
+  shouldSkipInstructions(gameKey: string): boolean {
+    return !!this.data.skipInstructions[gameKey];
+  }
+
+  setSkipInstructions(gameKey: string, skip: boolean): void {
+    this.data.skipInstructions[gameKey] = skip;
+    this.save();
+  }
+
+  disableAllTutorials(): void {
+    const allGames = [
+      'ticTacToe', 'wordGuesser', 'penguinFly', 'coinFlip',
+      'game2048', 'reaction', 'pacMan', 'tetris', 'snake'
+    ];
+    for (const key of allGames) {
+      this.data.skipInstructions[key] = true;
+    }
+    this.save();
+  }
+}

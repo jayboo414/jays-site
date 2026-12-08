@@ -1,0 +1,23 @@
+<div class="instructions-overlay">
+  <div class="instructions-card">
+    <h1>{{ title }}</h1>
+    <p class="desc">{{ instructions }}</p>
+
+    @if (controls.length > 0) {
+      <div class="controls">
+        <h2>Controls</h2>
+        <ul>
+          @for (ctrl of controls; track $index) {
+            <li>{{ ctrl }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="actions">
+      <button class="play-btn" (click)="onStart()">Play</button>
+      <button class="action-btn" (click)="onDontShowAgain()">Don't show again</button>
+      <button class="action-btn" (click)="onDisableAll()">Disable all tutorials</button>
+    </div>
+  </div>
+</div>

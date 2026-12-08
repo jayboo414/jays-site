@@ -1,0 +1,51 @@
+import { Component, OnInit } from '@angular/core';
+import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
+
+interface NavItem {
+  title: string;
+  link: string;
+  bgImage?: string;
+}
+
+@Component({
+  selector: 'app-solar-system',
+  standalone: true,
+  imports: [NavBarComponent],
+  templateUrl: './solar-system.component.html',
+  styleUrl: './solar-system.component.scss'
+})
+export class SolarSystemComponent implements OnInit {
+  availableImages: string[] = [
+    'images/flower_backgrounds/IMG_7433.JPG',
+    'images/flower_backgrounds/P1011785.JPG',
+    'images/flower_backgrounds/P1011843.JPG',
+    'images/flower_backgrounds/P1011855.JPG',
+    'images/flower_backgrounds/P1011909.JPG',
+    'images/flower_backgrounds/P1011929.JPG',
+    'images/flower_backgrounds/P1012178.JPG',
+    'images/flower_backgrounds/P1012216.JPG',
+    'images/flower_backgrounds/P1012312.JPG',
+    'images/flower_backgrounds/P1014435.JPG',
+    'images/flower_backgrounds/P1015074.JPG',
+    'images/flower_backgrounds/P1015075.JPG',
+    'images/flower_backgrounds/P1015079.JPG',
+    'images/flower_backgrounds/P1015111.JPG',
+    'images/flower_backgrounds/P1015112.JPG'
+  ];
+
+  navItems: NavItem[] = [
+    { title: 'GLOBE', link: '/map/globe-amcharts' },
+    { title: 'MOON', link: '/map/solar-system/moon' },
+    { title: 'SATURN', link: '/map/solar-system/saturn' },
+    { title: 'JUPITER', link: '/map/solar-system/jupiter' },
+    { title: 'MARS', link: '/map/solar-system/mars' }
+  ];
+
+  ngOnInit(): void {
+    const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
+    this.navItems = this.navItems.map((item, index) => ({
+      ...item,
+      bgImage: shuffled[index % shuffled.length]
+    }));
+  }
+}

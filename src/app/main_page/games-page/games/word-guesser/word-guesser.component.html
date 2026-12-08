@@ -1,0 +1,45 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="wordGuesser"
+    title="Word Guesser"
+    instructions="Guess the hidden 6-letter word within 8 tries. Green = right letter & spot, Yellow = right letter & wrong spot, Gray = not in word."
+    [controls]="['Type letters on your keyboard or click the on-screen keys', 'Press Enter to submit a guess', 'Press Backspace to delete a letter']"
+    (start)="showInstructions = false"
+  />
+}
+<div class="wg-container">
+  <div class="hud">
+    <span>Correct: {{ correctGuesses }}</span>
+    <span>Games: {{ totalGames }}</span>
+  </div>
+  <div class="status-bar">{{ message || 'Guess the 6-letter word' }}</div>
+
+  <div class="grid">
+    @for (row of grid; track $index) {
+    <div class="row">
+      @for (tile of row; track $index) {
+      <div class="tile" [class]="tile.state">
+        {{ tile.letter }}
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="keyboard">
+    @for (row of keyboardRows; track $index) {
+    <div class="kb-row">
+      @for (key of row; track key) {
+      <button class="kb-key" [class.wide]="key === 'ENTER' || key === '⌫'" [class]="letterStates[key] || ''"
+        (click)="handleKey(key)">
+        {{ key }}
+      </button>
+      }
+    </div>
+    }
+  </div>
+
+  @if (gameOver) {
+  <button class="reset-btn" (click)="startNewGame()">New Word</button>
+  }
+</div>

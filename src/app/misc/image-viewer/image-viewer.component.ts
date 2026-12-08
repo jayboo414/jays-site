@@ -15,15 +15,22 @@ export class ImageViewerComponent {
   panX = 0;
   panY = 0;
 
-  onLeftClick(event: MouseEvent): void {
+  private isDragging = false;
+  private startX = 0;
+  private startY = 0;
+
+  zoomIn(container: HTMLElement): void {
     if (this.scale < 20) {
       const nextScale = Math.min(20, this.scale * 1.5);
-      this.zoomAtPoint(event, nextScale);
+      const factor = nextScale / this.scale;
+      this.panX *= factor;
+      this.panY *= factor;
+      this.scale = nextScale;
+      this.clampPan(container);
     }
   }
 
-  onRightClick(event: MouseEvent): void {
-    event.preventDefault();
+  zoomOut(container: HTMLElement): void {
     if (this.scale > 1) {
       const next = this.scale / 1.5;
       const nextScale = next < 1.05 ? 1 : next;
@@ -32,22 +39,35 @@ export class ImageViewerComponent {
         this.panX = 0;
         this.panY = 0;
       } else {
-        this.zoomAtPoint(event, nextScale);
+        const factor = nextScale / this.scale;
+        this.panX *= factor;
+        this.panY *= factor;
+        this.scale = nextScale;
+        this.clampPan(container);
       }
     }
   }
 
-  private zoomAtPoint(event: MouseEvent, nextScale: number): void {
-    const container = event.currentTarget as HTMLElement;
-    const rect = container.getBoundingClientRect();
-    const offsetX = event.clientX - (rect.left + rect.width / 2);
-    const offsetY = event.clientY - (rect.top + rect.height / 2);
-    const factor = nextScale / this.scale;
+  onMouseDown(event: MouseEvent): void {
+    if (this.scale <= 1) {
+      return;
+    }
+    this.isDragging = true;
+    this.startX = event.clientX - this.panX;
+    this.startY = event.clientY - this.panY;
+  }
 
-    this.panX = offsetX - factor * (offsetX - this.panX);
-    this.panY = offsetY - factor * (offsetY - this.panY);
-    this.scale = nextScale;
+  onMouseMove(event: MouseEvent, container: HTMLElement): void {
+    if (!this.isDragging) {
+      return;
+    }
+    this.panX = event.clientX - this.startX;
+    this.panY = event.clientY - this.startY;
     this.clampPan(container);
+  }
+
+  onMouseUp(): void {
+    this.isDragging = false;
   }
 
   private clampPan(container: HTMLElement): void {

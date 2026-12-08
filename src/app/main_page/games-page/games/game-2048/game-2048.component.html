@@ -1,0 +1,34 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="game2048"
+    title="2048"
+    instructions="Slide tiles to combine matching numbers and reach the 2048 tile."
+    [controls]="['Arrow keys or WASD to slide tiles', 'Swipe on touchscreens']"
+    (start)="showInstructions = false"
+  />
+}
+<div class="g2048-container" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+  <div class="hud">
+    <span>Score: {{ score }}</span>
+    <span>Best: {{ bestScore }}</span>
+    <span>Games: {{ totalGames }}</span>
+    <button class="reset-btn" (click)="resetGame()">New Game</button>
+  </div>
+
+  <div class="board">
+    @for (row of board; track $index) {
+      @for (cell of row; track $index) {
+        <div class="tile" [class]="'tile-' + cell">
+          {{ cell !== 0 ? cell : '' }}
+        </div>
+      }
+    }
+  </div>
+
+  @if (won && !gameOver) {
+    <div class="status">You reached 2048! Keep going!</div>
+  }
+  @if (gameOver) {
+    <div class="status">Game Over!</div>
+  }
+</div>

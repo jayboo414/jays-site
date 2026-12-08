@@ -1,8 +1,17 @@
 <div
+  #viewer
   class="image-viewer"
-  (click)="onLeftClick($event)"
-  (contextmenu)="onRightClick($event)"
+  [class.zoomed]="scale > 1"
+  (mousedown)="onMouseDown($event)"
+  (mousemove)="onMouseMove($event, viewer)"
+  (mouseup)="onMouseUp()"
+  (mouseleave)="onMouseUp()"
 >
+  <div class="zoom-controls" (mousedown)="$event.stopPropagation()">
+    <button (click)="zoomIn(viewer)">+</button>
+    <button (click)="zoomOut(viewer)">−</button>
+  </div>
+
   <img
     [src]="src"
     [alt]="alt"

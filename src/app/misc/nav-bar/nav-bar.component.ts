@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { UserDataService } from '../../services/user-data.service';
 
 @Component({
   selector: 'app-nav-bar',
@@ -9,7 +10,17 @@ import { RouterLink } from '@angular/router';
   styleUrl: './nav-bar.component.scss'
 })
 export class NavBarComponent {
-  @Input({ required: true }) bgImage!: string; // <-- Must have @Input()
-  @Input({ required: true }) title!: string;
-  @Input({ required: true }) link!: string;
+  @Input() title: string = '';
+  @Input() link: string = '';
+  @Input() bgImage: string = '';
+
+  constructor(private userData: UserDataService) {}
+
+  get isVisited(): boolean {
+    return this.userData.isNavVisited(this.link);
+  }
+
+  onNavigate(): void {
+    this.userData.markNavVisited(this.link);
+  }
 }

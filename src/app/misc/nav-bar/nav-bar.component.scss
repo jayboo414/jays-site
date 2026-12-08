@@ -7,6 +7,7 @@
 }
 
 .nav-section {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -30,6 +31,28 @@
   &:hover {
     background-image: none !important;
     background-color: #ffffff;
+  }
+
+  &.unvisited:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-bottom: 64px solid #ff0000;
+    border-right: 64px solid transparent;
+  }
+
+  &.unvisited:hover::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-top: 80px solid #ff0000;
+    border-left: 80px solid transparent;
   }
 }
 

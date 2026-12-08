@@ -1,7 +1,9 @@
 <a 
   [routerLink]="[link]" 
   class="nav-section" 
+  [class.unvisited]="!isVisited"
   [style.background-image]="bgImage ? 'url(' + bgImage + ')' : 'none'"
+  (click)="onNavigate()"
 >
   <span class="nav-title">{{ title }}</span>
   <span class="nav-arrow"></span>

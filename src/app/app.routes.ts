@@ -2,27 +2,48 @@ import { Routes } from '@angular/router';
 import { AppComponent } from './app.component';
 import { AboutPageComponent } from './main_page/about-page/about-page.component';
 import { PhotosPageComponent } from './main_page/photos-page/photos-page.component';
-import { WritingPageComponent } from './writing-page/writing-page.component';
+import { WritingPageComponent } from './main_page/writing-page/writing-page.component';
 import { GamesPageComponent } from './main_page/games-page/games-page.component';
 import { HomePageComponent } from './main_page/home-page/home-page.component';
 import { MapPageComponent } from './main_page/map-page/map-page.component';
+import { LeafletMapComponent } from './main_page/map-page/leaflet-map/leaflet-map.component';
+import { AmchartsMapComponent } from './main_page/map-page/USA-amcharts-map/amcharts-map.component';
+import { WorldCapitalsAmchartsComponent } from './main_page/map-page/world-capitals-amcharts/world-capitals-amcharts.component';
+import { RotatingGlobeComponent } from './main_page/map-page/globe-amcharts/globe-amcharts.component';
+import { SolarSystemComponent } from './main_page/map-page/solar-system/solar-system.component';
+import { RotatingMoonComponent } from './main_page/map-page/solar-system/moon-amcharts/moon-amcharts.component';
+import { SaturnAndItsRingsComponent } from './main_page/map-page/solar-system/saturn-amcharts/saturn-amcharts.component';
+import { JupiterAndItsMoonsComponent } from './main_page/map-page/solar-system/jupiter-amcharts/jupiter-amcharts.component';
+import { MarsLandingSitesComponent } from './main_page/map-page/solar-system/mars-amcharts/mars-amcharts.component';
 import { ShopPageComponent } from './main_page/shop-page/shop-page.component';
-import { ArticlesPageComponent } from './writing-page/articles-page/articles-page.component';
-import { ArticleComponent } from './writing-page/article/article.component';
-import { TicTacToeComponent } from './games/tic-tac-toe/tic-tac-toe.component';
-import { WordGuesserComponent } from './games/word-guesser/word-guesser.component';
-import { PenguinFlyComponent } from './games/penguin-fly/penguin-fly.component';
-import { CoinFlipComponent } from './games/coin-flip/coin-flip.component';
-import { PoemsPageComponent } from './writing-page/poems-page/poems-page.component';
-import { PoemComponent } from './writing-page/poem/poem.component';
+import { ArticlesPageComponent } from './main_page/writing-page/articles-page/articles-page.component';
+import { ArticleComponent } from './main_page/writing-page/article/article.component';
+import { ShortStoriesPageComponent } from './main_page/writing-page/short-stories-page/short-stories-page.component';
+import { ShortStoryComponent } from './main_page/writing-page/short-story/short-story.component';
+import { TicTacToeComponent } from './main_page/games-page/games/tic-tac-toe/tic-tac-toe.component';
+import { WordGuesserComponent } from './main_page/games-page/games/word-guesser/word-guesser.component';
+import { PenguinFlyComponent } from './main_page/games-page/games/penguin-fly/penguin-fly.component';
+import { CoinFlipComponent } from './main_page/games-page/games/coin-flip/coin-flip.component';
+import { Game2048Component } from './main_page/games-page/games/game-2048/game-2048.component';
+import { ReactionGameComponent } from './main_page/games-page/games/reaction-game/reaction-game.component';
+import { PacManComponent } from './main_page/games-page/games/pac-man/pac-man.component';
+import { TetrisComponent } from './main_page/games-page/games/tetris/tetris.component';
+import { SnakeComponent } from './main_page/games-page/games/snake/snake.component';
+import { PoemsPageComponent } from './main_page/writing-page/poems-page/poems-page.component';
+import { PoemComponent } from './main_page/writing-page/poem/poem.component';
 
 export const routes: Routes = [
   { path: '', component: HomePageComponent },
   { path: 'about', component: AboutPageComponent },
+  { path: 'about/jay', component: ArticleComponent, data: { aboutIndex: 0 } },
+  { path: 'about/site', component: ArticleComponent, data: { aboutIndex: 1 } },
   { path: 'photos', component: PhotosPageComponent },
+  { path: 'photos/:category', component: PhotosPageComponent },
   { path: 'writing', component: WritingPageComponent },
   { path: 'writing/articles', component: ArticlesPageComponent },
   { path: 'writing/articles/:id', component: ArticleComponent },
+  { path: 'writing/short-stories', component: ShortStoriesPageComponent },
+  { path: 'writing/short-stories/:id', component: ShortStoryComponent },
   { path: 'writing/poems', component: PoemsPageComponent },
   { path: 'writing/poems/:id', component: PoemComponent },
   { path: 'games', component: GamesPageComponent },
@@ -30,6 +51,20 @@ export const routes: Routes = [
   { path: 'games/word-guesser', component: WordGuesserComponent },
   { path: 'games/penguin-fly', component: PenguinFlyComponent },
   { path: 'games/coin-flip', component: CoinFlipComponent },
+  { path: 'games/2048', component: Game2048Component },
+  { path: 'games/reaction', component: ReactionGameComponent },
+  { path: 'games/pac-man', component: PacManComponent },
+  { path: 'games/tetris', component: TetrisComponent },
+  { path: 'games/snake', component: SnakeComponent },
   { path: 'map', component: MapPageComponent },
+  { path: 'map/leafletjs', component: LeafletMapComponent },
+  { path: 'map/amcharts', component: AmchartsMapComponent },
+  { path: 'map/world-capitals-amcharts', component: WorldCapitalsAmchartsComponent },
+  { path: 'map/globe-amcharts', component: RotatingGlobeComponent },
+  { path: 'map/solar-system', component: SolarSystemComponent },
+  { path: 'map/solar-system/moon', component: RotatingMoonComponent },
+  { path: 'map/solar-system/saturn', component: SaturnAndItsRingsComponent },
+  { path: 'map/solar-system/jupiter', component: JupiterAndItsMoonsComponent },
+  { path: 'map/solar-system/mars', component: MarsLandingSitesComponent },
   { path: 'shop', component: ShopPageComponent }
 ];

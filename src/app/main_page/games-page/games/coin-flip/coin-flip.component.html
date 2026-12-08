@@ -1,0 +1,35 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="coinFlip"
+    title="Coin Flip"
+    instructions="Flip the coins to get Heads or Tails. Your total Heads, Tails, and percentages are saved."
+    [controls]="['Click anywhere, press any key, or click Flip Coin']"
+    (start)="showInstructions = false"
+  />
+}
+<div class="cf-container" (click)="flip()">
+  <div class="top-bar">
+    <span>Heads: {{ headsCount }} ({{ pct(headsCount) }})</span>
+    <span>Tails: {{ tailsCount }} ({{ pct(tailsCount) }})</span>
+    <span class="result">
+      @if (flipping) {
+        Flipping...
+      } @else if (result) {
+        {{ result }}!
+      } @else {
+        Click or press any key
+      }
+    </span>
+    <button class="flip-btn" (click)="$event.stopPropagation(); flip()" [disabled]="flipping">
+      Flip Coin
+    </button>
+  </div>
+
+  <div class="coins-layer">
+    @for (dir of coins; track $index) {
+      <div class="coin" [class]="flipping ? dir : ''">
+        <span>{{ result === 'TAILS' ? 'T' : 'H' }}</span>
+      </div>
+    }
+  </div>
+</div>

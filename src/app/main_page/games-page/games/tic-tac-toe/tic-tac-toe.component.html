@@ -1,0 +1,64 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="ticTacToe"
+    title="Tic-Tac-Toe"
+    instructions="Get 3 of your symbols in a row (horizontally, vertically, or diagonally) to win. Switch between Player vs Computer and Player vs Player."
+    [controls]="['Click any empty square to place your symbol', 'Click Reset to start a new round with new random symbols']"
+    (start)="showInstructions = false"
+  />
+}
+<div class="ttt-container">
+  <div class="mode-toggle">
+    <button [class.active]="mode === 'pvc'" (click)="setMode('pvc')">
+      Player vs Computer
+    </button>
+    <button [class.active]="mode === 'pvp'" (click)="setMode('pvp')">
+      Player vs Player
+    </button>
+  </div>
+
+  <div class="status">
+    @if (winner === 'Draw') {
+      It's a Draw!
+    } @else if (winner) {
+      {{ mode === 'pvc' && winner === 2 ? 'Computer (' + player2Symbol + ')' : 'Player ' + (winner === 1 ? player1Symbol : player2Symbol) }} Wins!
+    } @else {
+      {{ mode === 'pvc' && currentPlayer === 2 ? "Computer's Turn (" + player2Symbol + ')' : 'Player ' + (currentPlayer === 1 ? player1Symbol : player2Symbol) + "'s Turn" }}
+    }
+  </div>
+
+  <div class="board">
+    @for (cell of board; track $index) {
+      <button
+        class="cell"
+        (click)="makeMove($index)"
+        [disabled]="cell !== null || winner !== null"
+        [style.color]="cell === 1 ? player1Color : player2Color"
+      >
+        {{ cell === 1 ? player1Symbol : cell === 2 ? player2Symbol : '' }}
+      </button>
+    }
+  </div>
+
+  <button class="reset-btn" (click)="resetGame()">Reset</button>
+
+  @if (mode === 'pvc') {
+    <div class="stats-bar">
+      <div class="stat-box">
+        <span>Wins: {{ wins }}</span>
+        <span class="pct">{{ pct(wins) }}</span>
+      </div>
+      <div class="stat-box">
+        <span>Draws: {{ draws }}</span>
+        <span class="pct">{{ pct(draws) }}</span>
+      </div>
+      <div class="stat-box">
+        <span>Losses: {{ losses }}</span>
+        <span class="pct">{{ pct(losses) }}</span>
+      </div>
+      <div class="stat-box">
+        <span>Total: {{ totalGames }}</span>
+      </div>
+    </div>
+  }
+</div>
