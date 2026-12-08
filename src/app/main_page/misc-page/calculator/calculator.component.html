@@ -1,0 +1,11 @@
+<div class="calc-container">
+  <div class="calculator">
+    <div class="display">{{ display }}</div>
+    <button class="clear-btn" (click)="clear()">C</button>
+    <div class="keys">
+      @for (btn of buttons; track btn) {
+        <button (click)="press(btn)">{{ btn }}</button>
+      }
+    </div>
+  </div>
+</div>

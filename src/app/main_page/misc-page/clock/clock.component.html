@@ -1,0 +1,120 @@
+<div class="clock-page">
+  <!-- Left: Two Timers -->
+  <section class="panel timers-panel">
+    @for (t of timers; track $index) {
+      <div class="timer-card">
+        <h2>Timer {{ $index + 1 }}</h2>
+        <div class="inputs">
+          <label>
+            Min
+            <input type="number" min="0" [value]="t.minutes" (input)="onMinutesChange(t, $event)" [disabled]="t.running" />
+          </label>
+          <label>
+            Sec
+            <input type="number" min="0" max="59" [value]="t.seconds" (input)="onSecondsChange(t, $event)" [disabled]="t.running" />
+          </label>
+        </div>
+        <div class="digital-clock">{{ formatTimer(t) }}</div>
+        @if (t.finished) {
+          <p class="done">Time's up!</p>
+        }
+        <div class="actions">
+          <button (click)="startTimer(t)" [disabled]="t.running || t.remaining === 0">Start</button>
+          <button (click)="pauseTimer(t)" [disabled]="!t.running">Pause</button>
+          <button (click)="resetTimer(t)">Reset</button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Middle: Large Analog Clock -->
+  <section class="panel analog-panel">
+    <svg viewBox="0 0 300 300" class="analog-clock">
+      <defs>
+        <linearGradient id="siteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#871fc3" />
+          <stop offset="50%" stop-color="#8e1c98" />
+          <stop offset="100%" stop-color="#ae2206" />
+        </linearGradient>
+      </defs>
+
+      <!-- Outer ring & face -->
+      <circle cx="150" cy="150" r="142" fill="#ffffff" stroke="#000000" stroke-width="8" />
+      <circle cx="150" cy="150" r="130" fill="none" stroke="url(#siteGrad)" stroke-width="6" />
+
+      <!-- Minute dashes -->
+      @for (deg of minuteTicks; track deg) {
+        <line
+          x1="150" y1="24" x2="150" y2="31"
+          stroke="#000000" stroke-width="1.5" stroke-linecap="round"
+          [attr.transform]="'rotate(' + deg + ' 150 150)'"
+        />
+      }
+
+      <!-- Hour markers -->
+      @for (deg of ticks; track deg) {
+        <line
+          x1="150" y1="24" x2="150" y2="38"
+          stroke="#000000" stroke-width="4" stroke-linecap="round"
+          [attr.transform]="'rotate(' + deg + ' 150 150)'"
+        />
+      }
+
+      <!-- Hour labels -->
+      @for (h of hourLabels; track h.num) {
+        <text
+          [attr.x]="h.x"
+          [attr.y]="h.y"
+          text-anchor="middle"
+          dominant-baseline="central"
+          font-size="16"
+          font-weight="bold"
+          fill="#000000"
+        >{{ h.num }}</text>
+      }
+
+      <!-- Artistic Hour Hand (tapered spear) -->
+      <polygon
+        points="150,70 156,150 150,164 144,150"
+        fill="#000000"
+        [attr.transform]="'rotate(' + hourAngle + ' 150 150)'"
+      />
+
+      <!-- Artistic Minute Hand (elongated diamond) -->
+      <polygon
+        points="150,40 154,150 150,168 146,150"
+        fill="url(#siteGrad)"
+        [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'"
+      />
+
+      <!-- Artistic Second Hand (needle + counterweight ring) -->
+      <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+        <line x1="150" y1="176" x2="150" y2="30" stroke="#ae2206" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="150" cy="176" r="5" fill="none" stroke="#ae2206" stroke-width="2.5" />
+      </g>
+
+      <!-- Center cap -->
+      <circle cx="150" cy="150" r="7" fill="#000000" />
+    </svg>
+
+    <div class="center-digital-clock">
+      <div class="digital-main">{{ localDigitalTime }}</div>
+      <div class="digital-meta">{{ localTimeZone }} · {{ localUtcOffset }}</div>
+    </div>
+  </section>
+
+  <!-- Right: Time Zones -->
+  <section class="panel tz-panel">
+    <h2>Time Zones</h2>
+    <div class="tz-row utc-row">
+      <span class="tz-city">UTC</span>
+      <span class="tz-time">{{ utcTime }}</span>
+    </div>
+    @for (c of cities; track c.city) {
+      <div class="tz-row">
+        <span class="tz-city">{{ c.city }} <small>({{ c.utc }})</small></span>
+        <span class="tz-time">{{ getCityTime(c.timeZone) }}</span>
+      </div>
+    }
+  </section>
+</div>

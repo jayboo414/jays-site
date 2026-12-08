@@ -1,0 +1,50 @@
+import { Component, OnInit } from '@angular/core';
+import { NavBarComponent } from '../../misc/nav-bar/nav-bar.component';
+
+interface NavItem {
+  title: string;
+  link: string;
+  bgImage?: string;
+}
+
+@Component({
+  selector: 'app-misc-page',
+  standalone: true,
+  imports: [NavBarComponent],
+  templateUrl: './misc-page.component.html',
+  styleUrl: './misc-page.component.scss'
+})
+export class MiscPageComponent implements OnInit {
+  availableImages: string[] = [
+    'images/flower_backgrounds/IMG_7433.JPG',
+    'images/flower_backgrounds/P1011785.JPG',
+    'images/flower_backgrounds/P1011843.JPG',
+    'images/flower_backgrounds/P1011855.JPG',
+    'images/flower_backgrounds/P1011909.JPG',
+    'images/flower_backgrounds/P1011929.JPG',
+    'images/flower_backgrounds/P1012178.JPG',
+    'images/flower_backgrounds/P1012216.JPG',
+    'images/flower_backgrounds/P1012312.JPG',
+    'images/flower_backgrounds/P1014435.JPG',
+    'images/flower_backgrounds/P1015074.JPG',
+    'images/flower_backgrounds/P1015075.JPG',
+    'images/flower_backgrounds/P1015079.JPG',
+    'images/flower_backgrounds/P1015111.JPG',
+    'images/flower_backgrounds/P1015112.JPG'
+  ];
+
+  navItems: NavItem[] = [
+    { title: 'CALCULATOR', link: '/misc/calculator' },
+    { title: 'NOTE PAD', link: '/misc/notepad' },
+    { title: 'WEATHER', link: '/misc/weather' },
+    { title: 'CLOCK', link: '/misc/clock' }
+  ];
+
+  ngOnInit(): void {
+    const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
+    this.navItems = this.navItems.map((item, index) => ({
+      ...item,
+      bgImage: shuffled[index % shuffled.length]
+    }));
+  }
+}

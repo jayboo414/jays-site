@@ -1,0 +1,13 @@
+<div class="np-container">
+  <div class="np-card">
+    <div class="np-header">
+      <h1>Note Pad</h1>
+      <button (click)="clear()">Clear</button>
+    </div>
+    <textarea
+      [value]="text"
+      (input)="onInput($event)"
+      placeholder="Write your notes here..."
+    ></textarea>
+  </div>
+</div>

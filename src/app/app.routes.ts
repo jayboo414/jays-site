@@ -29,6 +29,11 @@ import { ReactionGameComponent } from './main_page/games-page/games/reaction-gam
 import { PacManComponent } from './main_page/games-page/games/pac-man/pac-man.component';
 import { TetrisComponent } from './main_page/games-page/games/tetris/tetris.component';
 import { SnakeComponent } from './main_page/games-page/games/snake/snake.component';
+import { MiscPageComponent } from './main_page/misc-page/misc-page.component';
+import { CalculatorComponent } from './main_page/misc-page/calculator/calculator.component';
+import { NotepadComponent } from './main_page/misc-page/notepad/notepad.component';
+import { WeatherComponent } from './main_page/misc-page/weather/weather.component';
+import { ClockComponent } from './main_page/misc-page/clock/clock.component';
 import { PoemsPageComponent } from './main_page/writing-page/poems-page/poems-page.component';
 import { PoemComponent } from './main_page/writing-page/poem/poem.component';
 
@@ -56,6 +61,11 @@ export const routes: Routes = [
   { path: 'games/pac-man', component: PacManComponent },
   { path: 'games/tetris', component: TetrisComponent },
   { path: 'games/snake', component: SnakeComponent },
+  { path: 'misc', component: MiscPageComponent },
+  { path: 'misc/calculator', component: CalculatorComponent },
+  { path: 'misc/notepad', component: NotepadComponent },
+  { path: 'misc/weather', component: WeatherComponent },
+  { path: 'misc/clock', component: ClockComponent },
   { path: 'map', component: MapPageComponent },
   { path: 'map/leafletjs', component: LeafletMapComponent },
   { path: 'map/amcharts', component: AmchartsMapComponent },

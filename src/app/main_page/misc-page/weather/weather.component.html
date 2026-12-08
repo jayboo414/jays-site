@@ -1,0 +1,96 @@
+<div class="wx-container">
+  <!-- 1. Top Search Bar with Autocomplete -->
+  <div class="search-wrapper">
+    <div class="search-row">
+      <input
+        type="text"
+        [value]="city"
+        (input)="onCityInput($event)"
+        (keydown.enter)="lookup()"
+        placeholder="Search city..."
+      />
+      <button (click)="lookup()">Search</button>
+    </div>
+
+    @if (suggestions.length > 0) {
+      <ul class="suggestions">
+        @for (loc of suggestions; track $index) {
+          <li (click)="selectSuggestion(loc)">
+            {{ loc.name }}@if (loc.admin1) {, {{ loc.admin1 }}}@if (loc.country) {, {{ loc.country }}}
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="wx-card info">Loading...</div>
+  } @else if (error) {
+    <div class="wx-card info">{{ error }}</div>
+  } @else if (current) {
+    <!-- 2. Current Weather -->
+    <div class="wx-card current-card">
+      <h2>{{ current.name }}</h2>
+      <div class="current-grid">
+        <div class="stat">
+          <span class="label">Temperature</span>
+          <span class="value big">{{ current.tempF }}°F</span>
+        </div>
+        <div class="stat">
+          <span class="label">Low / High</span>
+          <span class="value">{{ current.lowF }}° / {{ current.highF }}°</span>
+        </div>
+        <div class="stat">
+          <span class="label">Weather</span>
+          <span class="value">{{ current.icon }} {{ current.condition }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">US / EU AQI</span>
+          <span class="value">{{ current.aqi ?? 'N/A' }} / {{ current.euAqi ?? 'N/A' }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">PM2.5 / PM10</span>
+          <span class="value">{{ current.pm25 ?? 'N/A' }} / {{ current.pm10 ?? 'N/A' }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">O₃ / NO₂</span>
+          <span class="value">{{ current.ozone ?? 'N/A' }} / {{ current.no2 ?? 'N/A' }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Wind</span>
+          <span class="value">{{ current.windMph }} mph {{ current.windDir }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Hourly Temperature Forecast -->
+    <div class="wx-card">
+      <h3>Hourly Forecast</h3>
+      <div class="hourly-strip">
+        @for (h of hourly; track $index) {
+          <div class="hour-item">
+            <span class="hour-time">{{ h.time }}</span>
+            <span class="hour-temp">{{ h.tempF }}°F</span>
+            <span class="hour-cond">{{ h.icon }} {{ h.condition }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- 4. Weekly Weather Forecast -->
+    <div class="wx-card">
+      <h3>Weekly Forecast</h3>
+      <div class="weekly-grid">
+        @for (d of weekly; track d.day) {
+          <div class="week-col">
+            <span class="week-day">{{ d.day }}</span>
+            <span class="week-cond">{{ d.icon }} {{ d.condition }}</span>
+            <span class="week-temps">{{ d.minF }}° / {{ d.maxF }}°</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="attribution">Weather data from Open-Meteo</div>
+</div>
