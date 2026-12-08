@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavBarComponent } from '../../misc/nav-bar/nav-bar.component';
 
@@ -15,7 +15,11 @@ interface NavItem {
   templateUrl: './animation-page.component.html',
   styleUrl: './animation-page.component.scss'
 })
-export class AnimationPageComponent implements OnInit {
+export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('scrollSentinel') scrollSentinel!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+  private lastScrollY = 0;
+
   private availableImages: string[] = [
     'images/flower_backgrounds/IMG_7433.JPG',
     'images/flower_backgrounds/P1011785.JPG',
@@ -34,7 +38,7 @@ export class AnimationPageComponent implements OnInit {
     'images/flower_backgrounds/P1015112.JPG'
   ];
 
-  navItems: NavItem[] = [
+  private baseNavItems: NavItem[] = [
     { title: 'SNOWY CABIN', link: '/animation/snowy-cabin' },
     { title: 'FIRE', link: '/animation/fire' },
     { title: 'RAIN', link: '/animation/rain' },
@@ -44,13 +48,58 @@ export class AnimationPageComponent implements OnInit {
     { title: 'LOADING', link: '/animation/loading' }
   ];
 
+  navItems: NavItem[] = [];
+
   ngOnInit(): void {
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
-    this.navItems = [...this.navItems]
+    this.baseNavItems = [...this.baseNavItems]
       .sort((a, b) => a.title.localeCompare(b.title))
       .map((item, index) => ({
         ...item,
         bgImage: shuffled[index % shuffled.length]
       }));
+
+    this.navItems = [...this.baseNavItems, ...this.baseNavItems];
   }
+
+  ngAfterViewInit(): void {
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          this.navItems.push(...this.baseNavItems);
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    this.observer.observe(this.scrollSentinel.nativeElement);
+    document.addEventListener('scroll', this.onScroll, true);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    document.removeEventListener('scroll', this.onScroll, true);
+  }
+
+  private onScroll = (event: Event): void => {
+    const target = event.target === document ? document.documentElement : (event.target as HTMLElement);
+    const currentScrollY = target.scrollTop;
+    const scrollingUp = currentScrollY < this.lastScrollY;
+    this.lastScrollY = currentScrollY;
+
+    if (!scrollingUp || currentScrollY === 0) {
+      return;
+    }
+
+    const navElements = document.querySelectorAll('app-nav-bar');
+    const cycleLength = this.baseNavItems.length;
+
+    for (let i = cycleLength; i < navElements.length; i += cycleLength) {
+      const rect = navElements[i].getBoundingClientRect();
+      if (rect.top >= 0 && rect.top <= 120) {
+        target.scrollTo({ top: 0, behavior: 'instant' });
+        this.lastScrollY = 0;
+        break;
+      }
+    }
+  };
 }

@@ -9,7 +9,7 @@ import am5themes_ResponsiveMax from '@amcharts/amcharts5/themes/ResponsiveMax';
   selector: 'app-saturn-and-its-rings',
   standalone: true,
   imports: [],
-  template: `<div #chartDiv style="width: 100%; height: calc(100vh - 1in); background-color: #101318;"></div>`
+  template: `<div #chartDiv style="width: 100%; height: calc(100vh - 1.5in); overflow: hidden; background-color: #101318;"></div>`
 })
 export class SaturnAndItsRingsComponent implements AfterViewInit, OnDestroy {
   @ViewChild('chartDiv') chartDiv!: ElementRef<HTMLDivElement>;

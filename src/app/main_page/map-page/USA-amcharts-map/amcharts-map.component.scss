@@ -6,7 +6,8 @@
 .amcharts-wrapper {
   position: relative;
   width: 100%;
-  height: calc(100vh - 1in);
+  height: calc(100vh - 1.5in);
+  overflow: hidden;
   background-color: #ffffff;
 }
 
@@ -49,7 +50,7 @@
 .hint-message {
   position: absolute;
   top: 1rem;
-  right: 1rem;
+  right: 10rem;
   z-index: 10;
   padding: 0.5rem 1rem;
   font-size: 1.1rem;

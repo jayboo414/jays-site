@@ -5,7 +5,8 @@
 
 .np-container {
   position: relative;
-  min-height: calc(100vh - 1in);
+  height: calc(100vh - 1.5in);
+  overflow: hidden;
   width: 100%;
   background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
   padding: 1rem;

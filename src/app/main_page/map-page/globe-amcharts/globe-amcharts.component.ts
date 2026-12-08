@@ -11,7 +11,7 @@ import am5themes_Adaptive from '@amcharts/amcharts5/themes/Adaptive';
   selector: 'app-rotating-globe',
   standalone: true,
   imports: [],
-  template: `<div #chartDiv style="width: 100%; height: calc(100vh - 1in);"></div>`
+  template: `<div #chartDiv style="width: 100%; height: calc(100vh - 1.5in); overflow: hidden;"></div>`
 })
 export class RotatingGlobeComponent implements AfterViewInit, OnDestroy {
   @ViewChild('chartDiv') chartDiv!: ElementRef<HTMLDivElement>;

@@ -6,7 +6,8 @@
 .galaxy-canvas {
   display: block;
   width: 100%;
-  height: calc(100vh - 1in);
+  height: calc(100vh - 1.5in);
+  overflow: hidden;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   background: #050510;

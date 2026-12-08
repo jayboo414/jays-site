@@ -5,11 +5,12 @@
 
 .calc-container {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: stretch;
   justify-content: flex-start;
   gap: 1.5rem;
-  min-height: calc(100vh - 1in);
+  height: calc(100vh - 1.5in);
+  overflow: hidden;
   background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
   padding: 0.75rem;
   box-sizing: border-box;
@@ -22,6 +23,7 @@
   width: 400px;
   max-width: 100%;
   flex-shrink: 0;
+  align-self: flex-start;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -150,8 +152,8 @@
 .graph-target {
   flex: 1;
   width: 100%;
-  min-height: 400px;
-  overflow-x: auto;
+  min-height: 0;
+  overflow: hidden;
 
   ::ng-deep svg {
     text {
