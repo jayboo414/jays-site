@@ -1,5 +1,7 @@
 import { Component, HostListener, OnDestroy } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 type GameState = 'idle' | 'waiting' | 'ready' | 'result' | 'tooSoon';
@@ -7,34 +9,53 @@ type GameState = 'idle' | 'waiting' | 'ready' | 'result' | 'tooSoon';
 @Component({
   selector: 'app-reaction-game',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './reaction-game.component.html',
   styleUrl: './reaction-game.component.scss'
 })
 export class ReactionGameComponent implements OnDestroy {
   state: GameState = 'idle';
   reactionTime: number | null = null;
-  bestTime: number | null = null;
+  bestTimes: Record<'color' | 'sound' | 'random', number | null> = {
+    color: null,
+    sound: null,
+    random: null
+  };
   screenColor: string | null = null;
   showInstructions = true;
+  mode: 'color' | 'sound' | 'random' = 'color';
+  activeCue: 'color' | 'sound' = 'color';
 
   private timeoutId: ReturnType<typeof setTimeout> | null = null;
   private startTime = 0;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('reaction');
-    this.bestTime = this.userData.getBestReactionTime();
+    this.bestTimes = {
+      color: this.userData.getBestReactionTime('color'),
+      sound: this.userData.getBestReactionTime('sound'),
+      random: this.userData.getBestReactionTime('random')
+    };
   }
 
-  start(): void {
+  start(selectedMode: 'color' | 'sound' | 'random' = this.mode): void {
     this.clearTimer();
+    this.mode = selectedMode;
+    this.activeCue = selectedMode === 'random' ? (Math.random() < 0.5 ? 'color' : 'sound') : selectedMode;
     this.state = 'waiting';
     this.reactionTime = null;
     this.screenColor = null;
 
     const delay = Math.random() * 10000;
     this.timeoutId = setTimeout(() => {
-      this.screenColor = `hsl(${Math.floor(Math.random() * 360)}, 80%, 45%)`;
+      if (this.activeCue === 'color') {
+        this.screenColor = `hsl(${Math.floor(Math.random() * 360)}, 80%, 45%)`;
+      } else {
+        this.sfx.playScore();
+      }
       this.startTime = performance.now();
       this.state = 'ready';
     }, delay);
@@ -53,9 +74,10 @@ export class ReactionGameComponent implements OnDestroy {
     } else if (this.state === 'ready') {
       event.preventDefault();
       this.reactionTime = Math.round(performance.now() - this.startTime);
-      if (this.bestTime === null || this.reactionTime < this.bestTime) {
-        this.bestTime = this.reactionTime;
-        this.userData.setBestReactionTime(this.bestTime);
+      const currentBest = this.bestTimes[this.mode];
+      if (currentBest === null || this.reactionTime < currentBest) {
+        this.bestTimes[this.mode] = this.reactionTime;
+        this.userData.setBestReactionTime(this.reactionTime, this.mode);
       }
       this.state = 'result';
     }

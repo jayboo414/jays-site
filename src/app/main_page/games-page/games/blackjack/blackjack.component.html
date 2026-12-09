@@ -1,0 +1,61 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="blackjack"
+    title="Blackjack"
+    instructions="Get as close to 21 as possible without going over! Beat the dealer's hand to win chips."
+    [controls]="['DEAL ($50) to start', 'HIT, STAND, DOUBLE DOWN (1 card, 2x bet), or SPLIT doubles']"
+    (start)="showInstructions = false"
+  />
+}
+
+<div class="bj-container">
+  <div class="bj-table">
+    <div class="bj-header">
+      <span>Chips: ${{ chips }} (Best: ${{ bestChips }})</span>
+      <span>{{ message }}</span>
+    </div>
+
+    <div class="hand-section">
+      <h2>Dealer ({{ revealDealer ? handValue(dealerHand) : '?' }})</h2>
+      <div class="cards">
+        @for (card of dealerHand; track $index; let i = $index) {
+          <div class="card" [class.red]="card.suit === '♥' || card.suit === '♦'">
+            @if (i === 1 && !revealDealer) {
+              ?
+            } @else {
+              {{ card.rank }}{{ card.suit }}
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="player-hands">
+      @for (hand of playerHands; track $index; let hIdx = $index) {
+        <div class="hand-section" [class.active-hand]="inRound && activeHandIndex === hIdx">
+          <h2>
+            {{ playerHands.length > 1 ? 'Hand ' + (hIdx + 1) : 'You' }}
+            ({{ handValue(hand) }}) — ${{ handBets[hIdx] }}
+          </h2>
+          <div class="cards">
+            @for (card of hand; track $index) {
+              <div class="card" [class.red]="card.suit === '♥' || card.suit === '♦'">
+                {{ card.rank }}{{ card.suit }}
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="actions">
+      <button (click)="deal()" [disabled]="inRound">DEAL ($50)</button>
+      <button (click)="hit()" [disabled]="!inRound">HIT</button>
+      <button (click)="stand()" [disabled]="!inRound">STAND</button>
+      <button (click)="doubleDown()" [disabled]="!canDoubleDown">DOUBLE</button>
+      <button (click)="split()" [disabled]="!canSplit">SPLIT</button>
+    </div>
+  </div>
+</div>
+
+<app-mute-button />

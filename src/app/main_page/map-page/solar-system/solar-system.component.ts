@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
+import { InfiniteNavListComponent } from '../../../misc/infinite-nav-list/infinite-nav-list.component';
 
 interface NavItem {
   title: string;
@@ -10,7 +10,7 @@ interface NavItem {
 @Component({
   selector: 'app-solar-system',
   standalone: true,
-  imports: [NavBarComponent],
+  imports: [InfiniteNavListComponent],
   templateUrl: './solar-system.component.html',
   styleUrl: './solar-system.component.scss'
 })

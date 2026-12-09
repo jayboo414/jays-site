@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
@@ -10,7 +12,7 @@ const CELL = 38;
 @Component({
   selector: 'app-snake',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './snake.component.html',
   styleUrl: './snake.component.scss'
 })
@@ -32,7 +34,10 @@ export class SnakeComponent implements AfterViewInit, OnDestroy {
   private food = { x: 15, y: 10 };
   private timerId: ReturnType<typeof setInterval> | null = null;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('snake');
     this.bestScore = this.userData.getHighScore('snake');
     this.totalGames = this.userData.getStat('snakeTotal');
@@ -99,6 +104,7 @@ export class SnakeComponent implements AfterViewInit, OnDestroy {
 
     if (this.snake.some((seg) => seg.x === head.x && seg.y === head.y)) {
       this.gameOver = true;
+      this.sfx.playGameOver();
       this.stopTimer();
       this.totalGames = this.userData.incrementStat('snakeTotal');
       this.draw();
@@ -108,6 +114,7 @@ export class SnakeComponent implements AfterViewInit, OnDestroy {
     this.snake.unshift(head);
 
     if (head.x === this.food.x && head.y === this.food.y) {
+      this.sfx.playCrunch();
       this.score += 10;
       if (this.score > this.bestScore) {
         this.bestScore = this.score;

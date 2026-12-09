@@ -44,7 +44,9 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
     { title: 'MAP', link: '/map' },
     { title: 'SHOP', link: '/shop' },
     { title: 'MISC', link: '/misc' },
-    { title: 'ANIMATION', link: '/animation' }
+    { title: 'ANIMATION', link: '/animation' },
+    { title: 'MUSIC', link: '/music' },
+    { title: 'FINANCE', link: '/finance' }
   ];
 
   navItems: NavItem[] = [];

@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../services/user-data.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
@@ -9,7 +11,7 @@ type GameMode = 'pvc' | 'pvp';
 @Component({
   selector: 'app-tic-tac-toe',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './tic-tac-toe.component.html',
   styleUrl: './tic-tac-toe.component.scss'
 })
@@ -34,7 +36,10 @@ export class TicTacToeComponent {
     [0, 4, 8], [2, 4, 6]
   ];
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('ticTacToe');
     this.wins = this.userData.getStat('tttWins');
     this.draws = this.userData.getStat('tttDraws');
@@ -61,6 +66,7 @@ export class TicTacToeComponent {
     }
 
     this.board[index] = this.currentPlayer;
+    this.sfx.playCrunch();
     this.winner = this.checkWinner();
 
     if (this.winner) {
@@ -122,12 +128,20 @@ export class TicTacToeComponent {
   }
 
   private recordPvcResult(): void {
-    if (this.mode !== 'pvc' || !this.winner) {
+    if (!this.winner) {
+      return;
+    }
+    if (this.mode === 'pvp') {
+      if (this.winner === 1 || this.winner === 2) {
+        this.sfx.playWin();
+      }
       return;
     }
     if (this.winner === 1) {
+      this.sfx.playWin();
       this.wins = this.userData.incrementStat('tttWins');
     } else if (this.winner === 2) {
+      this.sfx.playGameOver();
       this.losses = this.userData.incrementStat('tttLosses');
     } else {
       this.draws = this.userData.incrementStat('tttDraws');

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { NavBarComponent } from '../../misc/nav-bar/nav-bar.component';
+import { InfiniteNavListComponent } from '../../misc/infinite-nav-list/infinite-nav-list.component';
 
 export const ABOUT_ARTICLES = [
   {
@@ -27,7 +27,7 @@ interface NavItem {
 @Component({
   selector: 'app-about-page',
   standalone: true,
-  imports: [NavBarComponent],
+  imports: [InfiniteNavListComponent],
   templateUrl: './about-page.component.html',
   styleUrl: './about-page.component.scss'
 })

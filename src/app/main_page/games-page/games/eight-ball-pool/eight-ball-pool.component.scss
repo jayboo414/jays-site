@@ -1,0 +1,48 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.pool-container {
+  height: calc(100vh - 1.5in);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  box-sizing: border-box;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.45rem 1rem 0.45rem 8.5rem;
+  box-sizing: border-box;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.reset-btn {
+  padding: 0.4rem 0.9rem;
+  font-weight: bold;
+  background: #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.pool-canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-top: 4px solid #000000;
+  cursor: crosshair;
+}

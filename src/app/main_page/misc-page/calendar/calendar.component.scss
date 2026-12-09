@@ -1,0 +1,201 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.calendar-page {
+  height: calc(100vh - 1.5in);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.month-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  border-bottom: 4px solid #000000;
+  flex-shrink: 0;
+}
+
+.year-label {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.month-buttons {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.month-btn {
+  padding: 0.35rem 0.25rem;
+  font-size: 0.9rem;
+  font-weight: bold;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  cursor: pointer;
+
+  &.current-month {
+    background: #fef08a;
+  }
+
+  &.selected {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.calendar-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  background: #000000;
+  gap: 2px;
+}
+
+.weekday-header {
+  background: #f1f5f9;
+  color: #000000;
+  font-weight: 900;
+  text-align: center;
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+}
+
+.day-cell {
+  background: #ffffff;
+  padding: 0.35rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: pointer;
+
+  &.empty {
+    background: #f8fafc;
+    cursor: default;
+  }
+
+  &.today {
+    background: #fef08a;
+  }
+}
+
+.day-number {
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #000000;
+}
+
+.day-note {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.15;
+  white-space: normal;
+  word-break: break-word;
+  overflow: hidden;
+  flex: 1;
+  max-width: 100%;
+}
+
+.day-input {
+  width: 100%;
+  flex: 1;
+  resize: none;
+  box-sizing: border-box;
+  font-size: 0.72rem;
+  font-family: inherit;
+  line-height: 1.15;
+  padding: 0.1rem 0.2rem;
+  border: 2px solid #000000;
+  outline: none;
+}
+
+.hint-note {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #475569;
+  margin: auto;
+  text-align: center;
+}
+
+.reset-cal-btn {
+  margin: auto;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 900;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  cursor: pointer;
+
+  &:hover {
+    background: #ae2206;
+    color: #ffffff;
+  }
+}
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.confirm-box {
+  background: #ffffff;
+  border: 6px solid #000000;
+  padding: 1.5rem 2rem;
+  text-align: center;
+  font-weight: bold;
+  font-size: 1.15rem;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.confirm-btn {
+  padding: 0.45rem 1rem;
+  font-weight: bold;
+  border: 3px solid #000000;
+  background: #ffffff;
+  cursor: pointer;
+
+  &.danger {
+    background: #ae2206;
+    color: #ffffff;
+  }
+}
+
+.holiday-bar {
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: bold;
+  padding: 0.1rem 0.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}

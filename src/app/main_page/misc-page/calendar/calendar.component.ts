@@ -1,0 +1,132 @@
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { getHolidaysForYear } from './holidays';
+
+interface CalendarDay {
+  day: number | null;
+  dateKey: string;
+  isToday: boolean;
+}
+
+@Component({
+  selector: 'app-calendar',
+  standalone: true,
+  templateUrl: './calendar.component.html',
+  styleUrl: './calendar.component.scss'
+})
+export class CalendarComponent {
+  @ViewChild('dayInput') dayInput?: ElementRef<HTMLTextAreaElement>;
+  readonly today = new Date();
+  readonly currentYear = this.today.getFullYear();
+  readonly currentMonth = this.today.getMonth();
+  readonly currentDate = this.today.getDate();
+
+  readonly months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+  readonly weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  selectedMonth = this.currentMonth;
+  editingKey: string | null = null;
+  draftText = '';
+  showResetConfirm = false;
+  notes: Record<string, string> = {};
+  holidays: Record<string, string[]> = {};
+  cells: CalendarDay[] = [];
+
+  private readonly cookieName = 'jays_calendar_notes';
+
+  constructor() {
+    this.holidays = getHolidaysForYear(this.currentYear);
+    this.loadNotesFromCookie();
+    this.buildMonth(this.selectedMonth);
+  }
+
+  selectMonth(monthIndex: number): void {
+    this.selectedMonth = monthIndex;
+    this.editingKey = null;
+    this.buildMonth(monthIndex);
+  }
+
+  private buildMonth(month: number): void {
+    const firstDay = new Date(this.currentYear, month, 1).getDay();
+    const daysInMonth = new Date(this.currentYear, month + 1, 0).getDate();
+    const grid: CalendarDay[] = [];
+
+    for (let i = 0; i < firstDay; i++) {
+      grid.push({ day: null, dateKey: `empty-start-${i}`, isToday: false });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateKey = `${this.currentYear}-${month + 1}-${d}`;
+      const isToday = month === this.currentMonth && d === this.currentDate;
+      grid.push({ day: d, dateKey, isToday });
+    }
+    while (grid.length < 42) {
+      grid.push({ day: null, dateKey: `empty-end-${grid.length}`, isToday: false });
+    }
+    this.cells = grid;
+  }
+
+  startEdit(cell: CalendarDay): void {
+    if (cell.day === null) return;
+    this.editingKey = cell.dateKey;
+    this.draftText = this.notes[cell.dateKey] ?? '';
+    setTimeout(() => this.dayInput?.nativeElement.focus());
+  }
+
+  confirmReset(): void {
+    this.notes = {};
+    this.editingKey = null;
+    this.showResetConfirm = false;
+    document.cookie = `${this.cookieName}=; path=/; max-age=0; SameSite=Lax`;
+  }
+
+  onDraftInput(event: Event): void {
+    this.draftText = (event.target as HTMLTextAreaElement).value.slice(0, 238);
+  }
+
+  onEnter(event: Event, cell: CalendarDay): void {
+    event.preventDefault();
+    this.saveEdit(cell);
+  }
+
+  saveEdit(cell: CalendarDay): void {
+    if (this.editingKey !== cell.dateKey) return;
+    const trimmed = this.draftText.trim().slice(0, 238);
+    if (trimmed) {
+      this.notes[cell.dateKey] = trimmed;
+    } else {
+      delete this.notes[cell.dateKey];
+    }
+    this.editingKey = null;
+    this.saveNotesToCookie();
+  }
+
+  private loadNotesFromCookie(): void {
+    const ls = localStorage.getItem(this.cookieName);
+    if (ls) {
+      try {
+        this.notes = JSON.parse(ls) ?? {};
+        return;
+      } catch {
+        this.notes = {};
+      }
+    }
+    const match = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith(`${this.cookieName}=`));
+    if (!match) return;
+    try {
+      const raw = decodeURIComponent(match.split('=').slice(1).join('='));
+      this.notes = JSON.parse(raw) ?? {};
+    } catch {
+      this.notes = {};
+    }
+  }
+
+  private saveNotesToCookie(): void {
+    const json = JSON.stringify(this.notes);
+    localStorage.setItem(this.cookieName, json);
+    document.cookie = `${this.cookieName}=${encodeURIComponent(json)}; path=/; max-age=31536000; SameSite=Lax`;
+  }
+}

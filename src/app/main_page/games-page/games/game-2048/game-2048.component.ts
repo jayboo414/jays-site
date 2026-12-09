@@ -1,11 +1,13 @@
 import { Component, HostListener } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 @Component({
   selector: 'app-game-2048',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './game-2048.component.html',
   styleUrl: './game-2048.component.scss'
 })
@@ -21,7 +23,10 @@ export class Game2048Component {
   private touchStartX = 0;
   private touchStartY = 0;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('game2048');
     this.bestScore = this.userData.getHighScore('game2048');
     this.totalGames = this.userData.getStat('game2048Total');
@@ -86,6 +91,7 @@ export class Game2048Component {
 
   private move(dir: 'up' | 'down' | 'left' | 'right'): void {
     let moved = false;
+    let maxMerged = 0;
 
     const slideAndMerge = (line: number[]): number[] => {
       const nonZero = line.filter((v) => v !== 0);
@@ -93,6 +99,7 @@ export class Game2048Component {
       for (let i = 0; i < nonZero.length; i++) {
         if (i + 1 < nonZero.length && nonZero[i] === nonZero[i + 1]) {
           const val = nonZero[i] * 2;
+          if (val > maxMerged) maxMerged = val;
           merged.push(val);
           this.score += val;
           if (this.score > this.bestScore) {
@@ -135,9 +142,13 @@ export class Game2048Component {
     }
 
     if (moved) {
+      if (maxMerged > 0) {
+        this.sfx.playMerge(maxMerged);
+      }
       this.spawnTile();
       if (!this.canMove()) {
         this.gameOver = true;
+        this.sfx.playGameOver();
         this.totalGames = this.userData.incrementStat('game2048Total');
       }
     }

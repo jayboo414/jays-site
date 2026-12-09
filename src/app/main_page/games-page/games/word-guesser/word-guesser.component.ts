@@ -1,5 +1,7 @@
 import { Component, HostListener } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 type LetterState = 'empty' | 'tbd' | 'correct' | 'present' | 'absent';
@@ -12,7 +14,7 @@ interface Tile {
 @Component({
   selector: 'app-word-guesser',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './word-guesser.component.html',
   styleUrl: './word-guesser.component.scss'
 })
@@ -100,7 +102,10 @@ export class WordGuesserComponent {
   totalGames = 0;
   showInstructions = true;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('wordGuesser');
     this.correctGuesses = this.userData.getStat('wgCorrect');
     this.totalGames = this.userData.getStat('wgTotal');
@@ -189,21 +194,26 @@ export class WordGuesserComponent {
       }
     }
 
+    let correctnessScore = 0;
     for (let i = 0; i < 6; i++) {
       row[i].state = result[i];
+      if (result[i] === 'correct') correctnessScore += 1;
+      else if (result[i] === 'present') correctnessScore += 0.5;
       this.updateKeyboardState(row[i].letter, result[i]);
     }
-
     if (guess === this.targetWord) {
       this.gameOver = true;
+      this.sfx.playWin();
       this.message = 'You got it!';
       this.correctGuesses = this.userData.incrementStat('wgCorrect');
       this.totalGames = this.userData.incrementStat('wgTotal');
     } else if (this.currentRow === 7) {
       this.gameOver = true;
+      this.sfx.playGameOver();
       this.message = `Game Over — Word was ${this.targetWord}`;
       this.totalGames = this.userData.incrementStat('wgTotal');
     } else {
+      this.sfx.playCorrectness(correctnessScore);
       this.currentRow++;
       this.currentCol = 0;
     }

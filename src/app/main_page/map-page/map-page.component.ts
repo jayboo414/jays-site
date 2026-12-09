@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { NavBarComponent } from '../../misc/nav-bar/nav-bar.component';
+import { InfiniteNavListComponent } from '../../misc/infinite-nav-list/infinite-nav-list.component';
 
 interface NavItem {
   title: string;
@@ -10,7 +10,7 @@ interface NavItem {
 @Component({
   selector: 'app-map-page',
   standalone: true,
-  imports: [NavBarComponent],
+  imports: [InfiniteNavListComponent],
   templateUrl: './map-page.component.html',
   styleUrl: './map-page.component.scss'
 })

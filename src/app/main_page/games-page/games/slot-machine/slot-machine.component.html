@@ -1,0 +1,30 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="slotMachine"
+    title="Slot Machine"
+    instructions="Spin the 3 reels for $25! Match 2 symbols to win $50, or match all 3 for a 10x–20x Jackpot."
+    [controls]="['Click SPIN to spin the reels']"
+    (start)="showInstructions = false"
+  />
+}
+
+<div class="slot-container">
+  <div class="slot-machine">
+    <div class="slot-header">
+      <span>Chips: ${{ chips }} (Best: ${{ bestChips }})</span>
+      <span>{{ message }}</span>
+    </div>
+
+    <div class="reels">
+      @for (sym of reels; track $index) {
+        <div class="reel">{{ sym }}</div>
+      }
+    </div>
+
+    <button class="spin-btn" (click)="spin()" [disabled]="spinning">
+      {{ spinning ? 'SPINNING...' : 'SPIN ($25)' }}
+    </button>
+  </div>
+</div>
+
+<app-mute-button />

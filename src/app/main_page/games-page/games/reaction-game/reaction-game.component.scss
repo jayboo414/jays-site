@@ -63,3 +63,10 @@
 .result-time {
   font-size: 3.5rem;
 }
+
+.start-buttons {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}

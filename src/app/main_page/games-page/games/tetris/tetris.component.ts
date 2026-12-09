@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 const COLS = 10;
@@ -21,7 +23,7 @@ const COLORS = ['#78e03c', '#00ffff', '#ff00ff', '#ffe600', '#ff3b30', '#3b82f6'
 @Component({
   selector: 'app-tetris',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './tetris.component.html',
   styleUrl: './tetris.component.scss'
 })
@@ -45,7 +47,10 @@ export class TetrisComponent implements AfterViewInit, OnDestroy {
   private pieceY = 0;
   private timerId: ReturnType<typeof setInterval> | null = null;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('tetris');
     this.bestScore = this.userData.getHighScore('tetris');
     this.totalGames = this.userData.getStat('tetrisTotal');
@@ -111,6 +116,7 @@ export class TetrisComponent implements AfterViewInit, OnDestroy {
 
     if (this.collides(this.pieceX, this.pieceY, this.piece)) {
       this.gameOver = true;
+      this.sfx.playGameOver();
       this.stopTimer();
       this.totalGames = this.userData.incrementStat('tetrisTotal');
     }
@@ -170,6 +176,7 @@ export class TetrisComponent implements AfterViewInit, OnDestroy {
       }
     }
     if (cleared > 0) {
+      this.sfx.playDigitalCheck();
       const points = [0, 100, 300, 500, 800][cleared] ?? 800;
       this.score += points;
       if (this.score > this.bestScore) {

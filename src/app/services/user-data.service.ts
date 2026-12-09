@@ -60,12 +60,12 @@ export class UserDataService {
     this.save();
   }
 
-  getBestReactionTime(): number | null {
-    return this.data.highScores['reaction'] ?? null;
+  getBestReactionTime(mode: 'color' | 'sound' | 'random' = 'color'): number | null {
+    return this.data.highScores[`reaction_${mode}`] ?? null;
   }
 
-  setBestReactionTime(ms: number): void {
-    this.data.highScores['reaction'] = ms;
+  setBestReactionTime(ms: number, mode: 'color' | 'sound' | 'random' = 'color'): void {
+    this.data.highScores[`reaction_${mode}`] = ms;
     this.save();
   }
 

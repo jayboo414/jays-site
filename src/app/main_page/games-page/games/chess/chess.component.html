@@ -1,0 +1,47 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="chess"
+    title="Chess"
+    instructions="2-player local chess! Click a piece to see its legal moves, then click a highlighted square to move."
+    [controls]="['Click a piece to select it', 'Click a highlighted square to move or capture']"
+    (start)="showInstructions = false"
+  />
+}
+
+<div class="chess-container">
+  <div class="top-bar">
+    <span class="status">{{ statusText }}</span>
+    <button class="reset-btn" (click)="resetGame()">NEW GAME</button>
+  </div>
+
+  <div class="chess-board">
+    @for (row of board; track $index; let r = $index) {
+      @for (cell of row; track $index; let c = $index) {
+        <div
+          class="square"
+          [class.dark]="(r + c) % 2 === 1"
+          [class.selected]="selected?.[0] === r && selected?.[1] === c"
+          [class.legal]="isLegalTarget(r, c)"
+          (click)="onSquareClick(r, c)"
+        >
+          <span class="piece">{{ symbol(cell) }}</span>
+        </div>
+      }
+    }
+  </div>
+  @if (pendingPromotion) {
+    <div class="promo-backdrop">
+      <div class="promo-box">
+        <p>Promote Pawn To:</p>
+        <div class="promo-buttons">
+          <button (click)="promote('Q')">Queen</button>
+          <button (click)="promote('R')">Rook</button>
+          <button (click)="promote('B')">Bishop</button>
+          <button (click)="promote('N')">Knight</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<app-mute-button />

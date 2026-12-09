@@ -1,11 +1,13 @@
 import { Component, HostListener } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 @Component({
   selector: 'app-coin-flip',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './coin-flip.component.html',
   styleUrl: './coin-flip.component.scss'
 })
@@ -18,7 +20,10 @@ export class CoinFlipComponent {
   tailsCount = 0;
   showInstructions = true;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('coinFlip');
     this.headsCount = this.userData.getStat('coinFlipHeads');
     this.tailsCount = this.userData.getStat('coinFlipTails');
@@ -42,6 +47,7 @@ export class CoinFlipComponent {
     if (this.flipping) {
       return;
     }
+    this.sfx.playFlip();
     this.coins = this.coins.map(
       () => this.directions[Math.floor(Math.random() * this.directions.length)]
     );

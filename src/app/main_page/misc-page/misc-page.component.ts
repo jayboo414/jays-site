@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { NavBarComponent } from '../../misc/nav-bar/nav-bar.component';
+import { InfiniteNavListComponent } from '../../misc/infinite-nav-list/infinite-nav-list.component';
 
 interface NavItem {
   title: string;
@@ -10,7 +10,7 @@ interface NavItem {
 @Component({
   selector: 'app-misc-page',
   standalone: true,
-  imports: [NavBarComponent],
+  imports: [InfiniteNavListComponent],
   templateUrl: './misc-page.component.html',
   styleUrl: './misc-page.component.scss'
 })
@@ -35,6 +35,7 @@ export class MiscPageComponent implements OnInit {
 
   navItems: NavItem[] = [
     { title: 'CALCULATOR', link: '/misc/calculator' },
+    { title: 'CALENDAR', link: '/misc/calendar' },
     { title: 'NOTE PAD', link: '/misc/notepad' },
     { title: 'WEATHER', link: '/misc/weather' },
     { title: 'CLOCK', link: '/misc/clock' }

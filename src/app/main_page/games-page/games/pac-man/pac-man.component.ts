@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
@@ -41,7 +43,7 @@ const BASE_MAP: number[][] = [
 @Component({
   selector: 'app-pac-man',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './pac-man.component.html',
   styleUrl: './pac-man.component.scss'
 })
@@ -80,7 +82,10 @@ export class PacManComponent implements AfterViewInit, OnDestroy {
   private ghostCombo = 0;
   private frameCount = 0;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('pacMan');
     this.bestScore = this.userData.getHighScore('pacMan');
     this.totalGames = this.userData.getStat('pacManTotal');
@@ -192,12 +197,15 @@ export class PacManComponent implements AfterViewInit, OnDestroy {
         this.pelletsRemaining--;
         this.addScore(tile === 3 ? 50 : 10);
         if (tile === 3) {
+          this.sfx.playPowerUp();
           this.frightenedTimer = 630; // ~7 seconds at 2/3 speed
           this.ghostCombo = 0;
           this.ghosts.forEach((g) => {
             g.eaten = false;
             g.dir = this.opposite(g.dir);
           });
+        } else {
+          this.sfx.playWaka();
         }
         if (this.pelletsRemaining === 0) {
           this.won = true;
@@ -266,8 +274,10 @@ export class PacManComponent implements AfterViewInit, OnDestroy {
           this.lives--;
           if (this.lives <= 0) {
             this.gameOver = true;
+            this.sfx.playGameOver();
             this.totalGames = this.userData.incrementStat('pacManTotal');
           } else {
+            this.sfx.playDeath();
             this.resetPositions();
           }
           return;

@@ -8,22 +8,38 @@
   />
 }
 <div class="rg-container" [style.background]="screenColor">
-  @if (bestTime !== null) {
-    <div class="best-time">Best Time: {{ bestTime }} ms</div>
-  }
+  <div class="best-time">
+    Best — Color: {{ bestTimes.color !== null ? bestTimes.color + ' ms' : '—' }} |
+    Sound: {{ bestTimes.sound !== null ? bestTimes.sound + ' ms' : '—' }} |
+    Random: {{ bestTimes.random !== null ? bestTimes.random + ' ms' : '—' }}
+  </div>
 
   @if (state === 'idle') {
-    <button class="start-circle" (click)="start()">START</button>
-    <p class="instructions">When the screen changes colors press any key</p>
+    <div class="start-buttons">
+      <button class="start-circle" (click)="start('color')">COLOR</button>
+      <button class="start-circle" (click)="start('sound')">SOUND</button>
+      <button class="start-circle" (click)="start('random')">RANDOM</button>
+    </div>
+    <p class="instructions">Choose Color, Sound, or Random, then press any key on the cue</p>
   } @else if (state === 'waiting') {
-    <p class="status">Wait for the color change...</p>
+    <p class="status">Wait for the {{ mode === 'random' ? 'color or sound' : mode }} cue...</p>
   } @else if (state === 'ready') {
     <p class="status">PRESS ANY KEY!</p>
   } @else if (state === 'tooSoon') {
     <p class="status">Too soon!</p>
-    <button class="start-circle" (click)="start()">TRY AGAIN</button>
+    <div class="start-buttons">
+      <button class="start-circle" (click)="start('color')">COLOR</button>
+      <button class="start-circle" (click)="start('sound')">SOUND</button>
+      <button class="start-circle" (click)="start('random')">RANDOM</button>
+    </div>
   } @else if (state === 'result') {
     <p class="result-time">{{ reactionTime }} ms</p>
-    <button class="start-circle" (click)="start()">AGAIN</button>
+    <div class="start-buttons">
+      <button class="start-circle" (click)="start('color')">COLOR</button>
+      <button class="start-circle" (click)="start('sound')">SOUND</button>
+      <button class="start-circle" (click)="start('random')">RANDOM</button>
+    </div>
   }
 </div>
+
+<app-mute-button />

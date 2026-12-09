@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../services/user-data.service';
+import { MuteButtonComponent } from '../../../../misc/mute-button/mute-button.component';
+import { SoundEffectsService } from '../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../misc/game-instructions/game-instructions.component';
 
 interface Iceberg {
@@ -11,7 +13,7 @@ interface Iceberg {
 @Component({
   selector: 'app-penguin-fly',
   standalone: true,
-  imports: [GameInstructionsComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent],
   templateUrl: './penguin-fly.component.html',
   styleUrl: './penguin-fly.component.scss'
 })
@@ -44,7 +46,10 @@ export class PenguinFlyComponent implements AfterViewInit, OnDestroy {
   private readonly icebergSpeed = 2.8;
   private frameCount = 0;
 
-  constructor(private userData: UserDataService) {
+  constructor(
+    private userData: UserDataService,
+    private sfx: SoundEffectsService
+  ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('penguinFly');
     this.bestScore = this.userData.getHighScore('penguinFly');
     this.totalGames = this.userData.getStat('penguinFlyTotal');
@@ -78,6 +83,7 @@ export class PenguinFlyComponent implements AfterViewInit, OnDestroy {
       this.loop();
     }
     this.penguinVelocity = this.flapStrength;
+    this.sfx.playWoosh();
   }
 
   resetGame(): void {
@@ -148,6 +154,7 @@ export class PenguinFlyComponent implements AfterViewInit, OnDestroy {
   private endGame(): void {
     if (!this.gameOver) {
       this.gameOver = true;
+      this.sfx.playGameOver();
       this.totalGames = this.userData.incrementStat('penguinFlyTotal');
     }
   }

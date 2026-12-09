@@ -33,6 +33,18 @@
       <div class="pixel-rocket"></div>
     </div>
   }
+  @if (music.isOverlayOpen && music.currentSong) {
+    <div class="audio-overlay">
+      <span class="audio-title">{{ music.currentSong.title }}</span>
+      <div class="audio-controls">
+        <button class="audio-btn" (click)="music.togglePlay()">
+          {{ music.isPlaying ? 'Pause' : 'Play' }}
+        </button>
+        <button class="audio-btn" (click)="music.next()">Skip</button>
+        <button class="audio-btn" (click)="music.close()">✕</button>
+      </div>
+    </div>
+  }
   @if (suggestions.length > 0) {
     <div class="search-dropdown">
       @for (item of suggestions; track item.route + item.title) {

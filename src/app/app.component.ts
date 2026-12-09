@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterOutlet, RouterLink } from '@angular/router
 import { DatePipe, Location } from '@angular/common';
 import { Subscription, filter } from 'rxjs';
 import { SearchItem, SearchService } from './services/search.service';
+import { MusicService } from './services/music.service';
 
 @Component({
   selector: 'app-root',
@@ -25,7 +26,8 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     private location: Location,
     private router: Router,
-    private searchService: SearchService
+    private searchService: SearchService,
+    public music: MusicService
   ) { }
 
   ngOnInit(): void {

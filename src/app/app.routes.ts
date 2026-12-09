@@ -29,11 +29,17 @@ import { ReactionGameComponent } from './main_page/games-page/games/reaction-gam
 import { PacManComponent } from './main_page/games-page/games/pac-man/pac-man.component';
 import { TetrisComponent } from './main_page/games-page/games/tetris/tetris.component';
 import { SnakeComponent } from './main_page/games-page/games/snake/snake.component';
+import { EightBallPoolComponent } from './main_page/games-page/games/eight-ball-pool/eight-ball-pool.component';
+import { ChessComponent } from './main_page/games-page/games/chess/chess.component';
+import { BlackjackComponent } from './main_page/games-page/games/blackjack/blackjack.component';
+import { SlotMachineComponent } from './main_page/games-page/games/slot-machine/slot-machine.component';
+import { SudokuComponent } from './main_page/games-page/games/sudoku/sudoku.component';
 import { MiscPageComponent } from './main_page/misc-page/misc-page.component';
 import { CalculatorComponent } from './main_page/misc-page/calculator/calculator.component';
 import { NotepadComponent } from './main_page/misc-page/notepad/notepad.component';
 import { WeatherComponent } from './main_page/misc-page/weather/weather.component';
 import { ClockComponent } from './main_page/misc-page/clock/clock.component';
+import { CalendarComponent } from './main_page/misc-page/calendar/calendar.component';
 import { PoemsPageComponent } from './main_page/writing-page/poems-page/poems-page.component';
 import { PoemComponent } from './main_page/writing-page/poem/poem.component';
 import { AnimationPageComponent } from './main_page/animation-page/animation-page.component';
@@ -44,6 +50,8 @@ import { GalaxyComponent } from './main_page/animation-page/galaxy/galaxy.compon
 import { NeonComponent } from './main_page/animation-page/neon/neon.component';
 import { ConwayComponent } from './main_page/animation-page/conway/conway.component';
 import { LoadingComponent } from './main_page/animation-page/loading/loading.component';
+import { MusicPageComponent } from './main_page/music-page/music-page.component';
+import { FinancePageComponent } from './main_page/finance-page/finance-page.component';
 
 export const routes: Routes = [
   { path: '', component: HomePageComponent },
@@ -60,6 +68,8 @@ export const routes: Routes = [
   { path: 'animation/neon', component: NeonComponent },
   { path: 'animation/conway', component: ConwayComponent },
   { path: 'animation/loading', component: LoadingComponent },
+  { path: 'music', component: MusicPageComponent },
+  { path: 'finance', component: FinancePageComponent },
   { path: 'writing', component: WritingPageComponent },
   { path: 'writing/articles', component: ArticlesPageComponent },
   { path: 'writing/articles/:id', component: ArticleComponent },
@@ -68,7 +78,16 @@ export const routes: Routes = [
   { path: 'writing/poems', component: PoemsPageComponent },
   { path: 'writing/poems/:id', component: PoemComponent },
   { path: 'games', component: GamesPageComponent },
+  { path: 'games/arcade', component: GamesPageComponent, data: { category: 'arcade' } },
+  { path: 'games/brain', component: GamesPageComponent, data: { category: 'brain' } },
+  { path: 'games/casino', component: GamesPageComponent, data: { category: 'casino' } },
+  { path: 'games/multiplayer', component: GamesPageComponent, data: { category: 'multiplayer' } },
   { path: 'games/tic-tac-toe', component: TicTacToeComponent },
+  { path: 'games/8-ball-pool', component: EightBallPoolComponent },
+  { path: 'games/chess', component: ChessComponent },
+  { path: 'games/blackjack', component: BlackjackComponent },
+  { path: 'games/slot-machine', component: SlotMachineComponent },
+  { path: 'games/sudoku', component: SudokuComponent },
   { path: 'games/word-guesser', component: WordGuesserComponent },
   { path: 'games/penguin-fly', component: PenguinFlyComponent },
   { path: 'games/coin-flip', component: CoinFlipComponent },
@@ -82,6 +101,7 @@ export const routes: Routes = [
   { path: 'misc/notepad', component: NotepadComponent },
   { path: 'misc/weather', component: WeatherComponent },
   { path: 'misc/clock', component: ClockComponent },
+  { path: 'misc/calendar', component: CalendarComponent },
   { path: 'map', component: MapPageComponent },
   { path: 'map/leafletjs', component: LeafletMapComponent },
   { path: 'map/amcharts', component: AmchartsMapComponent },

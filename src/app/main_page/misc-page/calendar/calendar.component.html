@@ -1,0 +1,54 @@
+<div class="calendar-page">
+  <div class="month-bar">
+    <span class="year-label">{{ currentYear }}</span>
+    <div class="month-buttons">
+      @for (m of months; track m; let i = $index) {
+      <button class="month-btn" [class.selected]="selectedMonth === i" [class.current-month]="currentMonth === i"
+        (click)="selectMonth(i)">
+        {{ m }}
+      </button>
+      }
+    </div>
+  </div>
+
+  <div class="calendar-grid">
+    @for (wd of weekdays; track wd) {
+    <div class="weekday-header">{{ wd }}</div>
+    }
+
+    @for (cell of cells; track cell.dateKey; let idx = $index) {
+    <div class="day-cell" [class.empty]="cell.day === null" [class.today]="cell.isToday" (click)="startEdit(cell)">
+      @if (cell.day !== null) {
+      <div class="day-number">{{ cell.day }}</div>
+      @for (h of holidays[cell.dateKey] ?? []; track h) {
+        <div class="holiday-bar" [title]="h">{{ h }}</div>
+      }
+      @if (editingKey === cell.dateKey) {
+      <textarea #dayInput class="day-input" maxlength="238" [value]="draftText" (input)="onDraftInput($event)"
+        (keydown.enter)="onEnter($event, cell)" (blur)="saveEdit(cell)" (click)="$event.stopPropagation()"></textarea>
+      } @else if (notes[cell.dateKey]) {
+      <div class="day-note" [title]="notes[cell.dateKey]">{{ notes[cell.dateKey] }}</div>
+      }
+      } @else if (idx === 40) {
+      <button class="reset-cal-btn" (click)="showResetConfirm = true; $event.stopPropagation()">
+        RESET CALENDER
+      </button>
+      } @else if (idx === 41) {
+      <div class="hint-note">Click on a day to add a note</div>
+      }
+    </div>
+    }
+  </div>
+
+  @if (showResetConfirm) {
+  <div class="confirm-backdrop" (click)="showResetConfirm = false">
+    <div class="confirm-box" (click)="$event.stopPropagation()">
+      <p>Clear all calendar notes?</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn danger" (click)="confirmReset()">Confirm</button>
+        <button class="confirm-btn" (click)="showResetConfirm = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+  }
+</div>

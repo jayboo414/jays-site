@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { NavBarComponent } from '../../misc/nav-bar/nav-bar.component';
 
 interface NavItem {
@@ -37,30 +38,57 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
     'images/flower_backgrounds/P1015112.JPG'
   ];
 
+  private readonly categoryItems: Record<string, NavItem[]> = {
+    arcade: [
+      { title: 'PAC-MAN', link: '/games/pac-man' },
+      { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
+      { title: 'SNAKE', link: '/games/snake' },
+      { title: 'TETRIS', link: '/games/tetris' }
+    ],
+    brain: [
+      { title: '2048', link: '/games/2048' },
+      { title: 'REACTION', link: '/games/reaction' },
+      { title: 'SUDOKU', link: '/games/sudoku' },
+      { title: 'WORD GUESSER', link: '/games/word-guesser' }
+    ],
+    casino: [
+      { title: 'BLACKJACK', link: '/games/blackjack' },
+      { title: 'COIN FLIP', link: '/games/coin-flip' },
+      { title: 'SLOT MACHINE', link: '/games/slot-machine' }
+    ],
+    multiplayer: [
+      { title: '8-BALL POOL', link: '/games/8-ball-pool' },
+      { title: 'CHESS', link: '/games/chess' },
+      { title: 'TIC-TAC-TOE', link: '/games/tic-tac-toe' }
+    ]
+  };
+
   private baseNavItems: NavItem[] = [
-    { title: 'TIC-TAC-TOE', link: '/games/tic-tac-toe' },
-    { title: 'WORD GUESSER', link: '/games/word-guesser' },
-    { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
-    { title: 'COIN FLIP', link: '/games/coin-flip' },
-    { title: '2048', link: '/games/2048' },
-    { title: 'REACTION', link: '/games/reaction' },
-    { title: 'PAC-MAN', link: '/games/pac-man' },
-    { title: 'TETRIS', link: '/games/tetris' },
-    { title: 'SNAKE', link: '/games/snake' }
+    { title: 'ARCADE', link: '/games/arcade' },
+    { title: 'BRAIN', link: '/games/brain' },
+    { title: 'CASINO', link: '/games/casino' },
+    { title: 'MULTIPLAYER', link: '/games/multiplayer' }
   ];
 
   navItems: NavItem[] = [];
 
+  constructor(private route: ActivatedRoute) {}
+
   ngOnInit(): void {
+    const category = this.route.snapshot.data['category'] as string | undefined;
+    const source = category && this.categoryItems[category] ? this.categoryItems[category] : this.baseNavItems;
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
-    this.baseNavItems = [...this.baseNavItems]
+    this.baseNavItems = [...source]
       .sort((a, b) => a.title.localeCompare(b.title))
       .map((item, index) => ({
         ...item,
         bgImage: shuffled[index % shuffled.length]
       }));
 
-    this.navItems = [...this.baseNavItems, ...this.baseNavItems];
+    this.navItems = [];
+    while (this.navItems.length < 8) {
+      this.navItems.push(...this.baseNavItems);
+    }
   }
 
   ngAfterViewInit(): void {
