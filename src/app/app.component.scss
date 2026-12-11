@@ -9,7 +9,7 @@
   top: 0;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 50% 50%;
   align-items: center;
   height: 1in;
   background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
@@ -190,12 +190,15 @@
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 0 1.5rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 1rem;
   box-sizing: border-box;
 }
 
 .header-right {
   position: relative;
+  border-left: 6px solid #000000;
 }
 
 .site-title,
@@ -226,7 +229,7 @@
 
 .header-date {
   position: relative;
-  padding: 0 4rem;
+  padding: 0 1rem;
   /* adjust this to space the bars from the date */
 }
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { ARTICLES } from '../main_page/writing-page/articles-page/articles-page.component';
-import { POEMS } from '../main_page/writing-page/poems-page/poems-page.component';
-import { SHORT_STORIES } from '../main_page/writing-page/short-stories-page/short-stories-page.component';
+import { ARTICLES } from '../main_page/media-page/writing-page/articles-page/articles-page.component';
+import { POEMS } from '../main_page/media-page/writing-page/poems-page/poems-page.component';
+import { SHORT_STORIES } from '../main_page/media-page/writing-page/short-stories-page/short-stories-page.component';
 
 export interface SearchItem {
   title: string;

@@ -1,0 +1,25 @@
+<div class="music-container">
+  <div class="sections-grid">
+    @for (genre of music.genres; track genre) {
+      <div class="music-list">
+        <h1 class="music-title">{{ genre.toUpperCase() }}</h1>
+        @for (song of music.songsByGenre(genre); track song.id) {
+          <div
+            class="song-row"
+            [class.active]="music.currentIndex === song.id && music.isOverlayOpen"
+            (click)="onSongClick(song.id)"
+          >
+            <span class="song-name">{{ song.title }}</span>
+            <span class="song-status">
+              @if (music.currentIndex === song.id && music.isPlaying) {
+                PAUSE
+              } @else {
+                PLAY
+              }
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
