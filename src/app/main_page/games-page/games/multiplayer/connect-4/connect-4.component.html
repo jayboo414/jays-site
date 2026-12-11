@@ -1,0 +1,38 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="connect4"
+    title="Connect 4"
+    instructions="Drop tokens into a column to connect 4 in a row horizontally, vertically, or diagonally!"
+    [controls]="['Click any column to drop your token', 'Switch between PvC and PvP anytime']"
+    (start)="showInstructions = false"
+  />
+}
+
+<div class="c4-container">
+  <div class="top-bar">
+    <div class="mode-btns">
+      <button [class.active]="mode === 'pvc'" (click)="setMode('pvc')">PvC</button>
+      <button [class.active]="mode === 'pvp'" (click)="setMode('pvp')">PvP</button>
+    </div>
+
+    <span class="status">{{ statusText }}</span>
+    <span class="stats">PvC — W: {{ wins }} | L: {{ losses }} | D: {{ draws }}</span>
+
+    <button class="reset-btn" (click)="resetGame()">NEW GAME</button>
+  </div>
+
+  <div class="c4-board">
+    @for (row of board; track $index; let r = $index) {
+      @for (cell of row; track $index; let c = $index) {
+        <div class="c4-cell" (click)="dropToken(c)">
+          <div
+            class="token"
+            [style.background]="cell === 1 ? p1Color : cell === 2 ? p2Color : '#0f172a'"
+          ></div>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<app-mute-button />

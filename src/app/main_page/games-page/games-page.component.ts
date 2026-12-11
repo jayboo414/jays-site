@@ -40,10 +40,10 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly categoryItems: Record<string, NavItem[]> = {
     arcade: [
-      { title: 'PAC-MAN', link: '/games/pac-man' },
+      { title: 'SUSHI MAZE', link: '/games/sushi-maze' },
       { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
       { title: 'SNAKE', link: '/games/snake' },
-      { title: 'TETRIS', link: '/games/tetris' }
+      { title: 'BLOCK DROP', link: '/games/block-drop' }
     ],
     brain: [
       { title: '2048', link: '/games/2048' },
@@ -54,11 +54,13 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
     casino: [
       { title: 'BLACKJACK', link: '/games/blackjack' },
       { title: 'COIN FLIP', link: '/games/coin-flip' },
+      { title: 'ROULETTE', link: '/games/roulette' },
       { title: 'SLOT MACHINE', link: '/games/slot-machine' }
     ],
     multiplayer: [
       { title: '8-BALL POOL', link: '/games/8-ball-pool' },
       { title: 'CHESS', link: '/games/chess' },
+      { title: 'CONNECT 4', link: '/games/connect-4' },
       { title: 'TIC-TAC-TOE', link: '/games/tic-tac-toe' }
     ]
   };

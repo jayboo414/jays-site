@@ -1,0 +1,73 @@
+@if (showInstructions) {
+<app-game-instructions gameKey="roulette" title="Roulette" instructions="Place a bet and spin the wheel!"
+  [controls]="['Click any number or outside bet', 'Click SPIN WHEEL to spin']" (start)="showInstructions = false" />
+}
+
+<div class="roulette-container">
+  <div class="top-bar">
+    <span>Chips: ${{ chips }} (Best: ${{ bestChips }})</span>
+    <span>Bet: <strong>{{ selectedBet.label }}</strong> ($50)</span>
+    <span>{{ message }}</span>
+  </div>
+
+  <div class="wheel-row">
+    <div class="wheel-display" [class]="getColor(displayNumber)" [class.spinning]="spinning">
+      {{ displayNumber !== null ? displayNumber : '?' }}
+    </div>
+    <button class="spin-btn" (click)="spinWheel()" [disabled]="spinning">
+      {{ spinning ? 'SPINNING...' : 'SPIN WHEEL ($50)' }}
+    </button>
+  </div>
+
+  <div class="oval-wheel-wrapper">
+    @for (slot of wheelSlots; track slot.num) {
+      <div
+        class="wheel-slot"
+        [class]="getColor(slot.num)"
+        [class.active]="displayNumber === slot.num"
+        [style.left.%]="slot.leftPct"
+        [style.top.%]="slot.topPct"
+      >
+        {{ slot.num }}
+      </div>
+    }
+
+    <div class="betting-board">
+    <div class="numbers-grid">
+      <button class="num-btn green zero" [class.selected]="selectedBet.kind === 'number' && selectedBet.value === 0"
+        (click)="selectBet({ kind: 'number', value: 0, label: '0' })">
+        0
+      </button>
+      @for (n of numbers; track n) {
+      <button class="num-btn" [class.red]="isRed(n)" [class.black]="!isRed(n)"
+        [class.selected]="selectedBet.kind === 'number' && selectedBet.value === n"
+        (click)="selectBet({ kind: 'number', value: n, label: '#' + n })">
+        {{ n }}
+      </button>
+      }
+    </div>
+
+    <div class="outside-bets">
+      <button [class.selected]="selectedBet.kind === 'dozen' && selectedBet.value === 1"
+        (click)="selectBet({ kind: 'dozen', value: 1, label: '1st 12 (1-12)' })">1st 12</button>
+      <button [class.selected]="selectedBet.kind === 'dozen' && selectedBet.value === 2"
+        (click)="selectBet({ kind: 'dozen', value: 2, label: '2nd 12 (13-24)' })">2nd 12</button>
+      <button [class.selected]="selectedBet.kind === 'dozen' && selectedBet.value === 3"
+        (click)="selectBet({ kind: 'dozen', value: 3, label: '3rd 12 (25-36)' })">3rd 12</button>
+      <button class="red-bet" [class.selected]="selectedBet.kind === 'color' && selectedBet.value === 'red'"
+        (click)="selectBet({ kind: 'color', value: 'red', label: 'RED' })">RED</button>
+      <button class="black-bet" [class.selected]="selectedBet.kind === 'color' && selectedBet.value === 'black'"
+        (click)="selectBet({ kind: 'color', value: 'black', label: 'BLACK' })">BLACK</button>
+      <button [class.selected]="selectedBet.kind === 'parity' && selectedBet.value === 'even'"
+        (click)="selectBet({ kind: 'parity', value: 'even', label: 'EVEN' })">EVEN</button>
+      <button [class.selected]="selectedBet.kind === 'parity' && selectedBet.value === 'odd'"
+        (click)="selectBet({ kind: 'parity', value: 'odd', label: 'ODD' })">ODD</button>
+      <button [class.selected]="selectedBet.kind === 'range' && selectedBet.value === 'low'"
+        (click)="selectBet({ kind: 'range', value: 'low', label: 'LOW (1-18)' })">LOW (1-18)</button>
+      <button [class.selected]="selectedBet.kind === 'range' && selectedBet.value === 'high'"
+        (click)="selectBet({ kind: 'range', value: 'high', label: 'HIGH (19-36)' })">HIGH (19-36)</button>
+    </div>
+  </div>
+</div>
+
+<app-mute-button />

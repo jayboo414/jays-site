@@ -1,0 +1,12 @@
+<div class="mesh-wrapper">
+  <canvas
+    #meshCanvas
+    class="mesh-canvas"
+    (mousemove)="onMouseMove($event)"
+    (mouseleave)="onMouseLeave()"
+    (click)="onClick($event)"
+  ></canvas>
+  @if (showHint) {
+    <div class="try-clicking">Try clicking</div>
+  }
+</div>

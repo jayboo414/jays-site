@@ -1,0 +1,91 @@
+<div class="about-site-page">
+  <div class="tab-bar">
+    <button [class.active]="activeTab === 'sitemap'" (click)="activeTab = 'sitemap'">Site Map</button>
+    <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">Info</button>
+    <button [class.active]="activeTab === 'cookies'" (click)="activeTab = 'cookies'">Cookies</button>
+  </div>
+
+  @if (activeTab === 'sitemap') {
+  <div #sitemapContainer class="sitemap-graph">
+    <svg class="tree-svg" [attr.width]="svgW * 0.45" [attr.height]="svgH * 0.45"
+      [attr.viewBox]="'0 0 ' + svgW + ' ' + svgH">
+      @for (n of graphNodes; track n.route + n.label) {
+      @if (n.parentX !== undefined && n.parentY !== undefined) {
+      <line [attr.x1]="n.parentX" [attr.y1]="n.parentY" [attr.x2]="n.x" [attr.y2]="n.y" stroke="rgba(255,255,255,0.55)"
+        stroke-width="2" />
+      }
+      }
+      @for (n of graphNodes; track n.route + n.label) {
+      <g class="svg-node" (click)="go(n.route)">
+        <ellipse [attr.cx]="n.x" [attr.cy]="n.y" [attr.rx]="n.route === '/' ? 175 : 165"
+          [attr.ry]="n.route === '/' ? 85 : 75" fill="#ffffff" stroke="#000000" stroke-width="5" />
+        @if (isUnvisited(n.route)) {
+        <circle [attr.cx]="n.x + 125" [attr.cy]="n.y - 52" r="14" fill="#ff0000" stroke="#000000" stroke-width="3" />
+        }
+        @for (line of splitLabel(n.label); track line; let li = $index; let total = $count) {
+        <text [attr.x]="n.x" [attr.y]="n.y + (total === 1 ? 14 : li === 0 ? -8 : 34)" text-anchor="middle"
+          fill="#000000" font-size="50" font-weight="bold">
+          {{ line }}
+        </text>
+        }
+      </g>
+      }
+    </svg>
+  </div>
+  } @else if (activeTab === 'info') {
+  <div class="info-blank">
+    <div class="info-card">
+      <p>
+        This site is built on Angular (TypeScript, HTML, SCSS) using Google's Antigravity IDE.
+        The site contains writing, games, animation, music, maps, photos and more.
+        Unvisited pages are marked with red triangles in the main navigation, and red dots on the site map.
+        The source code can be viewed here:
+        <a href="https://github.com/jayboo414/jays-site" target="_blank" rel="noopener noreferrer">github.com/jayboo414/jays-site</a>
+      </p>
+      <hr />
+      <pre class="license-text">MIT License
+
+Copyright (c) 2026 Jay van Adrichem Boogaert
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </div>
+  </div>
+  } @else if (activeTab === 'cookies') {
+  <div class="cookies-panel">
+    <div class="cookies-card">
+      <p>{{ cookieMessage }}</p>
+      <button class="reset-cookies-btn" (click)="showResetConfirm = true">
+        {{ cookiesCleared ? 'Cookies Reset!' : 'Reset Cookies' }}
+      </button>
+    </div>
+  </div>
+  }
+
+  @if (showResetConfirm) {
+  <div class="confirm-backdrop" (click)="showResetConfirm = false">
+    <div class="confirm-box" (click)="$event.stopPropagation()">
+      <p>Reset all cookies and saved site data?</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn danger" (click)="confirmResetCookies()">Confirm</button>
+        <button class="confirm-btn" (click)="showResetConfirm = false">Cancel</button>
+      </div>
+    </div>
+  </div>
+  }
+</div>

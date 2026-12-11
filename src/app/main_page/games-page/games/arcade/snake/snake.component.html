@@ -1,0 +1,26 @@
+@if (showInstructions) {
+<app-game-instructions gameKey="snake" title="Snake" instructions="Don't run into yourself. Eat the apples to grow!"
+  [controls]="['Arrow keys or WASD to steer']" (start)="showInstructions = false" />
+}
+<div class="snake-container">
+  <div class="hud">
+    <span>Score: {{ score }}</span>
+    <span>Best: {{ bestScore }}</span>
+    <span>Games: {{ totalGames }}</span>
+    <button class="reset-btn" (click)="resetGame()">New Game</button>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas #gameCanvas [width]="size" [height]="size"></canvas>
+
+    @if (gameOver) {
+    <div class="overlay">
+      <p class="overlay-title">Game Over!</p>
+      <p>Score: {{ score }}</p>
+      <button class="reset-btn" (click)="resetGame()">Play Again</button>
+    </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

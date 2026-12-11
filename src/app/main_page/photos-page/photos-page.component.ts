@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { InfiniteNavListComponent } from '../../misc/infinite-nav-list/infinite-nav-list.component';
 
 interface NavItem {
@@ -39,7 +40,12 @@ export class PhotosPageComponent implements OnInit {
     { title: 'BUILDINGS', link: '/photos/buildings' }
   ];
 
+  category: string | null = null;
+
+  constructor(private route: ActivatedRoute) {}
+
   ngOnInit(): void {
+    this.category = this.route.snapshot.paramMap.get('category');
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
     this.navItems = [...this.navItems]
       .sort((a, b) => a.title.localeCompare(b.title))

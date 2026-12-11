@@ -38,7 +38,8 @@ export class MiscPageComponent implements OnInit {
     { title: 'CALENDAR', link: '/misc/calendar' },
     { title: 'NOTE PAD', link: '/misc/notepad' },
     { title: 'WEATHER', link: '/misc/weather' },
-    { title: 'CLOCK', link: '/misc/clock' }
+    { title: 'CLOCK', link: '/misc/clock' },
+    { title: 'MAP', link: '/map' }
   ];
 
   ngOnInit(): void {

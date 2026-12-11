@@ -1,0 +1,170 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.about-jay-page {
+  height: calc(100vh - 1.5in);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+}
+
+.tab-bar {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #ffffff;
+  border-bottom: 4px solid #000000;
+  flex-shrink: 0;
+
+  button {
+    padding: 0.4rem 1rem;
+    font-weight: 900;
+    font-size: 1rem;
+    background: #ffffff;
+    color: #000000;
+    border: 3px solid #000000;
+    cursor: pointer;
+
+    &.active,
+    &:hover {
+      background: #000000;
+      color: #ffffff;
+    }
+  }
+}
+
+.tab-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.bio-card,
+.info-card {
+  background: #ffffff;
+  border: 6px solid #000000;
+  padding: 1.75rem 2rem;
+  width: 100%;
+  box-sizing: border-box;
+
+  h1 {
+    margin: 0 0 0.75rem 0;
+    font-size: 4rem;
+    font-weight: 900;
+  }
+
+  h2 {
+    margin: 1.5rem 0 0.6rem 0;
+    font-size: 2rem;
+    font-weight: 900;
+  }
+}
+
+.info-card {
+  max-width: 480px;
+  margin: auto;
+  text-align: center;
+}
+
+.bio-text {
+  font-size: 2rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.favorites-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    border: 3px solid #000000;
+    padding: 0.55rem 0.65rem;
+    text-align: center;
+    font-size: 2rem;
+  }
+
+  th {
+    background: #000000;
+    color: #ffffff;
+    font-weight: 900;
+  }
+
+  td {
+    font-weight: bold;
+    background: #f8fafc;
+  }
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border: 3px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 2rem;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.gradient-word {
+  display: inline-block;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  cursor: pointer;
+  user-select: none;
+
+  &.popping {
+    animation: shakeGrow 0.45s ease;
+  }
+}
+
+@keyframes shakeGrow {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  25% {
+    transform: scale(1.35) rotate(-5deg);
+  }
+
+  50% {
+    transform: scale(1.7) rotate(5deg);
+  }
+
+  75% {
+    transform: scale(1.25) rotate(-3deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}

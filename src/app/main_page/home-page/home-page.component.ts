@@ -38,15 +38,10 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
   
   private baseNavItems: NavItem[] = [
     { title: 'About', link: '/about' },
-    { title: 'Photos', link: '/photos' },
-    { title: 'Writing', link: '/writing' },
-    { title: 'Games', link: '/games' },
-    { title: 'MAP', link: '/map' },
-    { title: 'SHOP', link: '/shop' },
+    { title: 'FINANCE', link: '/finance' },
+    { title: 'MEDIA', link: '/media' },
     { title: 'MISC', link: '/misc' },
-    { title: 'ANIMATION', link: '/animation' },
-    { title: 'MUSIC', link: '/music' },
-    { title: 'FINANCE', link: '/finance' }
+    { title: 'SHOP', link: '/shop' }
   ];
 
   navItems: NavItem[] = [];

@@ -45,7 +45,8 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
     { title: 'GALAXY', link: '/animation/galaxy' },
     { title: 'NEON', link: '/animation/neon' },
     { title: 'CONWAY', link: '/animation/conway' },
-    { title: 'LOADING', link: '/animation/loading' }
+    { title: 'LOADING', link: '/animation/loading' },
+    { title: 'MESH', link: '/animation/mesh' }
   ];
 
   navItems: NavItem[] = [];

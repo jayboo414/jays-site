@@ -1,1 +1,10 @@
-<app-infinite-nav-list [items]="navItems" />
+@if (category) {
+  <div class="coming-soon-container">
+    <div class="coming-soon-card">
+      <h1>{{ category.toUpperCase() }}</h1>
+      <p>Coming soon.</p>
+    </div>
+  </div>
+} @else {
+  <app-infinite-nav-list [items]="navItems" />
+}

@@ -1,0 +1,31 @@
+@if (showInstructions) {
+<app-game-instructions gameKey="penguinFly" title="Penguin Fly" instructions="Avoid the icebergs!"
+  [controls]="['Click anywhere or press any key to flap upward']" (start)="showInstructions = false" />
+}
+<div class="pf-container" (click)="flap()">
+  <div class="hud">
+    <span>Score: {{ score }}</span>
+    <span>Best: {{ bestScore }}</span>
+    <span>Games: {{ totalGames }}</span>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas #gameCanvas [width]="width" [height]="height"></canvas>
+
+    @if (!started && !gameOver) {
+    <div class="overlay">
+      <p>Click or press any key to fly!</p>
+    </div>
+    }
+
+    @if (gameOver) {
+    <div class="overlay" (click)="$event.stopPropagation()">
+      <p class="game-over-title">Game Over!</p>
+      <p>Score: {{ score }}</p>
+      <button class="reset-btn" (click)="resetGame()">Play Again</button>
+    </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

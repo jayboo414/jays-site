@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { AppComponent } from './app.component';
 import { AboutPageComponent } from './main_page/about-page/about-page.component';
+import { AboutSiteComponent } from './main_page/about-page/about-site/about-site.component';
+import { AboutJayComponent } from './main_page/about-page/about-jay/about-jay.component';
 import { PhotosPageComponent } from './main_page/photos-page/photos-page.component';
 import { WritingPageComponent } from './main_page/writing-page/writing-page.component';
 import { GamesPageComponent } from './main_page/games-page/games-page.component';
@@ -20,20 +22,22 @@ import { ArticlesPageComponent } from './main_page/writing-page/articles-page/ar
 import { ArticleComponent } from './main_page/writing-page/article/article.component';
 import { ShortStoriesPageComponent } from './main_page/writing-page/short-stories-page/short-stories-page.component';
 import { ShortStoryComponent } from './main_page/writing-page/short-story/short-story.component';
-import { TicTacToeComponent } from './main_page/games-page/games/tic-tac-toe/tic-tac-toe.component';
-import { WordGuesserComponent } from './main_page/games-page/games/word-guesser/word-guesser.component';
-import { PenguinFlyComponent } from './main_page/games-page/games/penguin-fly/penguin-fly.component';
-import { CoinFlipComponent } from './main_page/games-page/games/coin-flip/coin-flip.component';
-import { Game2048Component } from './main_page/games-page/games/game-2048/game-2048.component';
-import { ReactionGameComponent } from './main_page/games-page/games/reaction-game/reaction-game.component';
-import { PacManComponent } from './main_page/games-page/games/pac-man/pac-man.component';
-import { TetrisComponent } from './main_page/games-page/games/tetris/tetris.component';
-import { SnakeComponent } from './main_page/games-page/games/snake/snake.component';
-import { EightBallPoolComponent } from './main_page/games-page/games/eight-ball-pool/eight-ball-pool.component';
-import { ChessComponent } from './main_page/games-page/games/chess/chess.component';
-import { BlackjackComponent } from './main_page/games-page/games/blackjack/blackjack.component';
-import { SlotMachineComponent } from './main_page/games-page/games/slot-machine/slot-machine.component';
-import { SudokuComponent } from './main_page/games-page/games/sudoku/sudoku.component';
+import { TicTacToeComponent } from './main_page/games-page/games/multiplayer/tic-tac-toe/tic-tac-toe.component';
+import { WordGuesserComponent } from './main_page/games-page/games/brain/word-guesser/word-guesser.component';
+import { PenguinFlyComponent } from './main_page/games-page/games/arcade/penguin-fly/penguin-fly.component';
+import { CoinFlipComponent } from './main_page/games-page/games/casino/coin-flip/coin-flip.component';
+import { Game2048Component } from './main_page/games-page/games/brain/game-2048/game-2048.component';
+import { ReactionGameComponent } from './main_page/games-page/games/brain/reaction-game/reaction-game.component';
+import { SushiMazeComponent } from './main_page/games-page/games/arcade/sushi-maze/sushi-maze.component';
+import { BlockDropComponent } from './main_page/games-page/games/arcade/block-drop/block-drop.component';
+import { SnakeComponent } from './main_page/games-page/games/arcade/snake/snake.component';
+import { EightBallPoolComponent } from './main_page/games-page/games/multiplayer/eight-ball-pool/eight-ball-pool.component';
+import { ChessComponent } from './main_page/games-page/games/multiplayer/chess/chess.component';
+import { BlackjackComponent } from './main_page/games-page/games/casino/blackjack/blackjack.component';
+import { SlotMachineComponent } from './main_page/games-page/games/casino/slot-machine/slot-machine.component';
+import { SudokuComponent } from './main_page/games-page/games/brain/sudoku/sudoku.component';
+import { Connect4Component } from './main_page/games-page/games/multiplayer/connect-4/connect-4.component';
+import { RouletteComponent } from './main_page/games-page/games/casino/roulette/roulette.component';
 import { MiscPageComponent } from './main_page/misc-page/misc-page.component';
 import { CalculatorComponent } from './main_page/misc-page/calculator/calculator.component';
 import { NotepadComponent } from './main_page/misc-page/notepad/notepad.component';
@@ -50,14 +54,16 @@ import { GalaxyComponent } from './main_page/animation-page/galaxy/galaxy.compon
 import { NeonComponent } from './main_page/animation-page/neon/neon.component';
 import { ConwayComponent } from './main_page/animation-page/conway/conway.component';
 import { LoadingComponent } from './main_page/animation-page/loading/loading.component';
+import { MeshComponent } from './main_page/animation-page/mesh/mesh.component';
 import { MusicPageComponent } from './main_page/music-page/music-page.component';
 import { FinancePageComponent } from './main_page/finance-page/finance-page.component';
+import { MediaPageComponent } from './main_page/media-page/media-page.component';
 
 export const routes: Routes = [
   { path: '', component: HomePageComponent },
   { path: 'about', component: AboutPageComponent },
-  { path: 'about/jay', component: ArticleComponent, data: { aboutIndex: 0 } },
-  { path: 'about/site', component: ArticleComponent, data: { aboutIndex: 1 } },
+  { path: 'about/jay', component: AboutJayComponent },
+  { path: 'about/site', component: AboutSiteComponent },
   { path: 'photos', component: PhotosPageComponent },
   { path: 'photos/:category', component: PhotosPageComponent },
   { path: 'animation', component: AnimationPageComponent },
@@ -68,8 +74,10 @@ export const routes: Routes = [
   { path: 'animation/neon', component: NeonComponent },
   { path: 'animation/conway', component: ConwayComponent },
   { path: 'animation/loading', component: LoadingComponent },
+  { path: 'animation/mesh', component: MeshComponent },
   { path: 'music', component: MusicPageComponent },
   { path: 'finance', component: FinancePageComponent },
+  { path: 'media', component: MediaPageComponent },
   { path: 'writing', component: WritingPageComponent },
   { path: 'writing/articles', component: ArticlesPageComponent },
   { path: 'writing/articles/:id', component: ArticleComponent },
@@ -88,13 +96,15 @@ export const routes: Routes = [
   { path: 'games/blackjack', component: BlackjackComponent },
   { path: 'games/slot-machine', component: SlotMachineComponent },
   { path: 'games/sudoku', component: SudokuComponent },
+  { path: 'games/connect-4', component: Connect4Component },
+  { path: 'games/roulette', component: RouletteComponent },
   { path: 'games/word-guesser', component: WordGuesserComponent },
   { path: 'games/penguin-fly', component: PenguinFlyComponent },
   { path: 'games/coin-flip', component: CoinFlipComponent },
   { path: 'games/2048', component: Game2048Component },
   { path: 'games/reaction', component: ReactionGameComponent },
-  { path: 'games/pac-man', component: PacManComponent },
-  { path: 'games/tetris', component: TetrisComponent },
+  { path: 'games/sushi-maze', component: SushiMazeComponent },
+  { path: 'games/block-drop', component: BlockDropComponent },
   { path: 'games/snake', component: SnakeComponent },
   { path: 'misc', component: MiscPageComponent },
   { path: 'misc/calculator', component: CalculatorComponent },

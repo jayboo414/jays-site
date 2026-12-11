@@ -1,0 +1,41 @@
+@if (showInstructions) {
+<app-game-instructions gameKey="reaction" title="Reaction Game"
+  instructions="Choose color, sound, or random, and react to the cue" [controls]="['Press any key after the cue']"
+  (start)="showInstructions = false" />
+}
+<div class="rg-container" [style.background]="screenColor">
+  <div class="best-time">
+    Best — Color: {{ bestTimes.color !== null ? bestTimes.color + ' ms' : '—' }} |
+    Sound: {{ bestTimes.sound !== null ? bestTimes.sound + ' ms' : '—' }} |
+    Random: {{ bestTimes.random !== null ? bestTimes.random + ' ms' : '—' }}
+  </div>
+
+  @if (state === 'idle') {
+  <div class="start-buttons">
+    <button class="start-circle" (click)="start('color')">COLOR</button>
+    <button class="start-circle" (click)="start('sound')">SOUND</button>
+    <button class="start-circle" (click)="start('random')">RANDOM</button>
+  </div>
+  <p class="instructions">Choose Color, Sound, or Random, then press any key on the cue</p>
+  } @else if (state === 'waiting') {
+  <p class="status">Wait for the {{ mode === 'random' ? 'color or sound' : mode }} cue...</p>
+  } @else if (state === 'ready') {
+  <p class="status">PRESS ANY KEY!</p>
+  } @else if (state === 'tooSoon') {
+  <p class="status">Too soon!</p>
+  <div class="start-buttons">
+    <button class="start-circle" (click)="start('color')">COLOR</button>
+    <button class="start-circle" (click)="start('sound')">SOUND</button>
+    <button class="start-circle" (click)="start('random')">RANDOM</button>
+  </div>
+  } @else if (state === 'result') {
+  <p class="result-time">{{ reactionTime }} ms</p>
+  <div class="start-buttons">
+    <button class="start-circle" (click)="start('color')">COLOR</button>
+    <button class="start-circle" (click)="start('sound')">SOUND</button>
+    <button class="start-circle" (click)="start('random')">RANDOM</button>
+  </div>
+  }
+</div>
+
+<app-mute-button />
