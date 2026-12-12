@@ -1,0 +1,58 @@
+@if (showInstructions) {
+<app-game-instructions gameKey="racing" title="Pixel Racing"
+  instructions="First to finish 3 laps wins, or practice your skills in solo mode@"
+  [controls]="['Player 1: W forward, S reverse, A / D steer', 'Player: Arrow keys']" (start)="onInstructionsStart()" />
+}
+
+<div class="racing-container">
+  <div class="top-bar">
+    <div class="mode-switch">
+      <button type="button" class="mode-btn" [class.active]="mode === '1v1'" (click)="setMode('1v1')">
+        1V1 RACE
+      </button>
+      <button type="button" class="mode-btn" [class.active]="mode === 'solo'" (click)="setMode('solo')">
+        SOLO RACE
+      </button>
+      <button type="button" class="mode-btn" (click)="newRace()">
+        NEW TRACK
+      </button>
+    </div>
+
+    <div class="hud-stats">
+      <div class="hud-pill p1">
+        <span>P1 LAP {{ p1Lap }}/{{ targetLaps }}</span>
+      </div>
+      @if (mode === '1v1') {
+      <div class="hud-pill p2">
+        <span>P2 LAP {{ p2Lap }}/{{ targetLaps }}</span>
+      </div>
+      } @else {
+      <div class="hud-pill">
+        <span>TIME {{ formatTime(elapsedMs) }}</span>
+      </div>
+      @if (bestSoloMs > 0) {
+      <div class="hud-pill best">
+        <span>BEST {{ formatTime(bestSoloMs) }}</span>
+      </div>
+      }
+      }
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas #raceCanvas width="420" height="240" class="race-canvas"></canvas>
+
+    @if (winnerText) {
+    <div class="win-overlay">
+      <div class="win-card">
+        <div class="win-title">{{ winnerText }}</div>
+        <button type="button" class="rematch-btn" (click)="newRace()">
+          RACE AGAIN (NEW TRACK)
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

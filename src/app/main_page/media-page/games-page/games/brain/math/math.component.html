@@ -1,0 +1,91 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="math"
+    title="Math"
+    instructions="Solve addition, subtraction, multiplication, and division problems as fast as you can. Choose 2-Minute Timed mode to set a high score, or Zen mode for endless untimed practice."
+    [controls]="['0–9 keys: Enter answer (auto-advances when correct)', 'Backspace / Delete: Remove last digit']"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="math-container">
+  <div class="top-bar">
+    <div class="mode-switch">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="mode === 'timed'"
+        (click)="setMode('timed')">
+        2 MIN TIMED
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="mode === 'zen'"
+        (click)="setMode('zen')">
+        ZEN (∞)
+      </button>
+      <button type="button" class="mode-btn reset-btn" (click)="resetGame()">
+        RESTART
+      </button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill">
+        <span class="stat-label">SCORE</span>
+        <span class="stat-value">{{ score }}</span>
+      </div>
+      @if (mode === 'timed') {
+        <div class="stat-pill" [class.urgent]="timeLeft <= 15 && isRunning">
+          <span class="stat-label">TIME</span>
+          <span class="stat-value">{{ formattedTime }}</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value">{{ highScore }}</span>
+        </div>
+      } @else {
+        <div class="stat-pill">
+          <span class="stat-label">TIME</span>
+          <span class="stat-value">∞</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="stage">
+    @if (!isFinished) {
+      <div class="equation-row" [class.solved]="justSolved">
+        <span class="term">{{ question.a }}</span>
+        <span class="op">{{ question.op }}</span>
+        <span class="term">{{ question.b }}</span>
+        <span class="eq">=</span>
+        <span class="answer-slot" [class.empty]="userInput.length === 0">
+          {{ userInput }}<span class="cursor"></span>
+        </span>
+      </div>
+    } @else {
+      <div class="summary-card">
+        <div class="summary-title">TIME'S UP!</div>
+        @if (newHighScore) {
+          <div class="new-best">NEW HIGH SCORE!</div>
+        }
+        <div class="summary-scores">
+          <div class="summary-item">
+            <span class="s-label">FINAL SCORE</span>
+            <span class="s-val">{{ score }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="s-label">HIGH SCORE</span>
+            <span class="s-val">{{ highScore }}</span>
+          </div>
+        </div>
+        <button type="button" class="play-again-btn" (click)="resetGame('timed')">
+          PLAY AGAIN
+        </button>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

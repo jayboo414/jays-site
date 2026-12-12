@@ -41,12 +41,16 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly categoryItems: Record<string, NavItem[]> = {
     arcade: [
       { title: 'SUSHI MAZE', link: '/games/sushi-maze' },
+      { title: 'MATCH', link: '/games/match' },
       { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
       { title: 'SNAKE', link: '/games/snake' },
+      { title: 'TOWER DEFENSE', link: '/games/tower-defense' },
       { title: 'BLOCK DROP', link: '/games/block-drop' }
     ],
     brain: [
       { title: '2048', link: '/games/2048' },
+      { title: 'MATH', link: '/games/math' },
+      { title: 'MINESWEEPER', link: '/games/minesweeper' },
       { title: 'REACTION', link: '/games/reaction' },
       { title: 'SUDOKU', link: '/games/sudoku' },
       { title: 'WORD GUESSER', link: '/games/word-guesser' }
@@ -54,6 +58,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
     casino: [
       { title: 'BLACKJACK', link: '/games/blackjack' },
       { title: 'COIN FLIP', link: '/games/coin-flip' },
+      { title: 'LOTTERY', link: '/games/lottery' },
       { title: 'ROULETTE', link: '/games/roulette' },
       { title: 'SLOT MACHINE', link: '/games/slot-machine' }
     ],
@@ -61,6 +66,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
       { title: '8-BALL POOL', link: '/games/8-ball-pool' },
       { title: 'CHESS', link: '/games/chess' },
       { title: 'CONNECT 4', link: '/games/connect-4' },
+      { title: 'RACING', link: '/games/racing' },
       { title: 'TIC-TAC-TOE', link: '/games/tic-tac-toe' }
     ]
   };

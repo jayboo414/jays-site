@@ -1,0 +1,88 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="minesweeper"
+    title="Minesweeper"
+    instructions="Click anywhere to start! Reveal all safe squares without detonating a mine. Hard mode has double the bombs."
+    [controls]="['Left Click: Reveal square (or chord on revealed numbers)', 'Right Click: Place / remove flag']"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="minesweeper-container">
+  <div class="top-bar">
+    <div class="mode-switch">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="difficulty === 'easy'"
+        (click)="newGame('easy')">
+        EASY (20)
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="difficulty === 'hard'"
+        (click)="newGame('hard')">
+        HARD (40)
+      </button>
+      <button type="button" class="mode-btn" (click)="newGame()">
+        NEW GAME
+      </button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-pill">
+        <span class="stat-label">MINES</span>
+        <span class="stat-value">{{ minesRemaining }}</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">TIME</span>
+        <span class="stat-value">{{ elapsedSec }}s</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">WINS (E/H)</span>
+        <span class="stat-value">{{ easyWins }} / {{ hardWins }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="board-stage">
+    <div class="mine-grid">
+      @for (row of board; track $index) {
+        @for (cell of row; track cell.c) {
+          <button
+            type="button"
+            class="mine-cell"
+            [class.revealed]="cell.revealed"
+            [class.flagged]="cell.flagged"
+            [class.mine]="cell.revealed && cell.isMine"
+            [class.exploded]="cell.exploded"
+            [attr.data-num]="cell.revealed && !cell.isMine && cell.adjacent > 0 ? cell.adjacent : null"
+            (click)="onLeftClick(cell)"
+            (contextmenu)="onRightClick($event, cell)">
+            @if (cell.revealed) {
+              @if (cell.isMine) {
+                💣
+              } @else if (cell.adjacent > 0) {
+                {{ cell.adjacent }}
+              }
+            } @else if (cell.flagged) {
+              🚩
+            }
+          </button>
+        }
+      }
+    </div>
+
+    @if (status === 'won' || status === 'lost') {
+      <div class="result-banner" [class.won]="status === 'won'">
+        <span>{{ status === 'won' ? 'CLEARED! YOU WIN!' : 'BOOM! GAME OVER' }}</span>
+        <button type="button" class="banner-btn" (click)="newGame()">
+          PLAY AGAIN
+        </button>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

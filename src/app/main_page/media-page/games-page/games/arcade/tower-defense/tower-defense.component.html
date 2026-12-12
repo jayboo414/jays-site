@@ -1,0 +1,70 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="tower-defense"
+    title="Castle Tower Defense"
+    instructions="Defend your castle across 10 escalating rounds! Place Cannon (AOE), Flame Thrower (small range, hits all), and Mage (drains single target) towers on any non-path square at any time."
+    [controls]="['Select a tower below, then click any grass square to build', 'Defeat Ghosts, Zombies (summon Ghosts), Demons, and Hell Hounds']"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="td-container">
+  <div class="top-bar">
+    <div class="tower-palette">
+      @for (t of towerDefs; track t.kind) {
+        <button
+          type="button"
+          class="tower-btn"
+          [class.selected]="selectedTowerKind === t.kind"
+          [class.cant-afford]="gold < t.cost"
+          (click)="selectTower(t.kind)">
+          <span class="t-name">{{ t.name }} ({{ t.cost }}g)</span>
+          <span class="t-desc">{{ t.desc }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill">LIVES: {{ lives }}</div>
+      <div class="stat-pill gold">GOLD: {{ gold }}</div>
+      <div class="stat-pill">ROUND: {{ round }}/{{ maxRounds }}</div>
+      <button
+        type="button"
+        class="start-round-btn"
+        [disabled]="roundActive || gameState !== 'playing'"
+        (click)="startNextRound()">
+        {{ roundActive ? 'WAVE ACTIVE' : (round === 0 ? 'START ROUND 1' : 'NEXT ROUND') }}
+      </button>
+      <button type="button" class="reset-btn" (click)="newGame()">
+        NEW MAP
+      </button>
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas
+      #tdCanvas
+      [width]="canvasW"
+      [height]="canvasH"
+      class="td-canvas"
+      (mousemove)="onCanvasMouseMove($event)"
+      (mouseleave)="onCanvasMouseLeave()"
+      (click)="onCanvasClick($event)">
+    </canvas>
+
+    @if (gameState !== 'playing') {
+      <div class="end-overlay">
+        <div class="end-card" [class.won]="gameState === 'won'">
+          <div class="end-title">
+            {{ gameState === 'won' ? 'VICTORY! CASTLE DEFENDED!' : 'GAME OVER — CASTLE FELL' }}
+          </div>
+          <button type="button" class="play-again-btn" (click)="newGame()">
+            PLAY AGAIN
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

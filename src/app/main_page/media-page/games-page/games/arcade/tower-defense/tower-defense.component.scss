@@ -1,0 +1,187 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.td-container {
+  width: 100%;
+  height: calc(100vh - 1.5in);
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  user-select: none;
+  overflow: hidden;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-left: 8.5rem;
+  box-sizing: border-box;
+  margin-bottom: 0.6rem;
+  flex-shrink: 0;
+}
+
+.tower-palette {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tower-btn {
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 10px;
+  padding: 0.35rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: pointer;
+
+  &.selected {
+    background: #ffffff;
+    color: #161616;
+    border-color: #facc15;
+  }
+
+  &.cant-afford {
+    opacity: 0.55;
+  }
+}
+
+.t-name {
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+
+.t-desc {
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  font-weight: 900;
+  font-size: 0.88rem;
+
+  &.gold {
+    border-color: #facc15;
+    color: #fef08a;
+  }
+}
+
+.start-round-btn {
+  background: #22c55e;
+  color: #052e16;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-weight: 900;
+  font-size: 0.88rem;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+.reset-btn {
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.arena-wrap {
+  flex: 1;
+  /* Fills remaining vertical space */
+  width: 100%;
+  /* Fills full horizontal width */
+  min-height: 0;
+  /* Prevents inner content (like a canvas) from breaking flex sizing */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.td-canvas {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  /* Prevents distortion if your JS sets a fixed internal resolution */
+  box-sizing: border-box;
+  /* Ensures the 4px border doesn't cause overflow */
+  border: 4px solid #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  cursor: crosshair;
+  background: #45943d;
+}
+
+
+.end-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.end-card {
+  background: #7f1d1d;
+  border: 4px solid #ffffff;
+  border-radius: 16px;
+  padding: 2rem 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+
+  &.won {
+    background: #14532d;
+    border-color: #facc15;
+  }
+}
+
+.end-title {
+  font-size: 2rem;
+  font-weight: 900;
+}
+
+.play-again-btn {
+  background: #ffffff;
+  color: #161616;
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem 1.8rem;
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+}
