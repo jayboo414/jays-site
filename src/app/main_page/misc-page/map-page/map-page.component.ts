@@ -35,6 +35,7 @@ export class MapPageComponent implements OnInit {
 
   navItems: NavItem[] = [
     { title: 'LEAFLETJS', link: '/map/leafletjs' },
+    { title: 'NYC-SUBWAY', link: '/map/nyc-subway' },
     { title: 'USA AMCHARTS', link: '/map/amcharts' },
     { title: 'Capitals amcharts', link: '/map/world-capitals-amcharts' },
     { title: 'SPACE AMCHARTS', link: '/map/solar-system' }

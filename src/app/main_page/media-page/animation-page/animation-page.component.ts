@@ -40,6 +40,7 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
 
   private baseNavItems: NavItem[] = [
     { title: 'SNOWY CABIN', link: '/animation/snowy-cabin' },
+    { title: 'FARM', link: '/animation/farm' },
     { title: 'FIRE', link: '/animation/fire' },
     { title: 'RAIN', link: '/animation/rain' },
     { title: 'GALAXY', link: '/animation/galaxy' },

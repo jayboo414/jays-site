@@ -52,6 +52,7 @@ export class AboutSiteComponent implements AfterViewInit {
             route: '/animation',
             children: [
               { label: 'Conway', route: '/animation/conway' },
+              { label: 'Farm', route: '/animation/farm' },
               { label: 'Fire', route: '/animation/fire' },
               { label: 'Galaxy', route: '/animation/galaxy' },
               { label: 'Loading', route: '/animation/loading' },
@@ -140,6 +141,7 @@ export class AboutSiteComponent implements AfterViewInit {
             route: '/map',
             children: [
               { label: 'LeafletJS', route: '/map/leafletjs' },
+              { label: 'NYC Subway', route: '/map/nyc-subway' },
               {
                 label: 'Space',
                 route: '/map/solar-system',

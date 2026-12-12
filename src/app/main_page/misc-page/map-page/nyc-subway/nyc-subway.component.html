@@ -1,0 +1,103 @@
+<div
+  #viewport
+  class="subway-viewport"
+  [class.dragging]="isDragging"
+  (wheel)="onWheel($event)"
+  (mousedown)="onMouseDown($event)">
+
+  <div
+    class="subway-canvas"
+    [style.width.px]="mapWidth"
+    [style.height.px]="mapHeight"
+    [style.transform]="'translate(' + panX + 'px, ' + panY + 'px) scale(' + scale + ')'">
+
+    <img src="images/nyc-subway-map.png" alt="" class="subway-base-map" draggable="false" />
+
+    <!-- Station names: the only text on the map -->
+    <span
+      *ngFor="let station of stations; trackBy: trackById"
+      class="station-name"
+      [ngClass]="'pos-' + station.labelPos"
+      [class.is-hovered]="hoveredStation?.id === station.id"
+      [style.left.px]="station.labelX"
+      [style.top.px]="station.labelY">
+      {{ station.name }}
+    </span>
+
+    <!-- Trains sit on the pipe between the station they left and the next station -->
+    <div
+      *ngFor="let train of trains; trackBy: trackById"
+      class="train"
+      [class.arriving]="train.arriving"
+      [style.left.px]="train.x"
+      [style.top.px]="train.y"
+      [attr.title]="train.badge + ' train: ' + train.fromName + ' → ' + train.toName">
+      <span class="train-arrow" [style.transform]="'rotate(' + train.angle + 'deg) translateX(9px)'"
+        [style.borderLeftColor]="train.color"></span>
+      <span
+        class="train-badge"
+        [class.is-sir]="train.badge === 'SIR'"
+        [style.backgroundColor]="train.color"
+        [style.color]="train.textColor">{{ train.badge }}</span>
+    </div>
+
+    <!-- One dot per station (a capsule when the station spans parallel pipes) -->
+    <button
+      *ngFor="let station of stations; trackBy: trackById"
+      type="button"
+      class="station-dot"
+      [class.active]="hoveredStation?.id === station.id"
+      [style.left.px]="station.x"
+      [style.top.px]="station.y"
+      [style.width.px]="station.length + 8"
+      [style.transform]="'translate(-50%, -50%) rotate(' + station.angle + 'deg)'"
+      [attr.aria-label]="station.name"
+      (mouseenter)="onStationEnter(station)"
+      (focus)="onStationEnter(station)"
+      (mouseleave)="onStationLeave()"
+      (blur)="onStationLeave()">
+    </button>
+  </div>
+
+  <!-- Schedule popup: stays open while hovered, scrolls for busy stations -->
+  <div
+    *ngIf="hoveredStation"
+    class="station-tooltip"
+    [class.flip-x]="tooltipFlipX"
+    [class.flip-y]="tooltipFlipY"
+    [style.left.px]="tooltipX"
+    [style.top.px]="tooltipY"
+    (mouseenter)="onTooltipEnter()"
+    (mouseleave)="onTooltipLeave()"
+    (wheel)="onTooltipWheel($event)"
+    (mousedown)="onTooltipMouseDown($event)">
+    <div class="tooltip-header">
+      <div class="tooltip-title">{{ hoveredStation.name }}</div>
+      <div class="tooltip-badges">
+        <span
+          *ngFor="let b of hoveredStation.lines"
+          class="route-badge small"
+          [class.is-sir]="b === 'SIR'">{{ b }}</span>
+      </div>
+    </div>
+
+    <div class="schedule-list">
+      <div class="line-block" *ngFor="let line of schedule; trackBy: trackByKey">
+        <span
+          class="route-badge"
+          [class.is-sir]="line.badge === 'SIR'"
+          [style.backgroundColor]="line.color"
+          [style.color]="line.textColor">{{ line.badge }}</span>
+        <div class="line-dirs">
+          <div class="dir-row" *ngFor="let d of line.directions">
+            <span class="dir-arrow">{{ d.arrow }}</span>
+            <span class="dir-label">{{ d.label }}</span>
+            <span class="dir-etas">
+              <span class="eta" *ngFor="let m of d.etas; let first = first" [class.first]="first">{{ formatEta(m) }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

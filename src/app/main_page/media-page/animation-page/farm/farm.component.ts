@@ -1,0 +1,1039 @@
+import { isPlatformBrowser } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  Inject,
+  OnDestroy,
+  PLATFORM_ID,
+  ViewChild,
+} from '@angular/core';
+
+type AnimalKind = 'chicken' | 'cow' | 'pig' | 'sheep';
+type EmoteKind = 'heart' | 'note' | 'alert' | 'question';
+
+interface PenRect {
+  kind: AnimalKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface Animal {
+  kind: AnimalKind;
+  variant: number; // color / pattern variation
+  pen: PenRect;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  state: 'idle' | 'walk' | 'graze' | 'excited';
+  stateTimer: number;
+  animPhase: number;
+  hopY: number;
+  hopVel: number;
+  emote: EmoteKind | null;
+  emoteTimer: number;
+  cooldown: number;
+}
+
+interface CropStalk {
+  kind: 'wheat' | 'corn';
+  x: number;
+  y: number;
+  phase: number;
+  rustle: number;
+}
+
+interface AppleTree {
+  x: number;
+  y: number;
+  apples: { dx: number; dy: number }[];
+  shakeTimer: number;
+}
+
+interface PixelParticle {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  color: string;
+  size: number;
+  life: number;
+  maxLife: number;
+  gravity: number;
+}
+
+interface GrassDetail {
+  x: number;
+  y: number;
+  type: 'tuft' | 'flowerW' | 'flowerY' | 'clover';
+}
+
+interface Butterfly {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  phase: number;
+}
+
+const PIXEL_SCALE = 4;
+
+@Component({
+  selector: 'app-farm',
+  standalone: true,
+  templateUrl: './farm.component.html',
+  styleUrl: './farm.component.scss',
+})
+export class FarmComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('farmCanvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+
+  private ctx!: CanvasRenderingContext2D;
+  private animFrameId: number | null = null;
+  private lastTime = 0;
+  private readonly isBrowser: boolean;
+
+  private gridW = 320;
+  private gridH = 180;
+
+  private pens: PenRect[] = [];
+  private animals: Animal[] = [];
+  private crops: CropStalk[] = [];
+  private trees: AppleTree[] = [];
+  private particles: PixelParticle[] = [];
+  private grassDetails: GrassDetail[] = [];
+  private butterflies: Butterfly[] = [];
+
+  private mouseX = -999;
+  private mouseY = -999;
+  private mouseActive = false;
+  private resizeObserver?: ResizeObserver;
+
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
+
+  ngAfterViewInit(): void {
+    if (!this.isBrowser) return;
+    const canvas = this.canvasRef.nativeElement;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    this.ctx = ctx;
+
+    this.resizeCanvas();
+    this.resizeObserver = new ResizeObserver(() => this.resizeCanvas());
+    this.resizeObserver.observe(canvas);
+
+    this.lastTime = performance.now();
+    this.loop(this.lastTime);
+  }
+
+  ngOnDestroy(): void {
+    if (this.animFrameId !== null && this.isBrowser) {
+      cancelAnimationFrame(this.animFrameId);
+    }
+    this.resizeObserver?.disconnect();
+  }
+
+  private resizeCanvas(): void {
+    const canvas = this.canvasRef.nativeElement;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(160, Math.floor(rect.width / PIXEL_SCALE));
+    const h = Math.max(100, Math.floor(rect.height / PIXEL_SCALE));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      this.gridW = w;
+      this.gridH = h;
+      this.ctx.imageSmoothingEnabled = false;
+      this.buildWorld();
+    }
+  }
+
+  private buildWorld(): void {
+    const W = this.gridW;
+    const H = this.gridH;
+
+    this.pens = [];
+    this.animals = [];
+    this.crops = [];
+    this.trees = [];
+    this.particles = [];
+    this.grassDetails = [];
+    this.butterflies = [];
+
+    // Left ~60% of the farm holds 4 cozy fenced pens in a 2x2 grid
+    const farmAreaW = Math.floor(W * 0.58);
+    const padX = Math.max(10, Math.floor(farmAreaW * 0.06));
+    const padY = Math.max(10, Math.floor(H * 0.08));
+    const gapX = Math.max(10, Math.floor(farmAreaW * 0.06));
+    const gapY = Math.max(10, Math.floor(H * 0.08));
+
+    const penW = Math.floor((farmAreaW - padX * 2 - gapX) / 2);
+    const penH = Math.floor((H - padY * 2 - gapY) / 2);
+
+    const chickenPen: PenRect = { kind: 'chicken', x: padX, y: padY, w: penW, h: penH };
+    const cowPen: PenRect = { kind: 'cow', x: padX + penW + gapX, y: padY, w: penW, h: penH };
+    const pigPen: PenRect = { kind: 'pig', x: padX, y: padY + penH + gapY, w: penW, h: penH };
+    const sheepPen: PenRect = { kind: 'sheep', x: padX + penW + gapX, y: padY + penH + gapY, w: penW, h: penH };
+    this.pens = [chickenPen, cowPen, pigPen, sheepPen];
+
+    // Spawn animals in each pen
+    this.spawnAnimals(chickenPen, 5);
+    this.spawnAnimals(cowPen, 3);
+    this.spawnAnimals(pigPen, 4);
+    this.spawnAnimals(sheepPen, 4);
+
+    // Right ~42% holds Orchard (apple trees) + Rows of Wheat + Rows of Corn
+    const rightStart = farmAreaW + 6;
+    const rightW = W - rightStart - 8;
+
+    // Apple trees along top-right & bottom-right orchard pockets
+    const treeY1 = Math.floor(H * 0.2);
+    const treeY2 = Math.floor(H * 0.85);
+    const treeCols = Math.max(2, Math.floor(rightW / 34));
+    for (let i = 0; i < treeCols; i++) {
+      const tx = rightStart + 14 + Math.floor((i * (rightW - 22)) / Math.max(1, treeCols - 1));
+      this.trees.push(this.makeAppleTree(tx, treeY1 + (i % 2 === 0 ? -2 : 3)));
+      this.trees.push(this.makeAppleTree(tx + ((i % 2 === 0) ? 2 : -2), treeY2 + (i % 2 === 0 ? 2 : -3)));
+    }
+
+    // Middle band on the right: Rows of Wheat & Rows of Corn
+    const fieldTop = Math.floor(H * 0.34);
+    const fieldBot = Math.floor(H * 0.69);
+    const midX = rightStart + Math.floor(rightW * 0.48);
+
+    // Wheat rows (left half of crop area)
+    for (let ry = fieldTop; ry <= fieldBot; ry += 10) {
+      for (let rx = rightStart + 4; rx <= midX - 6; rx += 6) {
+        this.crops.push({
+          kind: 'wheat',
+          x: rx + ((ry / 10) % 2) * 2,
+          y: ry,
+          phase: rx * 0.15 + ry * 0.08,
+          rustle: 0,
+        });
+      }
+    }
+
+    // Corn rows (right half of crop area)
+    for (let ry = fieldTop; ry <= fieldBot; ry += 12) {
+      for (let rx = midX + 6; rx <= W - 12; rx += 8) {
+        this.crops.push({
+          kind: 'corn',
+          x: rx + ((ry / 12) % 2) * 2,
+          y: ry,
+          phase: rx * 0.12 + ry * 0.1,
+          rustle: 0,
+        });
+      }
+    }
+
+    // Scattered meadow wildflowers & grass tufts
+    const detailCount = Math.floor((W * H) / 170);
+    const types: GrassDetail['type'][] = ['tuft', 'tuft', 'tuft', 'flowerW', 'flowerY', 'clover'];
+    for (let i = 0; i < detailCount; i++) {
+      const gx = Math.floor(Math.random() * (W - 8)) + 4;
+      const gy = Math.floor(Math.random() * (H - 8)) + 4;
+      // Avoid crops area
+      if (gx >= rightStart && gy >= fieldTop - 6 && gy <= fieldBot + 4) continue;
+      this.grassDetails.push({
+        x: gx,
+        y: gy,
+        type: types[i % types.length],
+      });
+    }
+
+    // Gentle butterflies
+    const bColors = ['#ffe566', '#ffa3c8', '#9ee8ff', '#ffffff'];
+    for (let i = 0; i < 6; i++) {
+      this.butterflies.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.5) * 10,
+        color: bColors[i % bColors.length],
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  private makeAppleTree(x: number, y: number): AppleTree {
+    return {
+      x,
+      y,
+      apples: [
+        { dx: -5, dy: -18 },
+        { dx: 4, dy: -19 },
+        { dx: -2, dy: -13 },
+        { dx: 5, dy: -12 },
+      ],
+      shakeTimer: 0,
+    };
+  }
+
+  private spawnAnimals(pen: PenRect, count: number): void {
+    const pad = 12;
+    for (let i = 0; i < count; i++) {
+      const ax = pen.x + pad + Math.random() * Math.max(8, pen.w - pad * 2);
+      const ay = pen.y + pad + 4 + Math.random() * Math.max(8, pen.h - pad * 2 - 4);
+      this.animals.push({
+        kind: pen.kind,
+        variant: i % 3,
+        pen,
+        x: ax,
+        y: ay,
+        vx: 0,
+        vy: 0,
+        facing: Math.random() < 0.5 ? 1 : -1,
+        state: Math.random() < 0.5 ? 'idle' : 'graze',
+        stateTimer: 1 + Math.random() * 2.5,
+        animPhase: Math.random() * Math.PI * 2,
+        hopY: 0,
+        hopVel: 0,
+        emote: null,
+        emoteTimer: 0,
+        cooldown: 0,
+      });
+    }
+  }
+
+  // ---------- Mouse Interaction ----------
+
+  onMouseMove(event: MouseEvent): void {
+    const rect = this.canvasRef.nativeElement.getBoundingClientRect();
+    this.mouseX = ((event.clientX - rect.left) / rect.width) * this.gridW;
+    this.mouseY = ((event.clientY - rect.top) / rect.height) * this.gridH;
+    this.mouseActive = true;
+
+    // Rustle crops when cursor passes over
+    for (const c of this.crops) {
+      const d = Math.hypot(c.x - this.mouseX, c.y - 4 - this.mouseY);
+      if (d < 12) {
+        c.rustle = Math.max(c.rustle, 1 - d / 12);
+      }
+    }
+
+    // Gentle proximity reaction from animals
+    for (const a of this.animals) {
+      const d = Math.hypot(a.x - this.mouseX, a.y - this.mouseY);
+      if (d < 26 && a.cooldown <= 0) {
+        a.facing = this.mouseX >= a.x ? 1 : -1;
+        if (d < 14) {
+          // Scurry away slightly if cursor gets very close
+          const dx = a.x - this.mouseX;
+          const dy = a.y - this.mouseY;
+          const len = Math.hypot(dx, dy) || 1;
+          const speed = a.kind === 'chicken' ? 28 : 18;
+          a.vx = (dx / len) * speed;
+          a.vy = (dy / len) * speed;
+          a.facing = a.vx >= 0 ? 1 : -1;
+          a.state = 'walk';
+          a.stateTimer = 0.7;
+          a.hopVel = Math.max(a.hopVel, 26);
+          a.emote = a.kind === 'chicken' ? 'alert' : 'question';
+          a.emoteTimer = 1.0;
+          a.cooldown = 0.85;
+        } else if (a.state !== 'excited') {
+          a.emote = 'question';
+          a.emoteTimer = 0.75;
+          a.cooldown = 1.1;
+        }
+      }
+    }
+  }
+
+  onMouseLeave(): void {
+    this.mouseActive = false;
+  }
+
+  onClick(event: MouseEvent): void {
+    const rect = this.canvasRef.nativeElement.getBoundingClientRect();
+    const cx = ((event.clientX - rect.left) / rect.width) * this.gridW;
+    const cy = ((event.clientY - rect.top) / rect.height) * this.gridH;
+
+    // 1. React animals near click
+    for (const a of this.animals) {
+      const d = Math.hypot(a.x - cx, a.y - cy);
+      if (d < 44) {
+        a.state = 'excited';
+        a.stateTimer = 1.2;
+        a.hopVel = 42 + Math.random() * 14;
+        a.emote = d < 22 ? 'heart' : 'note';
+        a.emoteTimer = 1.6;
+        a.cooldown = 0.4;
+
+        const dx = a.x - cx;
+        const dy = a.y - cy;
+        const len = Math.hypot(dx, dy) || 1;
+        const burst = a.kind === 'chicken' ? 32 : 20;
+        a.vx = (dx / len) * burst;
+        a.vy = (dy / len) * burst;
+        a.facing = a.vx >= 0 ? 1 : -1;
+
+        this.spawnAnimalBurst(a);
+      }
+    }
+
+    // 2. Shake apple trees near click & drop pixel apple + leaves
+    for (const t of this.trees) {
+      const d = Math.hypot(t.x - cx, t.y - 14 - cy);
+      if (d < 22) {
+        t.shakeTimer = 0.6;
+        this.particles.push({
+          x: t.x + (Math.random() - 0.5) * 10,
+          y: t.y - 12,
+          z: 10,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.5) * 6,
+          vz: 12,
+          color: '#e83b3b',
+          size: 2,
+          life: 1.4,
+          maxLife: 1.4,
+          gravity: 95,
+        });
+        for (let i = 0; i < 4; i++) {
+          this.particles.push({
+            x: t.x + (Math.random() - 0.5) * 14,
+            y: t.y - 16 + (Math.random() - 0.5) * 6,
+            z: 8,
+            vx: (Math.random() - 0.5) * 18,
+            vy: (Math.random() - 0.5) * 8,
+            vz: 15,
+            color: i % 2 === 0 ? '#56ab4c' : '#76c95b',
+            size: 1,
+            life: 0.9,
+            maxLife: 0.9,
+            gravity: 30,
+          });
+        }
+      }
+    }
+
+    // 3. Rustle crops near click
+    for (const c of this.crops) {
+      const d = Math.hypot(c.x - cx, c.y - 4 - cy);
+      if (d < 22) {
+        c.rustle = 1.2;
+        if (Math.random() < 0.35) {
+          this.particles.push({
+            x: c.x,
+            y: c.y - 5,
+            z: 4,
+            vx: (Math.random() - 0.5) * 16,
+            vy: (Math.random() - 0.5) * 8,
+            vz: 20,
+            color: c.kind === 'wheat' ? '#f2c94c' : '#73c24f',
+            size: 1,
+            life: 0.7,
+            maxLife: 0.7,
+            gravity: 40,
+          });
+        }
+      }
+    }
+  }
+
+  private spawnAnimalBurst(a: Animal): void {
+    const color =
+      a.kind === 'chicken'
+        ? '#ffffff'
+        : a.kind === 'pig'
+          ? '#a67449'
+          : a.kind === 'sheep'
+            ? '#fff7e6'
+            : '#f5f5dc';
+    for (let i = 0; i < 4; i++) {
+      this.particles.push({
+        x: a.x + (Math.random() - 0.5) * 6,
+        y: a.y,
+        z: 3,
+        vx: (Math.random() - 0.5) * 24,
+        vy: (Math.random() - 0.5) * 12,
+        vz: 24 + Math.random() * 14,
+        color,
+        size: 1,
+        life: 0.65,
+        maxLife: 0.65,
+        gravity: 75,
+      });
+    }
+  }
+
+  // ---------- Main Loop ----------
+
+  private loop = (now: number): void => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+    const tSec = now / 1000;
+
+    this.update(dt, tSec);
+    this.render(tSec);
+
+    this.animFrameId = requestAnimationFrame(this.loop);
+  };
+
+  private update(dt: number, tSec: number): void {
+    // Update animals
+    for (const a of this.animals) {
+      a.animPhase += dt * (a.state === 'walk' || a.state === 'excited' ? 10 : 3);
+      if (a.cooldown > 0) a.cooldown -= dt;
+      if (a.emoteTimer > 0) {
+        a.emoteTimer -= dt;
+        if (a.emoteTimer <= 0) a.emote = null;
+      }
+
+      // Hop physics
+      if (a.hopY > 0 || a.hopVel !== 0) {
+        a.hopY += a.hopVel * dt;
+        a.hopVel -= 140 * dt;
+        if (a.hopY <= 0) {
+          a.hopY = 0;
+          a.hopVel = 0;
+        }
+      }
+
+      a.stateTimer -= dt;
+      if (a.stateTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.45) {
+          a.state = 'walk';
+          const angle = Math.random() * Math.PI * 2;
+          const spd = a.kind === 'chicken' ? 14 : 9;
+          a.vx = Math.cos(angle) * spd;
+          a.vy = Math.sin(angle) * spd * 0.7;
+          a.facing = a.vx >= 0 ? 1 : -1;
+          a.stateTimer = 1.2 + Math.random() * 2.0;
+        } else if (roll < 0.75) {
+          a.state = 'graze';
+          a.vx = 0;
+          a.vy = 0;
+          a.stateTimer = 1.5 + Math.random() * 2.5;
+        } else {
+          a.state = 'idle';
+          a.vx = 0;
+          a.vy = 0;
+          a.stateTimer = 1.0 + Math.random() * 2.0;
+        }
+      }
+
+      // Apply movement and keep inside pen bounds
+      if (a.state === 'walk' || a.state === 'excited') {
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+        if (a.state === 'excited') {
+          a.vx *= 0.94;
+          a.vy *= 0.94;
+        }
+      }
+
+      const marginX = 9;
+      const minY = a.pen.y + 12;
+      const maxY = a.pen.y + a.pen.h - 6;
+      const minX = a.pen.x + marginX;
+      const maxX = a.pen.x + a.pen.w - marginX;
+
+      if (a.x < minX) {
+        a.x = minX;
+        a.vx = Math.abs(a.vx);
+        a.facing = 1;
+      } else if (a.x > maxX) {
+        a.x = maxX;
+        a.vx = -Math.abs(a.vx);
+        a.facing = -1;
+      }
+      if (a.y < minY) {
+        a.y = minY;
+        a.vy = Math.abs(a.vy);
+      } else if (a.y > maxY) {
+        a.y = maxY;
+        a.vy = -Math.abs(a.vy);
+      }
+    }
+
+    // Update crops rustle
+    for (const c of this.crops) {
+      if (c.rustle > 0) c.rustle = Math.max(0, c.rustle - dt * 2.2);
+    }
+
+    // Update tree shakes
+    for (const tr of this.trees) {
+      if (tr.shakeTimer > 0) tr.shakeTimer = Math.max(0, tr.shakeTimer - dt);
+    }
+
+    // Update particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      p.vz -= p.gravity * dt;
+      if (p.z < 0) {
+        p.z = 0;
+        p.vz = -p.vz * 0.4;
+        p.vx *= 0.6;
+        p.vy *= 0.6;
+      }
+    }
+
+    // Update butterflies
+    for (const b of this.butterflies) {
+      b.phase += dt * 12;
+      b.x += (b.vx + Math.sin(tSec * 2 + b.phase) * 4) * dt;
+      b.y += (b.vy + Math.cos(tSec * 1.7 + b.phase) * 3) * dt;
+      if (b.x < -6) b.x = this.gridW + 5;
+      if (b.x > this.gridW + 6) b.x = -5;
+      if (b.y < -6) b.y = this.gridH + 5;
+      if (b.y > this.gridH + 6) b.y = -5;
+    }
+  }
+
+  // ---------- Pixel-Art Rendering ----------
+
+  private render(tSec: number): void {
+    const ctx = this.ctx;
+    const W = this.gridW;
+    const H = this.gridH;
+
+    // 1. Cozy Stardew/Animal Crossing meadow grass
+    ctx.fillStyle = '#73be4d';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle grass bands / texture patches
+    ctx.fillStyle = '#6ab346';
+    for (let y = 0; y < H; y += 16) {
+      for (let x = ((y / 16) % 2) * 16; x < W; x += 32) {
+        ctx.fillRect(x, y, 16, 8);
+      }
+    }
+
+    // 2. Cozy golden-tan dirt paths around the pens & crop rows
+    this.drawPaths(ctx);
+
+    // 3. Grass tufts & wildflowers
+    for (const g of this.grassDetails) {
+      if (g.type === 'tuft') {
+        ctx.fillStyle = '#5a9e39';
+        ctx.fillRect(g.x, g.y, 1, 2);
+        ctx.fillRect(g.x + 2, g.y + 1, 1, 1);
+      } else if (g.type === 'clover') {
+        ctx.fillStyle = '#8ad362';
+        ctx.fillRect(g.x, g.y, 2, 1);
+        ctx.fillRect(g.x + 1, g.y - 1, 1, 2);
+      } else {
+        ctx.fillStyle = '#5a9e39';
+        ctx.fillRect(g.x, g.y + 1, 1, 1);
+        ctx.fillStyle = g.type === 'flowerW' ? '#fffbe6' : '#ffd84d';
+        ctx.fillRect(g.x, g.y, 1, 1);
+      }
+    }
+
+    // 4. Pen interiors (soil, mud puddle, hay bales, troughs, top fence)
+    for (const pen of this.pens) {
+      this.drawPenBackground(ctx, pen);
+      this.drawFenceTop(ctx, pen);
+    }
+
+    // 5. Tilled soil rows under wheat & corn
+    this.drawCropSoil(ctx);
+
+    // 6. Depth-sorted entities (crops, animals, trees) by Y coordinate
+    type DrawItem = { y: number; draw: () => void };
+    const drawList: DrawItem[] = [];
+
+    for (const c of this.crops) {
+      drawList.push({ y: c.y, draw: () => this.drawCrop(ctx, c, tSec) });
+    }
+    for (const a of this.animals) {
+      drawList.push({ y: a.y, draw: () => this.drawAnimal(ctx, a) });
+    }
+    for (const tr of this.trees) {
+      drawList.push({ y: tr.y, draw: () => this.drawAppleTree(ctx, tr) });
+    }
+
+    drawList.sort((a, b) => a.y - b.y);
+    for (const item of drawList) item.draw();
+
+    // 7. Bottom & side fences (drawn after animals inside pens for crisp 2.5D depth)
+    for (const pen of this.pens) {
+      this.drawFenceSidesAndBottom(ctx, pen);
+    }
+
+    // 8. Particles & butterflies
+    for (const p of this.particles) {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x), Math.round(p.y - p.z), p.size, p.size);
+    }
+    for (const b of this.butterflies) {
+      const wing = Math.sin(b.phase) > 0 ? 2 : 1;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(Math.round(b.x) - wing, Math.round(b.y), wing, 1);
+      ctx.fillRect(Math.round(b.x) + 1, Math.round(b.y), wing, 1);
+    }
+  }
+
+  private drawPaths(ctx: CanvasRenderingContext2D): void {
+    if (this.pens.length < 4) return;
+    const p0 = this.pens[0];
+    const p1 = this.pens[1];
+    const p2 = this.pens[2];
+
+    const midX = Math.floor((p0.x + p0.w + p1.x) / 2) - 3;
+    const midY = Math.floor((p0.y + p0.h + p2.y) / 2) - 3;
+    const rightPathX = p1.x + p1.w + 3;
+
+    ctx.fillStyle = '#d4a66a';
+    // Horizontal path between top & bottom pens
+    ctx.fillRect(p0.x - 4, midY, rightPathX - p0.x + 12, 7);
+    // Vertical path between left & right pens
+    ctx.fillRect(midX, p0.y - 4, 7, p2.y + p2.h - p0.y + 8);
+    // Vertical path separating pens from crops/orchard
+    ctx.fillRect(rightPathX, 6, 7, this.gridH - 12);
+
+    // Warm pebble highlights on path
+    ctx.fillStyle = '#e4bc82';
+    for (let x = p0.x; x < rightPathX; x += 11) {
+      ctx.fillRect(x, midY + 2, 2, 1);
+      ctx.fillRect(x + 5, midY + 4, 1, 1);
+    }
+    for (let y = 10; y < this.gridH - 12; y += 10) {
+      ctx.fillRect(rightPathX + 2, y, 2, 1);
+      ctx.fillRect(midX + 2, y, 1, 1);
+    }
+  }
+
+  private drawPenBackground(ctx: CanvasRenderingContext2D, pen: PenRect): void {
+    // Cozy worn pasture inside pen
+    ctx.fillStyle = pen.kind === 'pig' ? '#8ab850' : '#7ec956';
+    ctx.fillRect(pen.x + 2, pen.y + 4, pen.w - 4, pen.h - 6);
+
+    if (pen.kind === 'chicken') {
+      // Tiny wooden coop in top-left corner of pen
+      const cx = pen.x + 6;
+      const cy = pen.y + 5;
+      ctx.fillStyle = '#b9483b'; // red roof
+      ctx.fillRect(cx, cy, 12, 5);
+      ctx.fillStyle = '#993429';
+      ctx.fillRect(cx + 1, cy + 4, 10, 1);
+      ctx.fillStyle = '#d89b5a'; // wood walls
+      ctx.fillRect(cx + 1, cy + 5, 10, 6);
+      ctx.fillStyle = '#4e311d'; // coop door
+      ctx.fillRect(cx + 4, cy + 7, 4, 4);
+      // Seed dish
+      ctx.fillStyle = '#a87042';
+      ctx.fillRect(pen.x + pen.w - 14, pen.y + 9, 6, 3);
+      ctx.fillStyle = '#f2c94c';
+      ctx.fillRect(pen.x + pen.w - 13, pen.y + 9, 4, 2);
+    } else if (pen.kind === 'cow') {
+      // Hay bale & water trough
+      const hx = pen.x + pen.w - 16;
+      const hy = pen.y + 7;
+      ctx.fillStyle = '#e5b842';
+      ctx.fillRect(hx, hy, 10, 6);
+      ctx.fillStyle = '#c4912c';
+      ctx.fillRect(hx, hy + 4, 10, 2);
+      ctx.fillStyle = '#b57b39';
+      ctx.fillRect(hx + 3, hy, 1, 6);
+      ctx.fillRect(hx + 7, hy, 1, 6);
+      // Water trough
+      ctx.fillStyle = '#734b2a';
+      ctx.fillRect(pen.x + 6, pen.y + 8, 12, 4);
+      ctx.fillStyle = '#5eb8e5';
+      ctx.fillRect(pen.x + 7, pen.y + 9, 10, 2);
+    } else if (pen.kind === 'pig') {
+      // Cozy mud puddle
+      const mx = pen.x + Math.floor(pen.w * 0.55);
+      const my = pen.y + Math.floor(pen.h * 0.45);
+      ctx.fillStyle = '#7c5333';
+      ctx.fillRect(mx, my, 16, 9);
+      ctx.fillRect(mx - 2, my + 2, 20, 5);
+      ctx.fillStyle = '#996a44';
+      ctx.fillRect(mx + 2, my + 2, 10, 4);
+      // Wooden trough
+      ctx.fillStyle = '#7a4f2b';
+      ctx.fillRect(pen.x + 7, pen.y + 8, 11, 4);
+      ctx.fillStyle = '#d98a6c';
+      ctx.fillRect(pen.x + 8, pen.y + 9, 9, 2);
+    } else if (pen.kind === 'sheep') {
+      // Little water bucket & clover patch
+      ctx.fillStyle = '#9ae06e';
+      ctx.fillRect(pen.x + 8, pen.y + 10, 12, 8);
+      ctx.fillStyle = '#8b9bb4';
+      ctx.fillRect(pen.x + pen.w - 13, pen.y + 8, 5, 5);
+      ctx.fillStyle = '#5eb8e5';
+      ctx.fillRect(pen.x + pen.w - 12, pen.y + 9, 3, 2);
+    }
+  }
+
+  private drawFenceTop(ctx: CanvasRenderingContext2D, pen: PenRect): void {
+    // Top wooden rail + posts
+    ctx.fillStyle = '#b97b45';
+    ctx.fillRect(pen.x, pen.y + 1, pen.w, 2);
+    ctx.fillStyle = '#8c582c';
+    ctx.fillRect(pen.x, pen.y + 3, pen.w, 1);
+    for (let x = pen.x; x <= pen.x + pen.w - 2; x += 8) {
+      this.drawFencePost(ctx, x, pen.y);
+    }
+  }
+
+  private drawFenceSidesAndBottom(ctx: CanvasRenderingContext2D, pen: PenRect): void {
+    // Left and right rails
+    ctx.fillStyle = '#a36836';
+    ctx.fillRect(pen.x, pen.y + 2, 2, pen.h - 2);
+    ctx.fillRect(pen.x + pen.w - 2, pen.y + 2, 2, pen.h - 2);
+    for (let y = pen.y + 8; y < pen.y + pen.h - 4; y += 8) {
+      this.drawFencePost(ctx, pen.x, y);
+      this.drawFencePost(ctx, pen.x + pen.w - 2, y);
+    }
+
+    // Bottom rail with a cute gate gap in the middle
+    const gateLeft = pen.x + Math.floor(pen.w / 2) - 5;
+    const gateRight = gateLeft + 10;
+    ctx.fillStyle = '#b97b45';
+    ctx.fillRect(pen.x, pen.y + pen.h - 3, gateLeft - pen.x, 2);
+    ctx.fillRect(gateRight, pen.y + pen.h - 3, pen.x + pen.w - gateRight, 2);
+    ctx.fillStyle = '#8c582c';
+    ctx.fillRect(pen.x, pen.y + pen.h - 1, gateLeft - pen.x, 1);
+    ctx.fillRect(gateRight, pen.y + pen.h - 1, pen.x + pen.w - gateRight, 1);
+
+    for (let x = pen.x; x <= pen.x + pen.w - 2; x += 8) {
+      if (x > gateLeft + 1 && x < gateRight - 2) continue;
+      this.drawFencePost(ctx, x, pen.y + pen.h - 4);
+    }
+  }
+
+  private drawFencePost(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    ctx.fillStyle = '#8c582c';
+    ctx.fillRect(x, y, 2, 5);
+    ctx.fillStyle = '#d4945a';
+    ctx.fillRect(x, y, 2, 1);
+  }
+
+  private drawCropSoil(ctx: CanvasRenderingContext2D): void {
+    if (this.crops.length === 0) return;
+    ctx.fillStyle = '#99643a';
+    for (const c of this.crops) {
+      ctx.fillRect(Math.round(c.x) - 2, Math.round(c.y) - 1, 5, 3);
+    }
+  }
+
+  private drawCrop(ctx: CanvasRenderingContext2D, c: CropStalk, tSec: number): void {
+    const sway = Math.round(Math.sin(tSec * 2.6 + c.phase) * (0.7 + c.rustle * 1.8));
+    const x = Math.round(c.x);
+    const y = Math.round(c.y);
+
+    if (c.kind === 'wheat') {
+      // Base green stem + tall golden wheat head
+      ctx.fillStyle = '#73a83b';
+      ctx.fillRect(x, y - 3, 1, 3);
+      ctx.fillRect(x + 1, y - 2, 1, 2);
+      ctx.fillStyle = '#e5b842';
+      ctx.fillRect(x + sway, y - 6, 2, 3);
+      ctx.fillStyle = '#ffe175';
+      ctx.fillRect(x + sway, y - 7, 1, 2);
+    } else {
+      // Tall lush corn stalk with bright yellow corn cob & tassel
+      ctx.fillStyle = '#3d8c40';
+      ctx.fillRect(x, y - 7, 2, 7);
+      ctx.fillStyle = '#59ab4b';
+      ctx.fillRect(x - 1 + sway, y - 5, 1, 2);
+      ctx.fillRect(x + 2 + sway, y - 6, 1, 2);
+      // Yellow corn cob
+      ctx.fillStyle = '#ffd93d';
+      ctx.fillRect(x + 1 + sway, y - 5, 2, 3);
+      // Top tassel
+      ctx.fillStyle = '#e8c468';
+      ctx.fillRect(x + sway, y - 9, 2, 2);
+    }
+  }
+
+  private drawAppleTree(ctx: CanvasRenderingContext2D, tr: AppleTree): void {
+    const jiggle = tr.shakeTimer > 0 ? Math.round(Math.sin(tr.shakeTimer * 55) * 1.5) : 0;
+    const x = Math.round(tr.x);
+    const y = Math.round(tr.y);
+
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.fillRect(x - 7, y - 1, 14, 3);
+
+    // Sturdy brown trunk
+    ctx.fillStyle = '#7a4b29';
+    ctx.fillRect(x - 2, y - 9, 4, 9);
+    ctx.fillStyle = '#99623a';
+    ctx.fillRect(x - 1, y - 9, 1, 8);
+
+    // Layered Animal Crossing style rounded leafy canopy
+    const cx = x + jiggle;
+    ctx.fillStyle = '#357a38';
+    ctx.fillRect(cx - 9, y - 20, 18, 12);
+    ctx.fillRect(cx - 7, y - 23, 14, 17);
+
+    ctx.fillStyle = '#4ea345';
+    ctx.fillRect(cx - 8, y - 21, 16, 10);
+    ctx.fillRect(cx - 5, y - 24, 10, 4);
+
+    ctx.fillStyle = '#6ec458';
+    ctx.fillRect(cx - 6, y - 22, 9, 5);
+
+    // Bright red pixel apples
+    for (const ap of tr.apples) {
+      ctx.fillStyle = '#e03131';
+      ctx.fillRect(cx + ap.dx, y + ap.dy, 2, 2);
+      ctx.fillStyle = '#ff8787';
+      ctx.fillRect(cx + ap.dx, y + ap.dy, 1, 1);
+    }
+  }
+
+  private drawAnimal(ctx: CanvasRenderingContext2D, a: Animal): void {
+    const x = Math.round(a.x);
+    const y = Math.round(a.y);
+    const drawY = Math.round(y - a.hopY);
+    const step = a.state === 'walk' || a.state === 'excited' ? (Math.sin(a.animPhase) > 0 ? 1 : 0) : 0;
+    const headBob = a.state === 'graze' ? 1 : 0;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(x - 3, y, 6, 2);
+
+    ctx.save();
+    ctx.translate(x, drawY);
+    ctx.scale(a.facing, 1);
+
+    if (a.kind === 'chicken') {
+      const body = a.variant === 0 ? '#ffffff' : a.variant === 1 ? '#e8b878' : '#ffe36e';
+      // Legs
+      ctx.fillStyle = '#e8932c';
+      ctx.fillRect(-1, -1, 1, 1);
+      ctx.fillRect(1, -1 - step, 1, 1);
+      // Body
+      ctx.fillStyle = body;
+      ctx.fillRect(-3, -5, 5, 4);
+      ctx.fillRect(-2, -6 + headBob, 4, 2);
+      // Wing detail
+      ctx.fillStyle = a.variant === 0 ? '#e6e6e6' : '#c99352';
+      ctx.fillRect(-2, -4, 2, 2);
+      // Comb & Beak
+      ctx.fillStyle = '#e03b3b';
+      ctx.fillRect(0, -7 + headBob, 2, 1);
+      ctx.fillStyle = '#f2a93b';
+      ctx.fillRect(2, -5 + headBob, 1, 1);
+      // Eye
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(1, -6 + headBob, 1, 1);
+    } else if (a.kind === 'cow') {
+      const coat = a.variant === 2 ? '#b37447' : '#ffffff';
+      const spot = a.variant === 2 ? '#784826' : '#2c2c2c';
+      // Legs
+      ctx.fillStyle = coat;
+      ctx.fillRect(-4, -2, 2, 2);
+      ctx.fillRect(2, -2 - step, 2, 2);
+      // Body
+      ctx.fillStyle = coat;
+      ctx.fillRect(-5, -7, 9, 5);
+      // Spots
+      ctx.fillStyle = spot;
+      ctx.fillRect(-3, -6, 3, 2);
+      ctx.fillRect(1, -5, 2, 2);
+      // Head
+      ctx.fillStyle = coat;
+      ctx.fillRect(3, -9 + headBob, 4, 4);
+      // Snout & Horns
+      ctx.fillStyle = '#f4b6c2';
+      ctx.fillRect(5, -6 + headBob, 2, 2);
+      ctx.fillStyle = '#d4c392';
+      ctx.fillRect(3, -10 + headBob, 1, 1);
+      ctx.fillRect(5, -10 + headBob, 1, 1);
+      // Eye
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(5, -8 + headBob, 1, 1);
+    } else if (a.kind === 'pig') {
+      const skin = a.variant === 1 ? '#f59ab0' : '#ffb3c6';
+      const shade = '#e07a94';
+      // Legs
+      ctx.fillStyle = shade;
+      ctx.fillRect(-3, -2, 1, 2);
+      ctx.fillRect(2, -2 - step, 1, 2);
+      // Body
+      ctx.fillStyle = skin;
+      ctx.fillRect(-4, -6, 8, 4);
+      // Curly tail
+      ctx.fillStyle = shade;
+      ctx.fillRect(-5, -5, 1, 1);
+      // Head & Snout
+      ctx.fillStyle = skin;
+      ctx.fillRect(2, -7 + headBob, 4, 4);
+      ctx.fillStyle = shade;
+      ctx.fillRect(5, -5 + headBob, 2, 2);
+      // Eye
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(4, -6 + headBob, 1, 1);
+    } else if (a.kind === 'sheep') {
+      const wool = a.variant === 2 ? '#e6dec8' : '#fffdf5';
+      // Legs
+      ctx.fillStyle = '#333333';
+      ctx.fillRect(-3, -2, 1, 2);
+      ctx.fillRect(2, -2 - step, 1, 2);
+      // Fluffy wool body
+      ctx.fillStyle = wool;
+      ctx.fillRect(-4, -7, 8, 5);
+      ctx.fillRect(-3, -8, 6, 1);
+      // Dark face
+      ctx.fillStyle = '#383838';
+      ctx.fillRect(3, -6 + headBob, 3, 3);
+      // Wool tuft on head
+      ctx.fillStyle = wool;
+      ctx.fillRect(3, -7 + headBob, 2, 1);
+      // Eye
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(4, -5 + headBob, 1, 1);
+    }
+
+    ctx.restore();
+
+    // Floating pixel emote bubble
+    if (a.emote) {
+      this.drawEmote(ctx, x, drawY - 12, a.emote);
+    }
+  }
+
+  private drawEmote(ctx: CanvasRenderingContext2D, x: number, y: number, emote: EmoteKind): void {
+    // Tiny white speech pill
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - 3, y - 5, 7, 6);
+    ctx.fillRect(x - 1, y + 1, 2, 1);
+
+    if (emote === 'heart') {
+      ctx.fillStyle = '#e83b5c';
+      ctx.fillRect(x - 2, y - 4, 2, 2);
+      ctx.fillRect(x + 1, y - 4, 2, 2);
+      ctx.fillRect(x - 1, y - 3, 3, 2);
+      ctx.fillRect(x, y - 1, 1, 1);
+    } else if (emote === 'note') {
+      ctx.fillStyle = '#2d82d6';
+      ctx.fillRect(x - 1, y - 2, 2, 2);
+      ctx.fillRect(x, y - 4, 1, 3);
+      ctx.fillRect(x + 1, y - 4, 1, 1);
+    } else if (emote === 'alert') {
+      ctx.fillStyle = '#e83b3b';
+      ctx.fillRect(x, y - 4, 1, 2);
+      ctx.fillRect(x, y - 1, 1, 1);
+    } else {
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(x - 1, y - 4, 2, 1);
+      ctx.fillRect(x, y - 3, 1, 1);
+      ctx.fillRect(x, y - 1, 1, 1);
+    }
+  }
+}
