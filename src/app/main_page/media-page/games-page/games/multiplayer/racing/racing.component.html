@@ -22,9 +22,15 @@
       <div class="hud-pill p1">
         <span>P1 LAP {{ p1Lap }}/{{ targetLaps }}</span>
       </div>
+      <div class="hud-pill">
+        <span>PLAYED {{ gamesPlayed }}</span>
+      </div>
       @if (mode === '1v1') {
       <div class="hud-pill p2">
         <span>P2 LAP {{ p2Lap }}/{{ targetLaps }}</span>
+      </div>
+      <div class="hud-pill best">
+        <span>WINS {{ p1Wins }}–{{ p2Wins }}</span>
       </div>
       } @else {
       <div class="hud-pill">

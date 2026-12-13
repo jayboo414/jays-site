@@ -17,6 +17,7 @@ interface MathQuestion {
 
 const TIMED_SECONDS = 120;
 const HIGH_SCORE_KEY = 'math_timed';
+const PLAYED_KEY = 'mathPlayed';
 
 @Component({
   selector: 'app-math-game',
@@ -32,7 +33,9 @@ export class MathComponent implements OnInit, OnDestroy {
   userInput = '';
   score = 0;
   highScore = 0;
+  gamesPlayed = 0;
   newHighScore = false;
+  private gameCounted = false;
 
   timeLeft = TIMED_SECONDS;
   isRunning = false;
@@ -67,6 +70,7 @@ export class MathComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.showInstructions = !this.userData.shouldSkipInstructions('math');
     this.highScore = this.userData.getHighScore(HIGH_SCORE_KEY);
+    this.gamesPlayed = this.userData.getStat(PLAYED_KEY);
     this.resetGame('timed');
   }
 
@@ -93,6 +97,7 @@ export class MathComponent implements OnInit, OnDestroy {
     this.timeLeft = TIMED_SECONDS;
     this.isRunning = false;
     this.isFinished = false;
+    this.gameCounted = false;
     this.question = this.generateQuestion();
   }
 
@@ -182,6 +187,10 @@ export class MathComponent implements OnInit, OnDestroy {
 
   appendDigit(digit: string): void {
     if (this.isFinished) return;
+    if (!this.gameCounted) {
+      this.gameCounted = true;
+      this.gamesPlayed = this.userData.incrementStat(PLAYED_KEY);
+    }
     if (this.mode === 'timed' && !this.isRunning) {
       this.startTimer();
     }

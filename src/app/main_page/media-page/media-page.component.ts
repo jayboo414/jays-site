@@ -35,6 +35,7 @@ export class MediaPageComponent implements OnInit {
 
   navItems: NavItem[] = [
     { title: 'ANIMATION', link: '/animation' },
+    { title: 'FAITH', link: '/faith' },
     { title: 'GAMES', link: '/games' },
     { title: 'MUSIC', link: '/music' },
     { title: 'PHOTOS', link: '/photos' },

@@ -25,6 +25,7 @@ export class ReactionGameComponent implements OnDestroy {
   showInstructions = true;
   mode: 'color' | 'sound' | 'random' = 'color';
   activeCue: 'color' | 'sound' = 'color';
+  gamesPlayed = 0;
 
   private timeoutId: ReturnType<typeof setTimeout> | null = null;
   private startTime = 0;
@@ -34,6 +35,7 @@ export class ReactionGameComponent implements OnDestroy {
     private sfx: SoundEffectsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('reaction');
+    this.gamesPlayed = this.userData.getStat('reactionPlayed');
     this.bestTimes = {
       color: this.userData.getBestReactionTime('color'),
       sound: this.userData.getBestReactionTime('sound'),
@@ -74,6 +76,7 @@ export class ReactionGameComponent implements OnDestroy {
     } else if (this.state === 'ready') {
       event.preventDefault();
       this.reactionTime = Math.round(performance.now() - this.startTime);
+      this.gamesPlayed = this.userData.incrementStat('reactionPlayed');
       const currentBest = this.bestTimes[this.mode];
       if (currentBest === null || this.reactionTime < currentBest) {
         this.bestTimes[this.mode] = this.reactionTime;

@@ -1,0 +1,136 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="solitaire"
+    title="Solitaire"
+    instructions="Build all four suit foundations from Ace to King. In the tableau, stack cards in descending order with alternating colors. Only Kings can fill empty columns."
+    [controls]="[
+      'Click Stock (top-left) to draw a card or recycle the waste pile',
+      'Click a card (or stack) to select it, then click a valid destination',
+      'Double-click an exposed card to send it straight to its foundation'
+    ]"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="sol-container">
+  <div class="top-bar">
+    <div class="stats-row">
+      <span>Moves: {{ moves }}</span>
+      <span>Wins: {{ wins }}</span>
+      <span>Games Played: {{ gamesPlayed }}</span>
+    </div>
+
+    <div class="actions-row">
+      @if (canAutoComplete) {
+        <button class="action-btn highlight" (click)="autoComplete()">Auto-Complete</button>
+      }
+      <button class="action-btn" [disabled]="!canUndo" (click)="undo()">Undo</button>
+      <button class="action-btn" (click)="newGame()">New Deal</button>
+    </div>
+  </div>
+
+  <div class="sol-board">
+    <!-- Top Row: Stock, Waste, Spacer, 4 Foundations -->
+    <div class="top-piles">
+      <div class="left-piles">
+        <button class="pile-slot stock-slot" (click)="drawFromStock()">
+          @if (stock.length > 0) {
+            <div class="card card-back">
+              <span class="back-count">{{ stock.length }}</span>
+            </div>
+          } @else {
+            <span class="empty-label">↻</span>
+          }
+        </button>
+
+        <div class="pile-slot waste-slot" (click)="onWasteClick()" (dblclick)="onWasteDoubleClick()">
+          @if (waste.length > 0) {
+            @let topWaste = waste[waste.length - 1];
+            <div
+              class="card face-up"
+              [class.red]="topWaste.red"
+              [class.selected]="isSelected('waste', 0)"
+            >
+              <span class="corner top-left">{{ rankLabel(topWaste.rank) }}{{ topWaste.suit }}</span>
+              <span class="center-pip">{{ topWaste.suit }}</span>
+              <span class="corner bottom-right">{{ rankLabel(topWaste.rank) }}{{ topWaste.suit }}</span>
+            </div>
+          } @else {
+            <span class="empty-label">Waste</span>
+          }
+        </div>
+      </div>
+
+      <div class="foundations">
+        @for (pile of foundations; track $index; let fIdx = $index) {
+          <button class="pile-slot foundation-slot" (click)="onFoundationClick(fIdx)">
+            @if (pile.length > 0) {
+              @let topF = pile[pile.length - 1];
+              <div
+                class="card face-up"
+                [class.red]="topF.red"
+                [class.selected]="isSelected('foundation', fIdx)"
+              >
+                <span class="corner top-left">{{ rankLabel(topF.rank) }}{{ topF.suit }}</span>
+                <span class="center-pip">{{ topF.suit }}</span>
+                <span class="corner bottom-right">{{ rankLabel(topF.rank) }}{{ topF.suit }}</span>
+              </div>
+            } @else {
+              <span class="empty-label suit-hint" [class.red]="fIdx === 1 || fIdx === 2">{{ suitLabel(fIdx) }}</span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Bottom Row: 7 Tableau Columns -->
+    <div class="tableau-row">
+      @for (col of tableau; track $index; let cIdx = $index) {
+        <div class="tableau-col">
+          @if (col.length === 0) {
+            <button class="pile-slot empty-col" (click)="onEmptyTableauClick(cIdx)">
+              <span class="empty-label">K</span>
+            </button>
+          } @else {
+            @for (card of col; track $index; let rIdx = $index) {
+              <div
+                class="tableau-card-wrap"
+                [style.top.px]="rIdx * 28"
+                [style.z-index]="rIdx + 1"
+                (click)="onTableauCardClick(cIdx, rIdx)"
+                (dblclick)="onTableauDoubleClick(cIdx, rIdx)"
+              >
+                @if (card.faceUp) {
+                  <div
+                    class="card face-up"
+                    [class.red]="card.red"
+                    [class.selected]="isSelected('tableau', cIdx, rIdx)"
+                  >
+                    <span class="corner top-left">{{ rankLabel(card.rank) }} {{ card.suit }}</span>
+                    <span class="center-pip">{{ card.suit }}</span>
+                    <span class="corner bottom-right">{{ rankLabel(card.rank) }}{{ card.suit }}</span>
+                  </div>
+                } @else {
+                  <div class="card card-back"></div>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (won) {
+    <div class="win-overlay">
+      <div class="win-card">
+        <h2>You Won!</h2>
+        <p>Cleared in {{ moves }} moves</p>
+        <p>Total Wins: {{ wins }} &nbsp;|&nbsp; Games Played: {{ gamesPlayed }}</p>
+        <button class="action-btn" (click)="newGame()">Play Again</button>
+      </div>
+    </div>
+  }
+</div>
+
+<app-mute-button />

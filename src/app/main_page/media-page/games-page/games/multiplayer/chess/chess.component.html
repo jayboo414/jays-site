@@ -7,6 +7,7 @@
 <div class="chess-container">
   <div class="top-bar">
     <span class="status">{{ statusText }}</span>
+    <span class="status">Played: {{ gamesPlayed }} | White: {{ whiteWins }} | Black: {{ blackWins }} | Draws: {{ draws }}</span>
     <button class="reset-btn" (click)="resetGame()">NEW GAME</button>
   </div>
 

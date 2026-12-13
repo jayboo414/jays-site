@@ -1,0 +1,159 @@
+<div class="dict-page">
+  <header class="dict-header">
+    <div class="brand-row">
+      <div class="brand-seal">JVAB</div>
+      <div class="brand-titles">
+        <h1>English Dictionary</h1>
+        <span class="brand-sub">Standard Reference • Powered by dictionaryapi.dev</span>
+      </div>
+      <button class="wotd-btn" type="button" (click)="randomWord()">Random Word</button>
+    </div>
+
+    <form class="search-form" (ngSubmit)="onSearchSubmit()">
+      <input
+        class="search-input"
+        type="text"
+        [(ngModel)]="query"
+        name="query"
+        placeholder="Look up any English word..."
+        autocomplete="off"
+      />
+      <button class="search-btn" type="submit" [disabled]="loading || !query.trim()">
+        {{ loading ? 'Searching...' : 'Define' }}
+      </button>
+    </form>
+
+    @if (recentWords.length > 0) {
+      <div class="recent-row">
+        <span class="recent-label">Recent:</span>
+        @for (w of recentWords; track w) {
+          <button type="button" class="recent-chip" (click)="lookupRelated(w)">{{ w }}</button>
+        }
+      </div>
+    }
+  </header>
+
+  <main class="dict-body">
+    @if (loading) {
+      <div class="state-card">Looking up “{{ query }}”...</div>
+    } @else if (error) {
+      <div class="state-card error-card">{{ error }}</div>
+    } @else if (notFoundWord) {
+      <div class="state-card not-found-card">
+        <h2>No entry found for “{{ notFoundWord }}”</h2>
+        <p>Check the spelling or try a featured word below:</p>
+        <div class="suggestion-row">
+          @for (w of ['serendipity', 'ephemeral', 'resilience', 'eloquent', 'paradox']; track w) {
+            <button type="button" class="thesaurus-chip" (click)="lookupRelated(w)">{{ w }}</button>
+          }
+        </div>
+      </div>
+    } @else if (entries.length > 0) {
+      @for (entry of entries; track $index; let eIdx = $index) {
+        <article class="entry-card">
+          <div class="entry-head">
+            <div class="headword-line">
+              <h2 class="headword">{{ entry.word }}</h2>
+              @if (entries.length > 1) {
+                <span class="entry-count">{{ eIdx + 1 }} of {{ entries.length }}</span>
+              }
+            </div>
+
+            <div class="phonetics-line">
+              @if (getPhoneticText(entry)) {
+                <span class="phonetic-text">{{ getPhoneticText(entry) }}</span>
+              }
+              @if (getAudioUrl(entry); as audioUrl) {
+                <button
+                  type="button"
+                  class="audio-btn"
+                  [class.playing]="playingAudioUrl === audioUrl"
+                  (click)="playAudio(audioUrl)"
+                >
+                  {{ playingAudioUrl === audioUrl ? '🔊 Playing...' : '🔈 Pronounce' }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @for (meaning of entry.meanings; track $index) {
+            <section class="meaning-block">
+              <div class="pos-header">
+                <span class="pos-label">{{ meaning.partOfSpeech }}</span>
+              </div>
+
+              <ol class="sense-list">
+                @for (def of meaning.definitions; track $index; let dIdx = $index) {
+                  <li class="sense-item">
+                    <div class="sense-main">
+                      <span class="sense-num">{{ dIdx + 1 }}</span>
+                      <div class="sense-content">
+                        <p class="def-text">{{ def.definition }}</p>
+                        @if (def.example) {
+                          <p class="example-text">“{{ def.example }}”</p>
+                        }
+                        @if (def.synonyms.length > 0) {
+                          <div class="inline-thesaurus">
+                            <span class="thesaurus-label">Synonyms:</span>
+                            @for (syn of def.synonyms; track syn) {
+                              <button type="button" class="thesaurus-chip" (click)="lookupRelated(syn)">{{ syn }}</button>
+                            }
+                          </div>
+                        }
+                        @if (def.antonyms.length > 0) {
+                          <div class="inline-thesaurus">
+                            <span class="thesaurus-label ant">Antonyms:</span>
+                            @for (ant of def.antonyms; track ant) {
+                              <button type="button" class="thesaurus-chip ant" (click)="lookupRelated(ant)">{{ ant }}</button>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ol>
+
+              @if (meaning.synonyms.length > 0 || meaning.antonyms.length > 0) {
+                <div class="meaning-thesaurus">
+                  @if (meaning.synonyms.length > 0) {
+                    <div class="inline-thesaurus">
+                      <span class="thesaurus-label">Synonyms ({{ meaning.partOfSpeech }}):</span>
+                      @for (syn of meaning.synonyms; track syn) {
+                        <button type="button" class="thesaurus-chip" (click)="lookupRelated(syn)">{{ syn }}</button>
+                      }
+                    </div>
+                  }
+                  @if (meaning.antonyms.length > 0) {
+                    <div class="inline-thesaurus">
+                      <span class="thesaurus-label ant">Antonyms ({{ meaning.partOfSpeech }}):</span>
+                      @for (ant of meaning.antonyms; track ant) {
+                        <button type="button" class="thesaurus-chip ant" (click)="lookupRelated(ant)">{{ ant }}</button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @if (entry.origin) {
+            <div class="origin-box">
+              <h3>Word Origin &amp; History</h3>
+              <p>{{ entry.origin }}</p>
+            </div>
+          }
+
+          @if (entry.sourceUrls && entry.sourceUrls.length > 0) {
+            <div class="source-footer">
+              <span>Source:</span>
+              <a [href]="entry.sourceUrls[0]" target="_blank" rel="noopener noreferrer">
+                {{ entry.sourceUrls[0] }}
+              </a>
+            </div>
+          }
+        </article>
+      }
+    }
+  </main>
+</div>

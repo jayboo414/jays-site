@@ -20,6 +20,7 @@ const GRID_SIZE = 10;
 const ICONS: MatchIcon[] = ['dollar', 'mushroom', 'cookie', 'fish'];
 const TIMED_SECONDS = 120;
 const HIGH_SCORE_KEY = 'match_timed';
+const PLAYED_KEY = 'matchPlayed';
 
 @Component({
   selector: 'app-match',
@@ -37,7 +38,9 @@ export class MatchComponent implements OnInit, OnDestroy {
   isBusy = false;
   score = 0;
   highScore = 0;
+  gamesPlayed = 0;
   newHighScore = false;
+  private gameCounted = false;
 
   timeLeft = TIMED_SECONDS;
   isRunning = false;
@@ -59,6 +62,7 @@ export class MatchComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.showInstructions = !this.userData.shouldSkipInstructions('match');
     this.highScore = this.userData.getHighScore(HIGH_SCORE_KEY);
+    this.gamesPlayed = this.userData.getStat(PLAYED_KEY);
     this.resetGame('timed');
   }
 
@@ -87,6 +91,7 @@ export class MatchComponent implements OnInit, OnDestroy {
     this.isFinished = false;
     this.isBusy = false;
     this.selected = null;
+    this.gameCounted = false;
     this.buildInitialBoard();
   }
 
@@ -199,6 +204,10 @@ export class MatchComponent implements OnInit, OnDestroy {
   }
 
   private attemptSwap(r1: number, c1: number, r2: number, c2: number): void {
+    if (!this.gameCounted) {
+      this.gameCounted = true;
+      this.gamesPlayed = this.userData.incrementStat(PLAYED_KEY);
+    }
     if (this.mode === 'timed' && !this.isRunning) {
       this.startTimer();
     }

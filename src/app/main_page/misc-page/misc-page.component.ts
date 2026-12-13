@@ -39,6 +39,8 @@ export class MiscPageComponent implements OnInit {
     { title: 'NOTE PAD', link: '/misc/notepad' },
     { title: 'WEATHER', link: '/misc/weather' },
     { title: 'CLOCK', link: '/misc/clock' },
+    { title: 'CONVERSIONS', link: '/misc/conversions' },
+    { title: 'DICTIONARY', link: '/misc/dictionary' },
     { title: 'MAP', link: '/map' }
   ];
 

@@ -1,0 +1,93 @@
+<div class="state-guesser-wrapper">
+  <app-mute-button />
+
+  @if (showInstructions) {
+    <app-game-instructions
+      gameKey="stateGuesser"
+      title="State Guesser"
+      instructions="Test your U.S. geography knowledge in two modes: name the highlighted state on the map, or click the requested state."
+      [controls]="[
+        'Mode 1 (Name State): Type the highlighted state name or 2-letter code and press Enter',
+        'Mode 2 (Click State): Click the requested state on the map',
+        'Zoom & Pan: Drag the map or use the +/- zoom controls for smaller states'
+      ]"
+      (start)="onInstructionsStart()"
+    />
+  }
+
+  <div class="top-bar">
+    <div class="mode-switch">
+      <button
+        class="mode-btn"
+        [class.active]="mode === 'type'"
+        (click)="setMode('type')"
+      >
+        Name State
+      </button>
+      <button
+        class="mode-btn"
+        [class.active]="mode === 'click'"
+        (click)="setMode('click')"
+      >
+        Click State
+      </button>
+    </div>
+
+    <div class="stats-row">
+      <span class="stat-pill right">Right: {{ activeRight }}</span>
+      <span class="stat-pill wrong">Wrong: {{ activeWrong }}</span>
+      <span class="stat-pill">Played: {{ totalPlayed }}</span>
+      <span class="stat-pill">All-Time: {{ activeAllTimeRight }}✓ / {{ activeAllTimeWrong }}✗</span>
+    </div>
+
+    <div class="controls-row">
+      <button class="action-btn" (click)="skipState()" [disabled]="isTransitioning">
+        Skip
+      </button>
+      <button class="action-btn" (click)="resetZoom()">
+        Reset Zoom
+      </button>
+    </div>
+  </div>
+
+  <div class="prompt-bar">
+    @if (mode === 'type') {
+      <form class="guess-form" (ngSubmit)="submitGuess()">
+        <label class="prompt-label" for="state-guess-input">Name the highlighted state:</label>
+        <input
+          #guessInputEl
+          id="state-guess-input"
+          class="guess-input"
+          type="text"
+          [(ngModel)]="guessText"
+          name="guessText"
+          placeholder="Type state name or code (e.g. Texas or TX)"
+          autocomplete="off"
+          [disabled]="isTransitioning"
+        />
+        <button class="submit-btn" type="submit" [disabled]="isTransitioning || !guessText.trim()">
+          Guess
+        </button>
+      </form>
+    } @else {
+      <div class="click-prompt">
+        <span class="prompt-label">Click on:</span>
+        <span class="target-state-name">{{ currentState?.name }}</span>
+      </div>
+    }
+
+    @if (feedbackMessage) {
+      <div
+        class="feedback-banner"
+        [class.correct]="feedbackType === 'correct'"
+        [class.wrong]="feedbackType === 'wrong'"
+      >
+        {{ feedbackMessage }}
+      </div>
+    }
+  </div>
+
+  <div class="map-stage">
+    <div #chartDiv class="chart-div"></div>
+  </div>
+</div>

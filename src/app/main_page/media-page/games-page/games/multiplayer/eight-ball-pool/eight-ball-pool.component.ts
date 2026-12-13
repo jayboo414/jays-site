@@ -31,6 +31,9 @@ export class EightBallPoolComponent implements AfterViewInit, OnDestroy {
   player2Group: 'solid' | 'stripe' | null = null;
   winner: string | null = null;
   statusText = 'Player 1 Turn — Drag to aim & shoot';
+  gamesPlayed = 0;
+  p1Wins = 0;
+  p2Wins = 0;
 
   readonly W = 800;
   readonly H = 420;
@@ -63,6 +66,9 @@ export class EightBallPoolComponent implements AfterViewInit, OnDestroy {
     private sfx: SoundEffectsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('eightBallPool');
+    this.gamesPlayed = this.userData.getStat('poolPlayed');
+    this.p1Wins = this.userData.getStat('poolP1Wins');
+    this.p2Wins = this.userData.getStat('poolP2Wins');
   }
 
   ngAfterViewInit(): void {
@@ -266,13 +272,22 @@ export class EightBallPoolComponent implements AfterViewInit, OnDestroy {
       : 7;
 
     if (eightPocketed) {
+      this.gamesPlayed = this.userData.incrementStat('poolPlayed');
+      let winningPlayer: 1 | 2;
       if (scratched || remainingMine > 0) {
-        const other = this.currentPlayer === 1 ? 2 : 1;
+        const other: 1 | 2 = this.currentPlayer === 1 ? 2 : 1;
+        winningPlayer = other;
         this.winner = `Player ${other} Wins! (8-ball foul)`;
         this.sfx.playGameOver();
       } else {
+        winningPlayer = this.currentPlayer;
         this.winner = `Player ${this.currentPlayer} Wins!`;
         this.sfx.playWin();
+      }
+      if (winningPlayer === 1) {
+        this.p1Wins = this.userData.incrementStat('poolP1Wins');
+      } else {
+        this.p2Wins = this.userData.incrementStat('poolP2Wins');
       }
       this.statusText = this.winner;
       return;

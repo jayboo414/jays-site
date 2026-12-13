@@ -1,0 +1,47 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="penguinSlide"
+    title="Penguin Slide"
+    instructions="Race down the 3-lane glacier! Jump over cracks in the ice, belly-slide under overhanging icebergs, and collect fish for bonus points."
+    [controls]="[
+      'A / D or Left / Right Arrow: Switch between the 3 lanes',
+      'W or Up Arrow: Jump over cracks in the ice',
+      'S or Down Arrow: Slide on your belly under overhanging icebergs'
+    ]"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="ps-container" (click)="startRun()">
+  <div class="hud">
+    <span>Score: {{ score }}</span>
+    <span>Fish: {{ fishCount }}</span>
+    <span>Best: {{ bestScore }}</span>
+    <span>Games: {{ totalGames }}</span>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas #gameCanvas [width]="width" [height]="height"></canvas>
+
+    @if (!started && !gameOver) {
+      <div class="overlay">
+        <p class="overlay-title">Penguin Slide</p>
+        <p>Click or press WASD / Arrow Keys to start!</p>
+        <p class="controls-hint">A/D or ←/→: Lanes &nbsp;•&nbsp; W or ↑: Jump Cracks &nbsp;•&nbsp; S or ↓: Slide Under Icebergs</p>
+      </div>
+    }
+
+    @if (gameOver) {
+      <div class="overlay" (click)="$event.stopPropagation()">
+        <p class="game-over-title">Game Over!</p>
+        @if (crashReason) {
+          <p class="crash-reason">{{ crashReason }}</p>
+        }
+        <p>Score: {{ score }} &nbsp;|&nbsp; Fish: {{ fishCount }} &nbsp;|&nbsp; Best: {{ bestScore }}</p>
+        <button class="reset-btn" (click)="resetGame()">Play Again</button>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

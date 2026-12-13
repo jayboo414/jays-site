@@ -1,0 +1,175 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.astro-container {
+  position: relative;
+  height: calc(100vh - 1.5in);
+  width: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: #0c0a1d;
+  color: #ffffff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  box-sizing: border-box;
+}
+
+.nirvana-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.top-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1.25rem;
+  background: rgba(12, 10, 29, 0.78);
+  border-bottom: 4px solid #000000;
+  flex-shrink: 0;
+}
+
+.sign-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  button {
+    padding: 0.32rem 0.65rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+    cursor: pointer;
+
+    &.active,
+    &:hover {
+      background: #000000;
+      color: #ffd54f;
+    }
+  }
+}
+
+.birthday-finder {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+
+  input {
+    width: 48px;
+    padding: 0.3rem 0.4rem;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid #000000;
+  }
+
+  button {
+    padding: 0.35rem 0.8rem;
+    font-weight: 800;
+    background: #ffd54f;
+    color: #000000;
+    border: 2px solid #000000;
+    cursor: pointer;
+  }
+}
+
+.astro-stage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2.25rem;
+  padding: 1.75rem 2rem;
+  box-sizing: border-box;
+}
+
+.constellation-frame {
+  background: #090b18;
+  border: 6px solid #000000;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  text-align: center;
+
+  canvas {
+    display: block;
+  }
+}
+
+.constellation-caption {
+  padding: 0.55rem;
+  background: #111827;
+  border-top: 3px solid #ffd54f;
+  font-weight: 900;
+  color: #ffd54f;
+  font-size: 1.15rem;
+}
+
+.sign-panel {
+  max-width: 520px;
+  background: rgba(10, 10, 14, 0.8);
+  border: 5px solid #000000;
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+
+  h1 {
+    margin: 0;
+    font-size: 2.35rem;
+    font-weight: 900;
+  }
+}
+
+.meta-row,
+.traits-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill,
+.trait-pill {
+  padding: 0.28rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+
+  &.accent {
+    background: #ffd54f;
+    color: #000000;
+    border-color: #000000;
+  }
+}
+
+.reading-text {
+  margin: 0.25rem 0 0 0;
+  font-size: 1.2rem;
+  line-height: 1.6;
+
+  &.secondary {
+    margin-top: 0.5rem;
+    font-size: 1.1rem;
+    color: #fef9c3;
+  }
+}

@@ -20,8 +20,10 @@ export class SudokuComponent {
   solution: number[][] = [];
   selected: [number, number] | null = null;
   won = false;
+  gamesPlayed = 0;
   easyWins = 0;
   hardWins = 0;
+  private gameCounted = false;
 
   readonly digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -30,6 +32,7 @@ export class SudokuComponent {
     private sfx: SoundEffectsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('sudoku');
+    this.gamesPlayed = this.userData.getStat('sudokuPlayed');
     this.easyWins = this.userData.getStat('sudokuEasyWins');
     this.hardWins = this.userData.getStat('sudokuHardWins');
     this.newGame('easy');
@@ -39,6 +42,7 @@ export class SudokuComponent {
     this.difficulty = diff;
     this.won = false;
     this.selected = null;
+    this.gameCounted = false;
 
     const full = Array.from({ length: 9 }, () => Array(9).fill(0));
     this.fillBoard(full);
@@ -107,6 +111,10 @@ export class SudokuComponent {
     if (!this.selected || this.won) return;
     const [r, c] = this.selected;
     if (this.fixed[r][c]) return;
+    if (!this.gameCounted && n !== 0) {
+      this.gameCounted = true;
+      this.gamesPlayed = this.userData.incrementStat('sudokuPlayed');
+    }
     this.board[r][c] = n;
     this.sfx.playMove();
     this.checkWin();

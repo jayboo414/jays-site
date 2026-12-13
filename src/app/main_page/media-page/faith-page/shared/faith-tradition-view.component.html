@@ -1,0 +1,29 @@
+<div class="tradition-fullscreen" (click)="pickRandom()">
+  @if (currentEntry.imageUrl) {
+    <img class="bg-image" [src]="currentEntry.imageUrl" [alt]="currentEntry.reference" />
+  } @else {
+    <canvas #sacredCanvas class="bg-canvas"></canvas>
+  }
+  <div class="scrim"></div>
+
+  <nav class="verse-menu" (click)="$event.stopPropagation()">
+    @for (entry of entries; track entry.reference) {
+      <button
+        class="verse-tab"
+        [class.active]="entry === currentEntry"
+        (click)="selectEntry(entry)"
+      >
+        {{ entry.reference }}
+      </button>
+    }
+  </nav>
+
+  <div class="verse-stage">
+    <div class="verse-overlay">
+      <blockquote class="verse-text">“{{ currentEntry.text }}”</blockquote>
+      @if (currentEntry.reference) {
+        <div class="verse-ref">— {{ currentEntry.reference }}</div>
+      }
+    </div>
+  </div>
+</div>

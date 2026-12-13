@@ -5,6 +5,7 @@ export interface InfiniteNavItem {
   title: string;
   link: string;
   bgImage?: string;
+  fontSize?: string;
 }
 
 @Component({
@@ -14,7 +15,7 @@ export interface InfiniteNavItem {
   template: `
     <div class="navigation-container">
       @for (item of displayItems; track $index) {
-        <app-nav-bar [title]="item.title" [link]="item.link" [bgImage]="item.bgImage!" />
+        <app-nav-bar [title]="item.title" [link]="item.link" [bgImage]="item.bgImage!" [fontSize]="item.fontSize" />
       }
       <div #scrollSentinel class="scroll-sentinel"></div>
     </div>

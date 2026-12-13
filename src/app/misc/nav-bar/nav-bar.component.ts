@@ -13,6 +13,7 @@ export class NavBarComponent {
   @Input() title: string = '';
   @Input() link: string = '';
   @Input() bgImage: string = '';
+  @Input() fontSize?: string;
 
   constructor(private userData: UserDataService) {}
 

@@ -101,6 +101,13 @@ export class UserDataService {
     return next;
   }
 
+  addStat(key: string, amount: number): number {
+    const next = (this.data.stats[key] ?? 0) + amount;
+    this.data.stats[key] = next;
+    this.save();
+    return next;
+  }
+
   resetAll(): void {
     this.data = {
       highScores: {},

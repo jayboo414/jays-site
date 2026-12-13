@@ -6,6 +6,7 @@ interface NavItem {
   title: string;
   link: string;
   bgImage?: string;
+  fontSize?: string;
 }
 
 @Component({
@@ -42,31 +43,40 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
     arcade: [
       { title: 'SUSHI MAZE', link: '/games/sushi-maze' },
       { title: 'MATCH', link: '/games/match' },
+      { title: 'PAINT', link: '/games/paint' },
       { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
+      { title: 'PENGUIN SLIDE', link: '/games/penguin-slide' },
       { title: 'SNAKE', link: '/games/snake' },
       { title: 'TOWER DEFENSE', link: '/games/tower-defense' },
       { title: 'BLOCK DROP', link: '/games/block-drop' }
     ],
     brain: [
       { title: '2048', link: '/games/2048' },
+      { title: 'COUNTRY GUESSER', link: '/games/country-guesser', fontSize: '7rem' },
       { title: 'MATH', link: '/games/math' },
       { title: 'MINESWEEPER', link: '/games/minesweeper' },
       { title: 'REACTION', link: '/games/reaction' },
+      { title: 'STATE GUESSER', link: '/games/state-guesser' },
       { title: 'SUDOKU', link: '/games/sudoku' },
       { title: 'WORD GUESSER', link: '/games/word-guesser' }
     ],
     casino: [
       { title: 'BLACKJACK', link: '/games/blackjack' },
       { title: 'COIN FLIP', link: '/games/coin-flip' },
+      { title: 'DICE', link: '/games/dice' },
       { title: 'LOTTERY', link: '/games/lottery' },
       { title: 'ROULETTE', link: '/games/roulette' },
-      { title: 'SLOT MACHINE', link: '/games/slot-machine' }
+      { title: 'SLOT MACHINE', link: '/games/slot-machine' },
+      { title: 'SOLITAIRE', link: '/games/solitaire' }
     ],
     multiplayer: [
       { title: '8-BALL POOL', link: '/games/8-ball-pool' },
       { title: 'CHESS', link: '/games/chess' },
       { title: 'CONNECT 4', link: '/games/connect-4' },
+      { title: 'MANCALA', link: '/games/mancala' },
       { title: 'RACING', link: '/games/racing' },
+      { title: 'SHOOTOUT', link: '/games/shootout' },
+      { title: 'SUMMONER', link: '/games/summoner' },
       { title: 'TIC-TAC-TOE', link: '/games/tic-tac-toe' }
     ]
   };

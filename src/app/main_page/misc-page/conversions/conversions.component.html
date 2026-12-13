@@ -1,0 +1,57 @@
+<div class="conv-container">
+  <form class="converter-card" (ngSubmit)="convert()">
+    <h1 class="card-title">Unit Conversions</h1>
+
+    <div class="converter-row">
+      <div class="field-group">
+        <label for="from-input">From</label>
+        <input
+          id="from-input"
+          type="text"
+          inputmode="decimal"
+          [(ngModel)]="fromValue"
+          name="fromValue"
+          placeholder="Enter value"
+          autocomplete="off"
+        />
+        <select
+          [(ngModel)]="fromUnitId"
+          name="fromUnitId"
+          (ngModelChange)="onFromUnitChange()"
+          aria-label="From unit"
+        >
+          @for (cat of categories; track cat.id) {
+            <optgroup [label]="cat.label">
+              @for (u of cat.units; track u.id) {
+                <option [value]="u.id">{{ u.label }} ({{ u.abbr }})</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </div>
+
+      <button class="convert-btn" type="submit">Convert →</button>
+
+      <div class="field-group">
+        <label for="to-input">To</label>
+        <input
+          id="to-input"
+          type="text"
+          [value]="toValue"
+          readonly
+          placeholder="Result"
+        />
+        <select
+          [(ngModel)]="toUnitId"
+          name="toUnitId"
+          (ngModelChange)="onToUnitChange()"
+          aria-label="To unit"
+        >
+          @for (u of compatibleToUnits; track u.id) {
+            <option [value]="u.id">{{ u.label }} ({{ u.abbr }})</option>
+          }
+        </select>
+      </div>
+    </div>
+  </form>
+</div>

@@ -16,7 +16,7 @@
     </div>
 
     <span class="status">{{ statusText }}</span>
-    <span class="stats">PvC — W: {{ wins }} | L: {{ losses }} | D: {{ draws }}</span>
+    <span class="stats">Played: {{ wins + losses + draws }} | PvC — W: {{ wins }} | L: {{ losses }} | D: {{ draws }}</span>
 
     <button class="reset-btn" (click)="resetGame()">NEW GAME</button>
   </div>

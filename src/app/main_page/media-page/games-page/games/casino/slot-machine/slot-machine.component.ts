@@ -20,6 +20,9 @@ export class SlotMachineComponent implements OnDestroy {
   readonly spinCost = 25;
   spinning = false;
   message = 'Pull SPIN to play ($25)';
+  gamesPlayed = 0;
+  wins = 0;
+  losses = 0;
   private spinTimer?: ReturnType<typeof setInterval>;
 
   constructor(
@@ -28,6 +31,9 @@ export class SlotMachineComponent implements OnDestroy {
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('slotMachine');
     this.bestChips = Math.max(1000, this.userData.getHighScore('slotMachine'));
+    this.gamesPlayed = this.userData.getStat('slotPlayed');
+    this.wins = this.userData.getStat('slotWins');
+    this.losses = this.userData.getStat('slotLosses');
   }
 
   ngOnDestroy(): void {
@@ -58,18 +64,22 @@ export class SlotMachineComponent implements OnDestroy {
 
   private evaluate(): void {
     const [a, b, c] = this.reels;
+    this.gamesPlayed = this.userData.incrementStat('slotPlayed');
     if (a === b && b === c) {
       const mult = a === '7️⃣' ? 20 : 10;
       const win = this.spinCost * mult;
       this.chips += win;
+      this.wins = this.userData.incrementStat('slotWins');
       this.message = `JACKPOT! Won $${win}!`;
       this.sfx.playWin();
     } else if (a === b || b === c || a === c) {
       const win = this.spinCost * 2;
       this.chips += win;
+      this.wins = this.userData.incrementStat('slotWins');
       this.message = `Pair! Won $${win}!`;
       this.sfx.playScore();
     } else {
+      this.losses = this.userData.incrementStat('slotLosses');
       this.message = 'No match — try again!';
       this.sfx.playGameOver();
     }

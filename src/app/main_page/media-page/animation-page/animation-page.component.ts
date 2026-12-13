@@ -43,13 +43,18 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
     { title: 'SAVANNA', link: '/animation/savanna' },
     { title: 'VILLAGE', link: '/animation/village' },
     { title: 'AQUARIUM', link: '/animation/aquarium' },
+    { title: 'CIRCUS', link: '/animation/circus' },
     { title: 'FARM', link: '/animation/farm' },
     { title: 'FIRE', link: '/animation/fire' },
+    { title: 'FLOWER', link: '/animation/flower' },
     { title: 'RAIN', link: '/animation/rain' },
     { title: 'GALAXY', link: '/animation/galaxy' },
     { title: 'NEON', link: '/animation/neon' },
     { title: 'CONWAY', link: '/animation/conway' },
+    { title: 'CYBER', link: '/animation/cyber' },
+    { title: 'EYEBALL', link: '/animation/eyeball' },
     { title: 'LOADING', link: '/animation/loading' },
+    { title: 'MARBLE RUN', link: '/animation/marble-run' },
     { title: 'MESH', link: '/animation/mesh' }
   ];
 

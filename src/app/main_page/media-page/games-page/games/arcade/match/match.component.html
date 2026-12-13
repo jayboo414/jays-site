@@ -35,6 +35,10 @@
         <span class="stat-label">SCORE</span>
         <span class="stat-value">{{ score }}</span>
       </div>
+      <div class="stat-pill">
+        <span class="stat-label">PLAYED</span>
+        <span class="stat-value">{{ gamesPlayed }}</span>
+      </div>
       @if (mode === 'timed') {
         <div class="stat-pill" [class.urgent]="timeLeft <= 15 && isRunning">
           <span class="stat-label">TIME</span>

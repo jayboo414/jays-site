@@ -1,0 +1,68 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="dice"
+    title="3D Dice"
+    instructions="Choose 1 to 5 dice with anywhere from 1 to 20 sides each, then roll them onto the 3D casino table! Tracks your total dice rolled and all-time average."
+    [controls]="[
+      'Select 1–5 dice and 1–20 sides using the top controls',
+      'Click Roll Dice or press Spacebar to launch the 3D dice'
+    ]"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="dice-container">
+  <div class="top-bar">
+    <div class="control-group">
+      <span class="ctrl-label">Dice:</span>
+      @for (n of [1, 2, 3, 4, 5]; track n) {
+        <button
+          class="num-btn"
+          [class.active]="diceCount === n"
+          [disabled]="isRolling"
+          (click)="setDiceCount(n)"
+        >
+          {{ n }}
+        </button>
+      }
+    </div>
+
+    <div class="control-group">
+      <label class="ctrl-label" for="sides-range">Sides: d{{ sidesCount }}</label>
+      <input
+        id="sides-range"
+        type="range"
+        min="1"
+        max="20"
+        [ngModel]="sidesCount"
+        (ngModelChange)="onSidesChange($event)"
+        [disabled]="isRolling"
+      />
+    </div>
+
+    <button class="roll-btn" [disabled]="isRolling" (click)="rollDice()">
+      {{ isRolling ? 'Rolling...' : 'Roll Dice' }}
+    </button>
+
+    <div class="stats-group">
+      <span>Total Rolled: {{ totalDiceRolled }}</span>
+      <span>All-Time Avg: {{ allTimeAverage }}</span>
+    </div>
+  </div>
+
+  @if (results.length > 0) {
+    <div class="results-strip">
+      <span>Rolled:</span>
+      @for (r of results; track $index) {
+        <span class="result-pill">{{ r }}</span>
+      }
+      <span class="sum-pill">Total: {{ rollSum }}</span>
+    </div>
+  }
+
+  <div class="stage-wrap" (click)="rollDice()">
+    <canvas #diceCanvas class="dice-canvas"></canvas>
+  </div>
+</div>
+
+<app-mute-button />

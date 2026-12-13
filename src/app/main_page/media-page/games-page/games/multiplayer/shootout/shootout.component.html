@@ -1,0 +1,73 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="shootout"
+    title="Western Shootout"
+    instructions="1v1 Cowboy vs Cowgirl duel! Each player has 3 lives and a 6-shot revolver that automatically reloads when empty."
+    [controls]="['Cowboy (P1): W jump, S drop platform, A/D move, Q shoot', 'Cowgirl (P2): Up jump, Down drop platform, Left/Right move, / shoot']"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="shootout-container">
+  <div class="top-bar">
+    <div class="player-hud p1">
+      <span class="p-name">COWBOY (P1)</span>
+      <span class="hearts">
+        @for (h of [1, 2, 3]; track h) {
+          <span [class.lost]="h > p1Lives">♥</span>
+        }
+      </span>
+      <span class="ammo">
+        @if (p1Reloading) {
+          RELOADING...
+        } @else {
+          @for (b of [1, 2, 3, 4, 5, 6]; track b) {
+            <span class="bullet-pip" [class.empty]="b > p1Ammo"></span>
+          }
+        }
+      </span>
+    </div>
+
+    <div class="player-hud">
+      <span>PLAYED: {{ gamesPlayed }} | COWBOY: {{ cowboyWins }} | COWGIRL: {{ cowgirlWins }}</span>
+    </div>
+    <button type="button" class="new-map-btn" (click)="newMatch()">
+      NEW MAP
+    </button>
+
+    <div class="player-hud p2">
+      <span class="p-name">COWGIRL (P2)</span>
+      <span class="hearts">
+        @for (h of [1, 2, 3]; track h) {
+          <span [class.lost]="h > p2Lives">♥</span>
+        }
+      </span>
+      <span class="ammo">
+        @if (p2Reloading) {
+          RELOADING...
+        } @else {
+          @for (b of [1, 2, 3, 4, 5, 6]; track b) {
+            <span class="bullet-pip" [class.empty]="b > p2Ammo"></span>
+          }
+        }
+      </span>
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas #shootoutCanvas [width]="canvasW" [height]="canvasH" class="shootout-canvas"></canvas>
+
+    @if (winnerText) {
+      <div class="win-overlay">
+        <div class="win-card">
+          <div class="win-title">{{ winnerText }}</div>
+          <button type="button" class="rematch-btn" (click)="newMatch()">
+            REMATCH (NEW MAP)
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

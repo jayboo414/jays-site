@@ -1,0 +1,50 @@
+<div class="tarot-container">
+  <canvas #bgCanvas class="vogue-bg-canvas"></canvas>
+
+  <div class="top-bar">
+    <div class="filter-btns">
+      <button [class.active]="filter === 'all'" (click)="setFilter('all')">All 78 Cards</button>
+      <button [class.active]="filter === 'major'" (click)="setFilter('major')">Major Arcana (22)</button>
+      <button [class.active]="filter === 'minor'" (click)="setFilter('minor')">Minor Arcana (56)</button>
+    </div>
+
+    <div class="drawn-counter">Cards Drawn: {{ cardsDrawn }}</div>
+
+    <button class="draw-btn" (click)="drawNewCard()">Draw Random Card</button>
+  </div>
+
+  <div class="tarot-stage">
+    <div class="card-column">
+      <div class="tarot-card-frame" [class.flipping]="isFlipping" (click)="drawNewCard()" title="Click to draw another card">
+        <canvas #cardCanvas [width]="canvasW" [height]="canvasH"></canvas>
+        <div class="card-footer-plate">
+          <span class="plate-title">{{ currentCard.name }}</span>
+        </div>
+      </div>
+      <div class="tap-hint">Tap card to draw another</div>
+    </div>
+
+    <div class="reading-panel">
+      <div class="arcana-badge">
+        {{ currentCard.arcana }} Arcana
+        @if (currentCard.suit) {
+          &nbsp;•&nbsp; {{ currentCard.suit }}
+        } @else {
+          &nbsp;•&nbsp; {{ currentCard.numberLabel }}
+        }
+      </div>
+
+      <h1 class="card-title">{{ currentCard.name }}</h1>
+
+      <div class="keywords-row">
+        @for (kw of currentCard.keywords; track kw) {
+          <span class="keyword-pill">{{ kw }}</span>
+        }
+      </div>
+
+      <p class="card-message">{{ currentCard.message }}</p>
+
+      <button class="draw-cta" (click)="drawNewCard()">Draw Another Card</button>
+    </div>
+  </div>
+</div>

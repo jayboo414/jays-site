@@ -5,6 +5,7 @@
 }
 <div class="rg-container" [style.background]="screenColor">
   <div class="best-time">
+    Played: {{ gamesPlayed }} |
     Best — Color: {{ bestTimes.color !== null ? bestTimes.color + ' ms' : '—' }} |
     Sound: {{ bestTimes.sound !== null ? bestTimes.sound + ' ms' : '—' }} |
     Random: {{ bestTimes.random !== null ? bestTimes.random + ' ms' : '—' }}

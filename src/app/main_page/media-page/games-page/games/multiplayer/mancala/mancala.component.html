@@ -1,0 +1,117 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="mancala"
+    title="Mancala"
+    instructions="Sow seeds counter-clockwise around the board. Land your last seed in your store for an extra turn, or in an empty pit on your side to capture the opposite pit's seeds! Most seeds when a side empties wins."
+    [controls]="[
+      'Click any non-empty pit on your side (bottom row for Player 1, top row for Player 2)',
+      'Skip your opponent\'s store when sowing counter-clockwise',
+      'Land last seed in your own store = Extra Turn',
+      'Land last seed in your empty pit = Capture opposite seeds'
+    ]"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="mancala-container">
+  <div class="top-bar">
+    <div class="mode-btns">
+      <button [class.active]="mode === 'pvc'" (click)="setMode('pvc')">vs Computer</button>
+      <button [class.active]="mode === 'pvp'" (click)="setMode('pvp')">2 Players</button>
+    </div>
+
+    <div class="status-info">
+      @if (winner === 'draw') {
+        <span class="winner-text">Draw! ({{ p1Score }} – {{ p2Score }})</span>
+      } @else if (winner === 1) {
+        <span class="winner-text">Player 1 Wins! ({{ p1Score }} – {{ p2Score }})</span>
+      } @else if (winner === 2) {
+        <span class="winner-text">{{ mode === 'pvc' ? 'Computer' : 'Player 2' }} Wins! ({{ p2Score }} – {{ p1Score }})</span>
+      } @else if (statusBanner) {
+        <span class="banner-text">{{ statusBanner }}</span>
+      } @else {
+        <span class="turn-text">
+          Turn: {{ currentPlayer === 1 ? 'Player 1 (Bottom)' : (mode === 'pvc' ? 'Computer Thinking...' : 'Player 2 (Top)') }}
+        </span>
+      }
+    </div>
+
+    <div class="stats-row">
+      <span>P1 Wins: {{ p1Wins }}</span>
+      <span>{{ mode === 'pvc' ? 'CPU' : 'P2' }} Wins: {{ p2Wins }}</span>
+      <span>Draws: {{ draws }}</span>
+      <span>Played: {{ gamesPlayed }}</span>
+    </div>
+
+    <button class="reset-btn" (click)="resetGame()">New Game</button>
+  </div>
+
+  <div class="mancala-board">
+    <!-- Player 2 Store (Left) -->
+    <div class="store store-p2" [class.active-turn]="!winner && currentPlayer === 2" [class.highlight]="activePitIndex === 13">
+      <div class="store-label">{{ mode === 'pvc' ? 'CPU' : 'P2' }} Store</div>
+      <div class="pebble-bowl store-bowl">
+        @for (p of getPebbleSlots(pits[13]); track p) {
+          <span class="pebble p2-pebble"></span>
+        }
+      </div>
+      <div class="seed-count store-count">{{ pits[13] }}</div>
+    </div>
+
+    <!-- Center 2x6 Pits -->
+    <div class="pits-grid">
+      <!-- Top Row: Player 2 Pits (12 -> 7, counter-clockwise right-to-left) -->
+      <div class="pit-row row-p2">
+        @for (idx of p2PitsDisplay; track idx) {
+          <button
+            class="pit pit-p2"
+            [class.playable]="isPitPlayable(idx)"
+            [class.highlight]="activePitIndex === idx"
+            [disabled]="!isPitPlayable(idx)"
+            (click)="selectPit(idx)"
+          >
+            <span class="seed-count">{{ pits[idx] }}</span>
+            <div class="pebble-bowl">
+              @for (p of getPebbleSlots(pits[idx]); track p) {
+                <span class="pebble"></span>
+              }
+            </div>
+          </button>
+        }
+      </div>
+
+      <!-- Bottom Row: Player 1 Pits (0 -> 5, counter-clockwise left-to-right) -->
+      <div class="pit-row row-p1">
+        @for (idx of p1Pits; track idx) {
+          <button
+            class="pit pit-p1"
+            [class.playable]="isPitPlayable(idx)"
+            [class.highlight]="activePitIndex === idx"
+            [disabled]="!isPitPlayable(idx)"
+            (click)="selectPit(idx)"
+          >
+            <div class="pebble-bowl">
+              @for (p of getPebbleSlots(pits[idx]); track p) {
+                <span class="pebble"></span>
+              }
+            </div>
+            <span class="seed-count">{{ pits[idx] }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Player 1 Store (Right) -->
+    <div class="store store-p1" [class.active-turn]="!winner && currentPlayer === 1" [class.highlight]="activePitIndex === 6">
+      <div class="store-label">P1 Store</div>
+      <div class="pebble-bowl store-bowl">
+        @for (p of getPebbleSlots(pits[6]); track p) {
+          <span class="pebble p1-pebble"></span>
+        }
+      </div>
+      <div class="seed-count store-count">{{ pits[6] }}</div>
+    </div>
+  </div>
+</div>
+
+<app-mute-button />

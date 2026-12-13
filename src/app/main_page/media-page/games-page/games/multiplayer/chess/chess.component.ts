@@ -32,6 +32,10 @@ export class ChessComponent {
   statusText = "White's Turn";
   gameOver = false;
   pendingPromotion: { r: number; c: number; color: Color } | null = null;
+  gamesPlayed = 0;
+  whiteWins = 0;
+  blackWins = 0;
+  draws = 0;
 
   private enPassantTarget: [number, number] | null = null;
   private castlingRights = { wK: true, wQ: true, bK: true, bQ: true };
@@ -41,6 +45,10 @@ export class ChessComponent {
     private sfx: SoundEffectsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('chess');
+    this.gamesPlayed = this.userData.getStat('chessPlayed');
+    this.whiteWins = this.userData.getStat('chessWhiteWins');
+    this.blackWins = this.userData.getStat('chessBlackWins');
+    this.draws = this.userData.getStat('chessDraws');
     this.resetGame();
   }
 
@@ -176,11 +184,18 @@ export class ChessComponent {
 
     if (!hasAnyMove) {
       this.gameOver = true;
+      this.gamesPlayed = this.userData.incrementStat('chessPlayed');
       if (inCheck) {
         const winner = this.turn === 'w' ? 'Black' : 'White';
+        if (winner === 'White') {
+          this.whiteWins = this.userData.incrementStat('chessWhiteWins');
+        } else {
+          this.blackWins = this.userData.incrementStat('chessBlackWins');
+        }
         this.statusText = `Checkmate — ${winner} Wins!`;
         this.sfx.playWin();
       } else {
+        this.draws = this.userData.incrementStat('chessDraws');
         this.statusText = 'Stalemate — Draw!';
       }
     } else {

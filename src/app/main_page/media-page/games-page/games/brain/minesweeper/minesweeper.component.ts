@@ -38,8 +38,10 @@ export class MinesweeperComponent implements OnInit, OnDestroy {
   status: 'ready' | 'playing' | 'won' | 'lost' = 'ready';
 
   elapsedSec = 0;
+  gamesPlayed = 0;
   easyWins = 0;
   hardWins = 0;
+  losses = 0;
 
   private minesTotal = EASY_MINES;
   private minesPlaced = false;
@@ -56,8 +58,10 @@ export class MinesweeperComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.showInstructions = !this.userData.shouldSkipInstructions('minesweeper');
+    this.gamesPlayed = this.userData.getStat('minesweeperPlayed');
     this.easyWins = this.userData.getHighScore(EASY_WINS_KEY);
     this.hardWins = this.userData.getHighScore(HARD_WINS_KEY);
+    this.losses = this.userData.getStat('minesweeperLosses');
     this.newGame('easy');
   }
 
@@ -108,6 +112,7 @@ export class MinesweeperComponent implements OnInit, OnDestroy {
       this.placeMines(cell.r, cell.c);
       this.minesPlaced = true;
       this.status = 'playing';
+      this.gamesPlayed = this.userData.incrementStat('minesweeperPlayed');
       this.startTimer();
     }
 
@@ -214,6 +219,7 @@ export class MinesweeperComponent implements OnInit, OnDestroy {
   private triggerLoss(): void {
     this.status = 'lost';
     this.stopTimer();
+    this.losses = this.userData.incrementStat('minesweeperLosses');
     for (const row of this.board) {
       for (const cell of row) {
         if (cell.isMine) cell.revealed = true;

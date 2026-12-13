@@ -1,0 +1,85 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="paint"
+    title="Paint"
+    instructions="Create your masterpiece on a blank white canvas! Switch between Colored Pencil, Watercolor, and Crayon, adjust brush thickness, and save up to 3 paintings."
+    [controls]="[
+      'Click & drag on the white canvas to paint',
+      'Pick any of the 10 colors, choose Pencil / Watercolor / Crayon, and slide brush thickness',
+      'Use Slots 1–3 on the right to save and reload up to 3 paintings'
+    ]"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="paint-container">
+  <div class="top-bar">
+    <div class="medium-group">
+      <button [class.active]="medium === 'pencil'" (click)="setMedium('pencil')">Colored Pencil</button>
+      <button [class.active]="medium === 'watercolor'" (click)="setMedium('watercolor')">Watercolor</button>
+      <button [class.active]="medium === 'crayon'" (click)="setMedium('crayon')">Crayon</button>
+    </div>
+
+    <div class="thickness-group">
+      <label for="brush-size">Size: {{ brushSize }}px</label>
+      <input id="brush-size" type="range" min="2" max="48" [(ngModel)]="brushSize" />
+    </div>
+
+    <div class="palette-group">
+      @for (swatch of palette; track swatch.hex) {
+        <button
+          class="swatch-btn"
+          [class.active]="selectedColor === swatch.hex"
+          [style.background-color]="swatch.hex"
+          [title]="swatch.name"
+          [attr.aria-label]="swatch.name"
+          (click)="selectColor(swatch.hex)"
+        ></button>
+      }
+    </div>
+
+    <div class="utility-group">
+      <span class="sessions-pill">Sessions: {{ gamesPlayed }}</span>
+      <button class="download-btn" (click)="downloadJpeg()">Download JPEG</button>
+      <button class="clear-btn" (click)="clearCanvas()">Clear</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-frame">
+      <canvas
+        #paintCanvas
+        [width]="width"
+        [height]="height"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+      ></canvas>
+    </div>
+
+    <aside class="saves-panel">
+      <h3>Saved Paintings (3)</h3>
+      @for (slot of savedSlots; track $index; let idx = $index) {
+        <div class="save-slot">
+          <div class="slot-preview">
+            @if (slot) {
+              <img [src]="slot" [alt]="'Saved painting ' + (idx + 1)" />
+            } @else {
+              <span class="empty-slot">Empty Slot {{ idx + 1 }}</span>
+            }
+          </div>
+          <div class="slot-actions">
+            <button class="slot-btn save" (click)="saveToSlot(idx)">Save</button>
+            <button class="slot-btn load" [disabled]="!slot" (click)="loadFromSlot(idx)">Load</button>
+            @if (slot) {
+              <button class="slot-btn del" (click)="deleteSlot(idx)" title="Delete">×</button>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+  </div>
+</div>
+
+<app-mute-button />

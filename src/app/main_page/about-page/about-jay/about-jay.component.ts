@@ -17,7 +17,8 @@ export class AboutJayComponent {
     'competitor', 'analyst', 'neighbor', 'citizen', 'voyager', 'romantic',
     'player', 'hustler', 'leader', 'scroller', 'poster', 'friend', 'ally',
     'philosopher', 'dancer', 'visionary', 'tinkerer', 'voter', 'reader',
-    'writer', 'cutie', 'penguin', 'alchemist', 'detective', 'wizard'
+    'writer', 'cutie', 'penguin', 'alchemist', 'detective', 'wizard', 'American',
+    'traveler', 'potato'
 
   ];
   currentWord = '';

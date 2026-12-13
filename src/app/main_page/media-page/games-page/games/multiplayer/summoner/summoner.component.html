@@ -1,0 +1,75 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="summoner"
+    title="Summoner"
+    instructions="Summon Warriors, Medics, and Witches to march across the 2D pixel arena and destroy the enemy castle!"
+    [controls]="[
+      'Player 1 (Left): Press 1 (Warrior), 2 (Medic), 3 (Witch) or click your cards',
+      'Player 2 (Right, 2P Mode): Press 8 (Warrior), 9 (Medic), 0 (Witch) or click your cards',
+      'Mana regenerates automatically — balance frontline tanks, healers, and ranged witches!'
+    ]"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="sum-container">
+  <div class="top-bar">
+    <div class="mode-btns">
+      <button [class.active]="mode === 'pvc'" (click)="setMode('pvc')">vs Computer</button>
+      <button [class.active]="mode === 'pvp'" (click)="setMode('pvp')">2 Players</button>
+    </div>
+
+    <div class="stats-row">
+      <span>P1 Wins: {{ p1Wins }}</span>
+      <span>{{ mode === 'pvc' ? 'CPU' : 'P2' }} Wins: {{ p2Wins }}</span>
+      <span>Played: {{ gamesPlayed }}</span>
+    </div>
+
+    <button class="reset-btn" (click)="resetMatch()">Reset</button>
+  </div>
+
+  <div class="hud-bar">
+    <div class="player-hud p1">
+      <span class="mana-pill">P1 Mana: {{ p1ManaInt }} / 10</span>
+      <button [disabled]="p1ManaInt < costs.warrior || !!winner" (click)="summon(1, 'warrior')">
+        [1] Warrior ({{ costs.warrior }})
+      </button>
+      <button [disabled]="p1ManaInt < costs.medic || !!winner" (click)="summon(1, 'medic')">
+        [2] Medic ({{ costs.medic }})
+      </button>
+      <button [disabled]="p1ManaInt < costs.witch || !!winner" (click)="summon(1, 'witch')">
+        [3] Witch ({{ costs.witch }})
+      </button>
+    </div>
+
+    <div class="player-hud p2">
+      <span class="mana-pill">{{ mode === 'pvc' ? 'CPU' : 'P2' }} Mana: {{ p2ManaInt }} / 10</span>
+      @if (mode === 'pvp') {
+        <button [disabled]="p2ManaInt < costs.warrior || !!winner" (click)="summon(2, 'warrior')">
+          [8] Warrior ({{ costs.warrior }})
+        </button>
+        <button [disabled]="p2ManaInt < costs.medic || !!winner" (click)="summon(2, 'medic')">
+          [9] Medic ({{ costs.medic }})
+        </button>
+        <button [disabled]="p2ManaInt < costs.witch || !!winner" (click)="summon(2, 'witch')">
+          [0] Witch ({{ costs.witch }})
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas #arenaCanvas [width]="width" [height]="height"></canvas>
+
+    @if (winner) {
+      <div class="win-overlay">
+        <h2>
+          {{ winner === 1 ? 'Player 1 Wins!' : (mode === 'pvc' ? 'Computer Wins!' : 'Player 2 Wins!') }}
+        </h2>
+        <button class="reset-btn" (click)="resetMatch()">Play Again</button>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

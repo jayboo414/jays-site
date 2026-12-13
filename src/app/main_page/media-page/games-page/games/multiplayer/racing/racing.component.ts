@@ -79,6 +79,9 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
   winnerText = '';
   elapsedMs = 0;
   bestSoloMs = 0;
+  gamesPlayed = 0;
+  p1Wins = 0;
+  p2Wins = 0;
 
   p1Lap = 1;
   p2Lap = 1;
@@ -108,6 +111,9 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.showInstructions = !this.userData.shouldSkipInstructions('racing');
     this.bestSoloMs = this.userData.getHighScore(SOLO_BEST_KEY);
+    this.gamesPlayed = this.userData.getStat('racingPlayed');
+    this.p1Wins = this.userData.getStat('racingP1Wins');
+    this.p2Wins = this.userData.getStat('racingP2Wins');
     this.newRace(this.mode);
   }
 
@@ -414,6 +420,7 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private finishRace(winner: Car): void {
     this.isFinished = true;
+    this.gamesPlayed = this.userData.incrementStat('racingPlayed');
     this.soundEffects.playWin();
     if (this.mode === 'solo') {
       this.winnerText = `FINISH! ${this.formatTime(this.elapsedMs)}`;
@@ -422,6 +429,11 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
         this.userData.setHighScore(SOLO_BEST_KEY, this.bestSoloMs);
       }
     } else {
+      if (winner.id === 1) {
+        this.p1Wins = this.userData.incrementStat('racingP1Wins');
+      } else {
+        this.p2Wins = this.userData.incrementStat('racingP2Wins');
+      }
       this.winnerText = `${winner.name} WINS!`;
     }
   }

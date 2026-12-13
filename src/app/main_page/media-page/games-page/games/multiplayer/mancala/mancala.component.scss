@@ -1,0 +1,221 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.mancala-container {
+  height: calc(100vh - 1.5in);
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 1.25rem 0.5rem 8.5rem;
+  box-sizing: border-box;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 1.05rem;
+  background: rgba(0, 0, 0, 0.25);
+  border-bottom: 4px solid #000000;
+  flex-shrink: 0;
+}
+
+.mode-btns {
+  display: flex;
+  gap: 0.4rem;
+
+  button {
+    padding: 0.35rem 0.8rem;
+    font-weight: bold;
+    background: #ffffff;
+    color: #000000;
+    border: 3px solid #000000;
+    cursor: pointer;
+
+    &.active,
+    &:hover {
+      background: #000000;
+      color: #ffffff;
+    }
+  }
+}
+
+.status-info {
+  font-size: 1.15rem;
+  text-shadow: 2px 2px 0 #000000;
+}
+
+.winner-text,
+.banner-text {
+  color: #ffd54f;
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-size: 0.95rem;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.reset-btn {
+  padding: 0.35rem 0.9rem;
+  font-weight: bold;
+  background: #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.mancala-board {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 6fr minmax(110px, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, rgba(135, 31, 195, 0.72), rgba(142, 28, 152, 0.72), rgba(174, 34, 6, 0.72));
+}
+
+.store {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0.75rem;
+  background: rgba(0, 0, 0, 0.34);
+  border: 5px solid #000000;
+  border-radius: 32px;
+  box-shadow: inset 0 6px 20px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &.active-turn {
+    border-color: #ffd54f;
+    box-shadow: inset 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 213, 79, 0.45);
+  }
+
+  &.highlight {
+    background: rgba(255, 213, 79, 0.25);
+    transform: scale(1.02);
+  }
+}
+
+.store-label {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000000;
+  text-align: center;
+}
+
+.store-count {
+  font-size: 2.2rem !important;
+}
+
+.pits-grid {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.pit-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.9rem;
+  min-height: 0;
+}
+
+.pit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0.5rem;
+  background: rgba(0, 0, 0, 0.34);
+  border: 5px solid #000000;
+  border-radius: 28px;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.5);
+  cursor: default;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+
+  &.playable {
+    cursor: pointer;
+    border-color: rgba(255, 255, 255, 0.75);
+    background: rgba(0, 0, 0, 0.24);
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: #ffd54f;
+      background: rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  &.highlight {
+    border-color: #ffd54f;
+    background: rgba(255, 213, 79, 0.28);
+    transform: scale(1.03);
+  }
+
+  &:disabled {
+    opacity: 0.92;
+  }
+}
+
+.seed-count {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000000;
+  line-height: 1;
+}
+
+.pebble-bowl {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 5px;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.pebble {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff8dc, #f5c542 55%, #b57c00);
+  border: 2px solid #000000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.p1-pebble {
+  background: radial-gradient(circle at 30% 30%, #ffd6ff, #c77dff 55%, #6a0dad);
+}
+
+.p2-pebble {
+  background: radial-gradient(circle at 30% 30%, #ffd6d6, #ff6b6b 55%, #b31217);
+}

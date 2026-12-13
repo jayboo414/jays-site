@@ -1,0 +1,98 @@
+<div class="country-guesser-wrapper">
+  <app-mute-button />
+
+  @if (showInstructions) {
+    <app-game-instructions
+      gameKey="countryGuesser"
+      title="Country Guesser"
+      instructions="Test your world geography knowledge on an interactive 3D globe: name the highlighted country, or spin the globe to find and click the requested country."
+      [controls]="[
+        'Mode 1 (Name Country): Type the highlighted country name and press Enter',
+        'Mode 2 (Click Country): Drag to spin the 3D globe, zoom in, and click the target country',
+        'Zoom & Spin: Drag anywhere on the globe to rotate, and use +/- or scroll to zoom'
+      ]"
+      (start)="onInstructionsStart()"
+    />
+  }
+
+  <div class="top-bar">
+    <div class="mode-switch">
+      <button
+        class="mode-btn"
+        [class.active]="mode === 'type'"
+        (click)="setMode('type')"
+      >
+        Name Country
+      </button>
+      <button
+        class="mode-btn"
+        [class.active]="mode === 'click'"
+        (click)="setMode('click')"
+      >
+        Click Country
+      </button>
+    </div>
+
+    <div class="stats-row">
+      <span class="stat-pill right">Right: {{ activeRight }}</span>
+      <span class="stat-pill wrong">Wrong: {{ activeWrong }}</span>
+      <span class="stat-pill">Played: {{ totalPlayed }}</span>
+      <span class="stat-pill">All-Time: {{ activeAllTimeRight }}✓ / {{ activeAllTimeWrong }}✗</span>
+    </div>
+
+    <div class="controls-row">
+      @if (mode === 'type') {
+        <button class="action-btn" (click)="centerHighlighted()" [disabled]="isTransitioning">
+          Re-Center
+        </button>
+      }
+      <button class="action-btn" (click)="skipCountry()" [disabled]="isTransitioning">
+        Skip
+      </button>
+      <button class="action-btn" (click)="resetZoom()">
+        Reset Zoom
+      </button>
+    </div>
+  </div>
+
+  <div class="prompt-bar">
+    @if (mode === 'type') {
+      <form class="guess-form" (ngSubmit)="submitGuess()">
+        <label class="prompt-label" for="country-guess-input">Name the highlighted country:</label>
+        <input
+          #guessInputEl
+          id="country-guess-input"
+          class="guess-input"
+          type="text"
+          [(ngModel)]="guessText"
+          name="guessText"
+          placeholder="Type country name (e.g. Brazil, Japan, UK)"
+          autocomplete="off"
+          [disabled]="isTransitioning"
+        />
+        <button class="submit-btn" type="submit" [disabled]="isTransitioning || !guessText.trim()">
+          Guess
+        </button>
+      </form>
+    } @else {
+      <div class="click-prompt">
+        <span class="prompt-label">Spin the globe &amp; click on:</span>
+        <span class="target-country-name">{{ currentCountry?.name }}</span>
+      </div>
+    }
+
+    @if (feedbackMessage) {
+      <div
+        class="feedback-banner"
+        [class.correct]="feedbackType === 'correct'"
+        [class.wrong]="feedbackType === 'wrong'"
+      >
+        {{ feedbackMessage }}
+      </div>
+    }
+  </div>
+
+  <div class="globe-stage">
+    <div #chartDiv class="chart-div"></div>
+  </div>
+</div>

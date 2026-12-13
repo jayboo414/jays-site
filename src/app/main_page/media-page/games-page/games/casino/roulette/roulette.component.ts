@@ -39,6 +39,9 @@ export class RouletteComponent implements OnDestroy {
   spinning = false;
   displayNumber: number | null = null;
   message = 'Select a bet and click SPIN WHEEL ($50)';
+  gamesPlayed = 0;
+  wins = 0;
+  losses = 0;
   private spinTimer?: ReturnType<typeof setInterval>;
 
   constructor(
@@ -47,6 +50,9 @@ export class RouletteComponent implements OnDestroy {
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('roulette');
     this.bestChips = Math.max(1000, this.userData.getHighScore('roulette'));
+    this.gamesPlayed = this.userData.getStat('roulettePlayed');
+    this.wins = this.userData.getStat('rouletteWins');
+    this.losses = this.userData.getStat('rouletteLosses');
   }
 
   ngOnDestroy(): void {
@@ -113,12 +119,15 @@ export class RouletteComponent implements OnDestroy {
       if (rng === bet.value) multiplier = 2;
     }
 
+    this.gamesPlayed = this.userData.incrementStat('roulettePlayed');
     if (multiplier > 0) {
       const payout = this.betAmount * multiplier;
       this.chips += payout;
+      this.wins = this.userData.incrementStat('rouletteWins');
       this.message = `Landed on ${n} (${this.getColor(n).toUpperCase()})! Won $${payout}!`;
       this.sfx.playWin();
     } else {
+      this.losses = this.userData.incrementStat('rouletteLosses');
       this.message = `Landed on ${n} (${this.getColor(n).toUpperCase()}). No win.`;
       this.sfx.playGameOver();
     }

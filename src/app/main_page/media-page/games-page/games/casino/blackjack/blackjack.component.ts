@@ -30,6 +30,10 @@ export class BlackjackComponent {
   inRound = false;
   revealDealer = false;
   message = 'Click DEAL to play ($50 bet)';
+  gamesPlayed = 0;
+  wins = 0;
+  losses = 0;
+  pushes = 0;
 
   constructor(
     private userData: UserDataService,
@@ -37,6 +41,10 @@ export class BlackjackComponent {
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('blackjack');
     this.bestChips = Math.max(1000, this.userData.getHighScore('blackjack'));
+    this.gamesPlayed = this.userData.getStat('bjPlayed');
+    this.wins = this.userData.getStat('bjWins');
+    this.losses = this.userData.getStat('bjLosses');
+    this.pushes = this.userData.getStat('bjPushes');
   }
 
   get canDoubleDown(): boolean {
@@ -176,12 +184,16 @@ export class BlackjackComponent {
       this.bestChips = this.chips;
       this.userData.setHighScore('blackjack', this.bestChips);
     }
+    this.gamesPlayed = this.userData.incrementStat('bjPlayed');
     if (totalWon > totalBet) {
+      this.wins = this.userData.incrementStat('bjWins');
       this.message = `You won $${totalWon - totalBet}!`;
       this.sfx.playWin();
     } else if (totalWon === totalBet) {
+      this.pushes = this.userData.incrementStat('bjPushes');
       this.message = 'Push (Tie).';
     } else {
+      this.losses = this.userData.incrementStat('bjLosses');
       this.message = 'Dealer wins.';
       this.sfx.playGameOver();
     }

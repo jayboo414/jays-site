@@ -1,0 +1,50 @@
+<div class="astro-container">
+  <canvas #bgCanvas class="nirvana-bg-canvas"></canvas>
+
+  <div class="top-bar">
+    <div class="sign-strip">
+      @for (s of signs; track s.name) {
+        <button
+          [class.active]="selectedSign.name === s.name"
+          (click)="selectSign(s)"
+        >
+          {{ s.symbol }} {{ s.name }}
+        </button>
+      }
+    </div>
+
+    <div class="birthday-finder">
+      <label>Birthday:</label>
+      <input type="number" min="1" max="12" [(ngModel)]="birthMonth" aria-label="Birth month" />
+      <span>/</span>
+      <input type="number" min="1" max="31" [(ngModel)]="birthDay" aria-label="Birth day" />
+      <button (click)="findSignByBirthday()">Find Sign</button>
+    </div>
+  </div>
+
+  <div class="astro-stage">
+    <div class="constellation-frame">
+      <canvas #constellationCanvas width="320" height="320"></canvas>
+      <div class="constellation-caption">{{ selectedSign.symbol }} {{ selectedSign.name }}</div>
+    </div>
+
+    <div class="sign-panel">
+      <div class="meta-row">
+        <span class="pill">{{ selectedSign.dates }}</span>
+        <span class="pill accent">{{ selectedSign.element }}</span>
+        <span class="pill">Ruler: {{ selectedSign.planet }}</span>
+      </div>
+
+      <h1>{{ selectedSign.symbol }} {{ selectedSign.name }}</h1>
+
+      <div class="traits-row">
+        @for (t of selectedSign.traits; track t) {
+          <span class="trait-pill">{{ t }}</span>
+        }
+      </div>
+
+      <p class="reading-text">{{ selectedSign.reading }}</p>
+      <p class="reading-text secondary">{{ selectedSign.nirvanaNote }}</p>
+    </div>
+  </div>
+</div>

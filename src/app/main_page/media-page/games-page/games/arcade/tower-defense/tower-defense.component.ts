@@ -122,6 +122,9 @@ export class TowerDefenseComponent implements OnInit, AfterViewInit, OnDestroy {
   round = 0;
   roundActive = false;
   gameState: 'playing' | 'won' | 'lost' = 'playing';
+  gamesPlayed = 0;
+  wins = 0;
+  losses = 0;
 
   private ctx?: CanvasRenderingContext2D;
   private grid: GridCell[][] = [];
@@ -149,6 +152,9 @@ export class TowerDefenseComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.showInstructions = !this.userData.shouldSkipInstructions('tower-defense');
+    this.gamesPlayed = this.userData.getStat('tdPlayed');
+    this.wins = this.userData.getStat('tdWins');
+    this.losses = this.userData.getStat('tdLosses');
     this.newGame();
   }
 
@@ -482,6 +488,8 @@ export class TowerDefenseComponent implements OnInit, AfterViewInit, OnDestroy {
         if (this.lives <= 0) {
           this.gameState = 'lost';
           this.roundActive = false;
+          this.gamesPlayed = this.userData.incrementStat('tdPlayed');
+          this.losses = this.userData.incrementStat('tdLosses');
           this.soundEffects.playGameOver();
           return;
         }
@@ -584,6 +592,8 @@ export class TowerDefenseComponent implements OnInit, AfterViewInit, OnDestroy {
       this.roundActive = false;
       if (this.round >= MAX_ROUNDS) {
         this.gameState = 'won';
+        this.gamesPlayed = this.userData.incrementStat('tdPlayed');
+        this.wins = this.userData.incrementStat('tdWins');
         this.soundEffects.playWin();
       } else {
         this.soundEffects.playPowerUp();

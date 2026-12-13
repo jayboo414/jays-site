@@ -5,6 +5,6 @@
   [style.background-image]="bgImage ? 'url(' + bgImage + ')' : 'none'"
   (click)="onNavigate()"
 >
-  <span class="nav-title">{{ title }}</span>
+  <span class="nav-title" [style.font-size]="fontSize || null" [style.white-space]="fontSize ? 'nowrap' : null">{{ title }}</span>
   <span class="nav-arrow"></span>
 </a>

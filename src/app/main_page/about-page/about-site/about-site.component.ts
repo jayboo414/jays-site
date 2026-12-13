@@ -52,17 +52,35 @@ export class AboutSiteComponent implements AfterViewInit {
             route: '/animation',
             children: [
               { label: 'Aquarium', route: '/animation/aquarium' },
+              { label: 'Circus', route: '/animation/circus' },
               { label: 'Conway', route: '/animation/conway' },
+              { label: 'Cyber', route: '/animation/cyber' },
+              { label: 'Eyeball', route: '/animation/eyeball' },
               { label: 'Farm', route: '/animation/farm' },
               { label: 'Fire', route: '/animation/fire' },
+              { label: 'Flower', route: '/animation/flower' },
               { label: 'Galaxy', route: '/animation/galaxy' },
               { label: 'Loading', route: '/animation/loading' },
+              { label: 'Marble Run', route: '/animation/marble-run' },
               { label: 'Mesh', route: '/animation/mesh' },
               { label: 'Neon', route: '/animation/neon' },
               { label: 'Rain', route: '/animation/rain' },
               { label: 'Savanna', route: '/animation/savanna' },
               { label: 'Snowy Cabin', route: '/animation/snowy-cabin' },
               { label: 'Village', route: '/animation/village' }
+            ]
+          },
+          {
+            label: 'Faith',
+            route: '/faith',
+            children: [
+              { label: 'Astrology', route: '/faith/astrology' },
+              { label: 'Buddhism', route: '/faith/buddhism' },
+              { label: 'Christianity', route: '/faith/christianity' },
+              { label: 'Hinduism', route: '/faith/hinduism' },
+              { label: 'Islam', route: '/faith/islam' },
+              { label: 'Judaism', route: '/faith/judaism' },
+              { label: 'Tarot', route: '/faith/tarot' }
             ]
           },
           {
@@ -75,9 +93,11 @@ export class AboutSiteComponent implements AfterViewInit {
                 children: [
                   { label: 'Block Drop', route: '/games/block-drop' },
                   { label: 'Match', route: '/games/match' },
+                  { label: 'Paint', route: '/games/paint' },
                   { label: 'Penguin Fly', route: '/games/penguin-fly' },
                   { label: 'Snake', route: '/games/snake' },
                   { label: 'Sushi Maze', route: '/games/sushi-maze' },
+                  { label: 'Penguin Slide', route: '/games/penguin-slide' },
                   { label: 'Tower Defense', route: '/games/tower-defense' }
                 ]
               },
@@ -86,9 +106,11 @@ export class AboutSiteComponent implements AfterViewInit {
                 route: '/games/brain',
                 children: [
                   { label: '2048', route: '/games/2048' },
+                  { label: 'Country Guesser', route: '/games/country-guesser' },
                   { label: 'Math', route: '/games/math' },
                   { label: 'Minesweeper', route: '/games/minesweeper' },
                   { label: 'Reaction', route: '/games/reaction' },
+                  { label: 'State Guesser', route: '/games/state-guesser' },
                   { label: 'Sudoku', route: '/games/sudoku' },
                   { label: 'Word Guesser', route: '/games/word-guesser' }
                 ]
@@ -99,9 +121,11 @@ export class AboutSiteComponent implements AfterViewInit {
                 children: [
                   { label: 'Blackjack', route: '/games/blackjack' },
                   { label: 'Coin Flip', route: '/games/coin-flip' },
+                  { label: 'Dice', route: '/games/dice' },
                   { label: 'Lottery', route: '/games/lottery' },
                   { label: 'Roulette', route: '/games/roulette' },
-                  { label: 'Slot Machine', route: '/games/slot-machine' }
+                  { label: 'Slot Machine', route: '/games/slot-machine' },
+                  { label: 'Solitaire', route: '/games/solitaire' }
                 ]
               },
               {
@@ -111,7 +135,10 @@ export class AboutSiteComponent implements AfterViewInit {
                   { label: '8-Ball Pool', route: '/games/8-ball-pool' },
                   { label: 'Chess', route: '/games/chess' },
                   { label: 'Connect 4', route: '/games/connect-4' },
+                  { label: 'Mancala', route: '/games/mancala' },
                   { label: 'Racing', route: '/games/racing' },
+                  { label: 'Shootout', route: '/games/shootout' },
+                  { label: 'Summoner', route: '/games/summoner' },
                   { label: 'Tic-Tac-Toe', route: '/games/tic-tac-toe' }
                 ]
               }
@@ -145,6 +172,8 @@ export class AboutSiteComponent implements AfterViewInit {
           { label: 'Calculator', route: '/misc/calculator' },
           { label: 'Calendar', route: '/misc/calendar' },
           { label: 'Clock', route: '/misc/clock' },
+          { label: 'Conversions', route: '/misc/conversions' },
+          { label: 'Dictionary', route: '/misc/dictionary' },
           {
             label: 'Map',
             route: '/map',

@@ -47,6 +47,7 @@ const CANVAS_H = 140;
 const BRUSH_RADIUS = 36;
 const REVEAL_THRESHOLD = 0.45;
 const WINS_KEY = 'lottery_wins';
+const TOTAL_TICKETS_KEY = 'lottery_total_tickets';
 
 @Component({
   selector: 'app-lottery',
@@ -63,9 +64,11 @@ export class LotteryComponent implements OnInit, AfterViewInit {
   isPointerDown = false;
   ticketState: 'playing' | 'won' | 'lost' = 'playing';
   wins = 0;
+  totalTickets = 0;
 
   private readonly isBrowser: boolean;
   private lastPosByIndex = new Map<number, { x: number; y: number }>();
+  private ticketCounted = false;
 
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
@@ -78,6 +81,7 @@ export class LotteryComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.showInstructions = !this.userData.shouldSkipInstructions('lottery');
     this.wins = this.userData.getHighScore(WINS_KEY);
+    this.totalTickets = this.userData.getHighScore(TOTAL_TICKETS_KEY);
     this.generateTicket();
   }
 
@@ -101,6 +105,7 @@ export class LotteryComponent implements OnInit, AfterViewInit {
   private generateTicket(): void {
     this.ticketState = 'playing';
     this.isPointerDown = false;
+    this.ticketCounted = false;
     this.lastPosByIndex.clear();
 
     const shouldWin = Math.random() < 0.1;
@@ -189,6 +194,12 @@ export class LotteryComponent implements OnInit, AfterViewInit {
   private scratchAt(index: number, event: PointerEvent): void {
     const cell = this.cells[index];
     if (!cell || cell.scratched) return;
+
+    if (!this.ticketCounted) {
+      this.ticketCounted = true;
+      this.totalTickets++;
+      this.userData.setHighScore(TOTAL_TICKETS_KEY, this.totalTickets);
+    }
 
     const ref = this.canvasRefs.get(index);
     if (!ref) return;
