@@ -7,6 +7,19 @@
   --glass-blur: blur(16px) saturate(180%);
   --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
   --glass-radius: 16px;
+  --header-offset: 1.5in;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-offset: 104px;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 540px) {
+  :root {
+    --header-offset: 80px;
+  }
 }
 
 .liquid-glass {
@@ -55,7 +68,18 @@ body {
 .fullscreen-container {
   width: 100vw;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: #000000;
   /* Replace with your background color */
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* Fallback background for nav-bar rows while large flower images load */
+a.nav-section {
+  background-color: #1f2937;
 }
 @import 'leaflet/dist/leaflet.css';

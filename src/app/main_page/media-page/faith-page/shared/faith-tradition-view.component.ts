@@ -72,8 +72,19 @@ export class FaithTraditionViewComponent implements OnInit, OnChanges, AfterView
     }
   }
 
+  get currentIndex(): number {
+    return Math.max(0, this.entries.indexOf(this.currentEntry));
+  }
+
   selectEntry(entry: TraditionEntry): void {
     this.currentEntry = entry;
+  }
+
+  onSelectChange(event: Event): void {
+    const idx = Number((event.target as HTMLSelectElement).value);
+    if (!Number.isNaN(idx) && this.entries[idx]) {
+      this.currentEntry = this.entries[idx];
+    }
   }
 
   pickRandom(): void {

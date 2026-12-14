@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   overflow: hidden;
   width: 100%;
   padding: 1.5rem 1rem;

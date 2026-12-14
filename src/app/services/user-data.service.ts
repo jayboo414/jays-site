@@ -7,6 +7,7 @@ export interface UserData {
   readWritings: Record<string, boolean>;
   stats: Record<string, number>;
   skipInstructions: Record<string, boolean>;
+  disableNavFlowers?: boolean;
 }
 
 const COOKIE_KEY = 'jays_site_data';
@@ -20,7 +21,8 @@ export class UserDataService {
     visitedNavs: {},
     readWritings: {},
     stats: {},
-    skipInstructions: {}
+    skipInstructions: {},
+    disableNavFlowers: false
   };
 
   constructor(private cookieService: CookieService) {
@@ -40,7 +42,8 @@ export class UserDataService {
         visitedNavs: parsed.visitedNavs ?? {},
         readWritings: parsed.readWritings ?? {},
         stats: parsed.stats ?? {},
-        skipInstructions: parsed.skipInstructions ?? {}
+        skipInstructions: parsed.skipInstructions ?? {},
+        disableNavFlowers: parsed.disableNavFlowers ?? false
       };
     } catch {
       this.save();
@@ -114,8 +117,18 @@ export class UserDataService {
       visitedNavs: {},
       readWritings: {},
       stats: {},
-      skipInstructions: {}
+      skipInstructions: {},
+      disableNavFlowers: false
     };
+    this.save();
+  }
+
+  isNavFlowersDisabled(): boolean {
+    return !!this.data.disableNavFlowers;
+  }
+
+  setNavFlowersDisabled(disabled: boolean): void {
+    this.data.disableNavFlowers = disabled;
     this.save();
   }
 

@@ -13,7 +13,11 @@
   />
 }
 
-<div class="mancala-container">
+<div class="mancala-container" [class.mobile-info-open]="showMobileInfo">
+  <button type="button" class="mobile-info-toggle" (click)="showMobileInfo = !showMobileInfo">
+    {{ showMobileInfo ? '✕' : 'ℹ Info' }}
+  </button>
+
   <div class="top-bar">
     <div class="mode-btns">
       <button [class.active]="mode === 'pvc'" (click)="setMode('pvc')">vs Computer</button>

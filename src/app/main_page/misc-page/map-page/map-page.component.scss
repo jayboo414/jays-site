@@ -1,3 +1,9 @@
 :host ::ng-deep .nav-section {
   font-size: 7rem !important;
 }
+
+@media (max-width: 768px) {
+  :host ::ng-deep .nav-section {
+    font-size: clamp(1.9rem, 9.5vw, 3.6rem) !important;
+  }
+}

@@ -28,6 +28,13 @@
       <button type="button" class="mode-btn" (click)="newGame()">
         NEW GAME
       </button>
+      <button
+        type="button"
+        class="mode-btn flag-toggle"
+        [class.active]="flagMode"
+        (click)="flagMode = !flagMode">
+        🚩 {{ flagMode ? 'FLAG: ON' : 'FLAG: OFF' }}
+      </button>
     </div>
 
     <div class="stats-row">

@@ -27,6 +27,7 @@ export class MancalaComponent implements OnDestroy {
   readonly p2PitsDisplay = [12, 11, 10, 9, 8, 7];
 
   showInstructions = true;
+  showMobileInfo = false;
   mode: 'pvc' | 'pvp' = 'pvc';
   pits: number[] = [];
   currentPlayer: 1 | 2 = 1;

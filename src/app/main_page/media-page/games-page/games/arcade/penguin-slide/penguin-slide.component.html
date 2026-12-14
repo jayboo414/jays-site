@@ -12,7 +12,7 @@
   />
 }
 
-<div class="ps-container" (click)="startRun()">
+<div class="ps-container" (click)="startRun()" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
   <div class="hud">
     <span>Score: {{ score }}</span>
     <span>Fish: {{ fishCount }}</span>
@@ -41,6 +41,13 @@
         <button class="reset-btn" (click)="resetGame()">Play Again</button>
       </div>
     }
+  </div>
+
+  <div class="touch-controls" (click)="$event.stopPropagation()">
+    <button type="button" class="ctrl-btn" (click)="!started ? startRun() : null; moveLane(-1)">◀</button>
+    <button type="button" class="ctrl-btn jump" (click)="!started ? startRun() : null; triggerJump()">JUMP</button>
+    <button type="button" class="ctrl-btn slide" (click)="!started ? startRun() : null; triggerSlide()">SLIDE</button>
+    <button type="button" class="ctrl-btn" (click)="!started ? startRun() : null; moveLane(1)">▶</button>
   </div>
 </div>
 

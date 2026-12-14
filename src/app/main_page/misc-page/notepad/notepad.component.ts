@@ -87,12 +87,17 @@ export class NotepadComponent {
           const pos = this.randomPosition();
           return { ...n, x: pos.x, y: pos.y };
         });
+        while (this.notes.length < 2) {
+          this.addNote();
+        }
         return;
       } catch {
         // Fallback to empty
       }
     }
-    this.addNote();
+    while (this.notes.length < 2) {
+      this.addNote();
+    }
   }
 
   private saveNotes(): void {

@@ -8,38 +8,13 @@ import { WritingPageComponent } from './main_page/media-page/writing-page/writin
 import { GamesPageComponent } from './main_page/media-page/games-page/games-page.component';
 import { HomePageComponent } from './main_page/home-page/home-page.component';
 import { MapPageComponent } from './main_page/misc-page/map-page/map-page.component';
-import { LeafletMapComponent } from './main_page/misc-page/map-page/leaflet-map/leaflet-map.component';
-import { AmchartsMapComponent } from './main_page/misc-page/map-page/USA-amcharts-map/amcharts-map.component';
-import { WorldCapitalsAmchartsComponent } from './main_page/misc-page/map-page/world-capitals-amcharts/world-capitals-amcharts.component';
-import { RotatingGlobeComponent } from './main_page/misc-page/map-page/globe-amcharts/globe-amcharts.component';
 import { SolarSystemComponent } from './main_page/misc-page/map-page/solar-system/solar-system.component';
-import { RotatingMoonComponent } from './main_page/misc-page/map-page/solar-system/moon-amcharts/moon-amcharts.component';
-import { SaturnAndItsRingsComponent } from './main_page/misc-page/map-page/solar-system/saturn-amcharts/saturn-amcharts.component';
-import { JupiterAndItsMoonsComponent } from './main_page/misc-page/map-page/solar-system/jupiter-amcharts/jupiter-amcharts.component';
-import { MarsLandingSitesComponent } from './main_page/misc-page/map-page/solar-system/mars-amcharts/mars-amcharts.component';
 import { ShopPageComponent } from './main_page/shop-page/shop-page.component';
 import { ArticlesPageComponent } from './main_page/media-page/writing-page/articles-page/articles-page.component';
 import { ArticleComponent } from './main_page/media-page/writing-page/article/article.component';
 import { ShortStoriesPageComponent } from './main_page/media-page/writing-page/short-stories-page/short-stories-page.component';
 import { ShortStoryComponent } from './main_page/media-page/writing-page/short-story/short-story.component';
-import { TicTacToeComponent } from './main_page/media-page/games-page/games/multiplayer/tic-tac-toe/tic-tac-toe.component';
-import { WordGuesserComponent } from './main_page/media-page/games-page/games/brain/word-guesser/word-guesser.component';
-import { PenguinFlyComponent } from './main_page/media-page/games-page/games/arcade/penguin-fly/penguin-fly.component';
-import { CoinFlipComponent } from './main_page/media-page/games-page/games/casino/coin-flip/coin-flip.component';
-import { Game2048Component } from './main_page/media-page/games-page/games/brain/game-2048/game-2048.component';
-import { ReactionGameComponent } from './main_page/media-page/games-page/games/brain/reaction-game/reaction-game.component';
-import { SushiMazeComponent } from './main_page/media-page/games-page/games/arcade/sushi-maze/sushi-maze.component';
-import { BlockDropComponent } from './main_page/media-page/games-page/games/arcade/block-drop/block-drop.component';
-import { SnakeComponent } from './main_page/media-page/games-page/games/arcade/snake/snake.component';
-import { EightBallPoolComponent } from './main_page/media-page/games-page/games/multiplayer/eight-ball-pool/eight-ball-pool.component';
-import { ChessComponent } from './main_page/media-page/games-page/games/multiplayer/chess/chess.component';
-import { BlackjackComponent } from './main_page/media-page/games-page/games/casino/blackjack/blackjack.component';
-import { SlotMachineComponent } from './main_page/media-page/games-page/games/casino/slot-machine/slot-machine.component';
-import { SudokuComponent } from './main_page/media-page/games-page/games/brain/sudoku/sudoku.component';
-import { Connect4Component } from './main_page/media-page/games-page/games/multiplayer/connect-4/connect-4.component';
-import { RouletteComponent } from './main_page/media-page/games-page/games/casino/roulette/roulette.component';
 import { MiscPageComponent } from './main_page/misc-page/misc-page.component';
-import { CalculatorComponent } from './main_page/misc-page/calculator/calculator.component';
 import { NotepadComponent } from './main_page/misc-page/notepad/notepad.component';
 import { WeatherComponent } from './main_page/misc-page/weather/weather.component';
 import { ClockComponent } from './main_page/misc-page/clock/clock.component';
@@ -107,39 +82,39 @@ export const routes: Routes = [
   { path: 'games/brain', component: GamesPageComponent, data: { category: 'brain' } },
   { path: 'games/casino', component: GamesPageComponent, data: { category: 'casino' } },
   { path: 'games/multiplayer', component: GamesPageComponent, data: { category: 'multiplayer' } },
-  { path: 'games/tic-tac-toe', component: TicTacToeComponent },
-  { path: 'games/8-ball-pool', component: EightBallPoolComponent },
-  { path: 'games/chess', component: ChessComponent },
-  { path: 'games/blackjack', component: BlackjackComponent },
-  { path: 'games/slot-machine', component: SlotMachineComponent },
-  { path: 'games/sudoku', component: SudokuComponent },
+  { path: 'games/tic-tac-toe', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/tic-tac-toe/tic-tac-toe.component').then(m => m.TicTacToeComponent) },
+  { path: 'games/8-ball-pool', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/eight-ball-pool/eight-ball-pool.component').then(m => m.EightBallPoolComponent) },
+  { path: 'games/chess', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/chess/chess.component').then(m => m.ChessComponent) },
+  { path: 'games/blackjack', loadComponent: () => import('./main_page/media-page/games-page/games/casino/blackjack/blackjack.component').then(m => m.BlackjackComponent) },
+  { path: 'games/slot-machine', loadComponent: () => import('./main_page/media-page/games-page/games/casino/slot-machine/slot-machine.component').then(m => m.SlotMachineComponent) },
+  { path: 'games/sudoku', loadComponent: () => import('./main_page/media-page/games-page/games/brain/sudoku/sudoku.component').then(m => m.SudokuComponent) },
   { path: 'games/state-guesser', loadComponent: () => import('./main_page/media-page/games-page/games/brain/state-guesser/state-guesser.component').then(m => m.StateGuesserComponent) },
   { path: 'games/country-guesser', loadComponent: () => import('./main_page/media-page/games-page/games/brain/country-guesser/country-guesser.component').then(m => m.CountryGuesserComponent) },
   { path: 'games/math', loadComponent: () => import('./main_page/media-page/games-page/games/brain/math/math.component').then(m => m.MathComponent) },
   { path: 'games/minesweeper', loadComponent: () => import('./main_page/media-page/games-page/games/brain/minesweeper/minesweeper.component').then(m => m.MinesweeperComponent) },
-  { path: 'games/connect-4', component: Connect4Component },
+  { path: 'games/connect-4', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/connect-4/connect-4.component').then(m => m.Connect4Component) },
   { path: 'games/mancala', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/mancala/mancala.component').then(m => m.MancalaComponent) },
   { path: 'games/racing', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/racing/racing.component').then(m => m.RacingComponent) },
   { path: 'games/shootout', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/shootout/shootout.component').then(m => m.ShootoutComponent) },
   { path: 'games/summoner', loadComponent: () => import('./main_page/media-page/games-page/games/multiplayer/summoner/summoner.component').then(m => m.SummonerComponent) },
-  { path: 'games/roulette', component: RouletteComponent },
+  { path: 'games/roulette', loadComponent: () => import('./main_page/media-page/games-page/games/casino/roulette/roulette.component').then(m => m.RouletteComponent) },
   { path: 'games/lottery', loadComponent: () => import('./main_page/media-page/games-page/games/casino/lottery/lottery.component').then(m => m.LotteryComponent) },
   { path: 'games/solitaire', loadComponent: () => import('./main_page/media-page/games-page/games/casino/solitaire/solitaire.component').then(m => m.SolitaireComponent) },
-  { path: 'games/word-guesser', component: WordGuesserComponent },
-  { path: 'games/penguin-fly', component: PenguinFlyComponent },
+  { path: 'games/word-guesser', loadComponent: () => import('./main_page/media-page/games-page/games/brain/word-guesser/word-guesser.component').then(m => m.WordGuesserComponent) },
+  { path: 'games/penguin-fly', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/penguin-fly/penguin-fly.component').then(m => m.PenguinFlyComponent) },
   { path: 'games/penguin-slide', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/penguin-slide/penguin-slide.component').then(m => m.PenguinSlideComponent) },
-  { path: 'games/coin-flip', component: CoinFlipComponent },
+  { path: 'games/coin-flip', loadComponent: () => import('./main_page/media-page/games-page/games/casino/coin-flip/coin-flip.component').then(m => m.CoinFlipComponent) },
   { path: 'games/dice', loadComponent: () => import('./main_page/media-page/games-page/games/casino/dice/dice.component').then(m => m.DiceComponent) },
-  { path: 'games/2048', component: Game2048Component },
-  { path: 'games/reaction', component: ReactionGameComponent },
-  { path: 'games/sushi-maze', component: SushiMazeComponent },
-  { path: 'games/block-drop', component: BlockDropComponent },
+  { path: 'games/2048', loadComponent: () => import('./main_page/media-page/games-page/games/brain/game-2048/game-2048.component').then(m => m.Game2048Component) },
+  { path: 'games/reaction', loadComponent: () => import('./main_page/media-page/games-page/games/brain/reaction-game/reaction-game.component').then(m => m.ReactionGameComponent) },
+  { path: 'games/sushi-maze', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/sushi-maze/sushi-maze.component').then(m => m.SushiMazeComponent) },
+  { path: 'games/block-drop', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/block-drop/block-drop.component').then(m => m.BlockDropComponent) },
   { path: 'games/match', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/match/match.component').then(m => m.MatchComponent) },
   { path: 'games/paint', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/paint/paint.component').then(m => m.PaintComponent) },
   { path: 'games/tower-defense', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/tower-defense/tower-defense.component').then(m => m.TowerDefenseComponent) },
-  { path: 'games/snake', component: SnakeComponent },
+  { path: 'games/snake', loadComponent: () => import('./main_page/media-page/games-page/games/arcade/snake/snake.component').then(m => m.SnakeComponent) },
   { path: 'misc', component: MiscPageComponent },
-  { path: 'misc/calculator', component: CalculatorComponent },
+  { path: 'misc/calculator', loadComponent: () => import('./main_page/misc-page/calculator/calculator.component').then(m => m.CalculatorComponent) },
   { path: 'misc/notepad', component: NotepadComponent },
   { path: 'misc/weather', component: WeatherComponent },
   { path: 'misc/clock', component: ClockComponent },
@@ -147,15 +122,15 @@ export const routes: Routes = [
   { path: 'misc/conversions', loadComponent: () => import('./main_page/misc-page/conversions/conversions.component').then(m => m.ConversionsComponent) },
   { path: 'misc/dictionary', loadComponent: () => import('./main_page/misc-page/dictionary/dictionary.component').then(m => m.DictionaryComponent) },
   { path: 'map', component: MapPageComponent },
-  { path: 'map/leafletjs', component: LeafletMapComponent },
+  { path: 'map/leafletjs', loadComponent: () => import('./main_page/misc-page/map-page/leaflet-map/leaflet-map.component').then(m => m.LeafletMapComponent) },
   { path: 'map/nyc-subway', loadComponent: () => import('./main_page/misc-page/map-page/nyc-subway/nyc-subway.component').then(m => m.NycSubwayComponent) },
-  { path: 'map/amcharts', component: AmchartsMapComponent },
-  { path: 'map/world-capitals-amcharts', component: WorldCapitalsAmchartsComponent },
-  { path: 'map/globe-amcharts', component: RotatingGlobeComponent },
+  { path: 'map/amcharts', loadComponent: () => import('./main_page/misc-page/map-page/USA-amcharts-map/amcharts-map.component').then(m => m.AmchartsMapComponent) },
+  { path: 'map/world-capitals-amcharts', loadComponent: () => import('./main_page/misc-page/map-page/world-capitals-amcharts/world-capitals-amcharts.component').then(m => m.WorldCapitalsAmchartsComponent) },
+  { path: 'map/globe-amcharts', loadComponent: () => import('./main_page/misc-page/map-page/globe-amcharts/globe-amcharts.component').then(m => m.RotatingGlobeComponent) },
   { path: 'map/solar-system', component: SolarSystemComponent },
-  { path: 'map/solar-system/moon', component: RotatingMoonComponent },
-  { path: 'map/solar-system/saturn', component: SaturnAndItsRingsComponent },
-  { path: 'map/solar-system/jupiter', component: JupiterAndItsMoonsComponent },
-  { path: 'map/solar-system/mars', component: MarsLandingSitesComponent },
+  { path: 'map/solar-system/moon', loadComponent: () => import('./main_page/misc-page/map-page/solar-system/moon-amcharts/moon-amcharts.component').then(m => m.RotatingMoonComponent) },
+  { path: 'map/solar-system/saturn', loadComponent: () => import('./main_page/misc-page/map-page/solar-system/saturn-amcharts/saturn-amcharts.component').then(m => m.SaturnAndItsRingsComponent) },
+  { path: 'map/solar-system/jupiter', loadComponent: () => import('./main_page/misc-page/map-page/solar-system/jupiter-amcharts/jupiter-amcharts.component').then(m => m.JupiterAndItsMoonsComponent) },
+  { path: 'map/solar-system/mars', loadComponent: () => import('./main_page/misc-page/map-page/solar-system/mars-amcharts/mars-amcharts.component').then(m => m.MarsLandingSitesComponent) },
   { path: 'shop', component: ShopPageComponent }
 ];

@@ -12,7 +12,11 @@
   />
 }
 
-<div class="paint-container">
+<div class="paint-container" [class.mobile-menu-open]="mobileMenuOpen">
+  <button type="button" class="mobile-menu-toggle" (click)="mobileMenuOpen = !mobileMenuOpen">
+    {{ mobileMenuOpen ? '✕ Close' : '🎨 Options' }}
+  </button>
+
   <div class="top-bar">
     <div class="medium-group">
       <button [class.active]="medium === 'pencil'" (click)="setMedium('pencil')">Colored Pencil</button>
@@ -41,7 +45,7 @@
     <div class="utility-group">
       <span class="sessions-pill">Sessions: {{ gamesPlayed }}</span>
       <button class="download-btn" (click)="downloadJpeg()">Download JPEG</button>
-      <button class="clear-btn" (click)="clearCanvas()">Clear</button>
+      <button class="clear-btn" (click)="clearCanvas(); mobileMenuOpen = false">Clear</button>
     </div>
   </div>
 

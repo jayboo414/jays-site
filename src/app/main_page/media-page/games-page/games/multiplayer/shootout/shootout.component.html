@@ -68,6 +68,32 @@
       </div>
     }
   </div>
+
+  <div class="touch-controls">
+    <div class="player-pad p1">
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('a', true)" (pointerup)="setTouchKey('a', false)"
+        (pointercancel)="setTouchKey('a', false)" (pointerleave)="setTouchKey('a', false)">◀</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('d', true)" (pointerup)="setTouchKey('d', false)"
+        (pointercancel)="setTouchKey('d', false)" (pointerleave)="setTouchKey('d', false)">▶</button>
+      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('w', true)" (pointerup)="setTouchKey('w', false)">▲</button>
+      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('s', true)" (pointerup)="setTouchKey('s', false)">▼</button>
+      <button type="button" class="ctrl-btn shoot" (pointerdown)="setTouchKey('q', true)" (pointerup)="setTouchKey('q', false)">🔫</button>
+    </div>
+
+    <div class="player-pad p2">
+      <button type="button" class="ctrl-btn shoot" (pointerdown)="setTouchKey('/', true)" (pointerup)="setTouchKey('/', false)">🔫</button>
+      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('arrowup', true)" (pointerup)="setTouchKey('arrowup', false)">▲</button>
+      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('arrowdown', true)" (pointerup)="setTouchKey('arrowdown', false)">▼</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('arrowleft', true)" (pointerup)="setTouchKey('arrowleft', false)"
+        (pointercancel)="setTouchKey('arrowleft', false)" (pointerleave)="setTouchKey('arrowleft', false)">◀</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('arrowright', true)" (pointerup)="setTouchKey('arrowright', false)"
+        (pointercancel)="setTouchKey('arrowright', false)" (pointerleave)="setTouchKey('arrowright', false)">▶</button>
+    </div>
+  </div>
 </div>
 
 <app-mute-button />

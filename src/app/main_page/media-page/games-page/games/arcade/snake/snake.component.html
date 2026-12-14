@@ -2,7 +2,7 @@
 <app-game-instructions gameKey="snake" title="Snake" instructions="Don't run into yourself. Eat the apples to grow!"
   [controls]="['Arrow keys or WASD to steer']" (start)="showInstructions = false" />
 }
-<div class="snake-container">
+<div class="snake-container" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
   <div class="hud">
     <span>Score: {{ score }}</span>
     <span>Best: {{ bestScore }}</span>
@@ -20,6 +20,13 @@
       <button class="reset-btn" (click)="resetGame()">Play Again</button>
     </div>
     }
+  </div>
+
+  <div class="touch-dpad">
+    <button type="button" class="dpad-btn up" (click)="setDir('up')">▲</button>
+    <button type="button" class="dpad-btn left" (click)="setDir('left')">◀</button>
+    <button type="button" class="dpad-btn down" (click)="setDir('down')">▼</button>
+    <button type="button" class="dpad-btn right" (click)="setDir('right')">▶</button>
   </div>
 </div>
 

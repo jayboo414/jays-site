@@ -4,7 +4,7 @@
 }
 
 .mancala-container {
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -218,4 +218,112 @@
 
 .p2-pebble {
   background: radial-gradient(circle at 30% 30%, #ffd6d6, #ff6b6b 55%, #b31217);
+}
+
+.mobile-info-toggle {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .mancala-container {
+    position: relative;
+  }
+
+  .mobile-info-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    z-index: 40;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 900;
+    background: #ffd54f;
+    color: #000000;
+    border: 2.5px solid #000000;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .top-bar {
+    display: none;
+  }
+
+  .mancala-container.mobile-info-open .top-bar {
+    display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: 0.4rem 3.5rem 0.4rem 0.5rem;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    background: rgba(15, 10, 24, 0.94);
+  }
+
+  .mode-btns button,
+  .reset-btn {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+    border-width: 2px;
+  }
+
+  .status-info {
+    font-size: 0.8rem;
+  }
+
+  .stats-row {
+    gap: 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .mancala-board {
+    grid-template-columns: minmax(48px, 0.9fr) 6fr minmax(48px, 0.9fr);
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .pits-grid {
+    gap: 0.35rem;
+  }
+
+  .pit-row {
+    gap: 0.28rem;
+  }
+
+  .store,
+  .pit {
+    padding: 0.25rem 0.15rem;
+    border-width: 3px;
+    border-radius: 14px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .store-label {
+    font-size: 0.65rem;
+  }
+
+  .seed-count {
+    font-size: 1rem;
+  }
+
+  .store-count {
+    font-size: 1.2rem !important;
+  }
+
+  .pebble-bowl {
+    gap: 2px;
+    padding: 0.12rem;
+  }
+
+  .pebble {
+    width: 9px;
+    height: 9px;
+    border-width: 1px;
+  }
 }

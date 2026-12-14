@@ -58,6 +58,7 @@ export class ClockComponent implements OnDestroy {
   ];
 
   now = new Date();
+  showMobileTimezones = false;
   readonly ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   readonly minuteTicks = Array.from({ length: 60 }, (_, i) => i * 6);
   readonly hourLabels = Array.from({ length: 12 }, (_, i) => {

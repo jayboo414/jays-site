@@ -4,7 +4,7 @@
 }
 
 .music-container {
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -58,4 +58,34 @@
 .song-status {
   font-size: 0.9rem;
   letter-spacing: 0.08rem;
+}
+
+@media (max-width: 768px) {
+  .music-container {
+    height: auto;
+    min-height: calc(100dvh - var(--header-offset));
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: 0.75rem;
+  }
+
+  .sections-grid {
+    grid-template-columns: 1fr;
+    width: 100%;
+    gap: 0.85rem;
+  }
+
+  .music-list {
+    padding: 0.85rem;
+    border-width: 4px;
+  }
+
+  .music-title {
+    font-size: 1.35rem;
+  }
+
+  .song-row {
+    padding: 0.65rem 0.8rem;
+    font-size: 0.95rem;
+  }
 }

@@ -25,7 +25,7 @@ interface PositionedNode {
 })
 export class AboutSiteComponent implements AfterViewInit {
   @ViewChild('sitemapContainer') sitemapContainer?: ElementRef<HTMLDivElement>;
-  activeTab: 'sitemap' | 'info' | 'cookies' = 'sitemap';
+  activeTab: 'sitemap' | 'info' | 'settings' = 'sitemap';
   cookieMessage = 'This site stores data like game highscores, visited pages, notes, and calender entries in your cookies. No data is collected. Disable cookies on this site to opt out.';
   cookiesCleared = false;
   showResetConfirm = false;
@@ -320,6 +320,14 @@ export class AboutSiteComponent implements AfterViewInit {
 
   go(route: string): void {
     this.router.navigateByUrl(route);
+  }
+
+  get flowersDisabled(): boolean {
+    return this.userData.isNavFlowersDisabled();
+  }
+
+  toggleNavFlowers(): void {
+    this.userData.setNavFlowersDisabled(!this.flowersDisabled);
   }
 
   confirmResetCookies(): void {

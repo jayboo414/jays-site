@@ -4,7 +4,7 @@
 }
 
 .dict-page {
-  min-height: calc(100vh - 1.5in);
+  min-height: calc(100dvh - var(--header-offset));
   width: 100%;
   background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
   color: #1a1a1a;
@@ -414,5 +414,38 @@
   a {
     color: #0f2d4e;
     word-break: break-all;
+  }
+}
+
+@media (max-width: 768px) {
+  .dict-page {
+    min-height: calc(100vh - 104px);
+    min-height: calc(100dvh - 104px);
+  }
+
+  .dict-header {
+    padding: 0.85rem 1rem;
+  }
+
+  .brand-row {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+
+    .brand-titles h1 {
+      font-size: 1.25rem;
+    }
+  }
+
+  .wotd-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .search-form {
+    flex-direction: column;
+  }
+
+  .search-btn {
+    width: 100%;
   }
 }

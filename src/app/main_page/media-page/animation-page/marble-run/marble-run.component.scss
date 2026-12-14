@@ -6,7 +6,7 @@
 .marble-wrapper {
   position: relative;
   width: 100%;
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   overflow: hidden;
   background: #0b0a14;
 }

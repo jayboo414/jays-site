@@ -69,12 +69,23 @@ export class ReactionGameComponent implements OnDestroy {
       return;
     }
 
-    if (this.state === 'waiting') {
+    if (this.state === 'waiting' || this.state === 'ready') {
       event.preventDefault();
+      this.handleReaction();
+    }
+  }
+
+  onStageTap(): void {
+    if (this.state === 'waiting' || this.state === 'ready') {
+      this.handleReaction();
+    }
+  }
+
+  private handleReaction(): void {
+    if (this.state === 'waiting') {
       this.clearTimer();
       this.state = 'tooSoon';
     } else if (this.state === 'ready') {
-      event.preventDefault();
       this.reactionTime = Math.round(performance.now() - this.startTime);
       this.gamesPlayed = this.userData.incrementStat('reactionPlayed');
       const currentBest = this.bestTimes[this.mode];

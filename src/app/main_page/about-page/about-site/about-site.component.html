@@ -2,7 +2,7 @@
   <div class="tab-bar">
     <button [class.active]="activeTab === 'sitemap'" (click)="activeTab = 'sitemap'">Site Map</button>
     <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">Info</button>
-    <button [class.active]="activeTab === 'cookies'" (click)="activeTab = 'cookies'">Cookies</button>
+    <button [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">Settings</button>
   </div>
 
   @if (activeTab === 'sitemap') {
@@ -39,6 +39,7 @@
         This site is built on Angular (TypeScript, HTML, SCSS) using Google's Antigravity IDE.
         The site contains writing, games, animation, music, maps, photos and more.
         Unvisited pages are marked with red triangles in the main navigation, and red dots on the site map.
+        The site is design for computers. Some features may be unavailable or altered on mobile devices.
         The source code can be viewed here:
         <a href="https://github.com/jayboo414/jays-site" target="_blank"
           rel="noopener noreferrer">github.com/jayboo414/jays-site</a>
@@ -67,9 +68,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
     </div>
   </div>
-  } @else if (activeTab === 'cookies') {
+  } @else if (activeTab === 'settings') {
   <div class="cookies-panel">
     <div class="cookies-card">
+      <div class="setting-row">
+        <span class="setting-label">Disable Random Flowers on Nav Bars</span>
+        <button class="toggle-btn" [class.active]="flowersDisabled" (click)="toggleNavFlowers()">
+          {{ flowersDisabled ? 'On' : 'Off' }}
+        </button>
+      </div>
+      <hr class="settings-divider" />
       <p>{{ cookieMessage }}</p>
       <button class="reset-cookies-btn" (click)="showResetConfirm = true">
         {{ cookiesCleared ? 'Cookies Reset!' : 'Reset Cookies' }}

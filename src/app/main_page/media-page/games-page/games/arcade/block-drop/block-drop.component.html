@@ -4,7 +4,7 @@
   [controls]="['Left / Right Arrows (or A / D) to move', 'Up Arrow (or W) to rotate', 'Down Arrow (or S) to soft drop', 'Spacebar to hard drop']"
   (start)="showInstructions = false" />
 }
-<div class="block-drop-container">
+<div class="block-drop-container" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
   <div class="hud">
     <span>Score: {{ score }}</span>
     <span>Best: {{ bestScore }}</span>
@@ -28,6 +28,14 @@
       <button class="reset-btn" (click)="resetGame()">Play Again</button>
     </div>
     }
+  </div>
+
+  <div class="touch-controls" (touchstart)="$event.stopPropagation()" (touchend)="$event.stopPropagation()">
+    <button type="button" class="ctrl-btn" (click)="touchAction('left')">◀</button>
+    <button type="button" class="ctrl-btn" (click)="touchAction('rotate')">↻</button>
+    <button type="button" class="ctrl-btn" (click)="touchAction('down')">▼</button>
+    <button type="button" class="ctrl-btn" (click)="touchAction('right')">▶</button>
+    <button type="button" class="ctrl-btn drop" (click)="touchAction('drop')">DROP</button>
   </div>
 </div>
 

@@ -6,11 +6,12 @@
 .subway-viewport {
   position: relative;
   width: 100%;
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   overflow: hidden;
   background-color: #cbd7ec;
   cursor: grab;
   user-select: none;
+  touch-action: none;
 
   &.dragging {
     cursor: grabbing;
@@ -335,5 +336,12 @@
   &.is-sir {
     font-size: 7px;
     letter-spacing: -0.3px;
+  }
+}
+
+@media (max-width: 768px) {
+  .subway-viewport {
+    height: calc(100vh - 104px);
+    height: calc(100dvh - 104px);
   }
 }

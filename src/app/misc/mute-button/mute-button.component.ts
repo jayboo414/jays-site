@@ -27,6 +27,11 @@ import { SoundEffectsService } from '../../services/sound-effects.service';
       background: #000000;
       color: #ffffff;
     }
+    @media (pointer: coarse), (max-width: 768px) {
+      .mute-btn {
+        display: none;
+      }
+    }
   `]
 })
 export class MuteButtonComponent {

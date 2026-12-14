@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .persistent-header {
@@ -290,24 +291,124 @@
   }
 }
 
-.header-left:hover,
-.header-right:hover {
-  background: #ffffff;
-  gap: 2rem;
+@media (hover: hover) {
+  .header-left:hover,
+  .header-right:hover {
+    background: #ffffff;
+    gap: 2rem;
 
-  .arrow-text {
+    .arrow-text {
+      display: none;
+    }
+
+    .header-arrow {
+      display: block;
+    }
+  }
+
+  .header-left:hover .site-title {
     display: none;
   }
 
-  .header-arrow {
-    display: block;
+  .header-right:hover .header-date {
+    display: none;
   }
 }
 
-.header-left:hover .site-title {
-  display: none;
+@media (max-width: 768px) {
+  .persistent-header {
+    height: 60px;
+    border-bottom-width: 4px;
+  }
+
+  .search-bar-container {
+    top: 60px;
+    height: 44px;
+    border-bottom-width: 3px;
+  }
+
+  .search-input {
+    padding: 0 0.85rem;
+    font-size: 0.95rem;
+  }
+
+  .search-item {
+    padding: 0.6rem 0.85rem;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+
+  .search-item-path {
+    font-size: 0.78rem;
+  }
+
+  .header-left,
+  .header-right {
+    padding: 0 0.65rem;
+  }
+
+  .header-right {
+    border-left-width: 4px;
+  }
+
+  .header-right::before {
+    width: 4px;
+  }
+
+  .site-title,
+  .back-button,
+  .header-date,
+  .home-logo {
+    font-size: clamp(1.15rem, 5.2vw, 1.65rem);
+  }
+
+  .header-date,
+  .site-title {
+    display: none;
+  }
+
+  .audio-overlay {
+    left: 0;
+    width: 100%;
+    border-left: none;
+    padding: 0 0.75rem;
+  }
+
+  .audio-title {
+    font-size: 0.85rem;
+  }
+
+  .audio-btn {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8rem;
+  }
 }
 
-.header-right:hover .header-date {
-  display: none;
+@media (pointer: coarse) and (max-height: 540px) {
+  .persistent-header {
+    height: 44px;
+    border-bottom-width: 3px;
+  }
+
+  .search-bar-container {
+    top: 44px;
+    height: 36px;
+    border-bottom-width: 3px;
+  }
+
+  .header-date,
+  .site-title {
+    display: none;
+  }
+
+  .back-button,
+  .home-logo {
+    font-size: 1rem;
+  }
+
+  .audio-overlay {
+    left: 0;
+    width: 100%;
+    border-left: none;
+  }
 }

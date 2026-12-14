@@ -51,6 +51,7 @@ export class PaintComponent implements OnInit, AfterViewInit {
   readonly palette = PALETTE;
 
   showInstructions = true;
+  mobileMenuOpen = false;
   selectedColor = '#dc2626';
   medium: BrushMedium = 'pencil';
   brushSize = 10;

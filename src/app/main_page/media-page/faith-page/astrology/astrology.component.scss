@@ -5,7 +5,7 @@
 
 .astro-container {
   position: relative;
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   width: 100%;
   overflow-y: auto;
   display: flex;
@@ -171,5 +171,26 @@
     margin-top: 0.5rem;
     font-size: 1.1rem;
     color: #fef9c3;
+  }
+}
+
+@media (max-width: 768px) {
+  .astrology-page {
+    height: auto;
+    min-height: calc(100vh - 104px);
+    min-height: calc(100dvh - 104px);
+  }
+
+  .sign-panel {
+    padding: 1.15rem;
+    border-width: 4px;
+
+    h1 {
+      font-size: clamp(1.8rem, 7vw, 2.4rem);
+    }
+  }
+
+  .reading-text {
+    font-size: clamp(1.1rem, 4.2vw, 1.35rem);
   }
 }

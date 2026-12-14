@@ -4,7 +4,7 @@
 }
 
 .about-site-page {
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -173,6 +173,41 @@
   font-size: 1.1rem;
 }
 
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+}
+
+.toggle-btn {
+  padding: 0.45rem 1.1rem;
+  font-size: 1rem;
+  font-weight: 900;
+  background: #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+  min-width: 72px;
+
+  &.active {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  &:hover {
+    background: #871fc3;
+    color: #ffffff;
+  }
+}
+
+.settings-divider {
+  border: none;
+  border-top: 3px solid #000000;
+  margin: 1.5rem 0;
+}
+
 .reset-cookies-btn {
   margin-top: 1rem;
   padding: 0.6rem 1.25rem;
@@ -224,5 +259,40 @@
   &.danger {
     background: #ae2206;
     color: #ffffff;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-site-page {
+    height: calc(100vh - 104px);
+    height: calc(100dvh - 104px);
+  }
+
+  .tab-bar {
+    flex-wrap: wrap;
+    padding: 0.45rem 0.65rem;
+
+    button {
+      flex: 1 1 auto;
+      font-size: 0.9rem;
+      padding: 0.4rem 0.65rem;
+    }
+  }
+
+  .info-blank,
+  .cookies-panel {
+    padding: 0.85rem;
+  }
+
+  .info-card,
+  .cookies-card {
+    padding: 1.15rem;
+    border-width: 4px;
+    font-size: 0.98rem;
+  }
+
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

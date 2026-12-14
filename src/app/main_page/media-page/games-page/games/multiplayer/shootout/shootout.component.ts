@@ -309,6 +309,21 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
     this.keys.delete(event.key.toLowerCase());
   }
 
+  setTouchKey(k: string, pressed: boolean): void {
+    if (this.showInstructions || this.winnerText) return;
+    if (pressed) {
+      if (k === 'w') this.tryJump(this.fighters[0]);
+      else if (k === 's') this.fighters[0].dropThroughTimer = 0.22;
+      else if (k === 'q') this.tryShoot(this.fighters[0]);
+      else if (k === 'arrowup') this.tryJump(this.fighters[1]);
+      else if (k === 'arrowdown') this.fighters[1].dropThroughTimer = 0.22;
+      else if (k === '/') this.tryShoot(this.fighters[1]);
+      this.keys.add(k);
+    } else {
+      this.keys.delete(k);
+    }
+  }
+
   private tryJump(f: Fighter): void {
     if (f.onGround) {
       f.vy = JUMP_VEL;

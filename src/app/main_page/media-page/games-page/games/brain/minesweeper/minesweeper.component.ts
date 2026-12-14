@@ -34,6 +34,7 @@ const HARD_WINS_KEY = 'minesweeper_hard_wins';
 export class MinesweeperComponent implements OnInit, OnDestroy {
   showInstructions = true;
   difficulty: Difficulty = 'easy';
+  flagMode = false;
   board: MineCell[][] = [];
   status: 'ready' | 'playing' | 'won' | 'lost' = 'ready';
 
@@ -106,6 +107,11 @@ export class MinesweeperComponent implements OnInit, OnDestroy {
 
   onLeftClick(cell: MineCell): void {
     if (this.showInstructions || this.status === 'won' || this.status === 'lost') return;
+    if (this.flagMode && !cell.revealed) {
+      cell.flagged = !cell.flagged;
+      this.soundEffects.playClick();
+      return;
+    }
     if (cell.flagged) return;
 
     if (!this.minesPlaced) {

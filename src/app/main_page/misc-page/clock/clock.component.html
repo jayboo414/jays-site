@@ -1,4 +1,8 @@
 <div class="clock-page">
+  <button type="button" class="mobile-tz-toggle" (click)="showMobileTimezones = !showMobileTimezones">
+    {{ showMobileTimezones ? '✕ Close Time Zones' : '🌍 Time Zones' }}
+  </button>
+
   <!-- Left: Two Timers -->
   <section class="panel timers-panel">
     @for (t of timers; track $index) {
@@ -104,7 +108,7 @@
   </section>
 
   <!-- Right: Time Zones -->
-  <section class="panel tz-panel">
+  <section class="panel tz-panel" [class.mobile-open]="showMobileTimezones">
     <h2>Time Zones</h2>
     <div class="tz-row utc-row">
       <span class="tz-city">UTC</span>

@@ -11,8 +11,8 @@
     <button class="reset-btn" (click)="resetGame()">NEW GAME</button>
   </div>
 
-  <canvas #poolCanvas class="pool-canvas" [width]="W" [height]="H" (mousedown)="onMouseDown($event)"
-    (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp()"></canvas>
+  <canvas #poolCanvas class="pool-canvas" [width]="W" [height]="H" (pointerdown)="onMouseDown($event)"
+    (pointermove)="onMouseMove($event)" (pointerup)="onMouseUp()" (pointercancel)="onMouseUp()"></canvas>
 </div>
 
 <app-mute-button />

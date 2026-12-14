@@ -21,6 +21,29 @@ export class NavBarComponent {
     return this.userData.isNavVisited(this.link);
   }
 
+  get flowersDisabled(): boolean {
+    return this.userData.isNavFlowersDisabled();
+  }
+
+  get resolvedBgImage(): string {
+    if (this.flowersDisabled || !this.bgImage) return 'none';
+    const useMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
+    const src = useMobile
+      ? this.bgImage.replace('images/flower_backgrounds/', 'images/flower_backgrounds_mobile/')
+      : this.bgImage;
+    return `url(${src})`;
+  }
+
+  get resolvedFontSize(): string | null {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
+      const len = Math.max(this.title.trim().length, 1);
+      // Scale to fill ~86% of viewport width without overflowing, capped at 5.2rem
+      const vwPerChar = 122 / len;
+      return `clamp(1.5rem, ${vwPerChar.toFixed(2)}vw, 5.2rem)`;
+    }
+    return this.fontSize || null;
+  }
+
   onNavigate(): void {
     this.userData.markNavVisited(this.link);
   }

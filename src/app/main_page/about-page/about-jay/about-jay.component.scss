@@ -4,7 +4,7 @@
 }
 
 .about-jay-page {
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -166,5 +166,31 @@
 
   100% {
     transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .about-jay-page {
+    height: auto;
+    min-height: calc(100vh - 104px);
+    min-height: calc(100dvh - 104px);
+  }
+
+  .tab-panel h1 {
+    font-size: clamp(2.2rem, 9vw, 3rem);
+  }
+
+  .tab-panel h2 {
+    font-size: clamp(1.45rem, 5.5vw, 1.85rem);
+  }
+
+  .bio-text {
+    font-size: clamp(1.25rem, 4.8vw, 1.65rem);
+  }
+
+  .favorites-table th,
+  .favorites-table td {
+    font-size: 1.15rem;
+    padding: 0.45rem;
   }
 }

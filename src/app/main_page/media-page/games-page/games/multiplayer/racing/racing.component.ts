@@ -290,6 +290,19 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.keys.delete(event.key.toLowerCase());
   }
 
+  setTouchKey(k: string, pressed: boolean): void {
+    if (this.showInstructions) return;
+    if (pressed) {
+      if (!this.raceStarted && !this.isFinished) {
+        this.raceStarted = true;
+        this.raceStartMs = performance.now();
+      }
+      this.keys.add(k);
+    } else {
+      this.keys.delete(k);
+    }
+  }
+
   // ---------- Physics & Lap Logic ----------
 
   private loop = (now: number): void => {

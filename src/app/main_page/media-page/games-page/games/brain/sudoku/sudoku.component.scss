@@ -4,7 +4,7 @@
 }
 
 .sudoku-container {
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -57,8 +57,8 @@
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
-  width: min(820px, calc(100vh - 1.5in - 5.5rem));
-  height: min(820px, calc(100vh - 1.5in - 5.5rem));
+  width: min(820px, calc(100dvh - var(--header-offset) - 5.5rem));
+  height: min(820px, calc(100dvh - var(--header-offset) - 5.5rem));
   background: #ffffff;
   border: 5px solid #000000;
 }

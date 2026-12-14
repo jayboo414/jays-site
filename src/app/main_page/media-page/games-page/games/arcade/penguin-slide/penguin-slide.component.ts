@@ -214,7 +214,36 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private moveLane(delta: number): void {
+  private touchStartX = 0;
+  private touchStartY = 0;
+
+  onTouchStart(e: TouchEvent): void {
+    const t = e.touches[0];
+    if (!t) return;
+    this.touchStartX = t.clientX;
+    this.touchStartY = t.clientY;
+  }
+
+  onTouchEnd(e: TouchEvent): void {
+    if (this.showInstructions || this.gameOver) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - this.touchStartX;
+    const dy = t.clientY - this.touchStartY;
+    if (!this.started) {
+      this.startRun();
+    }
+    if (Math.hypot(dx, dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      this.moveLane(dx > 0 ? 1 : -1);
+    } else if (dy < 0) {
+      this.triggerJump();
+    } else {
+      this.triggerSlide();
+    }
+  }
+
+  moveLane(delta: number): void {
     const next = Math.max(0, Math.min(2, this.targetLane + delta));
     if (next !== this.targetLane) {
       this.targetLane = next;
@@ -222,7 +251,7 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private triggerJump(): void {
+  triggerJump(): void {
     // Allow jumping from ground or cancelling a belly slide directly into a jump
     if (this.jumpY <= 2) {
       this.slideFrames = 0;
@@ -233,7 +262,7 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private triggerSlide(): void {
+  triggerSlide(): void {
     const canPlaySfx = this.slideFrames < this.slideDuration - 6;
     if (this.jumpY > 2) {
       // Subway Surfers fast-fall into slide

@@ -18,6 +18,14 @@
     }
   </nav>
 
+  <div class="verse-select-wrap" (click)="$event.stopPropagation()">
+    <select class="verse-select" [value]="currentIndex" (change)="onSelectChange($event)" aria-label="Select verse">
+      @for (entry of entries; track entry.reference; let i = $index) {
+        <option [value]="i">{{ entry.reference }}</option>
+      }
+    </select>
+  </div>
+
   <div class="verse-stage">
     <div class="verse-overlay">
       <blockquote class="verse-text">“{{ currentEntry.text }}”</blockquote>

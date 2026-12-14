@@ -138,6 +138,33 @@ export class SushiMazeComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  private touchStartX = 0;
+  private touchStartY = 0;
+
+  onTouchStart(e: TouchEvent): void {
+    const t = e.touches[0];
+    if (!t) return;
+    this.touchStartX = t.clientX;
+    this.touchStartY = t.clientY;
+  }
+
+  onTouchEnd(e: TouchEvent): void {
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - this.touchStartX;
+    const dy = t.clientY - this.touchStartY;
+    if (Math.hypot(dx, dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      this.setDir(dx > 0 ? 'right' : 'left');
+    } else {
+      this.setDir(dy > 0 ? 'down' : 'up');
+    }
+  }
+
+  setDir(dir: Dir): void {
+    this.nextDir = dir;
+  }
+
   private resetPositions(): void {
     this.paused = true;
     this.pacX = 9;

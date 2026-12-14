@@ -2,9 +2,10 @@
   [routerLink]="[link]" 
   class="nav-section" 
   [class.unvisited]="!isVisited"
-  [style.background-image]="bgImage ? 'url(' + bgImage + ')' : 'none'"
+  [class.plain-bg]="flowersDisabled"
+  [style.background-image]="resolvedBgImage"
   (click)="onNavigate()"
 >
-  <span class="nav-title" [style.font-size]="fontSize || null" [style.white-space]="fontSize ? 'nowrap' : null">{{ title }}</span>
+  <span class="nav-title" [style.font-size]="resolvedFontSize" [style.white-space]="fontSize ? 'nowrap' : null">{{ title }}</span>
   <span class="nav-arrow"></span>
 </a>

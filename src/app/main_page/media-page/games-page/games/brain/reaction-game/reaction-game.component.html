@@ -12,26 +12,30 @@
   </div>
 
   @if (state === 'idle') {
-  <div class="start-buttons">
+  <div class="start-buttons" (click)="$event.stopPropagation()">
     <button class="start-circle" (click)="start('color')">COLOR</button>
     <button class="start-circle" (click)="start('sound')">SOUND</button>
     <button class="start-circle" (click)="start('random')">RANDOM</button>
   </div>
-  <p class="instructions">Choose Color, Sound, or Random, then press any key on the cue</p>
+  <p class="instructions">Choose Color, Sound, or Random, then press any key or tap on the cue</p>
   } @else if (state === 'waiting') {
-  <p class="status">Wait for the {{ mode === 'random' ? 'color or sound' : mode }} cue...</p>
+  <div class="tap-zone" (pointerdown)="onStageTap()">
+    <p class="status">Wait for the {{ mode === 'random' ? 'color or sound' : mode }} cue...</p>
+  </div>
   } @else if (state === 'ready') {
-  <p class="status">PRESS ANY KEY!</p>
+  <div class="tap-zone" (pointerdown)="onStageTap()">
+    <p class="status">PRESS ANY KEY OR TAP!</p>
+  </div>
   } @else if (state === 'tooSoon') {
   <p class="status">Too soon!</p>
-  <div class="start-buttons">
+  <div class="start-buttons" (click)="$event.stopPropagation()">
     <button class="start-circle" (click)="start('color')">COLOR</button>
     <button class="start-circle" (click)="start('sound')">SOUND</button>
     <button class="start-circle" (click)="start('random')">RANDOM</button>
   </div>
   } @else if (state === 'result') {
   <p class="result-time">{{ reactionTime }} ms</p>
-  <div class="start-buttons">
+  <div class="start-buttons" (click)="$event.stopPropagation()">
     <button class="start-circle" (click)="start('color')">COLOR</button>
     <button class="start-circle" (click)="start('sound')">SOUND</button>
     <button class="start-circle" (click)="start('random')">RANDOM</button>

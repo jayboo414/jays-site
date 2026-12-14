@@ -104,6 +104,48 @@ export class BlockDropComponent implements AfterViewInit, OnDestroy {
     this.draw();
   }
 
+  private touchStartX = 0;
+  private touchStartY = 0;
+
+  onTouchStart(e: TouchEvent): void {
+    const t = e.touches[0];
+    if (!t) return;
+    this.touchStartX = t.clientX;
+    this.touchStartY = t.clientY;
+  }
+
+  onTouchEnd(e: TouchEvent): void {
+    if (!this.started || this.gameOver) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - this.touchStartX;
+    const dy = t.clientY - this.touchStartY;
+    if (Math.hypot(dx, dy) < 18) {
+      this.touchAction('rotate');
+      return;
+    }
+    if (Math.abs(dx) > Math.abs(dy)) {
+      this.touchAction(dx > 0 ? 'right' : 'left');
+    } else if (dy > 0) {
+      this.touchAction('drop');
+    } else {
+      this.touchAction('rotate');
+    }
+  }
+
+  touchAction(action: 'left' | 'right' | 'rotate' | 'down' | 'drop'): void {
+    if (!this.started || this.gameOver) return;
+    if (action === 'left') this.move(-1, 0);
+    else if (action === 'right') this.move(1, 0);
+    else if (action === 'down') this.move(0, 1);
+    else if (action === 'rotate') this.rotate();
+    else if (action === 'drop') {
+      while (this.move(0, 1)) {}
+      this.lockPiece();
+    }
+    this.draw();
+  }
+
   private tick(): void {
     if (this.gameOver) return;
     if (!this.move(0, 1)) {

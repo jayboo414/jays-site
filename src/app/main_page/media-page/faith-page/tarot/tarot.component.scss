@@ -5,7 +5,7 @@
 
 .tarot-container {
   position: relative;
-  height: calc(100vh - 1.5in);
+  height: calc(100dvh - var(--header-offset));
   width: 100%;
   overflow-y: auto;
   display: flex;
@@ -226,5 +226,26 @@
 
   &:hover {
     background: #ffd54f;
+  }
+}
+
+@media (max-width: 768px) {
+  .tarot-page {
+    height: auto;
+    min-height: calc(100vh - 104px);
+    min-height: calc(100dvh - 104px);
+  }
+
+  .reading-panel {
+    padding: 1.15rem;
+    border-width: 4px;
+  }
+
+  .card-title {
+    font-size: clamp(1.8rem, 7vw, 2.4rem);
+  }
+
+  .card-message {
+    font-size: clamp(1.1rem, 4.2vw, 1.35rem);
   }
 }

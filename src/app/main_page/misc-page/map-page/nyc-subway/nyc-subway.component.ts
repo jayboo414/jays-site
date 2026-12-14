@@ -593,8 +593,8 @@ export class NycSubwayComponent implements OnInit, OnDestroy {
     if (this.hoveredStation) this.updateTooltipPosition(this.hoveredStation);
   }
 
-  onMouseDown(event: MouseEvent): void {
-    if (event.button !== 0) return;
+  onMouseDown(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     this.isDragging = true;
     this.dragStartX = event.clientX;
     this.dragStartY = event.clientY;
@@ -602,15 +602,16 @@ export class NycSubwayComponent implements OnInit, OnDestroy {
     this.dragOriginY = this.panY;
   }
 
-  @HostListener('window:mousemove', ['$event'])
-  onMouseMove(event: MouseEvent): void {
+  @HostListener('window:pointermove', ['$event'])
+  onMouseMove(event: PointerEvent): void {
     if (!this.isDragging) return;
     this.panX = this.dragOriginX + (event.clientX - this.dragStartX);
     this.panY = this.dragOriginY + (event.clientY - this.dragStartY);
     if (this.hoveredStation) this.updateTooltipPosition(this.hoveredStation);
   }
 
-  @HostListener('window:mouseup')
+  @HostListener('window:pointerup')
+  @HostListener('window:pointercancel')
   onMouseUp(): void {
     this.isDragging = false;
   }

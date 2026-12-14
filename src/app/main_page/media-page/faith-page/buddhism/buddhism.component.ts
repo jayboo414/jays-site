@@ -31,7 +31,7 @@ export class BuddhismComponent {
     },
     {
       reference: 'Prajnaparamitahrdaya',
-      text: 'A son of noble family or daughter of noble family who wishes to practise the profound perfection of wisdom should regard things in this way: they should see the five aggregates to be empty of nature. Form is empty; emptiness is form. Emptiness is not other than form; form is not other than emptiness. In the same way, sensation, recognition, conditioning factors, and consciousness are emptiness. Therefore, Śāriputra, all dharmas are emptiness; they are without characteristics; they are unarisen and unceasing; they are not tainted and not untainted; they are not deficient and not complete.',
+      text: 'Form is empty; emptiness is form. Emptiness is not other than form; form is not other than emptiness. In the same way, sensation, recognition, conditioning factors, and consciousness are emptiness. Therefore, Śāriputra, all dharmas are emptiness; they are without characteristics; they are unarisen and unceasing; they are not tainted and not untainted; they are not deficient and not complete.',
       imageUrl: 'images/faith/buddhism/Prajnaparamitahrdaya.jpeg'
     },
     {
