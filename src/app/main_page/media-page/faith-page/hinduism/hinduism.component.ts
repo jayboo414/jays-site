@@ -26,7 +26,7 @@ export class HinduismComponent {
     },
     {
       reference: 'Rigveda 1.164.46',
-      text: 'Truth is one; the wise call it by many names. /// They have styled (him, the Sun), Indra, Mitra, Varuna, Agni, and he is the celestial, well-winged Garutmat, for learned priests call one by many names as they speak of Agni, Yama, Mātariśvan. /// That which exists is One: sages call it by various names /// They call Him Indra, Mitra, Varuṇa, Agni; and He is the divine Bird, the strong-winged Garutmān. Reality is One; the illumined speak of it in many ways—they name it Agni, Yama, Mātariśvan.',
+      text: 'Truth is one; the wise call it by many names. /// They have styled (him, the Sun), Indra, Mitra, Varuna, Agni, and he is the celestial, well-winged Garutmat, for learned priests call one by many names as they speak of Agni, Yama, Mātariśvan. /// That which exists is One: sages call it by various names /// They call Him Indra, Mitra, Varuṇa, Agni; and He is the divine Bird, the strong-winged Garutmān. Reality is One; the illumined speak of it in many ways—they name it Agni, Yama, Mātariśvan. /// To what is One, sages give many a title',
       imageUrl: 'images/faith/hinduism/shiva.jpeg'
     },
     {

@@ -1,0 +1,18 @@
+.quote-container {
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.quote-text {
+  margin: 0 0 1.5rem 0;
+  font-size: clamp(2rem, 4rem, 6rem);
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.quote-meta {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0;
+}

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ARTICLES } from '../main_page/media-page/writing-page/articles-page/articles-page.component';
 import { POEMS } from '../main_page/media-page/writing-page/poems-page/poems-page.component';
+import { QUOTES } from '../main_page/media-page/writing-page/quotes-page/quotes-page.component';
 import { SHORT_STORIES } from '../main_page/media-page/writing-page/short-stories-page/short-stories-page.component';
 
 export interface SearchItem {
@@ -108,6 +109,7 @@ export class SearchService {
     { title: 'Writing', route: '/writing', displayPath: 'home/writing' },
     { title: 'Articles', route: '/writing/articles', displayPath: 'home/writing/articles' },
     { title: 'Poems', route: '/writing/poems', displayPath: 'home/writing/poems' },
+    { title: 'Quotes', route: '/writing/quotes', displayPath: 'home/writing/quotes' },
     { title: 'Short Stories', route: '/writing/short-stories', displayPath: 'home/writing/short-stories' },
     // Writing content-row items
     ...ARTICLES.map((a, idx) => ({
@@ -119,6 +121,11 @@ export class SearchService {
       title: p.title,
       route: `/writing/poems/${idx}`,
       displayPath: `home/writing/poems/${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+    })),
+    ...QUOTES.map((q, idx) => ({
+      title: q.title,
+      route: `/writing/quotes/${idx}`,
+      displayPath: `home/writing/quotes/${q.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
     })),
     ...SHORT_STORIES.map((s, idx) => ({
       title: s.title,

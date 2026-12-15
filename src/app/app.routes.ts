@@ -77,6 +77,8 @@ export const routes: Routes = [
   { path: 'writing/short-stories/:id', component: ShortStoryComponent },
   { path: 'writing/poems', component: PoemsPageComponent },
   { path: 'writing/poems/:id', component: PoemComponent },
+  { path: 'writing/quotes', loadComponent: () => import('./main_page/media-page/writing-page/quotes-page/quotes-page.component').then(m => m.QuotesPageComponent) },
+  { path: 'writing/quotes/:id', loadComponent: () => import('./main_page/media-page/writing-page/quote/quote.component').then(m => m.QuoteComponent) },
   { path: 'games', component: GamesPageComponent },
   { path: 'games/arcade', component: GamesPageComponent, data: { category: 'arcade' } },
   { path: 'games/brain', component: GamesPageComponent, data: { category: 'brain' } },

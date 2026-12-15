@@ -163,6 +163,7 @@ export class AboutSiteComponent implements AfterViewInit {
             children: [
               { label: 'Articles', route: '/writing/articles' },
               { label: 'Poems', route: '/writing/poems' },
+              { label: 'Quotes', route: '/writing/quotes' },
               { label: 'Short Stories', route: '/writing/short-stories' }
             ]
           }
