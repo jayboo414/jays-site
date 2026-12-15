@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
 
+export type NavTheme = 'default' | 'light' | 'dark';
+
 export interface UserData {
   highScores: Record<string, number>;
   visitedNavs: Record<string, boolean>;
@@ -8,6 +10,7 @@ export interface UserData {
   stats: Record<string, number>;
   skipInstructions: Record<string, boolean>;
   disableNavFlowers?: boolean;
+  navTheme?: NavTheme;
 }
 
 const COOKIE_KEY = 'jays_site_data';
@@ -43,7 +46,8 @@ export class UserDataService {
         readWritings: parsed.readWritings ?? {},
         stats: parsed.stats ?? {},
         skipInstructions: parsed.skipInstructions ?? {},
-        disableNavFlowers: parsed.disableNavFlowers ?? false
+        disableNavFlowers: parsed.disableNavFlowers ?? false,
+        navTheme: parsed.navTheme
       };
     } catch {
       this.save();
@@ -120,6 +124,24 @@ export class UserDataService {
       skipInstructions: {},
       disableNavFlowers: false
     };
+    this.save();
+  }
+
+  private getDefaultNavTheme(): NavTheme {
+    if (typeof window !== 'undefined') {
+      const isMobile = window.innerWidth <= 768 || window.matchMedia?.('(pointer: coarse)').matches;
+      if (isMobile) return 'dark';
+    }
+    return 'default';
+  }
+
+  getNavTheme(): NavTheme {
+    return this.data.navTheme ?? this.getDefaultNavTheme();
+  }
+
+  setNavTheme(theme: NavTheme): void {
+    this.data.navTheme = theme;
+    this.data.disableNavFlowers = theme !== 'default';
     this.save();
   }
 

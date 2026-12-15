@@ -28,9 +28,39 @@
   /* Bottom border */
   border-bottom: 6px solid #000000;
 
-  &.plain-bg {
+  &.theme-light {
     background-image: none !important;
-    background-color: #808080;
+    background-color: #ffffff;
+
+    .nav-title {
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      -webkit-text-fill-color: #000000;
+      color: #000000;
+      -webkit-text-stroke: 0;
+    }
+  }
+
+  &.theme-dark {
+    background-image: none !important;
+    background-color: #000000;
+    border-bottom-color: #ffffff;
+
+    .nav-title {
+      background: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      -webkit-text-fill-color: #ffffff;
+      color: #ffffff;
+      -webkit-text-stroke: 0;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: #000000;
+      }
+    }
   }
 
   @media (hover: hover) {

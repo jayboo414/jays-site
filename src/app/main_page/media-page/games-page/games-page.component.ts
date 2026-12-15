@@ -54,6 +54,8 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
       { title: '2048', link: '/games/2048' },
       { title: 'COUNTRY GUESSER', link: '/games/country-guesser', fontSize: '7rem' },
       { title: 'MATH', link: '/games/math' },
+      { title: 'MATCHING', link: '/games/matching' },
+      { title: 'MEMORY', link: '/games/memory' },
       { title: 'MINESWEEPER', link: '/games/minesweeper' },
       { title: 'REACTION', link: '/games/reaction' },
       { title: 'STATE GUESSER', link: '/games/state-guesser' },

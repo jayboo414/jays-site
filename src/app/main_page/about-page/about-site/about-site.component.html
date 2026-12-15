@@ -2,6 +2,7 @@
   <div class="tab-bar">
     <button [class.active]="activeTab === 'sitemap'" (click)="activeTab = 'sitemap'">Site Map</button>
     <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">Info</button>
+    <button [class.active]="activeTab === 'patch-notes'" (click)="activeTab = 'patch-notes'">Patch Notes</button>
     <button [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">Settings</button>
   </div>
 
@@ -68,14 +69,29 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
     </div>
   </div>
+  } @else if (activeTab === 'patch-notes') {
+  <div class="patch-notes-panel">
+    <div class="patch-notes-card">
+      <pre class="patch-notes-text">{{ patchNotes }}</pre>
+    </div>
+  </div>
   } @else if (activeTab === 'settings') {
   <div class="cookies-panel">
     <div class="cookies-card">
-      <div class="setting-row">
-        <span class="setting-label">Disable Random Flowers on Nav Bars</span>
-        <button class="toggle-btn" [class.active]="flowersDisabled" (click)="toggleNavFlowers()">
-          {{ flowersDisabled ? 'On' : 'Off' }}
-        </button>
+      <div class="theme-settings">
+        <p class="theme-heading">Change theme for site navigation</p>
+        <p class="theme-indicator">Current mode: <strong>{{ navThemeLabel }}</strong></p>
+        <div class="theme-buttons">
+          <button type="button" class="toggle-btn" [class.active]="navTheme === 'light'" (click)="setNavTheme('light')">
+            Light Mode
+          </button>
+          <button type="button" class="toggle-btn" [class.active]="navTheme === 'dark'" (click)="setNavTheme('dark')">
+            Dark Mode
+          </button>
+          <button type="button" class="toggle-btn" [class.active]="navTheme === 'default'" (click)="setNavTheme('default')">
+            Default
+          </button>
+        </div>
       </div>
       <hr class="settings-divider" />
       <p>{{ cookieMessage }}</p>

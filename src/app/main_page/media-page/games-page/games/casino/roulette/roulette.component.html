@@ -17,6 +17,9 @@
     <button class="spin-btn" (click)="spinWheel()" [disabled]="spinning">
       {{ spinning ? 'SPINNING...' : 'SPIN WHEEL ($50)' }}
     </button>
+    <button type="button" class="mobile-bets-btn" (click)="showMobileBets = !showMobileBets">
+      {{ showMobileBets ? '✕ Close Bets' : '🎲 Bets' }}
+    </button>
   </div>
 
   <div class="oval-wheel-wrapper">
@@ -32,7 +35,11 @@
       </div>
     }
 
-    <div class="betting-board">
+    <div class="betting-board" [class.mobile-open]="showMobileBets">
+      <div class="mobile-bets-header">
+        <span>Place Bet: {{ selectedBet.label }} ($50)</span>
+        <button type="button" class="close-bets-btn" (click)="showMobileBets = false">Done</button>
+      </div>
     <div class="numbers-grid">
       <button class="num-btn green zero" [class.selected]="selectedBet.kind === 'number' && selectedBet.value === 0"
         (click)="selectBet({ kind: 'number', value: 0, label: '0' })">

@@ -2,7 +2,8 @@
   [routerLink]="[link]" 
   class="nav-section" 
   [class.unvisited]="!isVisited"
-  [class.plain-bg]="flowersDisabled"
+  [class.theme-light]="navTheme === 'light'"
+  [class.theme-dark]="navTheme === 'dark'"
   [style.background-image]="resolvedBgImage"
   (click)="onNavigate()"
 >

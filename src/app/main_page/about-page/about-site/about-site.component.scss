@@ -155,6 +155,35 @@
   margin: 0;
 }
 
+.patch-notes-panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  display: flex;
+}
+
+.patch-notes-card {
+  width: 100%;
+  min-height: 100%;
+  background: #ffffff;
+  border: 6px solid #000000;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+  color: #000000;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.patch-notes-text {
+  white-space: pre-wrap;
+  font-family: inherit;
+  margin: 0;
+  word-break: break-word;
+}
+
 .cookies-panel {
   flex: 1;
   display: flex;
@@ -173,12 +202,38 @@
   font-size: 1.1rem;
 }
 
-.setting-row {
+.theme-settings {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  text-align: left;
+  gap: 0.65rem;
+}
+
+.theme-heading {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.theme-indicator {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+
+  strong {
+    padding: 0.15rem 0.55rem;
+    background: #ffd54f;
+    border: 2px solid #000000;
+    margin-left: 0.25rem;
+  }
+}
+
+.theme-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
 }
 
 .toggle-btn {
@@ -285,10 +340,15 @@
   }
 
   .info-card,
-  .cookies-card {
+  .cookies-card,
+  .patch-notes-card {
     padding: 1.15rem;
     border-width: 4px;
     font-size: 0.98rem;
+  }
+
+  .patch-notes-panel {
+    padding: 0.65rem;
   }
 
   .setting-row {

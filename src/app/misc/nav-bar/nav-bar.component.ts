@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UserDataService } from '../../services/user-data.service';
+import { NavTheme, UserDataService } from '../../services/user-data.service';
 
 @Component({
   selector: 'app-nav-bar',
@@ -21,16 +21,13 @@ export class NavBarComponent {
     return this.userData.isNavVisited(this.link);
   }
 
-  get flowersDisabled(): boolean {
-    return this.userData.isNavFlowersDisabled();
+  get navTheme(): NavTheme {
+    return this.userData.getNavTheme();
   }
 
   get resolvedBgImage(): string {
-    if (this.flowersDisabled || !this.bgImage) return 'none';
-    const useMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-    const src = useMobile
-      ? this.bgImage.replace('images/flower_backgrounds/', 'images/flower_backgrounds_mobile/')
-      : this.bgImage;
+    if (this.navTheme !== 'default' || !this.bgImage) return 'none';
+    const src = this.bgImage.replace('images/flower_backgrounds/', 'images/flower_backgrounds_mobile/');
     return `url(${src})`;
   }
 

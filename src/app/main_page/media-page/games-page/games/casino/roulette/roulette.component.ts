@@ -22,6 +22,7 @@ const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 
 })
 export class RouletteComponent implements OnDestroy {
   showInstructions = true;
+  showMobileBets = false;
   chips = 1000;
   bestChips = 1000;
   readonly betAmount = 50;

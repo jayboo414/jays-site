@@ -66,3 +66,42 @@
     cursor: default;
   }
 }
+
+@media (pointer: coarse), (max-width: 768px) {
+  .slot-container {
+    padding: 0.4rem;
+  }
+
+  .slot-machine {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.75rem;
+    border-width: 4px;
+    gap: 0.75rem;
+    box-sizing: border-box;
+  }
+
+  .slot-header {
+    font-size: 0.95rem;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .reels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .reel {
+    height: min(26dvh, 26vw);
+    min-width: 0;
+    font-size: clamp(2.4rem, 12vw, 4rem);
+    border-width: 3px;
+  }
+
+  .spin-btn {
+    padding: 0.65rem;
+    font-size: 1.15rem;
+    border-width: 3px;
+  }
+}

@@ -170,3 +170,128 @@
     }
   }
 }
+
+.mobile-bets-btn,
+.mobile-bets-header {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .roulette-container {
+    padding: 0.35rem 0.45rem;
+    gap: 0.4rem;
+  }
+
+  .top-bar {
+    padding-left: 0;
+    width: 100%;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    text-align: center;
+  }
+
+  .wheel-row {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .wheel-display {
+    width: 48px;
+    height: 48px;
+    font-size: 1.2rem;
+    border-width: 3px;
+  }
+
+  .spin-btn,
+  .mobile-bets-btn {
+    padding: 0.42rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 900;
+    border: 3px solid #000000;
+    cursor: pointer;
+  }
+
+  .mobile-bets-btn {
+    display: inline-flex;
+    align-items: center;
+    background: #ffd54f;
+    color: #000000;
+  }
+
+  .oval-wheel-wrapper {
+    width: 96vw;
+    padding: 1.5rem;
+    border-width: 4px;
+  }
+
+  .wheel-slot {
+    width: 22px;
+    height: 22px;
+    font-size: 0.62rem;
+  }
+
+  .betting-board {
+    display: none;
+
+    &.mobile-open {
+      display: flex;
+      position: fixed;
+      top: var(--header-offset);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      z-index: 60;
+      overflow-y: auto;
+      padding: 0.65rem;
+      gap: 0.65rem;
+      border-width: 4px;
+    }
+  }
+
+  .mobile-bets-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 0.95rem;
+  }
+
+  .close-bets-btn {
+    padding: 0.35rem 0.85rem;
+    font-weight: 900;
+    background: #ffd54f;
+    color: #000000;
+    border: 2.5px solid #000000;
+    cursor: pointer;
+  }
+
+  .numbers-grid {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+  }
+
+  .num-btn {
+    padding: 0.45rem 0;
+    font-size: 0.88rem;
+
+    &.green {
+      grid-row: auto;
+      grid-column: span 7;
+    }
+  }
+
+  .outside-bets {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.3rem;
+
+    button {
+      padding: 0.45rem 0.25rem;
+      font-size: 0.8rem;
+    }
+  }
+}

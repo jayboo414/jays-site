@@ -1,0 +1,71 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="memory"
+    title="Memory"
+    instructions="Watch the flashed pattern on the 4x4 grid, then repeat it in the exact same order. Each round adds one new square to the sequence."
+    [controls]="['Press Start Round to watch the pattern', 'Tap or click the squares in the exact order they flashed']"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="memory-container">
+  <div class="top-bar">
+    <div class="stats-row">
+      <div class="stat-pill">
+        <span class="stat-label">ROUND</span>
+        <span class="stat-value">{{ currentRound }}</span>
+      </div>
+      <div class="stat-pill best">
+        <span class="stat-label">LONGEST</span>
+        <span class="stat-value">{{ longestPattern }}</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">PLAYED</span>
+        <span class="stat-value">{{ gamesPlayed }}</span>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      @if (phase === 'ready' || phase === 'roundComplete') {
+        <button type="button" class="start-round-btn" (click)="startRound()">
+          {{ phase === 'ready' ? 'START ROUND 1' : 'START ROUND ' + (pattern.length + 1) }}
+        </button>
+      } @else if (phase === 'showing') {
+        <span class="phase-pill watching">WATCH...</span>
+      } @else if (phase === 'input') {
+        <span class="phase-pill repeat">YOUR TURN ({{ userIndex }}/{{ pattern.length }})</span>
+      }
+      <button type="button" class="reset-btn" (click)="resetGame()">NEW GAME</button>
+    </div>
+  </div>
+
+  <div class="board-stage">
+    <div class="memory-grid">
+      @for (cell of cells; track cell) {
+        <button
+          type="button"
+          class="memory-cell"
+          [class.lit]="activeCell === cell"
+          [class.wrong]="wrongCell === cell"
+          [disabled]="phase !== 'input'"
+          (click)="clickCell(cell)"
+        ></button>
+      }
+    </div>
+
+    @if (phase === 'gameOver') {
+      <div class="game-over-overlay">
+        <div class="game-over-card">
+          <h2>Wrong Square!</h2>
+          <p class="score-line">Pattern Length Reached: {{ pattern.length - 1 }}</p>
+          @if (newRecord) {
+            <p class="new-record">NEW LONGEST PATTERN!</p>
+          }
+          <button type="button" class="start-round-btn" (click)="startRound()">PLAY AGAIN</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

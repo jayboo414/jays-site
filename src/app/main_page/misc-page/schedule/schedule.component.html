@@ -1,0 +1,148 @@
+<div class="schedule-page">
+  <div class="top-bar">
+    <div class="tab-bar">
+      <button type="button" [class.active]="activeTab === 'daily'" (click)="setTab('daily')">
+        Daily ({{ tasks.daily.length }}/{{ maxItems }})
+      </button>
+      <button type="button" [class.active]="activeTab === 'weekly'" (click)="setTab('weekly')">
+        Weekly ({{ tasks.weekly.length }}/{{ maxItems }})
+      </button>
+      <button type="button" [class.active]="activeTab === 'monthly'" (click)="setTab('monthly')">
+        Monthly ({{ tasks.monthly.length }}/{{ maxItems }})
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="add-btn"
+      [disabled]="isAtLimit"
+      (click)="openAddModal()"
+      [title]="isAtLimit ? 'Max 30 tasks reached' : 'Add task'"
+    >
+      + Add Task
+    </button>
+  </div>
+
+  <div class="columns-grid">
+    <!-- TODO Column -->
+    <section class="column-panel">
+      <div class="column-header">
+        <h2>TODO ({{ todoTasks.length }})</h2>
+      </div>
+      <div class="task-list">
+        @for (task of todoTasks; track task.id) {
+          <div class="task-card" (click)="toggleTaskDone(task)">
+            <button
+              type="button"
+              class="delete-x"
+              (click)="requestDelete($event, task)"
+              title="Delete task"
+            >
+              ×
+            </button>
+            <div class="task-title">{{ task.title }}</div>
+            <div class="task-meta">
+              @if (task.recurring) {
+                <span class="badge recurring">Recurring</span>
+              } @else if (task.dueDate) {
+                <span class="badge due">Due: {{ task.dueDate }}</span>
+              }
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-msg">No TODO tasks</div>
+        }
+      </div>
+    </section>
+
+    <!-- DONE Column -->
+    <section class="column-panel">
+      <div class="column-header">
+        <h2>DONE ({{ doneTasks.length }})</h2>
+        <button
+          type="button"
+          class="clear-btn"
+          [disabled]="doneTasks.length === 0"
+          (click)="clearDone()"
+        >
+          Clear
+        </button>
+      </div>
+      <div class="task-list">
+        @for (task of doneTasks; track task.id) {
+          <div class="task-card done" (click)="toggleTaskDone(task)">
+            <button
+              type="button"
+              class="delete-x"
+              (click)="requestDelete($event, task)"
+              title="Delete task"
+            >
+              ×
+            </button>
+            <div class="task-title">{{ task.title }}</div>
+            <div class="task-meta">
+              @if (task.recurring) {
+                <span class="badge recurring">Recurring</span>
+              } @else if (task.dueDate) {
+                <span class="badge due">Due: {{ task.dueDate }}</span>
+              }
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-msg">No DONE tasks</div>
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (showAddModal) {
+    <div class="modal-backdrop" (click)="closeAddModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <h3>New {{ activeTab }} Task</h3>
+        <input
+          type="text"
+          class="task-input"
+          [(ngModel)]="newTitle"
+          placeholder="Task name..."
+          maxlength="120"
+          (keydown.enter)="addTask()"
+        />
+
+        <label class="checkbox-row">
+          <input type="checkbox" [(ngModel)]="newRecurring" (change)="onRecurringChange()" />
+          <span>Recurring (resets to TODO each {{ activeTab === 'daily' ? 'day at 12am' : activeTab === 'weekly' ? 'Monday' : '1st of month' }})</span>
+        </label>
+
+        <label class="date-row">
+          <span>Due Date (optional):</span>
+          <input
+            type="date"
+            [(ngModel)]="newDueDate"
+            [disabled]="newRecurring"
+            (change)="onDueDateChange()"
+          />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="modal-btn primary" [disabled]="!newTitle.trim()" (click)="addTask()">
+            Add
+          </button>
+          <button type="button" class="modal-btn" (click)="closeAddModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (confirmDeleteTask) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <h3>Delete Task?</h3>
+        <p class="confirm-text">Delete "{{ confirmDeleteTask.title }}"?</p>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn danger" (click)="confirmDelete()">Confirm Delete</button>
+          <button type="button" class="modal-btn" (click)="cancelDelete()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

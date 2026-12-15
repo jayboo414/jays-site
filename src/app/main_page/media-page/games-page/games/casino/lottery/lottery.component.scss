@@ -195,3 +195,43 @@
     filter: brightness(1.08);
   }
 }
+
+@media (pointer: coarse), (max-width: 768px) {
+  .lottery-ticket {
+    padding: 0.4rem 0.5rem;
+    border-width: 4px;
+  }
+
+  .ticket-header {
+    padding-left: 0;
+    justify-content: center;
+    gap: 0.35rem;
+    text-align: center;
+  }
+
+  .ticket-title {
+    width: 100%;
+    text-align: center;
+    font-size: 1.05rem;
+  }
+
+  .header-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .wins-pill,
+  .new-ticket-btn {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.76rem;
+    border-width: 2px;
+  }
+
+  .scratch-grid {
+    width: min(94vw, calc(100dvh - var(--header-offset) - 5.6rem));
+    height: min(94vw, calc(100dvh - var(--header-offset) - 5.6rem));
+    padding: 6px;
+    gap: 5px;
+  }
+}

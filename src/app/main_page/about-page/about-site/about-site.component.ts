@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { UserDataService } from '../../../services/user-data.service';
+import { NavTheme, UserDataService } from '../../../services/user-data.service';
 
 interface TreeNode {
   label: string;
@@ -25,7 +25,8 @@ interface PositionedNode {
 })
 export class AboutSiteComponent implements AfterViewInit {
   @ViewChild('sitemapContainer') sitemapContainer?: ElementRef<HTMLDivElement>;
-  activeTab: 'sitemap' | 'info' | 'settings' = 'sitemap';
+  activeTab: 'sitemap' | 'info' | 'patch-notes' | 'settings' = 'sitemap';
+  patchNotes = 'Patch notes coming soon...';
   cookieMessage = 'This site stores data like game highscores, visited pages, notes, and calender entries in your cookies. No data is collected. Disable cookies on this site to opt out.';
   cookiesCleared = false;
   showResetConfirm = false;
@@ -108,6 +109,8 @@ export class AboutSiteComponent implements AfterViewInit {
                   { label: '2048', route: '/games/2048' },
                   { label: 'Country Guesser', route: '/games/country-guesser' },
                   { label: 'Math', route: '/games/math' },
+                  { label: 'Matching', route: '/games/matching' },
+                  { label: 'Memory', route: '/games/memory' },
                   { label: 'Minesweeper', route: '/games/minesweeper' },
                   { label: 'Reaction', route: '/games/reaction' },
                   { label: 'State Guesser', route: '/games/state-guesser' },
@@ -196,6 +199,7 @@ export class AboutSiteComponent implements AfterViewInit {
             ]
           },
           { label: 'Note Pad', route: '/misc/notepad' },
+          { label: 'Schedule', route: '/misc/schedule' },
           { label: 'Weather', route: '/misc/weather' }
         ]
       },
@@ -322,12 +326,18 @@ export class AboutSiteComponent implements AfterViewInit {
     this.router.navigateByUrl(route);
   }
 
-  get flowersDisabled(): boolean {
-    return this.userData.isNavFlowersDisabled();
+  get navTheme(): NavTheme {
+    return this.userData.getNavTheme();
   }
 
-  toggleNavFlowers(): void {
-    this.userData.setNavFlowersDisabled(!this.flowersDisabled);
+  get navThemeLabel(): string {
+    if (this.navTheme === 'light') return 'Light Mode';
+    if (this.navTheme === 'dark') return 'Dark Mode';
+    return 'Default';
+  }
+
+  setNavTheme(theme: NavTheme): void {
+    this.userData.setNavTheme(theme);
   }
 
   confirmResetCookies(): void {
