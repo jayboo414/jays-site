@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, ViewChild } from '@angular/core';
 import { NavBarComponent } from '../nav-bar/nav-bar.component';
+import { UserDataService } from '../../services/user-data.service';
 
 export interface InfiniteNavItem {
   title: string;
@@ -30,8 +31,14 @@ export class InfiniteNavListComponent implements OnChanges, AfterViewInit, OnDes
   private observer?: IntersectionObserver;
   private lastScrollY = 0;
 
+  constructor(private userData: UserDataService) {}
+
   ngOnChanges(): void {
     this.baseItems = [...this.items].sort((a, b) => a.title.localeCompare(b.title));
+    if (this.userData.isInfiniteScrollDisabled()) {
+      this.displayItems = [...this.baseItems];
+      return;
+    }
     this.displayItems = [];
     if (this.baseItems.length > 0) {
       while (this.displayItems.length < 8) {
@@ -41,6 +48,9 @@ export class InfiniteNavListComponent implements OnChanges, AfterViewInit, OnDes
   }
 
   ngAfterViewInit(): void {
+    if (this.userData.isInfiniteScrollDisabled()) {
+      return;
+    }
     this.observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting && this.baseItems.length > 0) {

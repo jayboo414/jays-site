@@ -7,31 +7,65 @@
   </div>
 
   @if (activeTab === 'sitemap') {
-  <div #sitemapContainer class="sitemap-graph">
-    <svg class="tree-svg" [attr.width]="svgW * 0.45" [attr.height]="svgH * 0.45"
-      [attr.viewBox]="'0 0 ' + svgW + ' ' + svgH">
-      @for (n of graphNodes; track n.route + n.label) {
-      @if (n.parentX !== undefined && n.parentY !== undefined) {
-      <line [attr.x1]="n.parentX" [attr.y1]="n.parentY" [attr.x2]="n.x" [attr.y2]="n.y" stroke="rgba(255,255,255,0.55)"
-        stroke-width="2" />
-      }
-      }
-      @for (n of graphNodes; track n.route + n.label) {
-      <g class="svg-node" (click)="go(n.route)">
-        <ellipse [attr.cx]="n.x" [attr.cy]="n.y" [attr.rx]="n.route === '/' ? 175 : 165"
-          [attr.ry]="n.route === '/' ? 85 : 75" fill="#ffffff" stroke="#000000" stroke-width="5" />
-        @if (isUnvisited(n.route)) {
-        <circle [attr.cx]="n.x + 125" [attr.cy]="n.y - 52" r="14" fill="#ff0000" stroke="#000000" stroke-width="3" />
+  <div class="sitemap-wrapper">
+    <div class="sitemap-zoom-controls">
+      <button type="button" class="zoom-btn" aria-label="Zoom in" (click)="zoomIn()">+</button>
+      <button type="button" class="zoom-btn" aria-label="Zoom out" (click)="zoomOut()">−</button>
+    </div>
+    <div #sitemapContainer class="sitemap-graph">
+      <svg class="tree-svg" [attr.width]="svgW * sitemapZoom" [attr.height]="svgH * sitemapZoom"
+        [attr.viewBox]="'0 0 ' + svgW + ' ' + svgH">
+        <defs>
+          <linearGradient id="level-grad-0" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ef4444" />
+            <stop offset="100%" stop-color="#f97316" />
+          </linearGradient>
+          <linearGradient id="level-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f97316" />
+            <stop offset="100%" stop-color="#facc15" />
+          </linearGradient>
+          <linearGradient id="level-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#4ade80" />
+          </linearGradient>
+          <linearGradient id="level-grad-3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4ade80" />
+            <stop offset="100%" stop-color="#38bdf8" />
+          </linearGradient>
+          <linearGradient id="level-grad-4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b82f6" />
+            <stop offset="100%" stop-color="#8b5cf6" />
+          </linearGradient>
+          <linearGradient id="level-grad-5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8b5cf6" />
+            <stop offset="100%" stop-color="#ec4899" />
+          </linearGradient>
+        </defs>
+
+        @for (n of graphNodes; track n.route + n.label) {
+        @if (n.parentX !== undefined && n.parentY !== undefined) {
+        <line [attr.x1]="n.parentX" [attr.y1]="n.parentY" [attr.x2]="n.x" [attr.y2]="n.y"
+          stroke="rgba(255,255,255,0.82)" stroke-width="11" stroke-linecap="round" />
         }
-        @for (line of splitLabel(n.label); track line; let li = $index; let total = $count) {
-        <text [attr.x]="n.x" [attr.y]="n.y + (total === 1 ? 14 : li === 0 ? -8 : 34)" text-anchor="middle"
-          fill="#000000" font-size="50" font-weight="bold">
-          {{ line }}
-        </text>
         }
-      </g>
-      }
-    </svg>
+        @for (n of graphNodes; track n.route + n.label) {
+        <g class="svg-node" (click)="go(n.route)">
+          <ellipse [attr.cx]="n.x" [attr.cy]="n.y" [attr.rx]="n.route === '/' ? 175 : 165"
+            [attr.ry]="n.route === '/' ? 85 : 75" [attr.fill]="'url(#level-grad-' + (n.depth % 6) + ')'"
+            stroke="#000000" stroke-width="5" />
+          @if (isUnvisited(n.route)) {
+          <circle [attr.cx]="n.x + 125" [attr.cy]="n.y - 52" r="14" fill="#ff0000" stroke="#000000" stroke-width="3" />
+          }
+          @for (line of splitLabel(n.label); track line; let li = $index; let total = $count) {
+          <text [attr.x]="n.x" [attr.y]="n.y + (total === 1 ? 14 : li === 0 ? -8 : 34)" text-anchor="middle"
+            [attr.fill]="nodeTextColor(n.depth)" [attr.font-size]="labelFontSize(n.label)" font-weight="bold">
+            {{ line }}
+          </text>
+          }
+        </g>
+        }
+      </svg>
+    </div>
   </div>
   } @else if (activeTab === 'info') {
   <div class="info-blank">
@@ -92,6 +126,13 @@ SOFTWARE.</pre>
             Default
           </button>
         </div>
+      </div>
+      <hr class="settings-divider" />
+      <div class="setting-row">
+        <span class="setting-label">Infinite Scroll on Nav Bars</span>
+        <button type="button" class="toggle-btn" [class.active]="!infiniteScrollDisabled" (click)="toggleInfiniteScroll()">
+          {{ infiniteScrollDisabled ? 'Off' : 'On' }}
+        </button>
       </div>
       <hr class="settings-divider" />
       <p>{{ cookieMessage }}</p>

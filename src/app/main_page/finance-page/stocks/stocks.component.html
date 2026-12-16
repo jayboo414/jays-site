@@ -1,0 +1,20 @@
+<div class="stocks-container">
+  <div class="top-bar">
+    <div class="stock-pills" role="group" aria-label="Stocks">
+      @for (stock of stocks; track stock.id) {
+        <button
+          type="button"
+          class="stock-btn"
+          [class.active]="selectedStock.id === stock.id"
+          (click)="selectStock(stock)"
+        >
+          {{ stock.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="chart-stage">
+    <div #chartContainer class="tradingview-widget-container tv-host"></div>
+  </div>
+</div>

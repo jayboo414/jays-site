@@ -1,0 +1,119 @@
+<div class="library-container">
+  <div class="top-controls">
+    <form class="search-form" (submit)="onSearchSubmit($event, searchInput.value)">
+      <input
+        #searchInput
+        type="text"
+        class="search-input"
+        [value]="query"
+        placeholder="Search Open Library books, authors, subjects..."
+      />
+      <button type="submit" class="search-btn">SEARCH</button>
+    </form>
+
+    <div class="filter-row">
+      <div class="topic-pills">
+        @for (topic of quickTopics; track topic) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="query.toLowerCase() === topic.toLowerCase()"
+            (click)="selectTopic(topic)"
+          >
+            {{ topic }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="pill-btn toggle-btn"
+        [class.active]="fullBooksOnly"
+        (click)="toggleFullBooksOnly()"
+      >
+        {{ fullBooksOnly ? 'FULL BOOKS ONLY: ON' : 'FULL BOOKS ONLY: OFF' }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="status-box">
+      <p>Fetching books from Open Library...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-box">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button type="button" class="search-btn" (click)="search(query)">RETRY</button>
+    </div>
+  } @else if (books.length === 0) {
+    <div class="status-box">
+      <p>No books found for "{{ query }}".</p>
+    </div>
+  } @else {
+    <div class="books-grid">
+      @for (book of books; track book.key + $index) {
+        <article class="book-card">
+          <div class="cover-wrap">
+            @if (book.coverUrl) {
+              <img [src]="book.coverUrl" [alt]="book.title" loading="lazy" />
+            } @else {
+              <div class="no-cover">NO COVER</div>
+            }
+          </div>
+
+          <div class="book-info">
+            <h2 class="book-title">{{ book.title }}</h2>
+            <p class="book-author">{{ book.author }}</p>
+            @if (book.year) {
+              <p class="book-year">{{ book.year }}</p>
+            }
+          </div>
+
+          <div class="book-actions">
+            @if (book.isPublicScan && book.iaId) {
+              <button type="button" class="action-btn primary" (click)="openReader(book)">
+                READ BOOK
+              </button>
+            }
+            <a
+              class="action-btn secondary"
+              [href]="book.openLibraryUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              OPEN LIBRARY
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (activeBook && readerUrl) {
+    <div class="reader-overlay">
+      <div class="reader-header">
+        <div class="reader-title-wrap">
+          <strong>{{ activeBook.title }}</strong>
+          <span>— {{ activeBook.author }}</span>
+        </div>
+        <div class="reader-header-actions">
+          <a
+            class="action-btn secondary"
+            [href]="'https://archive.org/details/' + activeBook.iaId"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            OPEN IN NEW TAB
+          </a>
+          <button type="button" class="action-btn primary" (click)="closeReader()">CLOSE</button>
+        </div>
+      </div>
+      <iframe
+        class="reader-frame"
+        [src]="readerUrl"
+        [title]="activeBook.title"
+        allowfullscreen
+      ></iframe>
+    </div>
+  }
+</div>

@@ -1,0 +1,141 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="trivia"
+    title="Trivia"
+    instructions="Test your knowledge across Science, History, Film, Video Games, and Geography. Choose any difficulty and track your accuracy across every category and difficulty."
+    [controls]="['Pick a category and difficulty at the top', 'Click an answer or press 1-4 on your keyboard', 'Press Enter/Space or click Next Question to continue']"
+    (start)="onInstructionsStart()"
+  />
+}
+
+<div class="trivia-container">
+  <div class="top-bar">
+    <div class="selector-group">
+      <div class="pill-row category-row" role="group" aria-label="Categories">
+        @for (cat of categories; track cat.id) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedCategory === cat.id"
+            (click)="selectCategory(cat.id)"
+          >
+            {{ cat.label }}
+          </button>
+        }
+      </div>
+
+      <div class="pill-row difficulty-row" role="group" aria-label="Difficulty">
+        @for (diff of difficulties; track diff.id) {
+          <button
+            type="button"
+            class="pill-btn diff-btn"
+            [class.active]="selectedDifficulty === diff.id"
+            (click)="selectDifficulty(diff.id)"
+          >
+            {{ diff.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="status-group">
+      <div class="stat-pill">
+        <span class="stat-label">SCORE</span>
+        <span class="stat-value">{{ currentBucketStats.correct }} / {{ currentBucketStats.total }}</span>
+      </div>
+      <button type="button" class="stats-toggle-btn" (click)="toggleStats()">
+        {{ showStats ? 'BACK TO GAME' : 'ALL STATS' }}
+      </button>
+    </div>
+  </div>
+
+  @if (showStats) {
+    <div class="stats-stage">
+      <div class="stats-header">
+        <h2>TRIVIA STATS ({{ overallStats.correct }} / {{ overallStats.total }} — {{ getAccuracy(overallStats) }})</h2>
+        <button type="button" class="reset-stats-btn" (click)="resetStats()">RESET STATS</button>
+      </div>
+
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Easy</th>
+              <th>Medium</th>
+              <th>Hard</th>
+              <th>Category Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cat of categories; track cat.id) {
+              <tr>
+                <td class="cat-name">{{ cat.label }}</td>
+                @for (diff of difficulties; track diff.id) {
+                  <td>
+                    <span class="cell-count">{{ stats[cat.id][diff.id].correct }}/{{ stats[cat.id][diff.id].total }}</span>
+                    <span class="cell-pct">({{ getAccuracy(stats[cat.id][diff.id]) }})</span>
+                  </td>
+                }
+                <td class="cat-total">
+                  <span class="cell-count">{{ getCategoryTotal(cat.id).correct }}/{{ getCategoryTotal(cat.id).total }}</span>
+                  <span class="cell-pct">({{ getAccuracy(getCategoryTotal(cat.id)) }})</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <div class="question-stage">
+      @if (loading) {
+        <div class="state-card">
+          <p class="state-text">Loading question...</p>
+        </div>
+      } @else if (errorMessage) {
+        <div class="state-card">
+          <p class="state-text error">{{ errorMessage }}</p>
+          <button type="button" class="next-btn" (click)="loadNextQuestion()">RETRY</button>
+        </div>
+      } @else if (currentQuestion) {
+        <div class="question-hero">
+          <div class="question-meta">
+            <span>{{ selectedCategory === 'video_games' ? 'VIDEO GAMES' : selectedCategory.toUpperCase() }}</span>
+            <span>•</span>
+            <span>{{ selectedDifficulty.toUpperCase() }}</span>
+          </div>
+          <h1 class="question-text">{{ currentQuestion.question }}</h1>
+        </div>
+
+        <div class="answers-grid">
+          @for (ans of currentQuestion.answers; track ans; let i = $index) {
+            <button
+              type="button"
+              class="answer-btn"
+              [class.correct]="selectedAnswer !== null && ans === currentQuestion.correctAnswer"
+              [class.wrong]="selectedAnswer === ans && ans !== currentQuestion.correctAnswer"
+              [class.dimmed]="selectedAnswer !== null && ans !== currentQuestion.correctAnswer && ans !== selectedAnswer"
+              [disabled]="selectedAnswer !== null"
+              (click)="selectAnswer(ans)"
+            >
+              <span class="answer-index">{{ i + 1 }}</span>
+              <span class="answer-label">{{ ans }}</span>
+            </button>
+          }
+        </div>
+
+        @if (selectedAnswer !== null) {
+          <div class="next-bar">
+            <span class="feedback-badge" [class.is-correct]="selectedAnswer === currentQuestion.correctAnswer">
+              {{ selectedAnswer === currentQuestion.correctAnswer ? 'CORRECT!' : 'INCORRECT' }}
+            </span>
+            <button type="button" class="next-btn" (click)="loadNextQuestion()">NEXT QUESTION</button>
+          </div>
+        }
+      }
+    </div>
+  }
+
+  <app-mute-button />
+</div>

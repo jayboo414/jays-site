@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
+import { UserDataService } from '../../../services/user-data.service';
 
 interface NavItem {
   title: string;
@@ -60,6 +61,8 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
 
   navItems: NavItem[] = [];
 
+  constructor(private userData: UserDataService) {}
+
   ngOnInit(): void {
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
     this.baseNavItems = [...this.baseNavItems]
@@ -69,10 +72,15 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
         bgImage: shuffled[index % shuffled.length]
       }));
 
-    this.navItems = [...this.baseNavItems, ...this.baseNavItems];
+    this.navItems = this.userData.isInfiniteScrollDisabled()
+      ? [...this.baseNavItems]
+      : [...this.baseNavItems, ...this.baseNavItems];
   }
 
   ngAfterViewInit(): void {
+    if (this.userData.isInfiniteScrollDisabled()) {
+      return;
+    }
     this.observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {

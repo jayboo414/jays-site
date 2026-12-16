@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { NavBarComponent } from '../../misc/nav-bar/nav-bar.component';
+import { UserDataService } from '../../services/user-data.service';
 
 interface NavItem {
   title: string;
@@ -46,6 +47,8 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   navItems: NavItem[] = [];
 
+  constructor(private userData: UserDataService) {}
+
   ngOnInit(): void {
     // Fisher-Yates shuffle algorithm to randomize images without duplicates
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
@@ -57,11 +60,16 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
         bgImage: shuffled[index % shuffled.length] // Assigns a unique random photo
       }));
 
-    // Start with two sets so the page is immediately scrollable
-    this.navItems = [...this.baseNavItems, ...this.baseNavItems];
+    // Start with two sets so the page is immediately scrollable unless infinite scroll is disabled
+    this.navItems = this.userData.isInfiniteScrollDisabled()
+      ? [...this.baseNavItems]
+      : [...this.baseNavItems, ...this.baseNavItems];
   }
 
   ngAfterViewInit(): void {
+    if (this.userData.isInfiniteScrollDisabled()) {
+      return;
+    }
     this.observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {

@@ -1,0 +1,266 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.fx-container {
+  min-height: calc(100dvh - var(--header-offset));
+  width: 100%;
+  background: linear-gradient(135deg, #091e2c 0%, #0f172a 55%, #1e1b4b 100%);
+  color: #ffffff;
+  padding: 1rem 1.5rem 2rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fx-header {
+  padding-left: 8.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+}
+
+.updated-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.converter-card,
+.chart-card,
+.rates-table-card {
+  background: rgba(0, 0, 0, 0.34);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+}
+
+.converter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.field {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  span {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+  }
+
+  input,
+  select {
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    background: rgba(15, 23, 42, 0.9);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    outline: none;
+  }
+}
+
+.swap-btn {
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+
+  &:hover {
+    background: #38bdf8;
+    color: #0f172a;
+    border-color: #38bdf8;
+  }
+}
+
+.conversion-result {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.result-big {
+  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+  font-weight: 700;
+
+  strong {
+    color: #38bdf8;
+  }
+}
+
+.result-sub {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.chart-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.chart-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+  }
+}
+
+.hover-readout {
+  font-size: 0.88rem;
+  color: #fde047;
+}
+
+.range-pills {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.range-btn {
+  padding: 0.32rem 0.7rem;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.32);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+
+  &.active {
+    background: #38bdf8;
+    color: #0f172a;
+    border-color: #38bdf8;
+  }
+}
+
+.history-svg {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  display: block;
+}
+
+.chart-status {
+  margin: 1.25rem 0;
+  text-align: center;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.error-text {
+  color: #fca5a5;
+}
+
+.rates-table-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+}
+
+.rates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 0.6rem;
+}
+
+.rate-tile {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 0.6rem 0.75rem;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  &.active {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+  }
+}
+
+.tile-top,
+.tile-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.tile-code {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.tile-rate {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.tile-name,
+.tile-converted {
+  font-size: 0.75rem;
+  opacity: 0.78;
+}
+
+@media (max-width: 768px) {
+  .fx-container {
+    padding: 0.65rem 0.75rem 1.5rem;
+  }
+
+  .fx-header {
+    padding-left: 0;
+  }
+
+  .rates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

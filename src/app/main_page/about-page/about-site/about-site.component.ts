@@ -11,6 +11,7 @@ interface TreeNode {
 interface PositionedNode {
   label: string;
   route: string;
+  depth: number;
   x: number;
   y: number;
   parentX?: number;
@@ -43,7 +44,17 @@ export class AboutSiteComponent implements AfterViewInit {
           { label: 'About The Site', route: '/about/site' }
         ]
       },
-      { label: 'Finance', route: '/finance' },
+      {
+        label: 'Finance',
+        route: '/finance',
+        children: [
+          { label: 'Crypto', route: '/finance/crypto' },
+          { label: 'Economy', route: '/finance/economy' },
+          { label: 'Exchange Rates', route: '/finance/exchange-rates' },
+          { label: 'Indexes', route: '/finance/indexes' },
+          { label: 'Stocks', route: '/finance/stocks' }
+        ]
+      },
       {
         label: 'Media',
         route: '/media',
@@ -92,7 +103,17 @@ export class AboutSiteComponent implements AfterViewInit {
                 label: 'Arcade',
                 route: '/games/arcade',
                 children: [
+                  {
+                    label: 'Adventure',
+                    route: '/games/adventure',
+                    children: [
+                      { label: 'Forest', route: '/games/adventure/forest' },
+                      { label: 'Kitchen', route: '/games/adventure/kitchen' },
+                      { label: 'Maze', route: '/games/adventure/maze' }
+                    ]
+                  },
                   { label: 'Block Drop', route: '/games/block-drop' },
+                  { label: 'Pokedex', route: '/games/pokedex' },
                   { label: 'Match', route: '/games/match' },
                   { label: 'Paint', route: '/games/paint' },
                   { label: 'Penguin Fly', route: '/games/penguin-fly' },
@@ -115,6 +136,7 @@ export class AboutSiteComponent implements AfterViewInit {
                   { label: 'Reaction', route: '/games/reaction' },
                   { label: 'State Guesser', route: '/games/state-guesser' },
                   { label: 'Sudoku', route: '/games/sudoku' },
+                  { label: 'Trivia', route: '/games/trivia' },
                   { label: 'Word Guesser', route: '/games/word-guesser' }
                 ]
               },
@@ -147,6 +169,13 @@ export class AboutSiteComponent implements AfterViewInit {
               }
             ]
           },
+          {
+            label: 'Library',
+            route: '/library',
+            children: [
+              { label: 'Open Library', route: '/library/open-library' }
+            ]
+          },
           { label: 'Music', route: '/music' },
           {
             label: 'Photos',
@@ -154,7 +183,16 @@ export class AboutSiteComponent implements AfterViewInit {
             children: [
               { label: 'Art', route: '/photos/art' },
               { label: 'Buildings', route: '/photos/buildings' },
-              { label: 'Flowers', route: '/photos/flowers' }
+              { label: 'Flowers', route: '/photos/flowers' },
+              {
+                label: 'Museums',
+                route: '/photos/museums',
+                children: [
+                  { label: 'Cleveland Museum of Art', route: '/photos/museums/cleveland' },
+                  { label: 'The Met', route: '/photos/museums/met' },
+                  { label: 'Victoria and Albert Museum', route: '/photos/museums/vam' }
+                ]
+              }
             ]
           },
           {
@@ -208,9 +246,10 @@ export class AboutSiteComponent implements AfterViewInit {
     ]
   };
 
-  readonly svgW = 5200;
-  readonly svgH = 3200;
+  readonly svgW = 9200;
+  readonly svgH = 9200;
   readonly graphNodes: PositionedNode[] = [];
+  sitemapZoom = 0.22;
 
   constructor(
     private router: Router,
@@ -230,11 +269,42 @@ export class AboutSiteComponent implements AfterViewInit {
     el.scrollTop = Math.max(0, (el.scrollHeight - el.clientHeight) / 2);
   }
 
+  zoomIn(): void {
+    this.setZoom(Math.min(1.4, +(this.sitemapZoom + 0.12).toFixed(2)));
+  }
+
+  zoomOut(): void {
+    this.setZoom(Math.max(0.1, +(this.sitemapZoom - 0.08).toFixed(2)));
+  }
+
+  private setZoom(nextZoom: number): void {
+    const el = this.sitemapContainer?.nativeElement;
+    if (!el || nextZoom === this.sitemapZoom) {
+      this.sitemapZoom = nextZoom;
+      return;
+    }
+    const prevZoom = this.sitemapZoom;
+    const centerX = (el.scrollLeft + el.clientWidth / 2) / prevZoom;
+    const centerY = (el.scrollTop + el.clientHeight / 2) / prevZoom;
+    this.sitemapZoom = nextZoom;
+    setTimeout(() => {
+      el.scrollLeft = Math.max(0, centerX * nextZoom - el.clientWidth / 2);
+      el.scrollTop = Math.max(0, centerY * nextZoom - el.clientHeight / 2);
+    });
+  }
+
   splitLabel(label: string): string[] {
     const words = label.split(' ');
     if (words.length <= 1 || label.length <= 10) return [label];
     const mid = Math.ceil(words.length / 2);
     return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+  }
+
+  labelFontSize(label: string): number {
+    const maxLineLen = Math.max(...this.splitLabel(label).map((l) => l.length));
+    if (maxLineLen >= 16) return 32;
+    if (maxLineLen >= 12) return 40;
+    return 48;
   }
 
   isUnvisited(route: string): boolean {
@@ -247,80 +317,177 @@ export class AboutSiteComponent implements AfterViewInit {
     return node.children.reduce((sum, c) => sum + this.countLeaves(c), 0);
   }
 
+  nodeTextColor(depth: number): string {
+    const d = depth % 6;
+    return d === 0 || d === 4 || d === 5 ? '#ffffff' : '#000000';
+  }
+
   private layoutTree(): void {
     const cx = this.svgW / 2;
     const cy = this.svgH / 2;
-    const radii = [0, 480, 940, 1400, 1860];
 
-    const place = (
+    interface WorkingNode {
+      label: string;
+      route: string;
+      depth: number;
+      parentIdx: number | null;
+      x: number;
+      y: number;
+      idealDist: number;
+    }
+
+    const working: WorkingNode[] = [];
+
+    const placeSubtree = (
       node: TreeNode,
       depth: number,
-      startAngle: number,
-      endAngle: number,
-      parentX?: number,
-      parentY?: number
+      parentIdx: number | null,
+      x: number,
+      y: number,
+      outAngle: number,
+      sectorSpan: number,
+      idealDist: number
     ) => {
-      const mid = (startAngle + endAngle) / 2;
-      const r = radii[depth] ?? 1860;
-      const x = depth === 0 ? cx : cx + r * 1.35 * Math.cos(mid);
-      const y = depth === 0 ? cy : cy + r * 0.85 * Math.sin(mid);
+      const idx = working.length;
+      working.push({
+        label: node.label,
+        route: node.route,
+        depth,
+        parentIdx,
+        x,
+        y,
+        idealDist
+      });
 
-      this.graphNodes.push({ label: node.label, route: node.route, x, y, parentX, parentY });
+      const children = node.children ?? [];
+      if (children.length === 0) return;
 
-      if (!node.children?.length) return;
-      const total = node.children.reduce((s, c) => s + this.countLeaves(c), 0);
-      let cursor = startAngle;
-      for (const child of node.children) {
-        const span = ((endAngle - startAngle) * this.countLeaves(child)) / total;
-        place(child, depth + 1, cursor, cursor + span, x, y);
+      const allLeaves = children.every((c) => !c.children?.length);
+
+      if (depth > 0 && allLeaves) {
+        // Pack leaf children into a tight staggered clump right outside their parent
+        const perRow = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(children.length))));
+        const step = 340;
+        const rowStep = 210;
+        const ux = Math.cos(outAngle);
+        const uy = Math.sin(outAngle);
+        const tx = -uy;
+        const ty = ux;
+
+        for (let i = 0; i < children.length; i++) {
+          const row = Math.floor(i / perRow);
+          const col = i % perRow;
+          const colsInRow = Math.min(perRow, children.length - row * perRow);
+          const lateral = (col - (colsInRow - 1) / 2) * step;
+          const forward = 320 + row * rowStep;
+          const childX = x + ux * forward + tx * lateral;
+          const childY = y + uy * forward + ty * lateral;
+          placeSubtree(children[i], depth + 1, idx, childX, childY, outAngle, 0.3, Math.hypot(forward, lateral));
+        }
+        return;
+      }
+
+      // Branch nodes: allocate angular space proportional to subtree size (with minimum floor)
+      const weights = children.map((c) => Math.max(4, this.countLeaves(c)));
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      let cursor = outAngle - sectorSpan / 2;
+
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
+        const span = (sectorSpan * weights[i]) / totalWeight;
+        const childAngle = cursor + span / 2;
         cursor += span;
+
+        // Fan out Media and Games further so each child subtree gets its own open section
+        const leafCount = this.countLeaves(child);
+        let branchDist = 480 + Math.min(650, leafCount * 18);
+        let childSectorSpan = Math.max(0.55, span * 1.2);
+
+        if (child.route === '/media') {
+          branchDist = 1150;
+          childSectorSpan = Math.PI * 1.25;
+        } else if (child.route === '/games') {
+          branchDist = 1400;
+          childSectorSpan = Math.PI * 1.15;
+        } else if (node.route === '/games') {
+          branchDist = 980;
+          childSectorSpan = 0.9;
+        } else if (node.route === '/media') {
+          branchDist = 920 + Math.min(480, leafCount * 16);
+          childSectorSpan = Math.max(0.6, span * 1.15);
+        } else if (depth === 0) {
+          branchDist = 620 + Math.min(420, leafCount * 16);
+        }
+
+        const childX = x + branchDist * Math.cos(childAngle);
+        const childY = y + branchDist * Math.sin(childAngle);
+        placeSubtree(child, depth + 1, idx, childX, childY, childAngle, childSectorSpan, branchDist);
       }
     };
 
-    place(this.siteTree, 0, -Math.PI / 2, (3 * Math.PI) / 2);
+    placeSubtree(this.siteTree, 0, null, cx, cy, -Math.PI / 2, Math.PI * 2, 0);
 
-    // Elliptical collision-repulsion pass so no two ovals (330x150) ever overlap
-    const minDx = 355;
-    const minDy = 175;
-    for (let iter = 0; iter < 120; iter++) {
-      for (let i = 0; i < this.graphNodes.length; i++) {
-        for (let j = i + 1; j < this.graphNodes.length; j++) {
-          const a = this.graphNodes[i];
-          const b = this.graphNodes[j];
+    // Gentle parent-clump spring + hard oval collision separation (no overlaps, clusters stay tight)
+    const minDx = 370;
+    const minDy = 190;
+    const repelAll = (strength: number) => {
+      for (let i = 0; i < working.length; i++) {
+        for (let j = i + 1; j < working.length; j++) {
+          const a = working[i];
+          const b = working[j];
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const normDist = Math.hypot(dx / minDx, dy / minDy) || 0.01;
           if (normDist < 1) {
-            const scale = (1 - normDist) * 0.5;
-            const px = dx * scale || (i % 2 === 0 ? 10 : -10);
-            const py = dy * scale || (j % 2 === 0 ? 10 : -10);
-            if (a.route !== '/') {
-              a.x = Math.max(190, Math.min(this.svgW - 190, a.x - px));
-              a.y = Math.max(100, Math.min(this.svgH - 100, a.y - py));
+            const scale = (1 - normDist) * strength;
+            const px = dx * scale || (i % 2 === 0 ? 15 : -15);
+            const py = dy * scale || (j % 2 === 0 ? 15 : -15);
+            if (a.depth !== 0) {
+              a.x = Math.max(220, Math.min(this.svgW - 220, a.x - px));
+              a.y = Math.max(130, Math.min(this.svgH - 130, a.y - py));
             }
-            if (b.route !== '/') {
-              b.x = Math.max(190, Math.min(this.svgW - 190, b.x + px));
-              b.y = Math.max(100, Math.min(this.svgH - 100, b.y + py));
+            if (b.depth !== 0) {
+              b.x = Math.max(220, Math.min(this.svgW - 220, b.x + px));
+              b.y = Math.max(130, Math.min(this.svgH - 130, b.y + py));
             }
           }
         }
       }
+    };
+
+    for (let iter = 0; iter < 60; iter++) {
+      for (let i = 1; i < working.length; i++) {
+        const node = working[i];
+        if (node.parentIdx === null) continue;
+        const parent = working[node.parentIdx];
+        const dx = parent.x - node.x;
+        const dy = parent.y - node.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist > node.idealDist * 1.15) {
+          const pull = 0.06;
+          node.x += dx * pull;
+          node.y += dy * pull;
+        }
+      }
+      repelAll(0.65);
     }
 
-    // Re-sync parent coordinates after repulsion
-    const byRoute = new Map(this.graphNodes.map((n) => [n.route, n]));
-    const syncParents = (node: TreeNode) => {
-      const pNode = byRoute.get(node.route);
-      for (const child of node.children ?? []) {
-        const cNode = byRoute.get(child.route);
-        if (pNode && cNode) {
-          cNode.parentX = pNode.x;
-          cNode.parentY = pNode.y;
-        }
-        syncParents(child);
-      }
-    };
-    syncParents(this.siteTree);
+    for (let iter = 0; iter < 220; iter++) {
+      repelAll(0.8);
+    }
+
+    for (const w of working) {
+      const parent = w.parentIdx !== null ? working[w.parentIdx] : undefined;
+      this.graphNodes.push({
+        label: w.label,
+        route: w.route,
+        depth: w.depth,
+        x: w.x,
+        y: w.y,
+        parentX: parent?.x,
+        parentY: parent?.y
+      });
+    }
   }
 
   go(route: string): void {
@@ -339,6 +506,14 @@ export class AboutSiteComponent implements AfterViewInit {
 
   setNavTheme(theme: NavTheme): void {
     this.userData.setNavTheme(theme);
+  }
+
+  get infiniteScrollDisabled(): boolean {
+    return this.userData.isInfiniteScrollDisabled();
+  }
+
+  toggleInfiniteScroll(): void {
+    this.userData.setInfiniteScrollDisabled(!this.infiniteScrollDisabled);
   }
 
   confirmResetCookies(): void {

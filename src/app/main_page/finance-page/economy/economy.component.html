@@ -1,0 +1,247 @@
+<div class="economy-container">
+  <div class="economy-header">
+    <div>
+      <h1>U.S. ECONOMIC DATA</h1>
+      <p class="source-note">Objective data from U.S. Bureau of Labor Statistics &amp; U.S. Treasury Fiscal Data</p>
+    </div>
+    <button type="button" class="refresh-btn" (click)="loadAll()">REFRESH</button>
+  </div>
+
+  @if (loading) {
+    <div class="status-card">Loading official U.S. economic reports...</div>
+  } @else {
+    @if (blsError) {
+      <div class="status-card error-text">{{ blsError }}</div>
+    } @else {
+      <section class="group-section">
+        <h2>CONSUMER PRICE INDEX (CPI)</h2>
+        <div class="cards-grid">
+          @for (m of cpiMetrics; track m.seriesId) {
+            <button
+              type="button"
+              class="metric-card"
+              [class.active]="selectedMetric?.seriesId === m.seriesId"
+              (click)="selectMetric(m)"
+            >
+              <div class="card-top">
+                <span class="metric-title">{{ m.title }}</span>
+                <div class="card-top-right">
+                  <span class="metric-period">{{ m.latestLabel }}</span>
+                  <span
+                    role="button"
+                    tabindex="0"
+                    class="info-btn"
+                    aria-label="Info"
+                    (click)="openMetricInfo($event, m)"
+                    (keydown.enter)="openMetricInfo($event, m)"
+                  >i</span>
+                </div>
+              </div>
+              <div class="metric-main">{{ formatSignedPct(m.yoyPct) }} YoY</div>
+              <div class="metric-sub">
+                <span>MoM: {{ formatSignedPct(m.momPct) }}</span>
+                <span>Index: {{ formatMetricValue(m.latestValue, m.unit) }}</span>
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="group-section">
+        <h2>JOBS REPORT (EMPLOYMENT SITUATION)</h2>
+        <div class="cards-grid">
+          @for (m of jobsMetrics; track m.seriesId) {
+            <button
+              type="button"
+              class="metric-card"
+              [class.active]="selectedMetric?.seriesId === m.seriesId"
+              (click)="selectMetric(m)"
+            >
+              <div class="card-top">
+                <span class="metric-title">{{ m.title }}</span>
+                <div class="card-top-right">
+                  <span class="metric-period">{{ m.latestLabel }}</span>
+                  <span
+                    role="button"
+                    tabindex="0"
+                    class="info-btn"
+                    aria-label="Info"
+                    (click)="openMetricInfo($event, m)"
+                    (keydown.enter)="openMetricInfo($event, m)"
+                  >i</span>
+                </div>
+              </div>
+              <div class="metric-main">{{ formatMetricValue(m.latestValue, m.unit) }}</div>
+              <div class="metric-sub">
+                @if (m.unit === 'thousands') {
+                  <span>{{ formatJobsDelta(m.momDelta) }}</span>
+                } @else if (m.unit === 'percent' && m.momDelta !== null) {
+                  <span>MoM: {{ m.momDelta >= 0 ? '+' : '' }}{{ m.momDelta.toFixed(1) }} pts</span>
+                } @else {
+                  <span>MoM: {{ formatSignedPct(m.momPct) }}</span>
+                }
+                <span>YoY: {{ formatSignedPct(m.yoyPct) }}</span>
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="group-section">
+        <h2>ENERGY &amp; UTILITIES (U.S. CITY AVERAGE)</h2>
+        <div class="cards-grid">
+          @for (m of energyMetrics; track m.seriesId) {
+            <button
+              type="button"
+              class="metric-card"
+              [class.active]="selectedMetric?.seriesId === m.seriesId"
+              (click)="selectMetric(m)"
+            >
+              <div class="card-top">
+                <span class="metric-title">{{ m.title }}</span>
+                <div class="card-top-right">
+                  <span class="metric-period">{{ m.latestLabel }}</span>
+                  <span
+                    role="button"
+                    tabindex="0"
+                    class="info-btn"
+                    aria-label="Info"
+                    (click)="openMetricInfo($event, m)"
+                    (keydown.enter)="openMetricInfo($event, m)"
+                  >i</span>
+                </div>
+              </div>
+              <div class="metric-main">{{ formatMetricValue(m.latestValue, m.unit) }}</div>
+              <div class="metric-sub">
+                <span>MoM: {{ formatSignedPct(m.momPct) }}</span>
+                <span>YoY: {{ formatSignedPct(m.yoyPct) }}</span>
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+
+      @if (selectedMetric && selectedMetric.points.length > 0) {
+        <section class="chart-card">
+          <div class="chart-top">
+            <h2>{{ selectedMetric.title }} ({{ selectedMetric.seriesId }})</h2>
+            @if (hoveredIndex !== null && selectedMetric.points[hoveredIndex]) {
+              <span class="hover-readout">
+                {{ selectedMetric.points[hoveredIndex].label }}:
+                <strong>{{ formatMetricValue(selectedMetric.points[hoveredIndex].value, selectedMetric.unit) }}</strong>
+              </span>
+            }
+          </div>
+
+          <svg
+            class="trend-svg"
+            [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH"
+            (mousemove)="onChartMouseMove($event)"
+            (mouseleave)="onChartMouseLeave()"
+          >
+            <defs>
+              <linearGradient id="econ-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+
+            <line [attr.x1]="padL" [attr.y1]="padT" [attr.x2]="chartW - padR" [attr.y2]="padT" stroke="rgba(255,255,255,0.14)" />
+            <line [attr.x1]="padL" [attr.y1]="chartH - padB" [attr.x2]="chartW - padR" [attr.y2]="chartH - padB" stroke="rgba(255,255,255,0.28)" />
+
+            <text [attr.x]="padL - 8" [attr.y]="padT + 5" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="11">
+              {{ formatMetricValue(maxVal, selectedMetric.unit) }}
+            </text>
+            <text [attr.x]="padL - 8" [attr.y]="chartH - padB" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="11">
+              {{ formatMetricValue(minVal, selectedMetric.unit) }}
+            </text>
+
+            <text [attr.x]="padL" [attr.y]="chartH - 8" text-anchor="start" fill="rgba(255,255,255,0.7)" font-size="11">
+              {{ selectedMetric.points[0].label }}
+            </text>
+            <text [attr.x]="chartW - padR" [attr.y]="chartH - 8" text-anchor="end" fill="rgba(255,255,255,0.7)" font-size="11">
+              {{ selectedMetric.points[selectedMetric.points.length - 1].label }}
+            </text>
+
+            <path [attr.d]="chartAreaPath" fill="url(#econ-grad)" />
+            <polyline [attr.points]="chartLinePoints" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" />
+
+            @if (hoveredIndex !== null && selectedMetric.points[hoveredIndex]) {
+              <line
+                [attr.x1]="pointX(hoveredIndex)"
+                [attr.y1]="padT"
+                [attr.x2]="pointX(hoveredIndex)"
+                [attr.y2]="chartH - padB"
+                stroke="rgba(255,255,255,0.45)"
+                stroke-dasharray="4 4"
+              />
+              <circle
+                [attr.cx]="pointX(hoveredIndex)"
+                [attr.cy]="pointY(selectedMetric.points[hoveredIndex].value)"
+                r="5"
+                fill="#ffffff"
+                stroke="#38bdf8"
+                stroke-width="2.5"
+              />
+            }
+          </svg>
+        </section>
+      }
+    }
+
+    @if (treasuryDebt || treasuryRates.length > 0) {
+      <section class="group-section">
+        <h2>U.S. TREASURY &amp; PUBLIC DEBT</h2>
+        <div class="cards-grid">
+          @if (treasuryDebt) {
+            <div class="metric-card static">
+              <div class="card-top">
+                <span class="metric-title">Total Public Debt Outstanding</span>
+                <div class="card-top-right">
+                  <span class="metric-period">{{ treasuryDebt.recordDate }}</span>
+                  <button type="button" class="info-btn" aria-label="Info" (click)="openDebtInfo()">i</button>
+                </div>
+              </div>
+              <div class="metric-main">{{ formatTrillions(treasuryDebt.totalDebt) }}</div>
+              <div class="metric-sub">
+                <span>Public: {{ formatTrillions(treasuryDebt.publicDebt) }}</span>
+                <span>Intragov: {{ formatTrillions(treasuryDebt.intragovDebt) }}</span>
+              </div>
+            </div>
+          }
+
+          @for (rate of treasuryRates; track rate.securityDesc) {
+            <div class="metric-card static">
+              <div class="card-top">
+                <span class="metric-title">{{ rate.securityDesc }} Avg Rate</span>
+                <div class="card-top-right">
+                  <span class="metric-period">{{ rate.recordDate }}</span>
+                  <button type="button" class="info-btn" aria-label="Info" (click)="openTreasuryRateInfo(rate)">i</button>
+                </div>
+              </div>
+              <div class="metric-main">{{ rate.avgRatePct.toFixed(3) }}%</div>
+              <div class="metric-sub">
+                <span>Official Treasury Avg Interest Rate</span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    } @else if (treasuryError) {
+      <div class="status-card error-text">{{ treasuryError }}</div>
+    }
+  }
+
+  @if (activeInfo) {
+    <div class="info-backdrop" (click)="closeInfo()">
+      <div class="info-modal" (click)="$event.stopPropagation()">
+        <div class="info-modal-header">
+          <h3>{{ activeInfo.title }}</h3>
+          <button type="button" class="info-close-btn" (click)="closeInfo()">×</button>
+        </div>
+        <p class="info-modal-desc">{{ activeInfo.description }}</p>
+        <p class="info-modal-source">Source: {{ activeInfo.source }}</p>
+      </div>
+    </div>
+  }
+</div>

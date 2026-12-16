@@ -1,0 +1,140 @@
+<div class="pokedex-shell">
+  <div class="dex-top-bar">
+    <div class="dex-leds">
+      <span class="lens-big"></span>
+      <span class="led red"></span>
+      <span class="led yellow"></span>
+      <span class="led green"></span>
+      <span class="dex-title">POKÉDEX</span>
+    </div>
+
+    <div class="dex-controls">
+      <input
+        type="text"
+        class="dex-search"
+        [value]="searchQuery"
+        (input)="onSearchInput($event)"
+        placeholder="Filter name or #..."
+      />
+      <button
+        type="button"
+        class="music-btn"
+        [class.playing]="musicPlaying"
+        (click)="toggleMusic()"
+      >
+        {{ musicPlaying ? '♪ MUSIC: ON' : '♪ MUSIC: OFF' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="region-bar" role="tablist" aria-label="Pokémon Regions">
+    @for (reg of regions; track reg.id) {
+      <button
+        type="button"
+        class="region-btn"
+        [class.active]="selectedRegion.id === reg.id"
+        (click)="selectRegion(reg)"
+      >
+        {{ reg.name }}
+      </button>
+    }
+  </div>
+
+  <div class="dex-body">
+    <section class="dex-list-panel">
+      @if (listLoading) {
+        <div class="lcd-status">LOADING {{ selectedRegion.name.toUpperCase() }}...</div>
+      } @else if (errorMessage) {
+        <div class="lcd-status error">{{ errorMessage }}</div>
+      } @else {
+        <div class="pokemon-grid">
+          @for (p of filteredPokemon; track p.id) {
+            <button
+              type="button"
+              class="pokemon-tile"
+              [class.selected]="p.id === selectedId"
+              (click)="selectPokemon(p.id)"
+            >
+              <span class="tile-id">{{ formatDexNumber(p.id) }}</span>
+              <img class="pixel-sprite" [src]="p.spriteUrl" [alt]="p.name" loading="lazy" />
+              <span class="tile-name">{{ p.name }}</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="dex-detail-panel">
+      @if (detailLoading && !selectedPokemon) {
+        <div class="lcd-status">SCANNING...</div>
+      } @else if (selectedPokemon) {
+        <div class="detail-header">
+          <button type="button" class="step-btn" (click)="stepPokemon(-1)">◀</button>
+          <div class="detail-id-name">
+            <span class="detail-id">{{ formatDexNumber(selectedPokemon.id) }}</span>
+            <h2>{{ selectedPokemon.name }}</h2>
+          </div>
+          <button type="button" class="step-btn" (click)="stepPokemon(1)">▶</button>
+        </div>
+
+        @if (selectedPokemon.genus) {
+          <p class="detail-genus">{{ selectedPokemon.genus }}</p>
+        }
+
+        <div class="sprite-stage">
+          <img
+            class="detail-sprite pixel-sprite"
+            [src]="showShiny ? selectedPokemon.shinySprite : selectedPokemon.frontSprite"
+            [alt]="selectedPokemon.name"
+          />
+          <div class="sprite-actions">
+            <button
+              type="button"
+              class="pixel-btn"
+              [class.active]="showShiny"
+              (click)="showShiny = !showShiny"
+            >
+              ★ SHINY
+            </button>
+            @if (selectedPokemon.cryUrl) {
+              <button type="button" class="pixel-btn" (click)="playCry()">
+                🔊 CRY
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="type-row">
+          @for (t of selectedPokemon.types; track t) {
+            <span class="type-badge" [style.background]="getTypeColor(t)">
+              {{ t.toUpperCase() }}
+            </span>
+          }
+        </div>
+
+        <p class="flavor-box">{{ selectedPokemon.flavorText }}</p>
+
+        <div class="meta-row">
+          <span>HT: {{ selectedPokemon.heightMeters }}m</span>
+          <span>WT: {{ selectedPokemon.weightKg }}kg</span>
+        </div>
+
+        <div class="abilities-row">
+          <strong>ABILITIES:</strong> {{ selectedPokemon.abilities.join(', ') }}
+        </div>
+
+        <div class="stats-list">
+          @for (st of selectedPokemon.stats; track st.name) {
+            <div class="stat-row">
+              <span class="stat-name">{{ st.name }}</span>
+              <span class="stat-num">{{ st.value }}</span>
+              <div class="stat-track">
+                <div class="stat-fill" [style.width.%]="(st.value / 255) * 100"></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

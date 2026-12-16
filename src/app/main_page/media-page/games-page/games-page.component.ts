@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
+import { UserDataService } from '../../../services/user-data.service';
 
 interface NavItem {
   title: string;
@@ -41,11 +42,13 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly categoryItems: Record<string, NavItem[]> = {
     arcade: [
+      { title: 'ADVENTURE', link: '/games/adventure' },
       { title: 'SUSHI MAZE', link: '/games/sushi-maze' },
       { title: 'MATCH', link: '/games/match' },
       { title: 'PAINT', link: '/games/paint' },
       { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
       { title: 'PENGUIN SLIDE', link: '/games/penguin-slide' },
+      { title: 'POKEDEX', link: '/games/pokedex' },
       { title: 'SNAKE', link: '/games/snake' },
       { title: 'TOWER DEFENSE', link: '/games/tower-defense' },
       { title: 'BLOCK DROP', link: '/games/block-drop' }
@@ -60,6 +63,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
       { title: 'REACTION', link: '/games/reaction' },
       { title: 'STATE GUESSER', link: '/games/state-guesser' },
       { title: 'SUDOKU', link: '/games/sudoku' },
+      { title: 'TRIVIA', link: '/games/trivia' },
       { title: 'WORD GUESSER', link: '/games/word-guesser' }
     ],
     casino: [
@@ -92,7 +96,10 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   navItems: NavItem[] = [];
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(
+    private route: ActivatedRoute,
+    private userData: UserDataService
+  ) {}
 
   ngOnInit(): void {
     const category = this.route.snapshot.data['category'] as string | undefined;
@@ -105,6 +112,11 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
         bgImage: shuffled[index % shuffled.length]
       }));
 
+    if (this.userData.isInfiniteScrollDisabled()) {
+      this.navItems = [...this.baseNavItems];
+      return;
+    }
+
     this.navItems = [];
     while (this.navItems.length < 8) {
       this.navItems.push(...this.baseNavItems);
@@ -112,6 +124,9 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (this.userData.isInfiniteScrollDisabled()) {
+      return;
+    }
     this.observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {

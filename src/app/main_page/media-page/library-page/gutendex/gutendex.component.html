@@ -1,0 +1,138 @@
+<div class="library-container">
+  <div class="top-controls">
+    <form class="search-form" (submit)="onSearchSubmit($event, searchInput.value)">
+      <input
+        #searchInput
+        type="text"
+        class="search-input"
+        [value]="searchQuery"
+        placeholder="Search Project Gutenberg full books..."
+      />
+      <button type="submit" class="search-btn">SEARCH</button>
+    </form>
+
+    <div class="filter-row">
+      <div class="topic-pills">
+        @for (topic of quickTopics; track topic) {
+          <button
+            type="button"
+            class="pill-btn"
+            [class.active]="selectedTopic === topic"
+            (click)="selectTopic(topic)"
+          >
+            {{ topic }}
+          </button>
+        }
+      </div>
+
+      <div class="pager-btns">
+        <button
+          type="button"
+          class="pill-btn"
+          [disabled]="!prevUrl || loading"
+          (click)="loadPage(prevUrl)"
+        >
+          PREV
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [disabled]="!nextUrl || loading"
+          (click)="loadPage(nextUrl)"
+        >
+          NEXT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="status-box">
+      <p>Fetching full books from Gutendex...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-box">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button type="button" class="search-btn" (click)="selectTopic(selectedTopic || 'Popular')">RETRY</button>
+    </div>
+  } @else if (books.length === 0) {
+    <div class="status-box">
+      <p>No books found.</p>
+    </div>
+  } @else {
+    <div class="books-grid">
+      @for (book of books; track book.id) {
+        <article class="book-card">
+          <div class="cover-wrap">
+            @if (book.coverUrl) {
+              <img [src]="book.coverUrl" [alt]="book.title" loading="lazy" />
+            } @else {
+              <div class="no-cover">NO COVER</div>
+            }
+          </div>
+
+          <div class="book-info">
+            <h2 class="book-title">{{ book.title }}</h2>
+            <p class="book-author">{{ book.author }}</p>
+            @if (book.summary) {
+              <p class="book-summary">{{ book.summary }}</p>
+            }
+          </div>
+
+          <div class="book-actions">
+            <button type="button" class="action-btn primary" (click)="openReader(book)">
+              READ FULL BOOK
+            </button>
+            @if (book.epubUrl) {
+              <a
+                class="action-btn secondary"
+                [href]="book.epubUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                EPUB
+              </a>
+            }
+            @if (book.textUrl) {
+              <a
+                class="action-btn secondary"
+                [href]="book.textUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                TXT
+              </a>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (activeBook && readerUrl) {
+    <div class="reader-overlay">
+      <div class="reader-header">
+        <div class="reader-title-wrap">
+          <strong>{{ activeBook.title }}</strong>
+          <span>— {{ activeBook.author }}</span>
+        </div>
+        <div class="reader-header-actions">
+          <a
+            class="action-btn secondary"
+            [href]="activeBook.htmlUrl || 'https://www.gutenberg.org/ebooks/' + activeBook.id"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            OPEN IN NEW TAB
+          </a>
+          <button type="button" class="action-btn primary" (click)="closeReader()">CLOSE</button>
+        </div>
+      </div>
+      <iframe
+        class="reader-frame"
+        [src]="readerUrl"
+        [title]="activeBook.title"
+      ></iframe>
+    </div>
+  }
+</div>

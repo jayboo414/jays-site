@@ -37,7 +37,8 @@ export class PhotosPageComponent implements OnInit {
   navItems: NavItem[] = [
     { title: 'FLOWERS', link: '/photos/flowers' },
     { title: 'ART', link: '/photos/art' },
-    { title: 'BUILDINGS', link: '/photos/buildings' }
+    { title: 'BUILDINGS', link: '/photos/buildings' },
+    { title: 'MUSEUMS', link: '/photos/museums' }
   ];
 
   category: string | null = null;

@@ -1,0 +1,140 @@
+<div class="crypto-container">
+  <div class="crypto-header">
+    <h1>BITCOIN &amp; ETHEREUM LIVE CHARTS</h1>
+    <div class="header-actions">
+      @if (lastUpdated) {
+        <span class="updated-pill">Live: {{ lastUpdated }}</span>
+      }
+      <div class="range-pills">
+        @for (tf of timeframes; track tf.days) {
+          <button
+            type="button"
+            class="range-btn"
+            [class.active]="selectedDays === tf.days"
+            (click)="setTimeframe(tf.days)"
+          >
+            {{ tf.label }}
+          </button>
+        }
+      </div>
+      <button type="button" class="refresh-btn" (click)="refreshAll()">REFRESH</button>
+    </div>
+  </div>
+
+  <div class="coins-grid">
+    @for (coin of coins; track coin.id) {
+      <section class="coin-card">
+        <div class="coin-top">
+          <div class="coin-title">
+            <span class="coin-dot" [style.background]="coin.color"></span>
+            <h2>{{ coin.name }} ({{ coin.symbol }})</h2>
+          </div>
+
+          @if (coin.summary) {
+            <div class="coin-price-wrap">
+              <span class="coin-price">{{ formatUsd(coin.summary.price) }}</span>
+              <span
+                class="coin-change"
+                [class.pos]="coin.summary.change24h >= 0"
+                [class.neg]="coin.summary.change24h < 0"
+              >
+                {{ coin.summary.change24h >= 0 ? '+' : '' }}{{ coin.summary.change24h.toFixed(2) }}%
+              </span>
+            </div>
+          }
+        </div>
+
+        @if (coin.summary) {
+          <div class="coin-stats">
+            <div class="stat-box">
+              <span>MARKET CAP</span>
+              <strong>{{ formatCompactUsd(coin.summary.marketCap) }}</strong>
+            </div>
+            <div class="stat-box">
+              <span>24H VOLUME</span>
+              <strong>{{ formatCompactUsd(coin.summary.volume24h) }}</strong>
+            </div>
+            @if (coin.points.length > 0) {
+              <div class="stat-box">
+                <span>RANGE LOW / HIGH</span>
+                <strong>{{ formatUsd(getMin(coin.points)) }} / {{ formatUsd(getMax(coin.points)) }}</strong>
+              </div>
+            }
+          </div>
+        }
+
+        @if (coin.hoveredIndex !== null && coin.points[coin.hoveredIndex]) {
+          <div class="hover-readout">
+            {{ formatDate(coin.points[coin.hoveredIndex].timestamp) }}:
+            <strong>{{ formatUsd(coin.points[coin.hoveredIndex].price) }}</strong>
+          </div>
+        }
+
+        @if (coin.loading) {
+          <p class="chart-status">Loading {{ coin.name }} chart...</p>
+        } @else if (coin.error) {
+          <p class="chart-status error-text">{{ coin.error }}</p>
+        } @else if (coin.points.length > 0) {
+          <svg
+            class="crypto-svg"
+            [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH"
+            (mousemove)="onChartMouseMove(coin, $event)"
+            (mouseleave)="onChartMouseLeave(coin)"
+          >
+            <defs>
+              <linearGradient [id]="'grad-' + coin.id" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" [attr.stop-color]="coin.color" stop-opacity="0.42" />
+                <stop offset="100%" [attr.stop-color]="coin.color" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+
+            <line [attr.x1]="padL" [attr.y1]="padT" [attr.x2]="chartW - padR" [attr.y2]="padT" stroke="rgba(255,255,255,0.14)" />
+            <line [attr.x1]="padL" [attr.y1]="chartH - padB" [attr.x2]="chartW - padR" [attr.y2]="chartH - padB" stroke="rgba(255,255,255,0.28)" />
+
+            <text [attr.x]="padL - 8" [attr.y]="padT + 5" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="11">
+              {{ formatUsd(getMax(coin.points)) }}
+            </text>
+            <text [attr.x]="padL - 8" [attr.y]="chartH - padB" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="11">
+              {{ formatUsd(getMin(coin.points)) }}
+            </text>
+
+            <text [attr.x]="padL" [attr.y]="chartH - 8" text-anchor="start" fill="rgba(255,255,255,0.7)" font-size="11">
+              {{ formatDate(coin.points[0].timestamp) }}
+            </text>
+            <text [attr.x]="chartW - padR" [attr.y]="chartH - 8" text-anchor="end" fill="rgba(255,255,255,0.7)" font-size="11">
+              {{ formatDate(coin.points[coin.points.length - 1].timestamp) }}
+            </text>
+
+            <path [attr.d]="areaPath(coin.points)" [attr.fill]="'url(#grad-' + coin.id + ')'" />
+            <polyline
+              [attr.points]="linePoints(coin.points)"
+              fill="none"
+              [attr.stroke]="coin.color"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+
+            @if (coin.hoveredIndex !== null && coin.points[coin.hoveredIndex]) {
+              <line
+                [attr.x1]="pointX(coin.points, coin.hoveredIndex)"
+                [attr.y1]="padT"
+                [attr.x2]="pointX(coin.points, coin.hoveredIndex)"
+                [attr.y2]="chartH - padB"
+                stroke="rgba(255,255,255,0.45)"
+                stroke-dasharray="4 4"
+              />
+              <circle
+                [attr.cx]="pointX(coin.points, coin.hoveredIndex)"
+                [attr.cy]="pointY(coin.points, coin.points[coin.hoveredIndex].price)"
+                r="5"
+                fill="#ffffff"
+                [attr.stroke]="coin.color"
+                stroke-width="2.5"
+              />
+            }
+          </svg>
+        }
+      </section>
+    }
+  </div>
+</div>

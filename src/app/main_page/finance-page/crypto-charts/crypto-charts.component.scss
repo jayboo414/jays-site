@@ -1,0 +1,216 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.crypto-container {
+  min-height: calc(100dvh - var(--header-offset));
+  width: 100%;
+  background: linear-gradient(135deg, #09090b 0%, #172554 55%, #0f172a 100%);
+  color: #ffffff;
+  padding: 1rem 1.5rem 2rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.crypto-header {
+  padding-left: 8.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.updated-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.range-pills {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.range-btn,
+.refresh-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+
+  &.active {
+    background: #ffffff;
+    color: #09090b;
+    border-color: #ffffff;
+  }
+}
+
+.refresh-btn {
+  background: #38bdf8;
+  color: #09090b;
+  border-color: #38bdf8;
+}
+
+.coins-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.coin-card {
+  background: rgba(0, 0, 0, 0.36);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.coin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.coin-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 900;
+  }
+}
+
+.coin-dot {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+}
+
+.coin-price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.coin-price {
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.coin-change {
+  font-size: 0.9rem;
+  font-weight: 800;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+
+  &.pos {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+  }
+
+  &.neg {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+  }
+}
+
+.coin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.stat-box {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  span {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+  }
+
+  strong {
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+}
+
+.hover-readout {
+  font-size: 0.86rem;
+  color: #fde047;
+}
+
+.crypto-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-status {
+  margin: 1.5rem 0;
+  text-align: center;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.error-text {
+  color: #fca5a5;
+}
+
+@media (max-width: 960px) {
+  .coins-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .crypto-container {
+    padding: 0.65rem 0.75rem 1.5rem;
+  }
+
+  .crypto-header {
+    padding-left: 0;
+  }
+
+  .coin-stats {
+    grid-template-columns: 1fr;
+  }
+}

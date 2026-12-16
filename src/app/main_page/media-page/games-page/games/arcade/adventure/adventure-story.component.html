@@ -1,0 +1,89 @@
+<div class="adventure-screen">
+  <!-- Top: Text Panel -->
+  <header class="text-panel">
+    <div class="panel-top-row">
+      <span class="story-title">{{ story.title }}</span>
+      <button type="button" class="restart-btn" (click)="restart()">Restart</button>
+    </div>
+    <p class="story-text">{{ currentNode.text }}</p>
+  </header>
+
+  <!-- Middle: Image Area (takes up most of the screen) -->
+  <main class="image-stage">
+    @if (currentNode.imageUrl) {
+      <img class="scene-photo" [src]="currentNode.imageUrl" [alt]="currentNode.sceneTheme.caption" />
+    } @else {
+      <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" class="scene-svg">
+        <defs>
+          <linearGradient id="advSky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" [attr.stop-color]="currentNode.sceneTheme.skyTop" />
+            <stop offset="100%" [attr.stop-color]="currentNode.sceneTheme.skyBottom" />
+          </linearGradient>
+        </defs>
+        <rect width="800" height="420" fill="url(#advSky)" />
+
+        <!-- Ambient stars -->
+        <circle cx="90" cy="60" r="2.5" fill="#ffffff" opacity="0.7" />
+        <circle cx="195" cy="95" r="2" fill="#ffffff" opacity="0.6" />
+        <circle cx="320" cy="45" r="3" fill="#ffffff" opacity="0.8" />
+        <circle cx="510" cy="70" r="2.5" fill="#ffffff" opacity="0.75" />
+        <circle cx="670" cy="52" r="3" fill="#ffffff" opacity="0.7" />
+        <circle cx="740" cy="110" r="2" fill="#ffffff" opacity="0.6" />
+
+        @switch (currentNode.sceneTheme.motif) {
+          @case ('kitchen') {
+            <rect x="0" y="305" width="800" height="115" fill="#1e1b18" />
+            <rect x="130" y="210" width="540" height="105" fill="#3f2e21" stroke="#000" stroke-width="5" />
+            <rect x="250" y="235" width="140" height="65" fill="#111827" stroke="#000" stroke-width="4" />
+            <circle cx="320" cy="267" r="22" [attr.fill]="currentNode.sceneTheme.accent" opacity="0.85" />
+            <!-- Kettle -->
+            <ellipse cx="520" cy="195" rx="38" ry="26" [attr.fill]="currentNode.sceneTheme.accent" stroke="#000" stroke-width="4" />
+            <path d="M555 188 Q585 165 568 150" fill="none" stroke="#000" stroke-width="5" />
+            <path d="M495 168 Q520 135 545 168" fill="none" stroke="#000" stroke-width="5" />
+          }
+          @case ('maze') {
+            <rect x="0" y="310" width="800" height="110" fill="#1f2937" />
+            <rect x="60" y="130" width="170" height="190" fill="#14532d" stroke="#000" stroke-width="5" />
+            <rect x="570" y="130" width="170" height="190" fill="#14532d" stroke="#000" stroke-width="5" />
+            <path d="M290 320 L355 180 L445 180 L510 320 Z" fill="#334155" stroke="#000" stroke-width="4" />
+            <path d="M355 180 Q400 115 445 180" fill="none" [attr.stroke]="currentNode.sceneTheme.accent" stroke-width="6" />
+          }
+          @case ('forest') {
+            <rect x="0" y="315" width="800" height="105" fill="#0f291e" />
+            <polygon points="110,320 175,110 240,320" fill="#14532d" stroke="#000" stroke-width="4" />
+            <polygon points="240,320 320,85 400,320" fill="#166534" stroke="#000" stroke-width="4" />
+            <polygon points="510,320 590,95 670,320" fill="#14532d" stroke="#000" stroke-width="4" />
+            <circle cx="445" cy="215" r="10" [attr.fill]="currentNode.sceneTheme.accent" />
+            <circle cx="485" cy="175" r="7" [attr.fill]="currentNode.sceneTheme.accent" />
+            <circle cx="385" cy="160" r="6" [attr.fill]="currentNode.sceneTheme.accent" />
+          }
+          @case ('victory') {
+            <circle cx="400" cy="185" r="78" [attr.fill]="currentNode.sceneTheme.accent" opacity="0.25" />
+            <polygon points="400,95 424,158 492,160 438,200 457,265 400,227 343,265 362,200 308,160 376,158" [attr.fill]="currentNode.sceneTheme.accent" stroke="#000" stroke-width="5" />
+          }
+          @case ('danger') {
+            <polygon points="400,95 510,285 290,285" [attr.fill]="currentNode.sceneTheme.accent" stroke="#000" stroke-width="6" />
+            <rect x="392" y="155" width="16" height="72" fill="#000" rx="4" />
+            <circle cx="400" cy="252" r="10" fill="#000" />
+          }
+        }
+      </svg>
+    }
+    <div class="scene-caption">{{ currentNode.sceneTheme.caption }}</div>
+  </main>
+
+  <!-- Bottom: Options Menu -->
+  <footer class="options-bar">
+    @if (!currentNode.isEnding) {
+      @for (opt of currentNode.options; track opt.label) {
+        <button type="button" class="option-btn" (click)="choose(opt)">
+          {{ opt.label }}
+        </button>
+      }
+    } @else {
+      <button type="button" class="option-btn play-again" (click)="restart()">
+        Play Again
+      </button>
+    }
+  </footer>
+</div>

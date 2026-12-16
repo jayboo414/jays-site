@@ -1,0 +1,180 @@
+<div class="fx-container">
+  <div class="fx-header">
+    <h1>EXCHANGE RATES</h1>
+    @if (lastUpdatedUtc) {
+      <span class="updated-pill">Updated: {{ lastUpdatedUtc }}</span>
+    }
+  </div>
+
+  <section class="converter-card">
+    <div class="converter-controls">
+      <label class="field">
+        <span>AMOUNT</span>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          [value]="amount"
+          (input)="onAmountInput($event)"
+        />
+      </label>
+
+      <label class="field">
+        <span>FROM</span>
+        <select [value]="baseCurrency" (change)="onBaseChange($event)">
+          @for (c of currencies; track c.code) {
+            <option [value]="c.code" [selected]="c.code === baseCurrency">
+              {{ c.code }} — {{ c.name }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <button type="button" class="swap-btn" aria-label="Swap currencies" (click)="swapCurrencies()">
+        ⇄
+      </button>
+
+      <label class="field">
+        <span>TO</span>
+        <select [value]="targetCurrency" (change)="onTargetChange($event)">
+          @for (c of currencies; track c.code) {
+            <option [value]="c.code" [selected]="c.code === targetCurrency">
+              {{ c.code }} — {{ c.name }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="conversion-result">
+      @if (ratesLoading) {
+        <span>Loading live rates...</span>
+      } @else if (ratesError) {
+        <span class="error-text">{{ ratesError }}</span>
+      } @else {
+        <div class="result-big">
+          {{ amount }} {{ baseCurrency }} =
+          <strong>{{ formatRate(convertedAmount) }} {{ targetCurrency }}</strong>
+        </div>
+        <div class="result-sub">
+          1 {{ baseCurrency }} = {{ formatRate(currentPairRate) }} {{ targetCurrency }}
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="chart-card">
+    <div class="chart-top">
+      <div class="chart-title">
+        <h2>{{ baseCurrency }} → {{ targetCurrency }} OVER TIME</h2>
+        @if (hoveredIndex !== null && historyPoints[hoveredIndex]) {
+          <span class="hover-readout">
+            {{ historyPoints[hoveredIndex].date }}:
+            <strong>{{ formatRate(historyPoints[hoveredIndex].value) }} {{ targetCurrency }}</strong>
+          </span>
+        }
+      </div>
+
+      <div class="range-pills">
+        @for (r of ranges; track r) {
+          <button
+            type="button"
+            class="range-btn"
+            [class.active]="selectedRange === r"
+            (click)="setRange(r)"
+          >
+            {{ r }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (baseCurrency === targetCurrency) {
+      <p class="chart-status">Select two different currencies to view a historical graph.</p>
+    } @else if (historyLoading) {
+      <p class="chart-status">Loading historical chart...</p>
+    } @else if (historyError) {
+      <p class="chart-status error-text">{{ historyError }}</p>
+    } @else if (historyPoints.length > 0) {
+      <svg
+        class="history-svg"
+        [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH"
+        (mousemove)="onChartMouseMove($event)"
+        (mouseleave)="onChartMouseLeave()"
+      >
+        <defs>
+          <linearGradient id="fx-area-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+
+        <line [attr.x1]="padL" [attr.y1]="padT" [attr.x2]="chartW - padR" [attr.y2]="padT" stroke="rgba(255,255,255,0.14)" />
+        <line [attr.x1]="padL" [attr.y1]="chartH - padB" [attr.x2]="chartW - padR" [attr.y2]="chartH - padB" stroke="rgba(255,255,255,0.28)" />
+
+        <text [attr.x]="padL - 8" [attr.y]="padT + 5" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="11">
+          {{ formatRate(maxRate) }}
+        </text>
+        <text [attr.x]="padL - 8" [attr.y]="chartH - padB" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="11">
+          {{ formatRate(minRate) }}
+        </text>
+
+        <text [attr.x]="padL" [attr.y]="chartH - 10" text-anchor="start" fill="rgba(255,255,255,0.7)" font-size="11">
+          {{ historyPoints[0].date }}
+        </text>
+        <text [attr.x]="chartW - padR" [attr.y]="chartH - 10" text-anchor="end" fill="rgba(255,255,255,0.7)" font-size="11">
+          {{ historyPoints[historyPoints.length - 1].date }}
+        </text>
+
+        <path [attr.d]="chartAreaPath" fill="url(#fx-area-grad)" />
+        <polyline [attr.points]="chartLinePoints" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" />
+
+        @if (hoveredIndex !== null && historyPoints[hoveredIndex]) {
+          <line
+            [attr.x1]="pointX(hoveredIndex)"
+            [attr.y1]="padT"
+            [attr.x2]="pointX(hoveredIndex)"
+            [attr.y2]="chartH - padB"
+            stroke="rgba(255,255,255,0.45)"
+            stroke-dasharray="4 4"
+          />
+          <circle
+            [attr.cx]="pointX(hoveredIndex)"
+            [attr.cy]="pointY(historyPoints[hoveredIndex].value)"
+            r="5"
+            fill="#ffffff"
+            stroke="#38bdf8"
+            stroke-width="2.5"
+          />
+        }
+      </svg>
+    }
+  </section>
+
+  <section class="rates-table-card">
+    <h2>ALL MAJOR CURRENCIES (BASE: {{ baseCurrency }})</h2>
+    <div class="rates-grid">
+      @for (c of currencies; track c.code) {
+        @if (c.code !== baseCurrency) {
+          <button
+            type="button"
+            class="rate-tile"
+            [class.active]="c.code === targetCurrency"
+            (click)="selectTarget(c.code)"
+          >
+            <div class="tile-top">
+              <span class="tile-code">{{ c.code }}</span>
+              <span class="tile-rate">{{ formatRate(rates[c.code]) }}</span>
+            </div>
+            <div class="tile-bottom">
+              <span class="tile-name">{{ c.name }}</span>
+              @if (rates[c.code]) {
+                <span class="tile-converted">{{ formatRate(amount * rates[c.code]) }}</span>
+              }
+            </div>
+          </button>
+        }
+      }
+    </div>
+  </section>
+</div>

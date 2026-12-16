@@ -11,6 +11,7 @@ export interface UserData {
   skipInstructions: Record<string, boolean>;
   disableNavFlowers?: boolean;
   navTheme?: NavTheme;
+  disableInfiniteScroll?: boolean;
 }
 
 const COOKIE_KEY = 'jays_site_data';
@@ -25,7 +26,8 @@ export class UserDataService {
     readWritings: {},
     stats: {},
     skipInstructions: {},
-    disableNavFlowers: false
+    disableNavFlowers: false,
+    disableInfiniteScroll: false
   };
 
   constructor(private cookieService: CookieService) {
@@ -47,7 +49,8 @@ export class UserDataService {
         stats: parsed.stats ?? {},
         skipInstructions: parsed.skipInstructions ?? {},
         disableNavFlowers: parsed.disableNavFlowers ?? false,
-        navTheme: parsed.navTheme
+        navTheme: parsed.navTheme,
+        disableInfiniteScroll: parsed.disableInfiniteScroll ?? false
       };
     } catch {
       this.save();
@@ -122,8 +125,18 @@ export class UserDataService {
       readWritings: {},
       stats: {},
       skipInstructions: {},
-      disableNavFlowers: false
+      disableNavFlowers: false,
+      disableInfiniteScroll: false
     };
+    this.save();
+  }
+
+  isInfiniteScrollDisabled(): boolean {
+    return !!this.data.disableInfiniteScroll;
+  }
+
+  setInfiniteScrollDisabled(disabled: boolean): void {
+    this.data.disableInfiniteScroll = disabled;
     this.save();
   }
 

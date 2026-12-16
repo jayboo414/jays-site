@@ -1,0 +1,93 @@
+<div
+  class="museum-container"
+  (touchstart)="onTouchStart($event)"
+  (touchend)="onTouchEnd($event)"
+>
+  <div class="top-controls">
+    <select
+      class="dept-select"
+      aria-label="Museum Category"
+      [value]="selectedCategoryId"
+      (change)="onCategoryChange($event)"
+    >
+      @for (cat of categories; track cat.id) {
+        <option [value]="cat.id" [selected]="cat.id === selectedCategoryId">
+          {{ cat.label }}
+        </option>
+      }
+    </select>
+
+    @if (artworks.length > 0) {
+      <span class="counter-pill">{{ currentIndex + 1 }} / {{ artworks.length }}</span>
+    }
+
+    <button type="button" class="info-toggle-btn" (click)="toggleInfo()">
+      {{ showInfo ? 'HIDE INFO' : 'INFO' }}
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="status-overlay">
+      <p>Loading museum artworks...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-overlay">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button type="button" class="retry-btn" (click)="retry()">RETRY</button>
+    </div>
+  } @else if (currentArtwork) {
+    <img
+      class="artwork-image"
+      [class.is-loading]="imageLoading"
+      [src]="currentArtwork.imageUrl"
+      [alt]="currentArtwork.title"
+      (load)="onImageLoaded()"
+      (click)="toggleInfo()"
+    />
+
+    @if (imageLoading) {
+      <div class="loading-pill">Loading HD image...</div>
+    }
+
+    <button
+      type="button"
+      class="nav-arrow prev-arrow"
+      aria-label="Previous artwork"
+      (click)="prev()"
+    >
+      &#8249;
+    </button>
+
+    <button
+      type="button"
+      class="nav-arrow next-arrow"
+      aria-label="Next artwork"
+      (click)="next()"
+    >
+      &#8250;
+    </button>
+
+    @if (showInfo) {
+      <div class="caption-bar" (click)="toggleInfo()">
+        <div class="caption-main">
+          <h1 class="artwork-title">{{ currentArtwork.title }}</h1>
+          <p class="artwork-artist">
+            {{ currentArtwork.artist }}
+            @if (currentArtwork.date) {
+              <span>({{ currentArtwork.date }})</span>
+            }
+          </p>
+        </div>
+        @if (currentArtwork.medium || currentArtwork.department) {
+          <p class="artwork-meta">
+            {{ currentArtwork.department }}
+            @if (currentArtwork.department && currentArtwork.medium) {
+              <span>•</span>
+            }
+            {{ currentArtwork.medium }}
+          </p>
+        }
+      </div>
+    }
+  }
+</div>
