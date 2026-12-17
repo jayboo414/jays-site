@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { InfiniteNavListComponent } from '../../../misc/infinite-nav-list/infinite-nav-list.component';
 
 interface NavItem {
@@ -8,6 +9,10 @@ interface NavItem {
   bgImage?: string;
 }
 
+type PhotoManifest = Record<string, string[]>;
+
+const PHOTO_CDN_BASE = '/photos-cdn/';
+
 @Component({
   selector: 'app-photos-page',
   standalone: true,
@@ -15,7 +20,7 @@ interface NavItem {
   templateUrl: './photos-page.component.html',
   styleUrl: './photos-page.component.scss'
 })
-export class PhotosPageComponent implements OnInit {
+export class PhotosPageComponent implements OnInit, OnDestroy {
   availableImages: string[] = [
     'images/flower_backgrounds/IMG_7433.JPG',
     'images/flower_backgrounds/P1011785.JPG',
@@ -42,11 +47,16 @@ export class PhotosPageComponent implements OnInit {
   ];
 
   category: string | null = null;
+  photos: string[] = [];
+  currentIndex = 0;
+  loading = false;
+  touchStartX = 0;
+
+  private routeSub?: Subscription;
 
   constructor(private route: ActivatedRoute) {}
 
   ngOnInit(): void {
-    this.category = this.route.snapshot.paramMap.get('category');
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
     this.navItems = [...this.navItems]
       .sort((a, b) => a.title.localeCompare(b.title))
@@ -54,5 +64,78 @@ export class PhotosPageComponent implements OnInit {
         ...item,
         bgImage: shuffled[index % shuffled.length]
       }));
+
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      this.category = params.get('category');
+      if (this.category) {
+        void this.loadCategoryPhotos(this.category);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (!this.category || this.photos.length === 0) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.next();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.prev();
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    this.touchStartX = event.changedTouches[0]?.clientX ?? 0;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    if (!this.category || this.photos.length === 0) return;
+    const endX = event.changedTouches[0]?.clientX ?? 0;
+    const dx = endX - this.touchStartX;
+    if (dx < -40) {
+      this.next();
+    } else if (dx > 40) {
+      this.prev();
+    }
+  }
+
+  next(): void {
+    if (this.photos.length === 0) return;
+    this.currentIndex = (this.currentIndex + 1) % this.photos.length;
+  }
+
+  prev(): void {
+    if (this.photos.length === 0) return;
+    this.currentIndex = (this.currentIndex - 1 + this.photos.length) % this.photos.length;
+  }
+
+  get currentPhotoUrl(): string {
+    return this.photos[this.currentIndex] ?? '';
+  }
+
+  private async loadCategoryPhotos(cat: string): Promise<void> {
+    this.loading = true;
+    this.photos = [];
+    this.currentIndex = 0;
+    try {
+      const res = await fetch(`${PHOTO_CDN_BASE}manifest.json`);
+      if (!res.ok) return;
+      const manifest = (await res.json()) as PhotoManifest;
+      const list = manifest[cat.toLowerCase()] ?? [];
+      this.photos = list.map((entry) =>
+        entry.startsWith('http://') || entry.startsWith('https://') || entry.startsWith('/')
+          ? entry
+          : `${PHOTO_CDN_BASE}${entry}`
+      );
+    } catch {
+      this.photos = [];
+    } finally {
+      this.loading = false;
+    }
   }
 }

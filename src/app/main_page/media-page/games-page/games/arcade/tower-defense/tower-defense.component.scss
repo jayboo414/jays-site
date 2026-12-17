@@ -20,10 +20,10 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  padding-left: 8.5rem;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem 0.35rem 8.5rem;
   box-sizing: border-box;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0;
   flex-shrink: 0;
 }
 
@@ -64,6 +64,49 @@
   opacity: 0.85;
 }
 
+.upgrade-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid #facc15;
+  border-radius: 10px;
+  padding: 0.3rem 0.6rem;
+}
+
+.upg-title {
+  font-weight: 900;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #fef08a;
+}
+
+.upg-done {
+  font-weight: 800;
+  font-size: 0.82rem;
+  text-transform: capitalize;
+  color: #4ade80;
+}
+
+.upgrade-btn {
+  background: #1e293b;
+  color: #ffffff;
+  border: 2px solid #facc15;
+  border-radius: 8px;
+  padding: 0.28rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: pointer;
+
+  &.cant-afford,
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
 .hud-stats {
   display: flex;
   align-items: center;
@@ -101,7 +144,8 @@
   }
 }
 
-.reset-btn {
+.reset-btn,
+.mode-btn {
   background: rgba(0, 0, 0, 0.35);
   color: #ffffff;
   border: 2px solid #ffffff;
@@ -110,6 +154,12 @@
   font-weight: 800;
   font-size: 0.85rem;
   cursor: pointer;
+}
+
+.mode-btn.easy {
+  background: #facc15;
+  color: #0f172a;
+  border-color: #ffffff;
 }
 
 .arena-wrap {
@@ -127,18 +177,12 @@
 
 
 .td-canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: contain;
-  /* Prevents distortion if your JS sets a fixed internal resolution */
   box-sizing: border-box;
-  /* Ensures the 4px border doesn't cause overflow */
-  border: 4px solid #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  border: none;
+  border-radius: 0;
   cursor: crosshair;
   background: #45943d;
 }

@@ -1,0 +1,83 @@
+<div class="wiki-container">
+  <div class="top-controls">
+    <form class="search-form" (submit)="onSearchSubmit($event)">
+      <input
+        type="text"
+        class="search-input"
+        name="wikiQuery"
+        [(ngModel)]="query"
+        placeholder="Search any Wikipedia article (e.g. Pet door, Black hole, Mozart)..."
+      />
+      <button type="submit" class="search-btn">SEARCH</button>
+      @if (rawWikitext) {
+        <button type="button" class="toggle-btn" (click)="showRaw = !showRaw">
+          {{ showRaw ? 'READER VIEW' : 'RAW WIKITEXT' }}
+        </button>
+      }
+    </form>
+
+    <div class="topic-pills">
+      @for (topic of quickTopics; track topic) {
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="articleTitle.toLowerCase() === topic.toLowerCase()"
+          (click)="selectTopic(topic)"
+        >
+          {{ topic }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="status-card">
+      <p>Loading article from Wikipedia...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-card">
+      <p class="error-text">{{ errorMessage }}</p>
+      @if (searchSuggestions.length > 0) {
+        <div class="suggestions">
+          <p class="suggest-label">Did you mean:</p>
+          <div class="topic-pills">
+            @for (item of searchSuggestions; track item) {
+              <button type="button" class="pill-btn" (click)="selectTopic(item)">
+                {{ item }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (articleTitle) {
+    <article class="article-card">
+      <header class="article-header">
+        <h1>{{ articleTitle }}</h1>
+        <a
+          class="wiki-link"
+          [href]="articleUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open on Wikipedia ↗
+        </a>
+      </header>
+
+      @if (showRaw) {
+        <pre class="raw-wikitext">{{ rawWikitext }}</pre>
+      } @else {
+        @for (sec of sections; track sec.title + $index) {
+          <section class="wiki-section">
+            @if (sec.title !== 'Overview') {
+              <h2 [class.sub-heading]="sec.level >= 3">{{ sec.title }}</h2>
+            }
+            @for (para of sec.paragraphs; track $index) {
+              <p>{{ para }}</p>
+            }
+          </section>
+        }
+      }
+    </article>
+  }
+</div>

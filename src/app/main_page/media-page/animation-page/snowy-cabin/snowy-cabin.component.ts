@@ -65,34 +65,38 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
         }
       }
     };
-    drawMountain(75, 42, 85, 142);
-    drawMountain(175, 32, 95, 142);
-    drawMountain(265, 48, 80, 142);
+    drawMountain(20, 36, 75, 142);
+    drawMountain(120, 24, 92, 142);
+    drawMountain(222, 28, 86, 142);
+    drawMountain(305, 40, 72, 142);
+    drawMountain(75, 44, 85, 142);
+    drawMountain(175, 34, 95, 142);
+    drawMountain(265, 50, 80, 142);
 
     // 3. Snowy ground with pixel variation
     rect(bg, 0, 140, W, 40, ['#cbd5e1', '#dce3ec', '#bfc9d6']);
     rect(bg, 0, 140, W, 4, ['#f8fafc', '#e2e8f0']);
 
-    // 4. Forest in background + foreground pines
+    // 4. Forest in background + taller, thicker foreground pines
     const drawTree = (tx: number, ty: number, scale: number, isBg: boolean) => {
-      rect(bg, tx - 2 * scale, ty, 4 * scale, 7 * scale, ['#3b2416', '#2b190e']);
+      rect(bg, tx - 3 * scale, ty - 2 * scale, 6 * scale, 10 * scale, ['#3b2416', '#2b190e']);
       const greens = isBg ? ['#16382b', '#1b4332', '#122e23'] : ['#1b4332', '#235340', '#143628'];
-      for (let i = 0; i < 3; i++) {
-        const w = (18 - i * 4) * scale;
-        const h = 8 * scale;
-        const y = ty - (i + 1) * 7 * scale;
+      for (let i = 0; i < 5; i++) {
+        const w = (24 - i * 3.8) * scale;
+        const h = 9 * scale;
+        const y = ty - (i + 1) * 7.5 * scale;
         rect(bg, tx - w / 2, y, w, h, greens);
         rect(bg, tx - w / 2, y, w, 2 * scale, ['#f8fafc', '#e2e8f0']);
       }
     };
 
-    for (let i = 0; i < 18; i++) {
-      drawTree(10 + i * 18 + (i % 3) * 3, 136 - (i % 2) * 3, 0.75, true);
+    for (let i = 0; i < 20; i++) {
+      drawTree(8 + i * 16 + (i % 3) * 3, 136 - (i % 2) * 3, 0.9, true);
     }
-    drawTree(34, 138, 1.4, false);
-    drawTree(68, 142, 1.15, false);
-    drawTree(246, 140, 1.2, false);
-    drawTree(284, 137, 1.5, false);
+    drawTree(26, 138, 1.75, false);
+    drawTree(56, 142, 1.45, false);
+    drawTree(242, 140, 1.5, false);
+    drawTree(292, 137, 1.85, false);
 
     // 5. Detailed multi-layered log cabin with framing, beams, columns & boards
     rect(bg, 184, 78, 8, 22, ['#5c3a21', '#4a2e19']); // chimney
@@ -135,6 +139,25 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
     };
     drawWindow(127, 118);
     drawWindow(181, 118);
+
+    // 5a. Cozy wooden woodshed outside the cabin (left side)
+    const shedX = 76;
+    const shedY = 120;
+    // Slanted snow-capped roof
+    for (let row = 0; row < 8; row += 2) {
+      rect(bg, shedX - 2, shedY - 6 + row, 32, 2, row < 4 ? ['#f8fafc', '#e2e8f0'] : ['#3d2516', '#4a2d1b']);
+    }
+    // Shed timber walls & stone base
+    rect(bg, shedX, shedY + 2, 28, 20, ['#5c3a21', '#4a2e19', '#6f4518']);
+    rect(bg, shedX - 1, shedY + 20, 30, 3, ['#475569', '#64748b']);
+    // Double wooden door
+    rect(bg, shedX + 8, shedY + 6, 12, 14, ['#2e1b10', '#3d2516']);
+    bg.fillStyle = '#1e1b18';
+    bg.fillRect(shedX + 13, shedY + 6, 1, 14);
+    // Warm shed lantern + firewood stack
+    bg.fillStyle = '#fbbf24';
+    bg.fillRect(shedX + 3, shedY + 8, 2, 3);
+    rect(bg, shedX + 28, shedY + 14, 8, 8, ['#7c5333', '#5c3a21', '#99623a']);
 
     // 5b. Christmas tree on the right side with ornaments & presents
     const xmasX = 264;
@@ -212,10 +235,103 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
       life: i * 4
     }));
 
+    type SnowAnimalKind = 'moose' | 'fox' | 'beaver';
+    const snowAnimals: Array<{
+      kind: SnowAnimalKind;
+      x: number;
+      y: number;
+      vx: number;
+      phase: number;
+    }> = [];
+    let nextAnimalTick = 60;
+
+    const drawSnowAnimal = (a: (typeof snowAnimals)[number]) => {
+      const x = Math.floor(a.x);
+      const y = Math.floor(a.y);
+      const dir = a.vx >= 0 ? 1 : -1;
+      const step = Math.sin(a.phase) > 0 ? 1 : 0;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+
+      if (a.kind === 'moose') {
+        // Tall dark-brown moose with wide tan antlers
+        ctx.fillStyle = '#3b2416';
+        ctx.fillRect(-5, -5, 2, 5);
+        ctx.fillRect(3, -5 - step, 2, 5);
+        ctx.fillStyle = '#4a2e19';
+        ctx.fillRect(-6, -11, 11, 6);
+        ctx.fillRect(4, -14, 4, 4); // head & snout
+        ctx.fillStyle = '#d6b48c';
+        ctx.fillRect(3, -17, 5, 2); // antlers
+        ctx.fillRect(2, -18, 2, 2);
+        ctx.fillRect(6, -18, 2, 2);
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(6, -13, 1, 1);
+      } else if (a.kind === 'fox') {
+        // Bright orange fox with white tail tip & black paws
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(-3, -2, 1, 2);
+        ctx.fillRect(2, -2 - step, 1, 2);
+        ctx.fillStyle = '#ea580c';
+        ctx.fillRect(-4, -5, 7, 3);
+        ctx.fillRect(2, -7, 3, 3); // head
+        ctx.fillRect(2, -8, 1, 1); // ear
+        ctx.fillRect(-7, -5, 3, 2); // bushy tail
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-8, -5, 2, 2); // white tail tip
+        ctx.fillRect(2, -4, 2, 1); // white chest
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(4, -6, 1, 1);
+      } else {
+        // Plump brown beaver with wide flat paddle tail
+        ctx.fillStyle = '#4a2e19';
+        ctx.fillRect(-2, -2, 2, 2);
+        ctx.fillRect(1, -2 - step, 2, 2);
+        ctx.fillStyle = '#7c4d2b';
+        ctx.fillRect(-3, -5, 6, 3);
+        ctx.fillRect(2, -6, 2, 3);
+        ctx.fillStyle = '#3b2416';
+        ctx.fillRect(-7, -3, 4, 2); // flat paddle tail
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(4, -4, 1, 1); // buck tooth
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(3, -5, 1, 1);
+      }
+      ctx.restore();
+    };
+
     const loop = () => {
       tick++;
       ctx.drawImage(bgCanvas, 0, 0);
       const gust = Math.sin(tick * 0.03) * 1.4 + Math.cos(tick * 0.07) * 0.7;
+
+      // Occasional moose, fox, or beaver running across the snow
+      if (tick >= nextAnimalTick && snowAnimals.length < 1) {
+        const kinds: SnowAnimalKind[] = ['moose', 'fox', 'beaver'];
+        const kind = kinds[Math.floor(Math.random() * kinds.length)];
+        const fromLeft = Math.random() < 0.5;
+        const speed = kind === 'fox' ? 1.5 : kind === 'moose' ? 1.15 : 0.95;
+        snowAnimals.push({
+          kind,
+          x: fromLeft ? -16 : W + 16,
+          y: 150 + Math.random() * 22,
+          vx: fromLeft ? speed : -speed,
+          phase: 0
+        });
+        nextAnimalTick = tick + 180 + Math.floor(Math.random() * 240);
+      }
+
+      for (let i = snowAnimals.length - 1; i >= 0; i--) {
+        const a = snowAnimals[i];
+        a.x += a.vx;
+        a.phase += 0.35;
+        drawSnowAnimal(a);
+        if (a.x < -24 || a.x > W + 24) {
+          snowAnimals.splice(i, 1);
+        }
+      }
 
       // Smoke
       for (const s of smoke) {

@@ -1,0 +1,75 @@
+<div class="reddit-container">
+  <div class="top-bar">
+    <div class="title-group">
+      <h1>REDDIT NEWS</h1>
+      <span class="subtitle">Live feed from top news subreddits via Reddit JSON</span>
+    </div>
+
+    <div class="controls">
+      <div class="sort-tabs">
+        <button [class.active]="sort === 'hot'" (click)="selectSort('hot')">Hot</button>
+        <button [class.active]="sort === 'top'" (click)="selectSort('top')">Top Today</button>
+        <button [class.active]="sort === 'new'" (click)="selectSort('new')">New</button>
+      </div>
+      <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="sub-bar">
+    @for (sub of subreddits; track sub.path) {
+      <button
+        [class.active]="selectedSub.path === sub.path"
+        (click)="selectSubreddit(sub)"
+      >
+        {{ sub.label }}
+      </button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="status-card">
+      <p>Fetching articles from {{ selectedSub.label }}...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-card">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button class="refresh-btn" (click)="refresh()">Retry</button>
+    </div>
+  } @else if (posts.length === 0) {
+    <div class="status-card">
+      <p>No articles found.</p>
+    </div>
+  } @else {
+    <ol class="post-list">
+      @for (post of posts; track post.id; let i = $index) {
+        <li class="post-card">
+          <div class="rank">{{ i + 1 }}</div>
+          @if (hasThumbnail(post)) {
+            <img class="post-thumb" [src]="post.thumbnail" [alt]="post.title" loading="lazy" referrerpolicy="no-referrer" />
+          }
+          <div class="post-body">
+            <div class="post-headline">
+              <a [href]="post.url" target="_blank" rel="noopener noreferrer" class="post-title">
+                {{ post.title }}
+              </a>
+              <span class="domain-pill">{{ post.domain }}</span>
+            </div>
+            <div class="post-meta">
+              <span class="sub-pill">r/{{ post.subreddit }}</span>
+              @if (post.score !== undefined) {
+                <span class="points">{{ post.score }} upvotes</span>
+              }
+              <span>by u/{{ post.author }}</span>
+              <span>{{ formatTimeAgo(post.created_utc) }}</span>
+              <a [href]="getThreadUrl(post.permalink)" target="_blank" rel="noopener noreferrer" class="comments-link">
+                {{ post.num_comments !== undefined ? post.num_comments + ' comments' : 'View thread ↗' }}
+              </a>
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</div>

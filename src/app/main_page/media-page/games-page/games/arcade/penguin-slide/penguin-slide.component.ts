@@ -71,6 +71,7 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
   gameOver = false;
   crashReason = '';
   showInstructions = true;
+  simpleStyle = false;
 
   private ctx!: CanvasRenderingContext2D;
   private animId = 0;
@@ -494,6 +495,12 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     return centerX + (lanePos - 1) * laneWidth;
   }
 
+  toggleSimpleStyle(event?: Event): void {
+    event?.stopPropagation();
+    this.simpleStyle = !this.simpleStyle;
+    this.draw();
+  }
+
   // --- Rendering ---
   private draw(): void {
     const ctx = this.ctx;
@@ -501,8 +508,13 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    this.drawSkyAndMountains(ctx);
-    this.drawIceTrack(ctx);
+    if (this.simpleStyle) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, this.width, this.height);
+    } else {
+      this.drawSkyAndMountains(ctx);
+      this.drawIceTrack(ctx);
+    }
 
     // Sort world items back-to-front (largest z first) so foreground overlaps background cleanly
     type RenderItem =
@@ -520,20 +532,71 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
 
     for (const item of items) {
       if (item.kind === 'obstacle') {
-        if (item.obs.kind === 'crack') {
+        if (this.simpleStyle) {
+          this.drawSimpleObstacle(ctx, item.obs);
+        } else if (item.obs.kind === 'crack') {
           this.drawIceCrack(ctx, item.obs);
         } else {
           this.drawOverhangingIceberg(ctx, item.obs);
         }
       } else if (item.kind === 'fish') {
-        this.drawFish(ctx, item.fish);
+        if (!this.simpleStyle) {
+          this.drawFish(ctx, item.fish);
+        }
+      } else if (this.simpleStyle) {
+        this.drawSimpleBall(ctx);
       } else {
         this.drawSpray(ctx);
         this.drawPenguinRunner(ctx);
       }
     }
 
-    this.drawSnow(ctx);
+    if (!this.simpleStyle) {
+      this.drawSnow(ctx);
+    }
+  }
+
+  private drawSimpleObstacle(ctx: CanvasRenderingContext2D, obs: Obstacle): void {
+    if (obs.z > 1 || obs.z < -0.1) return;
+    const x = this.getLaneScreenX(obs.lane, obs.z);
+    const y = this.getScreenY(obs.z);
+    const laneW = (this.getTrackHalfWidth(obs.z) * 2) / 3;
+    const scale = this.getScale(obs.z);
+    const halfW = laneW * 0.45;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#000000';
+    if (obs.kind === 'crack') {
+      const crackH = Math.max(4, 14 * scale);
+      ctx.fillRect(-halfW, -crackH * 0.6, halfW * 2, crackH);
+    } else {
+      const pillarW = Math.max(6, 16 * scale);
+      const clearanceH = 38 * scale;
+      const archTopH = 128 * scale;
+      ctx.fillRect(-halfW, -archTopH * 0.85, pillarW, archTopH * 0.85);
+      ctx.fillRect(halfW - pillarW, -archTopH * 0.85, pillarW, archTopH * 0.85);
+      ctx.fillRect(-halfW, -archTopH, halfW * 2, archTopH - clearanceH);
+    }
+    ctx.restore();
+  }
+
+  private drawSimpleBall(ctx: CanvasRenderingContext2D): void {
+    const groundX = this.getLaneScreenX(this.currentLanePos, PLAYER_Z);
+    const groundY = this.getScreenY(PLAYER_Z);
+    const isSliding = this.slideFrames > 0 && this.jumpY < 16;
+
+    ctx.save();
+    ctx.translate(groundX, groundY - this.jumpY);
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    if (isSliding) {
+      ctx.ellipse(0, -12, 24, 12, 0, 0, Math.PI * 2);
+    } else {
+      ctx.arc(0, -28, 24, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.restore();
   }
 
   private drawSkyAndMountains(ctx: CanvasRenderingContext2D): void {
@@ -562,38 +625,62 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     ctx.closePath();
     ctx.fill();
 
-    // Distant jagged snow-capped mountains along horizon
-    const peaks = [
-      [0, 185], [75, 105], [150, 165], [240, 88], [335, 162],
-      [415, 115], [485, 155], [575, 82], [675, 158], [765, 98],
-      [845, 152], [900, 118], [900, 185]
-    ];
-    ctx.fillStyle = '#244d6e';
+    // Far misty alpine range
+    ctx.fillStyle = '#193757';
     ctx.beginPath();
     ctx.moveTo(0, HORIZON_Y);
-    for (const [px, py] of peaks) {
+    for (const [px, py] of [
+      [0, 185], [60, 118], [135, 152], [215, 76], [305, 148],
+      [395, 92], [475, 150], [565, 68], [660, 145], [745, 86],
+      [830, 140], [900, 102], [900, 185]
+    ]) {
       ctx.lineTo(px, py);
     }
     ctx.closePath();
     ctx.fill();
 
-    // Snow caps highlight
-    ctx.fillStyle = '#dff5ff';
-    const snowCaps = [
-      [75, 105, 52, 130, 96, 128],
-      [240, 88, 208, 122, 272, 122],
-      [575, 82, 540, 120, 610, 120],
-      [765, 98, 738, 126, 792, 126]
+    // Mid-ground shaded ridges with sunlit snow faces & cool shadowed faces
+    const midPeaks: [number, number, number, number, number, number][] = [
+      [95, 102, 20, 185, 175, 185],
+      [285, 84, 195, 185, 375, 185],
+      [485, 98, 400, 185, 570, 185],
+      [685, 78, 590, 185, 785, 185],
+      [840, 108, 765, 185, 900, 185]
     ];
-    for (const [tx, ty, lx, ly, rx, ry] of snowCaps) {
+    for (const [tx, ty, lx, ly, rx, ry] of midPeaks) {
+      // Sunlit left slope
+      const litGrad = ctx.createLinearGradient(lx, ty, tx, ly);
+      litGrad.addColorStop(0, '#f0f9ff');
+      litGrad.addColorStop(0.55, '#bae6fd');
+      litGrad.addColorStop(1, '#3876a8');
+      ctx.fillStyle = litGrad;
       ctx.beginPath();
       ctx.moveTo(tx, ty);
       ctx.lineTo(lx, ly);
-      ctx.lineTo(tx, ly - 6);
+      ctx.lineTo(tx + 10, ly);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shadowed right slope
+      const darkGrad = ctx.createLinearGradient(tx, ty, rx, ry);
+      darkGrad.addColorStop(0, '#7dd3fc');
+      darkGrad.addColorStop(0.3, '#244d73');
+      darkGrad.addColorStop(1, '#122c47');
+      ctx.fillStyle = darkGrad;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx + 10, ly);
       ctx.lineTo(rx, ry);
       ctx.closePath();
       ctx.fill();
     }
+
+    // Soft glacial valley mist along the horizon
+    const mist = ctx.createLinearGradient(0, HORIZON_Y - 34, 0, HORIZON_Y);
+    mist.addColorStop(0, 'rgba(224, 242, 254, 0)');
+    mist.addColorStop(1, 'rgba(224, 242, 254, 0.45)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, HORIZON_Y - 34, this.width, 34);
   }
 
   private drawIceTrack(ctx: CanvasRenderingContext2D): void {
@@ -662,6 +749,135 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     }
     ctx.setLineDash([]);
     ctx.lineDashOffset = 0;
+
+    // Scenic Polar Bears & Seals on the snowy tundra banks (UI only)
+    this.drawSidePolarBear(ctx, 84, 345, 0.72, 1);
+    this.drawSideSeal(ctx, 132, 470, 0.9, 1);
+    this.drawSideSeal(ctx, this.width - 122, 330, 0.75, -1);
+    this.drawSidePolarBear(ctx, this.width - 82, 455, 0.92, -1);
+  }
+
+  private drawSidePolarBear(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    scale: number,
+    facing: 1 | -1
+  ): void {
+    const bob = Math.sin(this.frameCount * 0.06 + x) * 1.8;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.scale(facing * scale, scale);
+
+    // Snow shadow
+    ctx.fillStyle = 'rgba(15, 45, 75, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 18, 28, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chunky legs
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-20, 4, 11, 14, 5);
+    ctx.roundRect(4, 4, 11, 14, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Fluffy cream-white body
+    ctx.fillStyle = '#fffdf7';
+    ctx.beginPath();
+    ctx.ellipse(-4, -2, 24, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head & snout
+    ctx.beginPath();
+    ctx.arc(17, -11, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(27, -9, 6, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rounded ear, dark nose & eye
+    ctx.beginPath();
+    ctx.arc(11, -21, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(31, -10, 2.2, 0, Math.PI * 2);
+    ctx.arc(21, -13, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  private drawSideSeal(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    scale: number,
+    facing: 1 | -1
+  ): void {
+    const bob = Math.sin(this.frameCount * 0.08 + y) * 1.5;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.scale(facing * scale, scale);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(15, 45, 75, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 24, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tail flippers
+    ctx.fillStyle = '#64748b';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(-22, 4, 8, 4.5, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Plump silver-grey seal body
+    const sealGrad = ctx.createLinearGradient(0, -14, 0, 10);
+    sealGrad.addColorStop(0, '#cbd5e1');
+    sealGrad.addColorStop(1, '#64748b');
+    ctx.fillStyle = sealGrad;
+    ctx.beginPath();
+    ctx.ellipse(-2, 0, 20, 11, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head propped up looking at the track
+    ctx.beginPath();
+    ctx.arc(14, -9, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Side flipper
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath();
+    ctx.ellipse(4, 6, 7, 3.5, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glossy dark eye & nose
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(17, -11, 2.2, 0, Math.PI * 2);
+    ctx.arc(23, -8, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(16.4, -11.6, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   private drawIceCrack(ctx: CanvasRenderingContext2D, obs: Obstacle): void {
@@ -724,74 +940,98 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     const laneW = (this.getTrackHalfWidth(obs.z) * 2) / 3;
     const scale = this.getScale(obs.z);
 
-    const halfW = laneW * 0.47;
-    const pillarW = Math.max(5, 15 * scale);
+    const halfW = laneW * 0.48;
+    const pillarW = Math.max(6, 17 * scale);
     const clearanceH = 38 * scale; // Open slide tunnel underneath!
-    const archTopH = 128 * scale;
+    const archTopH = 142 * scale;
 
     ctx.save();
     ctx.translate(x, y);
 
-    // Shadow cast on the ice below the iceberg arch
-    ctx.fillStyle = 'rgba(10, 45, 75, 0.28)';
+    // Shadow cast on the ice below the Great Wall gate
+    ctx.fillStyle = 'rgba(10, 45, 75, 0.24)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, halfW * 0.92, Math.max(4, 12 * scale), 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, halfW * 0.94, Math.max(4, 12 * scale), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Left & right ice support pillars
-    ctx.fillStyle = '#9be0ff';
-    ctx.strokeStyle = '#3b95c4';
-    ctx.lineWidth = Math.max(1.5, 2.5 * scale);
+    // Translucent Game of Thrones Great Wall North style ice buttresses
+    const pillarGrad = ctx.createLinearGradient(0, -archTopH, 0, 0);
+    pillarGrad.addColorStop(0, 'rgba(224, 242, 254, 0.62)');
+    pillarGrad.addColorStop(0.5, 'rgba(125, 211, 252, 0.48)');
+    pillarGrad.addColorStop(1, 'rgba(14, 165, 233, 0.58)');
+    ctx.fillStyle = pillarGrad;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+    ctx.lineWidth = Math.max(1.4, 2.2 * scale);
 
-    // Left pillar
     ctx.beginPath();
-    ctx.rect(-halfW, -archTopH * 0.75, pillarW, archTopH * 0.75);
-    ctx.fill();
-    ctx.stroke();
-
-    // Right pillar
-    ctx.beginPath();
-    ctx.rect(halfW - pillarW, -archTopH * 0.75, pillarW, archTopH * 0.75);
+    ctx.rect(-halfW, -archTopH * 0.86, pillarW, archTopH * 0.86);
     ctx.fill();
     ctx.stroke();
 
-    // Massive overhanging glacier block at head height (with slide gap below)
-    const blockGrad = ctx.createLinearGradient(0, -archTopH, 0, -clearanceH);
-    blockGrad.addColorStop(0, '#ffffff');
-    blockGrad.addColorStop(0.55, '#d4f2ff');
-    blockGrad.addColorStop(1, '#79c9f0');
+    ctx.beginPath();
+    ctx.rect(halfW - pillarW, -archTopH * 0.86, pillarW, archTopH * 0.86);
+    ctx.fill();
+    ctx.stroke();
 
-    ctx.fillStyle = blockGrad;
-    ctx.strokeStyle = '#2d82b5';
-    ctx.lineWidth = Math.max(1.5, 3 * scale);
+    // Towering Translucent Great Wall Battlements & Ice Masonry over the slide tunnel
+    const wallGrad = ctx.createLinearGradient(0, -archTopH, 0, -clearanceH);
+    wallGrad.addColorStop(0, 'rgba(240, 249, 255, 0.72)');
+    wallGrad.addColorStop(0.45, 'rgba(147, 197, 253, 0.52)');
+    wallGrad.addColorStop(1, 'rgba(56, 189, 248, 0.64)');
+
+    ctx.fillStyle = wallGrad;
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+    ctx.lineWidth = Math.max(1.5, 2.4 * scale);
+
+    const merlonW = halfW * 0.28;
+    const battlementY = -archTopH;
+    const parapetY = -archTopH * 0.86;
 
     ctx.beginPath();
     ctx.moveTo(-halfW - 4 * scale, -clearanceH);
-    ctx.lineTo(-halfW, -archTopH * 0.82);
-    ctx.lineTo(-halfW * 0.42, -archTopH);
-    ctx.lineTo(0, -archTopH * 0.9);
-    ctx.lineTo(halfW * 0.48, -archTopH * 1.04);
-    ctx.lineTo(halfW, -archTopH * 0.8);
+    ctx.lineTo(-halfW, battlementY);
+    ctx.lineTo(-halfW + merlonW, battlementY);
+    ctx.lineTo(-halfW + merlonW, parapetY);
+    ctx.lineTo(-merlonW * 0.5, parapetY);
+    ctx.lineTo(-merlonW * 0.5, battlementY);
+    ctx.lineTo(merlonW * 0.5, battlementY);
+    ctx.lineTo(merlonW * 0.5, parapetY);
+    ctx.lineTo(halfW - merlonW, parapetY);
+    ctx.lineTo(halfW - merlonW, battlementY);
+    ctx.lineTo(halfW, battlementY);
     ctx.lineTo(halfW + 4 * scale, -clearanceH);
-    // Jagged icicles hanging along the underside above the slide gap
-    ctx.lineTo(halfW * 0.65, -clearanceH);
-    ctx.lineTo(halfW * 0.5, -clearanceH + 11 * scale);
-    ctx.lineTo(halfW * 0.32, -clearanceH);
+    // Jagged translucent icicles hanging over the tunnel
+    ctx.lineTo(halfW * 0.62, -clearanceH);
+    ctx.lineTo(halfW * 0.48, -clearanceH + 11 * scale);
+    ctx.lineTo(halfW * 0.3, -clearanceH);
     ctx.lineTo(0, -clearanceH + 13 * scale);
-    ctx.lineTo(-halfW * 0.3, -clearanceH);
-    ctx.lineTo(-halfW * 0.52, -clearanceH + 10 * scale);
-    ctx.lineTo(-halfW * 0.68, -clearanceH);
+    ctx.lineTo(-halfW * 0.28, -clearanceH);
+    ctx.lineTo(-halfW * 0.5, -clearanceH + 10 * scale);
+    ctx.lineTo(-halfW * 0.66, -clearanceH);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Crystalline facet highlight
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    // Translucent ice-block masonry seams & diagonal glacial fracture veins
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.lineWidth = Math.max(1, 1.4 * scale);
+    const midWallY = (parapetY - clearanceH) * 0.5 - clearanceH * 0.1;
     ctx.beginPath();
-    ctx.moveTo(-halfW * 0.42, -archTopH);
-    ctx.lineTo(0, -archTopH * 0.9);
-    ctx.lineTo(-halfW * 0.15, -clearanceH - 12 * scale);
-    ctx.lineTo(-halfW * 0.65, -clearanceH - 10 * scale);
+    ctx.moveTo(-halfW * 0.9, midWallY);
+    ctx.lineTo(halfW * 0.9, midWallY);
+    ctx.moveTo(-halfW * 0.35, parapetY);
+    ctx.lineTo(-halfW * 0.2, -clearanceH - 6 * scale);
+    ctx.moveTo(halfW * 0.3, parapetY);
+    ctx.lineTo(halfW * 0.15, -clearanceH - 8 * scale);
+    ctx.stroke();
+
+    // Crystalline northern light sheen
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+    ctx.beginPath();
+    ctx.moveTo(-halfW * 0.55, parapetY);
+    ctx.lineTo(-halfW * 0.05, parapetY);
+    ctx.lineTo(-halfW * 0.25, -clearanceH - 6 * scale);
+    ctx.lineTo(-halfW * 0.72, -clearanceH - 6 * scale);
     ctx.closePath();
     ctx.fill();
 
@@ -873,91 +1113,96 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     ctx.rotate(laneTilt);
 
     if (isSliding) {
-      // Belly-sliding pose: flat, low, streamlined penguin zooming on its belly!
-      // Orange feet sticking out behind
-      ctx.fillStyle = '#ff8c00';
-      ctx.strokeStyle = '#000000';
+      // Studio Ghibli style belly-sliding chubby penguin
+      // Soft rounded tangerine feet trailing behind
+      ctx.fillStyle = '#fb923c';
+      ctx.strokeStyle = '#2c2420';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(-14, 2, 7, 10, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(-14, 2, 7.5, 9.5, -0.35, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(14, 2, 7, 10, 0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // White belly peeking under
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.ellipse(0, -7, 29, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Flattened dark penguin back
-      ctx.fillStyle = '#141820';
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.ellipse(0, -11, 27, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(14, 2, 7.5, 9.5, 0.35, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Swept-back flippers
-      ctx.fillStyle = '#1f2633';
+      // Warm cream-ivory Ghibli belly
+      ctx.fillStyle = '#fff9eb';
       ctx.beginPath();
-      ctx.ellipse(-28, -9, 10, 4.5, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(0, -7, 30, 12.5, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
+
+      // Soft painterly slate-indigo Ghibli plumage
+      const ghibliBack = ctx.createRadialGradient(-6, -15, 4, 0, -11, 28);
+      ghibliBack.addColorStop(0, '#64748b');
+      ghibliBack.addColorStop(0.55, '#334155');
+      ghibliBack.addColorStop(1, '#1e293b');
+      ctx.fillStyle = ghibliBack;
+      ctx.strokeStyle = '#2c2420';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(28, -9, 10, 4.5, 0.35, 0, Math.PI * 2);
+      ctx.ellipse(0, -11, 28, 12.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Head tilted forward with orange beak tip peeking ahead
-      ctx.fillStyle = '#ff8c00';
+      // Chubby rounded Ghibli flippers
+      ctx.fillStyle = '#334155';
       ctx.beginPath();
-      ctx.moveTo(-5, -23);
-      ctx.lineTo(0, -30);
-      ctx.lineTo(5, -23);
+      ctx.ellipse(-28, -9, 10, 5, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(28, -9, 10, 5, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Warm honey-orange rounded beak peeking ahead
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.moveTo(-4.5, -23);
+      ctx.quadraticCurveTo(0, -32, 4.5, -23);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
 
-      ctx.fillStyle = '#141820';
+      // Plump Ghibli head
+      ctx.fillStyle = '#334155';
       ctx.beginPath();
-      ctx.ellipse(0, -18, 15, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -18, 15.5, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else {
-      // Upright waddling / jumping penguin (seen from behind)
+      // Upright waddling / jumping Studio Ghibli chubby penguin
       const waddle = this.started && this.jumpY === 0 ? Math.sin(this.frameCount * 0.34) : 0;
       ctx.rotate(waddle * 0.08);
 
-      // Waddling orange webbed feet
+      // Soft rounded tangerine feet
       const leftFootY = this.jumpY > 0 ? -4 : -2 - Math.max(0, waddle * 7);
       const rightFootY = this.jumpY > 0 ? -4 : -2 - Math.max(0, -waddle * 7);
 
-      ctx.fillStyle = '#ff8c00';
-      ctx.strokeStyle = '#000000';
+      ctx.fillStyle = '#fb923c';
+      ctx.strokeStyle = '#2c2420';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(-12, leftFootY, 9, 5.5, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(-12, leftFootY, 9.5, 6, -0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.ellipse(12, rightFootY, 9, 5.5, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(12, rightFootY, 9.5, 6, 0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Flippers (raised high when jumping!)
-      const flipperAngle = this.jumpY > 0 ? 0.85 : 0.38 + waddle * 0.14;
-      ctx.fillStyle = '#1d2330';
+      // Plump rounded Ghibli flippers
+      const flipperAngle = this.jumpY > 0 ? 0.85 : 0.36 + waddle * 0.14;
+      ctx.fillStyle = '#334155';
 
       ctx.save();
       ctx.translate(-24, -38);
       ctx.rotate(flipperAngle);
       ctx.beginPath();
-      ctx.ellipse(0, 10, 6, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 10, 6.5, 16, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
@@ -966,62 +1211,84 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
       ctx.translate(24, -38);
       ctx.rotate(-flipperAngle);
       ctx.beginPath();
-      ctx.ellipse(0, 10, 6, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 10, 6.5, 16, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
-      // Plump black penguin body
-      ctx.fillStyle = '#141820';
-      ctx.lineWidth = 2.5;
+      // Soft painterly Totoro/Ghibli pear-shaped body
+      const bodyGrad = ctx.createRadialGradient(-8, -42, 6, 0, -32, 32);
+      bodyGrad.addColorStop(0, '#64748b');
+      bodyGrad.addColorStop(0.55, '#334155');
+      bodyGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bodyGrad;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(0, -32, 24, 28, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -31, 25, 29, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Subtle white side-hip trim visible from 3/4 back
-      ctx.fillStyle = '#f2f7fb';
+      // Warm cream-ivory Ghibli belly & fluffy chest trim
+      ctx.fillStyle = '#fff9eb';
       ctx.beginPath();
-      ctx.ellipse(-17, -26, 4.5, 15, 0.18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(17, -26, 4.5, 15, -0.18, 0, Math.PI * 2);
+      ctx.ellipse(-17, -26, 5, 15, 0.18, 0, Math.PI * 2);
+      ctx.ellipse(17, -26, 5, 15, -0.18, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cute tail tuft
-      ctx.fillStyle = '#141820';
+      // Cute fluffy tail tuft
+      ctx.fillStyle = '#334155';
       ctx.beginPath();
-      ctx.moveTo(-7, -8);
-      ctx.lineTo(0, -1);
-      ctx.lineTo(7, -8);
+      ctx.moveTo(-7, -7);
+      ctx.quadraticCurveTo(0, 2, 7, -7);
       ctx.closePath();
       ctx.fill();
 
-      // Head
-      ctx.fillStyle = '#141820';
+      // Chubby Studio Ghibli Head
+      ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.arc(0, -63, 17, 0, Math.PI * 2);
+      ctx.arc(0, -62, 18, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Cozy site-gradient scarf around neck!
-      const scarfGrad = ctx.createLinearGradient(-18, -50, 18, -50);
-      scarfGrad.addColorStop(0, '#871fc3');
-      scarfGrad.addColorStop(0.5, '#8e1c98');
-      scarfGrad.addColorStop(1, '#ae2206');
+      // Rosy Ghibli blush cheeks + soulful eyes with twin catchlights
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.58)';
+      ctx.beginPath();
+      ctx.ellipse(-12, -59, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(12, -59, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff9eb';
+      ctx.beginPath();
+      ctx.arc(-9, -64, 4, 0, Math.PI * 2);
+      ctx.arc(9, -64, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2c2420';
+      ctx.beginPath();
+      ctx.arc(-9, -64, 2.2, 0, Math.PI * 2);
+      ctx.arc(9, -64, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-9.8, -64.8, 0.9, 0, Math.PI * 2);
+      ctx.arc(8.2, -64.8, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cozy Ghibli crimson-amber knit scarf
+      const scarfGrad = ctx.createLinearGradient(-18, -49, 18, -49);
+      scarfGrad.addColorStop(0, '#f43f5e');
+      scarfGrad.addColorStop(1, '#fb923c');
       ctx.fillStyle = scarfGrad;
       ctx.beginPath();
-      ctx.roundRect(-18, -53, 36, 8, 4);
+      ctx.roundRect(-18, -51, 36, 8, 4);
       ctx.fill();
       ctx.stroke();
 
-      // Trailing scarf tail fluttering behind
-      const flutter = Math.sin(this.frameCount * 0.4) * 3;
+      const flutter = Math.sin(this.frameCount * 0.4) * 3.5;
       ctx.beginPath();
-      ctx.moveTo(6, -47);
-      ctx.lineTo(14 + flutter, -31);
-      ctx.lineTo(6 + flutter, -30);
-      ctx.lineTo(1, -47);
+      ctx.moveTo(6, -45);
+      ctx.lineTo(14 + flutter, -29);
+      ctx.lineTo(6 + flutter, -28);
+      ctx.lineTo(1, -45);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();

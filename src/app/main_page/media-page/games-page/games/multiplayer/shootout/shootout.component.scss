@@ -102,6 +102,28 @@
   }
 }
 
+.controls-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 1.4rem;
+  background: rgba(0, 0, 0, 0.48);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.3rem 0.85rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+
+  .ctrl-group.p1 strong {
+    color: #facc15;
+  }
+
+  .ctrl-group.p2 strong {
+    color: #67e8f9;
+  }
+}
+
 .arena-wrap {
   flex: 1;
   min-height: 0;

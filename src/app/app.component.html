@@ -34,14 +34,14 @@
     </div>
   }
   @if (music.isOverlayOpen && music.currentSong) {
-    <div class="audio-overlay">
+    <div class="audio-overlay" [routerLink]="['/music']">
       <span class="audio-title">{{ music.currentSong.title }}</span>
       <div class="audio-controls">
-        <button class="audio-btn" (click)="music.togglePlay()">
+        <button class="audio-btn" (click)="$event.stopPropagation(); music.togglePlay()">
           {{ music.isPlaying ? 'Pause' : 'Play' }}
         </button>
-        <button class="audio-btn" (click)="music.next()">Skip</button>
-        <button class="audio-btn" (click)="music.close()">✕</button>
+        <button class="audio-btn" (click)="$event.stopPropagation(); music.next()">Skip</button>
+        <button class="audio-btn" (click)="$event.stopPropagation(); music.close()">✕</button>
       </div>
     </div>
   }

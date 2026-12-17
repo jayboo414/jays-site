@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.fall-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - var(--header-offset));
+  overflow: hidden;
+  background: #140c1c;
+}

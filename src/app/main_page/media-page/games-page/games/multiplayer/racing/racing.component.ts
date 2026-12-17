@@ -160,19 +160,25 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
   // ---------- Random Closed-Loop Track Generator ----------
 
   private generateRandomLoop(): void {
-    const numCtrl = 12;
+    const numCtrl = 18;
     const cx = ARENA_W / 2;
     const cy = ARENA_H / 2;
-    const rxBase = ARENA_W * 0.35;
-    const ryBase = ARENA_H * 0.33;
+    const rxBase = ARENA_W * 0.43;
+    const ryBase = ARENA_H * 0.41;
+    const padX = TRACK_HALF_W + 10;
+    const padY = TRACK_HALF_W + 10;
 
     const ctrl: { x: number; y: number }[] = [];
     const rotOffset = Math.random() * Math.PI * 2;
     for (let i = 0; i < numCtrl; i++) {
       const theta = rotOffset + (i / numCtrl) * Math.PI * 2;
-      const radialScale = 0.68 + Math.random() * 0.52;
-      const px = Math.max(42, Math.min(ARENA_W - 42, cx + Math.cos(theta) * rxBase * radialScale));
-      const py = Math.max(38, Math.min(ARENA_H - 38, cy + Math.sin(theta) * ryBase * radialScale));
+      // Alternate inward chicanes and outward sweeps to create more turns across the full screen
+      const radialScale =
+        i % 2 === 0
+          ? 0.56 + Math.random() * 0.24
+          : 0.88 + Math.random() * 0.24;
+      const px = Math.max(padX, Math.min(ARENA_W - padX, cx + Math.cos(theta) * rxBase * radialScale));
+      const py = Math.max(padY, Math.min(ARENA_H - padY, cy + Math.sin(theta) * ryBase * radialScale));
       ctrl.push({ x: px, y: py });
     }
 
@@ -321,6 +327,20 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   private updatePhysics(dt: number): void {
+    // Determine 2nd-place car in 1v1 for 10% catch-up speed boost
+    let secondPlaceId: 1 | 2 | null = null;
+    if (this.mode === '1v1' && this.cars.length === 2) {
+      const getProg = (c: Car) => {
+        const sectorDone = c.nextSector === 0 ? 3 : c.nextSector - 1;
+        return (c.lap - 1) * 4 + sectorDone + (c.lastNearestIdx / TRACK_SAMPLES);
+      };
+      const p1 = getProg(this.cars[0]);
+      const p2 = getProg(this.cars[1]);
+      if (Math.abs(p1 - p2) > 0.02) {
+        secondPlaceId = p1 < p2 ? 1 : 2;
+      }
+    }
+
     for (const car of this.cars) {
       let fwd = false;
       let rev = false;
@@ -344,10 +364,14 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
         right = this.keys.has('arrowright');
       }
 
+      const boostMult = car.id === secondPlaceId ? 1.1 : 1.0;
+      const maxFwd = MAX_FWD_SPEED * boostMult;
+      const accel = ACCEL * boostMult;
+
       if (fwd) {
-        car.speed = Math.min(MAX_FWD_SPEED, car.speed + ACCEL * dt);
+        car.speed = Math.min(maxFwd, car.speed + accel * dt);
       } else if (rev) {
-        car.speed = Math.max(-MAX_REV_SPEED, car.speed - ACCEL * 0.8 * dt);
+        car.speed = Math.max(-MAX_REV_SPEED, car.speed - accel * 0.8 * dt);
       } else {
         car.speed *= Math.max(0, 1 - FRICTION * dt);
         if (Math.abs(car.speed) < 1) car.speed = 0;
@@ -584,31 +608,58 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.rotate(car.angle);
 
     // Drop shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.fillRect(-5, -3, 11, 8);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(-6, -4, 13, 9);
 
-    // 4 black pixel tires
+    // 4 tires
     ctx.fillStyle = '#111827';
-    ctx.fillRect(-4, -5, 3, 2);
+    ctx.fillRect(-5, -5, 3, 2);
     ctx.fillRect(2, -5, 3, 2);
-    ctx.fillRect(-4, 3, 3, 2);
+    ctx.fillRect(-5, 3, 3, 2);
     ctx.fillRect(2, 3, 3, 2);
 
-    // Cartoon car body
-    ctx.fillStyle = car.bodyColor;
-    ctx.fillRect(-5, -4, 11, 8);
-    // Nose & rear spoiler
-    ctx.fillRect(5, -3, 2, 6);
-    ctx.fillStyle = '#1f2937';
-    ctx.fillRect(-6, -4, 2, 8);
-
-    // Racing stripe
-    ctx.fillStyle = car.stripeColor;
-    ctx.fillRect(-4, -1, 10, 2);
-
-    // Cockpit windshield
-    ctx.fillStyle = '#93c5fd';
-    ctx.fillRect(1, -2, 2, 4);
+    if (car.id === 1) {
+      // RED: Classic Vintage Muscle / Roadster
+      // Rounded crimson body + chrome bumpers
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(-6, -4, 12, 8);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-5, -3, 10, 6);
+      // Chrome front & rear bumpers
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(6, -3, 1, 6);
+      ctx.fillRect(-7, -3, 1, 6);
+      // Twin classic white racing stripes
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-5, -2, 10, 1);
+      ctx.fillRect(-5, 1, 10, 1);
+      // Classic tan roof / cabin + round headlights
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(-2, -2, 4, 4);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(5, -3, 1, 1);
+      ctx.fillRect(5, 2, 1, 1);
+    } else {
+      // BLUE: Modern Futuristic Hypercar
+      // Sleek wedge chassis + carbon front splitter
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(-6, -4, 11, 8);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(-4, -3, 10, 6);
+      // Sharp aero nose
+      ctx.fillRect(5, -2, 3, 4);
+      // Carbon-fiber rear GT wing
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-7, -5, 2, 10);
+      // Panoramic dark glass canopy
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-2, -2, 5, 4);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(1, -2, 2, 4);
+      // Cyan LED light-bar headlights
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillRect(7, -2, 1, 4);
+    }
 
     ctx.restore();
   }

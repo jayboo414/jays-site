@@ -2,28 +2,107 @@
   <app-game-instructions
     gameKey="slotMachine"
     title="Slot Machine"
-    instructions="Spin the 3 reels for $25! Match 2 symbols to win $50, or match all 3 for a 10x–20x Jackpot."
-    [controls]="['Click SPIN to spin the reels']"
+    instructions="Click INSERT CASH ($25) and then pull the ornate lever on the right to spin the 3 reels! Match 2 symbols to win $50, or match all 3 for a 10x–20x Jackpot."
+    [controls]="['1. Click INSERT CASH ($25)', '2. Pull the ornate lever on the right to spin']"
     (start)="showInstructions = false"
   />
 }
 
 <div class="slot-container">
-  <div class="slot-machine">
-    <div class="slot-header">
-      <span>Chips: ${{ chips }} (Best: ${{ bestChips }}) | Spins: {{ gamesPlayed }} (W: {{ wins }} / L: {{ losses }})</span>
-      <span>{{ message }}</span>
-    </div>
+  <div class="machine-outline">
+    <div class="machine-rig">
+      <div class="slot-machine">
+        <div class="marquee">★ ROYALE 777 ★</div>
 
-    <div class="reels">
-      @for (sym of reels; track $index) {
-        <div class="reel">{{ sym }}</div>
-      }
-    </div>
+        <div class="slot-header">
+          <span>Chips: ${{ chips }} (Best: ${{ bestChips }}) | Spins: {{ gamesPlayed }} (W: {{ wins }} / L: {{ losses }})</span>
+          <span class="status-msg">{{ message }}</span>
+        </div>
 
-    <button class="spin-btn" (click)="spin()" [disabled]="spinning">
-      {{ spinning ? 'SPINNING...' : 'SPIN ($25)' }}
-    </button>
+        <div class="reels">
+          @for (sym of reels; track $index) {
+            <div class="reel">
+              @switch (sym) {
+                @case ('cherry') {
+                  <svg viewBox="0 0 80 80" class="slot-icon">
+                    <path d="M40 16 Q44 30 28 48" fill="none" stroke="#15803d" stroke-width="3.5" stroke-linecap="round" />
+                    <path d="M40 16 Q52 28 53 48" fill="none" stroke="#15803d" stroke-width="3.5" stroke-linecap="round" />
+                    <ellipse cx="48" cy="17" rx="10" ry="4.5" transform="rotate(-22 48 17)" fill="#22c55e" stroke="#14532d" stroke-width="1.8" />
+                    <circle cx="27" cy="54" r="13" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" />
+                    <circle cx="52" cy="54" r="13" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" />
+                    <ellipse cx="22" cy="49" rx="3.5" ry="5.5" transform="rotate(25 22 49)" fill="rgba(255,255,255,0.65)" />
+                    <ellipse cx="47" cy="49" rx="3.5" ry="5.5" transform="rotate(25 47 49)" fill="rgba(255,255,255,0.65)" />
+                  </svg>
+                }
+                @case ('lemon') {
+                  <svg viewBox="0 0 80 80" class="slot-icon">
+                    <ellipse cx="40" cy="42" rx="22" ry="16" transform="rotate(-18 40 42)" fill="#facc15" stroke="#a16207" stroke-width="2.5" />
+                    <circle cx="19" cy="49" r="4" fill="#eab308" stroke="#a16207" stroke-width="1.8" />
+                    <circle cx="61" cy="35" r="4" fill="#eab308" stroke="#a16207" stroke-width="1.8" />
+                    <ellipse cx="52" cy="23" rx="8" ry="4" transform="rotate(-35 52 23)" fill="#22c55e" stroke="#14532d" stroke-width="1.6" />
+                    <ellipse cx="34" cy="35" rx="7" ry="3.2" transform="rotate(-18 34 35)" fill="rgba(255,255,255,0.65)" />
+                  </svg>
+                }
+                @case ('bell') {
+                  <svg viewBox="0 0 80 80" class="slot-icon">
+                    <circle cx="40" cy="61" r="6" fill="#b45309" stroke="#78350f" stroke-width="2" />
+                    <path d="M22 52 C22 24, 30 16, 40 16 C50 16, 58 24, 58 52 L63 58 L17 58 Z" fill="#facc15" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round" />
+                    <circle cx="40" cy="14" r="4" fill="#fef08a" stroke="#854d0e" stroke-width="2" />
+                    <path d="M30 26 Q28 40 26 50" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="3.5" stroke-linecap="round" />
+                  </svg>
+                }
+                @case ('clover') {
+                  <svg viewBox="0 0 80 80" class="slot-icon">
+                    <path d="M40 42 Q40 60 32 68" fill="none" stroke="#15803d" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="30" cy="30" r="12" fill="#22c55e" stroke="#14532d" stroke-width="2.2" />
+                    <circle cx="50" cy="30" r="12" fill="#22c55e" stroke="#14532d" stroke-width="2.2" />
+                    <circle cx="30" cy="48" r="12" fill="#16a34a" stroke="#14532d" stroke-width="2.2" />
+                    <circle cx="50" cy="48" r="12" fill="#16a34a" stroke="#14532d" stroke-width="2.2" />
+                    <circle cx="40" cy="39" r="5" fill="#facc15" />
+                  </svg>
+                }
+                @case ('diamond') {
+                  <svg viewBox="0 0 80 80" class="slot-icon">
+                    <polygon points="22,18 58,18 70,34 40,68 10,34" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round" />
+                    <polygon points="22,18 40,34 58,18" fill="#bae6fd" />
+                    <polygon points="10,34 40,34 40,68" fill="#0284c7" />
+                    <polygon points="40,34 70,34 40,68" fill="#0ea5e9" />
+                    <line x1="10" y1="34" x2="70" y2="34" stroke="#e0f2fe" stroke-width="1.8" />
+                  </svg>
+                }
+                @case ('seven') {
+                  <svg viewBox="0 0 80 80" class="slot-icon">
+                    <path d="M18 16 H62 L36 66 H22 L46 26 H18 Z" fill="#dc2626" stroke="#facc15" stroke-width="4" stroke-linejoin="round" />
+                    <path d="M22 20 H56" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round" />
+                  </svg>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <button class="spin-btn" (click)="insertCash()" [disabled]="spinning || cashInserted">
+          {{ cashInserted ? 'CASH INSERTED ($25) — PULL LEVER ▶' : spinning ? 'SPINNING...' : 'INSERT CASH ($25)' }}
+        </button>
+      </div>
+
+      <!-- Ornate Lever on Right Hand Side -->
+      <button
+        type="button"
+        class="lever-assembly"
+        [class.ready]="cashInserted && !spinning"
+        [class.pulled]="leverPulled"
+        [disabled]="!cashInserted || spinning"
+        (click)="pullLever()"
+        title="Pull lever to spin"
+        aria-label="Pull lever to spin"
+      >
+        <div class="lever-mount"></div>
+        <div class="lever-arm">
+          <div class="lever-knob"></div>
+        </div>
+      </button>
+    </div>
   </div>
 </div>
 

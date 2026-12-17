@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.kitten-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - var(--header-offset));
+  overflow: hidden;
+  background: #f5e6cc;
+}

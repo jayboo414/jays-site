@@ -9,7 +9,16 @@ import {
   ViewChild,
 } from '@angular/core';
 
-type SeaCreatureKind = 'fish' | 'shark' | 'squid';
+type SeaCreatureKind =
+  | 'fish'
+  | 'shark'
+  | 'squid'
+  | 'eel'
+  | 'whale'
+  | 'penguin'
+  | 'pufferfish'
+  | 'crab'
+  | 'swordfish';
 type EmoteKind = 'heart' | 'note' | 'alert' | 'question';
 
 interface SeaCreature {
@@ -23,6 +32,7 @@ interface SeaCreature {
   phase: number;
   baseSpeed: number;
   boostTimer: number;
+  puffTimer: number;
   emote: EmoteKind | null;
   emoteTimer: number;
   cooldown: number;
@@ -40,7 +50,7 @@ interface Seaweed {
 interface Coral {
   x: number;
   y: number;
-  kind: 'staghorn' | 'brain' | 'tube';
+  kind: 'staghorn' | 'brain' | 'tube' | 'fan' | 'anemone';
   color: string;
   highlight: string;
   wobble: number;
@@ -199,13 +209,13 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // 2. Coral clusters
-    const coralKinds: Coral['kind'][] = ['staghorn', 'brain', 'tube'];
-    const coralCount = Math.max(6, Math.floor(W / 42));
+    // 2. Coral clusters along the bottom
+    const coralKinds: Coral['kind'][] = ['staghorn', 'brain', 'tube', 'fan', 'anemone'];
+    const coralCount = Math.max(10, Math.floor(W / 26));
     for (let i = 0; i < coralCount; i++) {
       const pal = CORAL_PALETTES[i % CORAL_PALETTES.length];
       this.corals.push({
-        x: 16 + Math.floor((i * (W - 32)) / Math.max(1, coralCount - 1)) + Math.floor((Math.random() - 0.5) * 12),
+        x: 12 + Math.floor((i * (W - 24)) / Math.max(1, coralCount - 1)) + Math.floor((Math.random() - 0.5) * 10),
         y: floorY + 1 + Math.floor(Math.random() * 6),
         kind: coralKinds[i % coralKinds.length],
         color: pal.color,
@@ -214,13 +224,13 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // 3. Seaweed clusters
-    const weedCount = Math.max(10, Math.floor(W / 24));
+    // 3. Thick seaweed clusters throughout the tank
+    const weedCount = Math.max(20, Math.floor(W / 14));
     for (let i = 0; i < weedCount; i++) {
       this.seaweeds.push({
-        x: 10 + Math.floor((i * (W - 20)) / Math.max(1, weedCount - 1)) + Math.floor((Math.random() - 0.5) * 8),
+        x: 8 + Math.floor((i * (W - 16)) / Math.max(1, weedCount - 1)) + Math.floor((Math.random() - 0.5) * 6),
         y: floorY + 2 + Math.floor(Math.random() * 6),
-        height: 22 + Math.floor(Math.random() * 24),
+        height: 28 + Math.floor(Math.random() * Math.max(28, floorY * 0.45)),
         phase: Math.random() * Math.PI * 2,
         rustle: 0,
         shade: i % 2,
@@ -238,71 +248,46 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // 5. Multi-colored Fish
-    const fishCount = Math.max(14, Math.floor(W / 18));
-    for (let i = 0; i < fishCount; i++) {
-      const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
-      const spd = 11 + Math.random() * 9;
-      this.creatures.push({
-        kind: 'fish',
-        variant: i % FISH_PALETTES.length,
-        x: 16 + Math.random() * (W - 32),
-        y: 16 + Math.random() * (floorY - 28),
-        vx: dir * spd,
-        vy: (Math.random() - 0.5) * 4,
-        facing: dir,
-        phase: Math.random() * Math.PI * 2,
-        baseSpeed: spd,
-        boostTimer: 0,
-        emote: null,
-        emoteTimer: 0,
-        cooldown: 0,
-      });
-    }
+    const addCreature = (
+      kind: SeaCreatureKind,
+      count: number,
+      minSpeed: number,
+      speedSpread: number,
+      yMin: number,
+      yMax: number,
+      variants = 3
+    ) => {
+      for (let i = 0; i < count; i++) {
+        const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
+        const spd = minSpeed + Math.random() * speedSpread;
+        this.creatures.push({
+          kind,
+          variant: i % variants,
+          x: 20 + Math.random() * (W - 40),
+          y: yMin + Math.random() * Math.max(4, yMax - yMin),
+          vx: dir * spd,
+          vy: kind === 'crab' ? 0 : (Math.random() - 0.5) * 4,
+          facing: dir,
+          phase: Math.random() * Math.PI * 2,
+          baseSpeed: spd,
+          boostTimer: 0,
+          puffTimer: kind === 'pufferfish' ? Math.random() * 3 : 0,
+          emote: null,
+          emoteTimer: 0,
+          cooldown: 0,
+        });
+      }
+    };
 
-    // 6. Sharks
-    const sharkCount = Math.max(2, Math.floor(W / 140));
-    for (let i = 0; i < sharkCount; i++) {
-      const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
-      const spd = 15 + Math.random() * 5;
-      this.creatures.push({
-        kind: 'shark',
-        variant: i % 2,
-        x: 30 + Math.random() * (W - 60),
-        y: 22 + Math.random() * Math.max(20, floorY * 0.55),
-        vx: dir * spd,
-        vy: (Math.random() - 0.5) * 2.5,
-        facing: dir,
-        phase: Math.random() * Math.PI * 2,
-        baseSpeed: spd,
-        boostTimer: 0,
-        emote: null,
-        emoteTimer: 0,
-        cooldown: 0,
-      });
-    }
-
-    // 7. Squids
-    const squidCount = Math.max(4, Math.floor(W / 75));
-    for (let i = 0; i < squidCount; i++) {
-      const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
-      const spd = 7 + Math.random() * 5;
-      this.creatures.push({
-        kind: 'squid',
-        variant: i % 3,
-        x: 20 + Math.random() * (W - 40),
-        y: 24 + Math.random() * (floorY - 40),
-        vx: dir * spd,
-        vy: (Math.random() - 0.5) * 5,
-        facing: dir,
-        phase: Math.random() * Math.PI * 2,
-        baseSpeed: spd,
-        boostTimer: 0,
-        emote: null,
-        emoteTimer: 0,
-        cooldown: 0,
-      });
-    }
+    addCreature('fish', Math.max(14, Math.floor(W / 18)), 11, 9, 16, floorY - 12, FISH_PALETTES.length);
+    addCreature('shark', Math.max(2, Math.floor(W / 140)), 15, 5, 22, Math.max(30, floorY * 0.65), 2);
+    addCreature('squid', Math.max(4, Math.floor(W / 75)), 7, 5, 24, floorY - 16, 3);
+    addCreature('eel', 3, 12, 5, Math.max(30, floorY * 0.45), floorY - 10, 2);
+    addCreature('whale', 2, 7, 3, 22, Math.max(34, floorY * 0.5), 2);
+    addCreature('penguin', 2, 16, 6, 14, Math.max(26, floorY * 0.55), 2);
+    addCreature('pufferfish', 3, 8, 4, 20, floorY - 14, 2);
+    addCreature('crab', 3, 6, 4, floorY + 2, floorY + 5, 2);
+    addCreature('swordfish', 2, 22, 8, 18, Math.max(30, floorY * 0.72), 2);
 
     // 8. Ambient rising bubbles
     for (let i = 0; i < 18; i++) {
@@ -516,18 +501,29 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
         // Gentle wandering cruise
         const targetVx = cr.facing * cr.baseSpeed;
         cr.vx += (targetVx - cr.vx) * dt * 1.6;
-        if (cr.kind === 'squid') {
+        if (cr.kind === 'crab') {
+          cr.vy = 0;
+        } else if (cr.kind === 'squid') {
           cr.vy += (Math.sin(tSec * 2 + cr.phase) * 6 - cr.vy) * dt * 2.0;
         } else {
           cr.vy += (Math.sin(tSec * 1.4 + cr.phase) * 2.5 - cr.vy) * dt * 1.5;
         }
       }
 
+      if (cr.kind === 'pufferfish') {
+        if (cr.puffTimer > 0) {
+          cr.puffTimer = Math.max(0, cr.puffTimer - dt);
+        } else if (cr.boostTimer > 0 || Math.random() < dt * 0.22) {
+          cr.puffTimer = 2.6;
+        }
+      }
+
       cr.x += cr.vx * dt;
       cr.y += cr.vy * dt;
 
-      const padX = cr.kind === 'shark' ? 16 : 8;
-      const minY = cr.kind === 'shark' ? 14 : 10;
+      const padX = cr.kind === 'whale' ? 22 : cr.kind === 'shark' || cr.kind === 'swordfish' ? 16 : 8;
+      const minY = cr.kind === 'crab' ? this.sandTop + 2 : cr.kind === 'whale' || cr.kind === 'shark' ? 14 : 10;
+      const localMaxY = cr.kind === 'crab' ? this.sandTop + 6 : maxSwimY;
 
       if (cr.x < padX) {
         cr.x = padX;
@@ -541,8 +537,8 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       if (cr.y < minY) {
         cr.y = minY;
         cr.vy = Math.abs(cr.vy);
-      } else if (cr.y > maxSwimY) {
-        cr.y = maxSwimY;
+      } else if (cr.y > localMaxY) {
+        cr.y = localMaxY;
         cr.vy = -Math.abs(cr.vy);
       }
     }
@@ -654,7 +650,13 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
     for (const cr of this.creatures) {
       if (cr.kind === 'fish') this.drawFish(ctx, cr);
       else if (cr.kind === 'shark') this.drawShark(ctx, cr);
-      else this.drawSquid(ctx, cr);
+      else if (cr.kind === 'squid') this.drawSquid(ctx, cr);
+      else if (cr.kind === 'eel') this.drawEel(ctx, cr);
+      else if (cr.kind === 'whale') this.drawWhale(ctx, cr);
+      else if (cr.kind === 'penguin') this.drawPenguin(ctx, cr);
+      else if (cr.kind === 'pufferfish') this.drawPufferfish(ctx, cr);
+      else if (cr.kind === 'crab') this.drawCrab(ctx, cr);
+      else this.drawSwordfish(ctx, cr);
     }
 
     // 6. Bubbles & interactive particles
@@ -719,7 +721,7 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(x - 3, y - 6, 2, 1);
       ctx.fillRect(x + 1, y - 4, 2, 1);
       ctx.fillRect(x - 2, y - 3, 3, 1);
-    } else {
+    } else if (c.kind === 'tube') {
       // Tube coral
       ctx.fillStyle = c.color;
       ctx.fillRect(x - 4, y - 7, 2, 7);
@@ -729,18 +731,50 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(x - 4, y - 7, 2, 1);
       ctx.fillRect(x - 1, y - 10, 2, 1);
       ctx.fillRect(x + 2, y - 6, 2, 1);
+    } else if (c.kind === 'fan') {
+      // Lacy sea-fan coral
+      ctx.fillStyle = c.color;
+      ctx.fillRect(x - 1, y - 3, 2, 3);
+      ctx.fillRect(x - 5, y - 9, 10, 6);
+      ctx.fillRect(x - 3, y - 11, 6, 2);
+      ctx.fillStyle = '#1d5e85';
+      ctx.fillRect(x - 3, y - 7, 2, 2);
+      ctx.fillRect(x + 1, y - 8, 2, 2);
+      ctx.fillStyle = c.highlight;
+      ctx.fillRect(x - 4, y - 10, 2, 1);
+      ctx.fillRect(x + 1, y - 11, 2, 1);
+      ctx.fillRect(x + 3, y - 8, 2, 1);
+    } else {
+      // Sea anemone coral with bright polyp tips
+      ctx.fillStyle = c.color;
+      ctx.fillRect(x - 4, y - 4, 8, 4);
+      ctx.fillRect(x - 5, y - 8, 2, 4);
+      ctx.fillRect(x - 2, y - 9, 2, 5);
+      ctx.fillRect(x + 1, y - 8, 2, 4);
+      ctx.fillRect(x + 3, y - 7, 2, 3);
+      ctx.fillStyle = c.highlight;
+      ctx.fillRect(x - 5, y - 9, 2, 1);
+      ctx.fillRect(x - 2, y - 10, 2, 1);
+      ctx.fillRect(x + 1, y - 9, 2, 1);
+      ctx.fillRect(x + 3, y - 8, 2, 1);
     }
   }
 
   private drawSeaweed(ctx: CanvasRenderingContext2D, sw: Seaweed, tSec: number): void {
-    const baseCol = sw.shade === 0 ? '#2e8b57' : '#3a9c63';
-    const hiCol = sw.shade === 0 ? '#52bf7a' : '#66d18a';
+    const baseCol = sw.shade === 0 ? '#1f7a4c' : '#2e8b57';
+    const hiCol = sw.shade === 0 ? '#4ade80' : '#66d18a';
 
+    // Thick multi-blade kelp cluster
     for (let h = 0; h < sw.height; h += 2) {
       const frac = h / sw.height;
-      const sway = Math.round(Math.sin(tSec * 2.4 + sw.phase + h * 0.2) * (1.2 + sw.rustle * 3.0) * frac);
+      const sway = Math.round(Math.sin(tSec * 2.2 + sw.phase + h * 0.16) * (1.5 + sw.rustle * 3.0) * frac);
       ctx.fillStyle = h % 4 === 0 ? hiCol : baseCol;
-      ctx.fillRect(Math.round(sw.x) + sway, Math.round(sw.y - h), 2, 2);
+      ctx.fillRect(Math.round(sw.x) + sway, Math.round(sw.y - h), 3, 2);
+      if (h < sw.height * 0.78) {
+        const sway2 = Math.round(Math.sin(tSec * 2.2 + sw.phase + 1.1 + h * 0.18) * (1.3 + sw.rustle * 2.6) * frac);
+        ctx.fillStyle = h % 6 === 0 ? hiCol : '#166534';
+        ctx.fillRect(Math.round(sw.x - 3) + sway2, Math.round(sw.y - h), 2, 2);
+      }
     }
   }
 
@@ -872,5 +906,186 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(x, y - 3, 1, 1);
       ctx.fillRect(x, y - 1, 1, 1);
     }
+  }
+
+  private drawEel(ctx: CanvasRenderingContext2D, cr: SeaCreature): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    // Sinuous undulating ribbon eel body
+    for (let seg = 0; seg < 7; seg++) {
+      const dy = Math.round(Math.sin(cr.phase * 1.4 - seg * 0.7) * 1.5);
+      const sx = 3 - seg * 2;
+      ctx.fillStyle = seg === 0 ? '#22c55e' : '#15803d';
+      ctx.fillRect(sx, dy - 1, 2, 2);
+      if (seg > 0 && seg < 6) {
+        ctx.fillStyle = '#86efac';
+        ctx.fillRect(sx, dy - 2, 2, 1); // dorsal fin
+      }
+    }
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(4, -1, 1, 1); // eye
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - 7, cr.emote);
+  }
+
+  private drawWhale(ctx: CanvasRenderingContext2D, cr: SeaCreature): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const tail = Math.sin(cr.phase * 0.8) > 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    // Large ocean-blue body + grooved pale belly
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillRect(-10, -5, 20, 8);
+    ctx.fillRect(-7, -7, 15, 2);
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(-6, -6, 13, 3);
+    ctx.fillStyle = '#dbeafe';
+    ctx.fillRect(-6, 1, 14, 2);
+    // Tail fluke
+    ctx.fillStyle = '#1e40af';
+    ctx.fillRect(-14, -3 + tail, 4, 3);
+    ctx.fillRect(-16, -5 + tail, 2, 2);
+    ctx.fillRect(-16, 1 + tail, 2, 2);
+    // Pectoral fin & eye
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(0, 2, 4, 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(7, -2, 1, 1);
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - 12, cr.emote);
+  }
+
+  private drawPenguin(ctx: CanvasRenderingContext2D, cr: SeaCreature): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const flap = Math.sin(cr.phase * 1.6) > 0 ? -1 : 1;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    // Sleek swimming penguin
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(-4, -3, 8, 4);
+    ctx.fillRect(3, -4, 3, 3); // head
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-2, -1, 5, 2); // white belly
+    ctx.fillRect(4, -3, 1, 1); // face patch
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(6, -3, 2, 1); // beak
+    ctx.fillRect(-6, -1, 2, 1); // feet
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(0, flap > 0 ? 0 : -4, 3, 2); // flipper
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - 8, cr.emote);
+  }
+
+  private drawPufferfish(ctx: CanvasRenderingContext2D, cr: SeaCreature): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const puffed = cr.puffTimer > 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    if (puffed) {
+      // Inflated spiky pufferfish!
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-5, -5, 10, 10);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-4, 0, 8, 4);
+      // Spikes sticking out all around
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-1, -7, 2, 2);
+      ctx.fillRect(-1, 5, 2, 2);
+      ctx.fillRect(-7, -1, 2, 2);
+      ctx.fillRect(5, -1, 2, 2);
+      ctx.fillRect(-5, -6, 1, 1);
+      ctx.fillRect(4, -6, 1, 1);
+      ctx.fillRect(-5, 5, 1, 1);
+      ctx.fillRect(4, 5, 1, 1);
+      // Wide-eyed startled look
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(2, -3, 2, 2);
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(3, -2, 1, 1);
+    } else {
+      // Normal relaxed pufferfish
+      const fin = Math.sin(cr.phase) > 0 ? 1 : 0;
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-3, -3, 6, 5);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-2, 0, 4, 2);
+      ctx.fillStyle = '#ca8a04';
+      ctx.fillRect(-5, -2 + fin, 2, 3); // tail
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(1, -2, 1, 1); // eye
+    }
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - (puffed ? 10 : 7), cr.emote);
+  }
+
+  private drawCrab(ctx: CanvasRenderingContext2D, cr: SeaCreature): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const scuttle = Math.sin(cr.phase * 2) > 0 ? 1 : 0;
+
+    // Legs
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(x - 4, y - 1 + scuttle, 1, 2);
+    ctx.fillRect(x - 2, y - 1 - scuttle, 1, 2);
+    ctx.fillRect(x + 2, y - 1 + scuttle, 1, 2);
+    ctx.fillRect(x + 4, y - 1 - scuttle, 1, 2);
+    // Shell
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(x - 3, y - 4, 7, 3);
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(x - 2, y - 4, 5, 1);
+    // Raised claws
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(x - 5, y - 6 + scuttle, 2, 2);
+    ctx.fillRect(x + 4, y - 6 - scuttle, 2, 2);
+    // Eyestalks
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(x - 1, y - 5, 1, 1);
+    ctx.fillRect(x + 1, y - 5, 1, 1);
+    if (cr.emote) this.drawEmote(ctx, x, y - 10, cr.emote);
+  }
+
+  private drawSwordfish(ctx: CanvasRenderingContext2D, cr: SeaCreature): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const tail = Math.sin(cr.phase * 1.5) > 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    // Sleek silver-blue body
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(-6, -3, 12, 4);
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(-5, 0, 10, 1); // belly
+    // Tall crescent dorsal fin
+    ctx.fillStyle = '#0369a1';
+    ctx.fillRect(-1, -7, 2, 4);
+    ctx.fillRect(1, -6, 1, 3);
+    // Long pointed sword bill
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(6, -2, 6, 1);
+    // Forked tail
+    ctx.fillStyle = '#0369a1';
+    ctx.fillRect(-9, -4 + tail, 3, 2);
+    ctx.fillRect(-9, 1 + tail, 3, 2);
+    // Eye
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(4, -2, 1, 1);
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - 10, cr.emote);
   }
 }

@@ -416,6 +416,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       start: {
         id: 'start',
         text: 'The trees behind you have grown shut—bark seamlessly fused where the trail used to be. Above, pale mist hangs motionless between black pines.',
+        imageUrl: 'images/adventure/forest/start.jpg',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#dc2626', motif: 'forest', caption: 'Sealed Pines' },
         options: [
           { label: 'Follow the red ribbon tied to a branch', nextId: 'ribbon_trail' },
@@ -426,6 +427,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       ribbon_trail: {
         id: 'ribbon_trail',
         text: 'Every fifty paces, another crimson ribbon hangs from a dead branch. Then you notice the knots are still warm.',
+        imageUrl: 'images/adventure/forest/ribbon_trail.jpg',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#dc2626', motif: 'forest', caption: 'Crimson Ribbons' },
         options: [
           { label: 'Untie the next ribbon', nextId: 'ribbon_untie' },
@@ -435,6 +437,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       ribbon_untie: {
         id: 'ribbon_untie',
         text: 'The moment the knot slips free, every ribbon snaps off its branch and whips upward into the canopy. The mist drops to your knees.',
+        imageUrl: 'images/adventure/forest/ribbon_untie.jpg',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#f87171', motif: 'forest', caption: 'Snapped Ribbons' },
         options: [
           { label: 'Run toward the distant blue light', nextId: 'lantern_clearing' },
@@ -444,6 +447,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       pine_sleep: {
         id: 'pine_sleep',
         text: 'The mist settles over your shoulders like heavy wool. When you finally sit up, the same fused pine wall stands right in front of you.',
+        imageUrl: 'images/adventure/forest/pine_sleep.jpg',
         sceneTheme: { skyTop: '#000000', skyBottom: '#18181b', accent: '#94a3b8', motif: 'danger', caption: 'Lost in the Mist' },
         options: [
           { label: 'Restart', nextId: 'start' }
@@ -462,6 +466,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       blue_ash: {
         id: 'blue_ash',
         text: 'The flame vanishes in a freeze of sparks. Every birch tree around you goes pitch black, and the clearing folds shut.',
+        imageUrl: 'images/adventure/forest/blue_ash.jpg',
         sceneTheme: { skyTop: '#000000', skyBottom: '#18181b', accent: '#38bdf8', motif: 'danger', caption: 'Extinguished' },
         options: [
           { label: 'Restart', nextId: 'start' }
@@ -470,6 +475,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       root_cellar: {
         id: 'root_cellar',
         text: 'Stone steps wind down under tangled roots into a warm cellar smelling of cedar smoke and rain. A spiral stair at the far end rises toward daylight.',
+        imageUrl: 'images/adventure/forest/root_cellar.jpg',
         sceneTheme: { skyTop: '#18181b', skyBottom: '#27272a', accent: '#facc15', motif: 'forest', caption: 'Root Cellar' },
         options: [
           { label: 'Climb up to the daylight', nextId: 'porch_escape' }
@@ -478,6 +484,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       porch_escape: {
         id: 'porch_escape',
         text: 'You emerge onto a quiet timber porch overlooking an open valley. Morning sun warms your face—you made it out of the forest!',
+        imageUrl: 'images/adventure/forest/porch_escape.jpg',
         sceneTheme: { skyTop: '#18181b', skyBottom: '#27272a', accent: '#facc15', motif: 'victory', caption: 'Valley Sunrise!' },
         options: [],
         isEnding: true
@@ -485,6 +492,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       hollow_cedar: {
         id: 'hollow_cedar',
         text: 'The cedar trunk is wide enough to walk inside. Hundreds of tiny brass bells hang from the bark, completely silent despite the wind.',
+        imageUrl: 'images/adventure/forest/hollow_cedar.jpg',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#fbbf24', motif: 'forest', caption: 'Hollow Cedar' },
         options: [
           { label: 'Ring one of the brass bells', nextId: 'bell_echo' },
@@ -502,6 +510,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       canopy_bridge: {
         id: 'canopy_bridge',
         text: 'High above the fog, a rope bridge sways between the tallest pines. Across the gap, a fire-watch tower glows amber against the sky.',
+        imageUrl: 'images/adventure/forest/canopy_bridge.jpg',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#f59e0b', motif: 'forest', caption: 'Canopy Bridge' },
         options: [
           { label: 'Cross the rope bridge', nextId: 'watchtower' },
@@ -511,6 +520,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       mist_vertigo: {
         id: 'mist_vertigo',
         text: 'The mist below parts like water, pulling your balance with it. A rope snaps—and you wake back on the forest floor.',
+        imageUrl: 'images/adventure/forest/mist_vertigo.jpg',
         sceneTheme: { skyTop: '#000000', skyBottom: '#18181b', accent: '#f87171', motif: 'danger', caption: 'Fallen from the Canopy' },
         options: [
           { label: 'Restart', nextId: 'start' }
@@ -519,6 +529,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       watchtower: {
         id: 'watchtower',
         text: 'You step onto the fire-watch deck. Beyond the treeline, highway lights glitter in the clear air—and a steel stair leads straight down to the road!',
+        imageUrl: 'images/adventure/forest/watchtower.jpg',
         sceneTheme: { skyTop: '#18181b', skyBottom: '#27272a', accent: '#f59e0b', motif: 'victory', caption: 'Fire-Watch Tower!' },
         options: [],
         isEnding: true
@@ -526,6 +537,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       black_pond: {
         id: 'black_pond',
         text: 'A mirror-black pond ringed with white stones. Halfway across, an empty wooden rowboat floats with a flickering lantern at its bow.',
+        imageUrl: 'images/adventure/forest/black_pond.jpg',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#0f172a', accent: '#e2e8f0', motif: 'forest', caption: 'Black Pond' },
         options: [
           { label: 'Wade in toward the rowboat', nextId: 'rowboat_wade' },
@@ -543,6 +555,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       stone_circle: {
         id: 'stone_circle',
         text: 'On the far shore, seven white stones stand like a gate. Beyond them, the pines thin—you smell salt air and hear waves breaking below.',
+        imageUrl: 'images/adventure/forest/stone_circle.jpg',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#f8fafc', motif: 'forest', caption: 'White Stone Gate' },
         options: [
           { label: 'Step between the white stones', nextId: 'cliff_escape' },

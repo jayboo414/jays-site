@@ -43,14 +43,17 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly categoryItems: Record<string, NavItem[]> = {
     arcade: [
       { title: 'ADVENTURE', link: '/games/adventure' },
+      { title: 'INFECTION', link: '/games/infection' },
       { title: 'SUSHI MAZE', link: '/games/sushi-maze' },
       { title: 'MATCH', link: '/games/match' },
       { title: 'PAINT', link: '/games/paint' },
+      { title: 'PARKOUR', link: '/games/parkour' },
       { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
       { title: 'PENGUIN SLIDE', link: '/games/penguin-slide' },
       { title: 'POKEDEX', link: '/games/pokedex' },
       { title: 'SNAKE', link: '/games/snake' },
       { title: 'TOWER DEFENSE', link: '/games/tower-defense' },
+      { title: 'TRAFFIC', link: '/games/traffic' },
       { title: 'BLOCK DROP', link: '/games/block-drop' }
     ],
     brain: [
@@ -60,6 +63,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
       { title: 'MATCHING', link: '/games/matching' },
       { title: 'MEMORY', link: '/games/memory' },
       { title: 'MINESWEEPER', link: '/games/minesweeper' },
+      { title: 'PUZZLE', link: '/games/puzzle' },
       { title: 'REACTION', link: '/games/reaction' },
       { title: 'STATE GUESSER', link: '/games/state-guesser' },
       { title: 'SUDOKU', link: '/games/sudoku' },
@@ -81,6 +85,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
       { title: 'CONNECT 4', link: '/games/connect-4' },
       { title: 'MANCALA', link: '/games/mancala' },
       { title: 'RACING', link: '/games/racing' },
+      { title: 'ROCK PAPER SCISSORS', link: '/games/rock-paper-scissors', fontSize: '6.5rem' },
       { title: 'SHOOTOUT', link: '/games/shootout' },
       { title: 'SUMMONER', link: '/games/summoner' },
       { title: 'TIC-TAC-TOE', link: '/games/tic-tac-toe' }

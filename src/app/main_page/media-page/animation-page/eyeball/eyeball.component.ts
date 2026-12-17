@@ -43,6 +43,22 @@ interface SecurityCamera {
 
 type Watcher = WatcherEye | SecurityCamera;
 
+interface TentacleNode {
+  x: number;
+  y: number;
+}
+
+interface Tentacle {
+  anchorX: number;
+  anchorY: number;
+  nodes: TentacleNode[];
+  segLen: number;
+  baseWidth: number;
+  color: string;
+  suckerColor: string;
+  phase: number;
+}
+
 const STYLES: GraphicStyle[] = ['cartoon', 'realistic', 'pixel', 'cyber', 'sketch'];
 
 const IRIS_PALETTES: Array<[string, string]> = [
@@ -87,6 +103,9 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
   private pointerX = 600;
   private pointerY = 350;
   private watchers: Watcher[] = [];
+  private tentacles: Tentacle[] = [];
+  private terminalLines: string[] = [];
+  private terminalTick = 0;
 
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -98,10 +117,16 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     this.ctx = canvas.getContext('2d')!;
     this.syncSize();
     this.populateWatchers();
+    this.initTentacles();
+    this.initTerminal();
 
     this.resizeObserver = new ResizeObserver(() => {
       this.syncSize();
       this.populateWatchers();
+    this.initTentacles();
+    this.initTerminal();
+      this.initTentacles();
+      this.initTerminal();
     });
     if (canvas.parentElement) {
       this.resizeObserver.observe(canvas.parentElement);
@@ -126,6 +151,8 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     this.onPointerMove(event);
     // Blink all eyes briefly & re-randomize layout on click
     this.populateWatchers();
+    this.initTentacles();
+    this.initTerminal();
   }
 
   private syncSize(): void {
@@ -240,6 +267,9 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
         w.angle += diff * 0.14;
       }
     }
+
+    this.updateTentacles();
+    this.updateTerminal();
   }
 
   private draw(): void {
@@ -263,6 +293,8 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
       ctx.stroke();
     }
 
+    this.drawTerminalOverlay(ctx);
+
     for (const w of this.watchers) {
       if (w.kind === 'eye') {
         this.drawEye(ctx, w);
@@ -270,6 +302,9 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
         this.drawCamera(ctx, w);
       }
     }
+
+    this.drawTentacles(ctx);
+    this.drawRecursiveViewport(ctx);
   }
 
   private drawEye(ctx: CanvasRenderingContext2D, e: WatcherEye): void {
@@ -458,6 +493,216 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     ctx.beginPath();
     ctx.arc(-14, -7, 3.5, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
+  }
+
+  private initTentacles(): void {
+    const W = this.width;
+    const H = this.height;
+    const configs = [
+      { ax: 0, ay: H * 0.28, color: '#4c1d95', sucker: '#c084fc' },
+      { ax: W, ay: H * 0.34, color: '#134e4a', sucker: '#2dd4bf' },
+      { ax: W * 0.22, ay: H, color: '#7f1d1d', sucker: '#f87171' },
+      { ax: W * 0.78, ay: H, color: '#312e81', sucker: '#818cf8' },
+      { ax: W * 0.52, ay: 0, color: '#581c87', sucker: '#e879f9' }
+    ];
+
+    const segCount = 22;
+    const segLen = Math.max(14, Math.min(26, Math.hypot(W, H) / 48));
+
+    this.tentacles = configs.map((cfg, idx) => {
+      const nodes: TentacleNode[] = [];
+      for (let i = 0; i < segCount; i++) {
+        nodes.push({ x: cfg.ax, y: cfg.ay });
+      }
+      return {
+        anchorX: cfg.ax,
+        anchorY: cfg.ay,
+        nodes,
+        segLen,
+        baseWidth: 16,
+        color: cfg.color,
+        suckerColor: cfg.sucker,
+        phase: idx * 1.4
+      };
+    });
+  }
+
+  private updateTentacles(): void {
+    for (const t of this.tentacles) {
+      const nodes = t.nodes;
+      const tipIdx = nodes.length - 1;
+
+      // Steer tip toward mouse with organic slithering wave
+      const tip = nodes[tipIdx];
+      const dx = this.pointerX - tip.x;
+      const dy = this.pointerY - tip.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const waveX = Math.cos(this.time * 2.2 + t.phase) * 18;
+      const waveY = Math.sin(this.time * 2.6 + t.phase) * 18;
+      const chaseSpeed = Math.min(9, dist * 0.08);
+      tip.x += (dx / dist) * chaseSpeed + waveX * 0.08;
+      tip.y += (dy / dist) * chaseSpeed + waveY * 0.08;
+
+      // Backward FABRIK pass from tip to anchor
+      for (let i = tipIdx - 1; i >= 0; i--) {
+        const next = nodes[i + 1];
+        const curr = nodes[i];
+        const vx = curr.x - next.x;
+        const vy = curr.y - next.y;
+        const d = Math.hypot(vx, vy) || 1;
+        const slither = Math.sin(this.time * 3.1 - i * 0.45 + t.phase) * 1.8;
+        const nx = -vy / d;
+        const ny = vx / d;
+        curr.x = next.x + (vx / d) * t.segLen + nx * slither;
+        curr.y = next.y + (vy / d) * t.segLen + ny * slither;
+      }
+
+      // Forward FABRIK pass pinning base at anchor
+      nodes[0].x = t.anchorX;
+      nodes[0].y = t.anchorY;
+      for (let i = 1; i < nodes.length; i++) {
+        const prev = nodes[i - 1];
+        const curr = nodes[i];
+        const vx = curr.x - prev.x;
+        const vy = curr.y - prev.y;
+        const d = Math.hypot(vx, vy) || 1;
+        curr.x = prev.x + (vx / d) * t.segLen;
+        curr.y = prev.y + (vy / d) * t.segLen;
+      }
+    }
+  }
+
+  private drawTentacles(ctx: CanvasRenderingContext2D): void {
+    for (const t of this.tentacles) {
+      const nodes = t.nodes;
+      for (let i = 0; i < nodes.length - 1; i++) {
+        const a = nodes[i];
+        const b = nodes[i + 1];
+        const frac = 1 - i / nodes.length;
+        const w = Math.max(2.5, t.baseWidth * frac);
+
+        ctx.strokeStyle = t.color;
+        ctx.lineWidth = w;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        // Glowing sucker dots along the tentacle
+        if (i % 2 === 1 && i < nodes.length - 2) {
+          ctx.fillStyle = t.suckerColor;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, Math.max(1.5, w * 0.24), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  private initTerminal(): void {
+    this.terminalLines = [];
+    for (let i = 0; i < 18; i++) {
+      this.terminalLines.push(this.randomTerminalLine());
+    }
+  }
+
+  private randomTerminalLine(): string {
+    const px = Math.round(this.pointerX);
+    const py = Math.round(this.pointerY);
+    const hex = () => Math.floor(Math.random() * 0xffff).toString(16).padStart(4, '0').toUpperCase();
+    const templates = [
+      `[CAM_${String(1 + Math.floor(Math.random() * 9)).padStart(2, '0')}] LOCK TARGET -> (${px}, ${py})`,
+      `0x${hex()}${hex()} :: IRIS_VECTOR_SYNC OK`,
+      `KERNEL::TRACE 10.0.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)} [ACTIVE]`,
+      `NEURAL_FEED >> PUPIL_DILATION=${(0.4 + Math.random() * 0.55).toFixed(2)}`,
+      `TENTACLE_IK::SOLVE ITER=${Math.floor(10 + Math.random() * 89)} CONVERGED`,
+      `MEM_ADDR 0x${hex()} -> RETINA_BUFFER_FLUSH`,
+      `STREAM_PORT_${8000 + Math.floor(Math.random() * 999)} :: REC_RECURSIVE`
+    ];
+    return templates[Math.floor(Math.random() * templates.length)];
+  }
+
+  private updateTerminal(): void {
+    this.terminalTick++;
+    if (this.terminalTick % 9 === 0) {
+      this.terminalLines.push(this.randomTerminalLine());
+      const maxLines = Math.max(12, Math.floor(this.height / 20));
+      if (this.terminalLines.length > maxLines) {
+        this.terminalLines.shift();
+      }
+    }
+  }
+
+  private drawTerminalOverlay(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    ctx.font = '13px "Courier New", monospace';
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.28)';
+    const x = 18;
+    let y = 26;
+    for (let i = 0; i < this.terminalLines.length; i++) {
+      const cursor = i === this.terminalLines.length - 1 && Math.floor(this.time * 4) % 2 === 0 ? ' ▌' : '';
+      ctx.fillText(this.terminalLines[i] + cursor, x, y);
+      y += 18;
+    }
+    ctx.restore();
+  }
+
+  private drawRecursiveViewport(ctx: CanvasRenderingContext2D): void {
+    const canvas = this.canvasRef.nativeElement;
+    const vw = Math.max(170, Math.min(270, Math.floor(this.width * 0.24)));
+    const vh = Math.floor((vw * this.height) / Math.max(1, this.width));
+    const vx = this.width - vw - 18;
+    const vy = this.height - vh - 18;
+    if (vx < 10 || vy < 10) return;
+
+    ctx.save();
+
+    // Monitor bezel
+    ctx.fillStyle = '#09090b';
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2;
+    ctx.fillRect(vx - 6, vy - 22, vw + 12, vh + 28);
+    ctx.strokeRect(vx - 6, vy - 22, vw + 12, vh + 28);
+
+    // Draw nested recursive snapshots of the live canvas inside the viewport
+    let rx = vx;
+    let ry = vy;
+    let rw = vw;
+    let rh = vh;
+    for (let depth = 0; depth < 4; depth++) {
+      ctx.drawImage(canvas, 0, 0, this.width, this.height, rx, ry, rw, rh);
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx, ry, rw, rh);
+      const scale = 0.24;
+      const nextW = rw * scale;
+      const nextH = rh * scale;
+      rx = rx + rw - nextW - 4;
+      ry = ry + rh - nextH - 4;
+      rw = nextW;
+      rh = nextH;
+    }
+
+    // Subtle CRT scanlines over viewport
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    for (let sy = vy; sy < vy + vh; sy += 4) {
+      ctx.fillRect(vx, sy, vw, 1);
+    }
+
+    // Header bar: REC dot + label
+    ctx.fillStyle = '#22c55e';
+    ctx.font = 'bold 11px "Courier New", monospace';
+    ctx.fillText('CAM_FEED :: RECURSIVE', vx + 4, vy - 7);
+
+    if (Math.sin(this.time * 3) > 0) {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(vx + vw - 10, vy - 11, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }

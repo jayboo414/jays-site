@@ -319,57 +319,164 @@ export class EightBallPoolComponent implements AfterViewInit, OnDestroy {
 
   private draw(): void {
     const ctx = this.ctx;
-    ctx.fillStyle = '#5c3a21';
+
+    // 1. Textured Mahogany Wood Pool Table Rails
+    const woodGrad = ctx.createLinearGradient(0, 0, this.W, this.H);
+    woodGrad.addColorStop(0, '#6b2f1b');
+    woodGrad.addColorStop(0.5, '#4a1e10');
+    woodGrad.addColorStop(1, '#2e1108');
+    ctx.fillStyle = woodGrad;
     ctx.fillRect(0, 0, this.W, this.H);
 
-    ctx.fillStyle = '#15803d';
+    // Subtle mahogany wood grain lines
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+    for (let gy = 4; gy < this.H; gy += 7) {
+      ctx.fillRect(0, gy, this.W, 1.5);
+    }
+    ctx.fillStyle = 'rgba(255, 215, 170, 0.05)';
+    for (let gy = 7; gy < this.H; gy += 11) {
+      ctx.fillRect(0, gy, this.W, 1);
+    }
+
+    // Outer & inner beveled rail trim
+    ctx.strokeStyle = '#1f0b05';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, this.W - 4, this.H - 4);
+    ctx.strokeStyle = '#854d0e';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(this.rail - 2, this.rail - 2, this.W - (this.rail - 2) * 2, this.H - (this.rail - 2) * 2);
+
+    // Brass diamond sights along top & bottom mahogany rails
+    ctx.fillStyle = '#facc15';
+    for (let i = 1; i <= 7; i++) {
+      if (i === 4) continue;
+      const dx = this.rail + ((this.W - this.rail * 2) * i) / 8;
+      for (const dy of [this.rail * 0.5, this.H - this.rail * 0.5]) {
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - 3);
+        ctx.lineTo(dx + 3, dy);
+        ctx.lineTo(dx, dy + 3);
+        ctx.lineTo(dx - 3, dy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 2. High-Quality Tournament Emerald Felt + Cushion Shadow
+    const feltGrad = ctx.createRadialGradient(
+      this.W * 0.5,
+      this.H * 0.48,
+      20,
+      this.W * 0.5,
+      this.H * 0.5,
+      this.W * 0.55
+    );
+    feltGrad.addColorStop(0, '#1a7a42');
+    feltGrad.addColorStop(0.65, '#14532d');
+    feltGrad.addColorStop(1, '#0c3b20');
+    ctx.fillStyle = feltGrad;
     ctx.fillRect(this.rail, this.rail, this.W - this.rail * 2, this.H - this.rail * 2);
 
-    // Pockets
-    ctx.fillStyle = '#09090b';
+    // Felt inner rail shadow
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(this.rail + 3, this.rail + 3, this.W - (this.rail + 3) * 2, this.H - (this.rail + 3) * 2);
+
+    // Baulk / Head-string line & foot spot
+    const headX = this.rail + (this.W - this.rail * 2) * 0.25;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(headX, this.rail + 4);
+    ctx.lineTo(headX, this.H - this.rail - 4);
+    ctx.stroke();
+
+    // 3. Ornate Brass-Rimmed Pockets
     for (const p of this.pockets) {
+      ctx.fillStyle = '#ca8a04';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, this.pocketR + 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#050507';
       ctx.beginPath();
       ctx.arc(p.x, p.y, this.pocketR, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Aim line
+    // 4. Aim Line & Sleek Cue Stick
     const cue = this.balls[0];
     if (this.isAiming && !cue.pocketed) {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-      ctx.lineWidth = 2;
+      const dx = this.dragStartX - this.aimX;
+      const dy = this.dragStartY - this.aimY;
+      const pull = Math.min(90, Math.hypot(dx, dy));
+      const ang = Math.atan2(dy, dx);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.8;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
       ctx.moveTo(cue.x, cue.y);
-      ctx.lineTo(cue.x + (this.dragStartX - this.aimX), cue.y + (this.dragStartY - this.aimY));
+      ctx.lineTo(cue.x + dx, cue.y + dy);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Draw cue stick behind cue ball
+      ctx.save();
+      ctx.translate(cue.x, cue.y);
+      ctx.rotate(ang + Math.PI);
+      const offset = this.ballR + 6 + pull * 0.45;
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(offset, -2, 65, 4);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(offset + 65, -3, 95, 6);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(offset - 3, -2, 3, 4);
+      ctx.restore();
     }
 
-    // Balls
+    // 5. Clear Glossy 3D Pool Balls
     for (const b of this.balls) {
       if (b.pocketed) continue;
-      ctx.fillStyle = b.stripe ? '#ffffff' : b.color;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.beginPath();
+      ctx.arc(b.x + 2, b.y + 3, this.ballR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
       ctx.beginPath();
       ctx.arc(b.x, b.y, this.ballR, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.clip();
+
+      ctx.fillStyle = b.stripe ? '#f8fafc' : b.color;
+      ctx.fillRect(b.x - this.ballR, b.y - this.ballR, this.ballR * 2, this.ballR * 2);
 
       if (b.stripe) {
         ctx.fillStyle = b.color;
-        ctx.fillRect(b.x - this.ballR + 1, b.y - 4, this.ballR * 2 - 2, 8);
+        ctx.fillRect(b.x - this.ballR, b.y - this.ballR * 0.48, this.ballR * 2, this.ballR * 0.96);
       }
 
       if (b.num > 0) {
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+        ctx.arc(b.x, b.y, 6.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#000000';
-        ctx.font = 'bold 7px sans-serif';
+        ctx.font = 'bold 9px Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(b.num), b.x, b.y + 0.5);
       }
+
+      // Subtle 3D edge shading (no lens flare)
+      const shade = ctx.createRadialGradient(b.x, b.y, this.ballR * 0.45, b.x, b.y, this.ballR);
+      shade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      shade.addColorStop(1, 'rgba(0, 0, 0, 0.32)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(b.x - this.ballR, b.y - this.ballR, this.ballR * 2, this.ballR * 2);
+
+      ctx.restore();
     }
   }
 }

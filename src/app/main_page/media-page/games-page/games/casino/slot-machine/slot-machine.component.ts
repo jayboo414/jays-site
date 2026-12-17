@@ -4,6 +4,8 @@ import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-but
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
 
+export type SlotSymbol = 'cherry' | 'lemon' | 'bell' | 'clover' | 'diamond' | 'seven';
+
 @Component({
   selector: 'app-slot-machine',
   standalone: true,
@@ -13,13 +15,15 @@ import { UserDataService } from '../../../../../../services/user-data.service';
 })
 export class SlotMachineComponent implements OnDestroy {
   showInstructions = true;
-  readonly symbols = ['🍒', '🍋', '🔔', '🍀', '💎', '7️⃣'];
-  reels = ['🍒', '💎', '7️⃣'];
+  readonly symbols: SlotSymbol[] = ['cherry', 'lemon', 'bell', 'clover', 'diamond', 'seven'];
+  reels: SlotSymbol[] = ['cherry', 'diamond', 'seven'];
   chips = 1000;
   bestChips = 1000;
   readonly spinCost = 25;
+  cashInserted = false;
   spinning = false;
-  message = 'Pull SPIN to play ($25)';
+  leverPulled = false;
+  message = 'Insert Cash ($25), then pull the lever!';
   gamesPlayed = 0;
   wins = 0;
   losses = 0;
@@ -40,13 +44,26 @@ export class SlotMachineComponent implements OnDestroy {
     if (this.spinTimer) clearInterval(this.spinTimer);
   }
 
-  spin(): void {
-    if (this.spinning) return;
+  insertCash(): void {
+    if (this.spinning || this.cashInserted) return;
     if (this.chips < this.spinCost) this.chips = 1000;
     this.chips -= this.spinCost;
+    this.cashInserted = true;
+    this.message = 'Cash inserted! Pull the lever on the right!';
+    this.sfx.playScore();
+  }
+
+  pullLever(): void {
+    if (this.spinning || !this.cashInserted) return;
+    this.cashInserted = false;
     this.spinning = true;
+    this.leverPulled = true;
     this.message = 'Spinning...';
     this.sfx.playFlip();
+
+    setTimeout(() => {
+      this.leverPulled = false;
+    }, 340);
 
     let ticks = 0;
     this.spinTimer = setInterval(() => {
@@ -66,7 +83,7 @@ export class SlotMachineComponent implements OnDestroy {
     const [a, b, c] = this.reels;
     this.gamesPlayed = this.userData.incrementStat('slotPlayed');
     if (a === b && b === c) {
-      const mult = a === '7️⃣' ? 20 : 10;
+      const mult = a === 'seven' ? 20 : 10;
       const win = this.spinCost * mult;
       this.chips += win;
       this.wins = this.userData.incrementStat('slotWins');

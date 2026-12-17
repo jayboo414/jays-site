@@ -84,9 +84,13 @@ export class SoundEffectsService {
 
   playScore(): void {
     if (!this.ensureReady()) return;
-    const now = Tone.now();
-    this.synth?.triggerAttackRelease('C5', '16n', now);
-    this.synth?.triggerAttackRelease('G5', '16n', now + 0.06);
+    try {
+      const now = Tone.now();
+      this.synth?.triggerAttackRelease('C5', '16n', now);
+      this.synth?.triggerAttackRelease('G5', '16n', now + 0.06);
+    } catch {
+      // Ignore overlapping Tone.js schedule collisions
+    }
   }
 
   playWoosh(): void {
@@ -136,27 +140,39 @@ export class SoundEffectsService {
 
   playWin(): void {
     if (!this.ensureReady()) return;
-    const now = Tone.now();
-    this.synth?.triggerAttackRelease('C5', '16n', now);
-    this.synth?.triggerAttackRelease('E5', '16n', now + 0.08);
-    this.synth?.triggerAttackRelease('G5', '8n', now + 0.16);
+    try {
+      const now = Tone.now();
+      this.synth?.triggerAttackRelease('C5', '16n', now);
+      this.synth?.triggerAttackRelease('E5', '16n', now + 0.08);
+      this.synth?.triggerAttackRelease('G5', '8n', now + 0.16);
+    } catch {
+      // Ignore overlapping Tone.js schedule collisions
+    }
   }
 
   playDeath(): void {
     if (!this.ensureReady()) return;
-    const now = Tone.now() + 0.02;
-    ['C5', 'A4', 'F4', 'D4'].forEach((n, i) => {
-      this.synth?.triggerAttackRelease(n, '16n', now + i * 0.07);
-    });
+    try {
+      const now = Tone.now() + 0.02;
+      ['C5', 'A4', 'F4', 'D4'].forEach((n, i) => {
+        this.synth?.triggerAttackRelease(n, '16n', now + i * 0.07);
+      });
+    } catch {
+      // Ignore overlapping Tone.js schedule collisions
+    }
   }
 
   playGameOver(): void {
     if (!this.ensureReady()) return;
-    const now = Tone.now() + 0.05;
-    const notes = ['F3', 'E3', 'Eb3', 'D3', 'C3', 'B2'];
-    notes.forEach((n, i) => {
-      this.buzzer?.triggerAttackRelease(n, i === 5 ? '2n' : '16n', now + i * 0.11);
-    });
+    try {
+      const now = Tone.now() + 0.05;
+      const notes = ['F3', 'E3', 'Eb3', 'D3', 'C3', 'B2'];
+      notes.forEach((n, i) => {
+        this.buzzer?.triggerAttackRelease(n, i === 5 ? '2n' : '16n', now + i * 0.11);
+      });
+    } catch {
+      // Ignore overlapping Tone.js schedule collisions
+    }
   }
 
   playWaka(): void {
@@ -167,20 +183,28 @@ export class SoundEffectsService {
 
   playPowerUp(): void {
     if (!this.ensureReady()) return;
-    const now = Tone.now() + 0.02;
-    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
-      this.synth?.triggerAttackRelease(n, '16n', now + i * 0.06);
-    });
+    try {
+      const now = Tone.now() + 0.02;
+      ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+        this.synth?.triggerAttackRelease(n, '16n', now + i * 0.06);
+      });
+    } catch {
+      // Ignore overlapping Tone.js schedule collisions
+    }
   }
 
   playMerge(value: number): void {
     if (!this.ensureReady() || !this.synth) return;
-    const level = Math.max(2, Math.min(11, Math.round(Math.log2(value))));
-    const notes = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'C6'];
-    const note = notes[level - 2] ?? 'C6';
-    const prevVol = this.synth.volume.value;
-    this.synth.volume.value = -26 + level * 2.4;
-    this.synth.triggerAttackRelease(note, level >= 7 ? '8n' : '16n');
-    this.synth.volume.value = prevVol;
+    try {
+      const level = Math.max(2, Math.min(11, Math.round(Math.log2(value))));
+      const notes = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'C6'];
+      const note = notes[level - 2] ?? 'C6';
+      const prevVol = this.synth.volume.value;
+      this.synth.volume.value = -26 + level * 2.4;
+      this.synth.triggerAttackRelease(note, level >= 7 ? '8n' : '16n');
+      this.synth.volume.value = prevVol;
+    } catch {
+      // Ignore overlapping Tone.js schedule collisions
+    }
   }
 }

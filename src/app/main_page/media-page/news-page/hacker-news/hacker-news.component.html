@@ -1,0 +1,54 @@
+<div class="hn-container">
+  <div class="top-bar">
+    <div class="title-group">
+      <h1>HACKER NEWS</h1>
+      <span class="subtitle">Today's Most Important Tech &amp; Startup Stories</span>
+    </div>
+
+    <div class="controls">
+      <div class="feed-tabs">
+        <button [class.active]="feed === 'topstories'" (click)="selectFeed('topstories')">Top</button>
+        <button [class.active]="feed === 'beststories'" (click)="selectFeed('beststories')">Best</button>
+        <button [class.active]="feed === 'newstories'" (click)="selectFeed('newstories')">New</button>
+      </div>
+      <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="status-card">
+      <p>Fetching stories from Hacker News...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-card">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button class="refresh-btn" (click)="refresh()">Retry</button>
+    </div>
+  } @else {
+    <ol class="story-list">
+      @for (story of stories; track story.id; let i = $index) {
+        <li class="story-card">
+          <div class="rank">{{ i + 1 }}</div>
+          <div class="story-body">
+            <div class="story-headline">
+              <a [href]="getStoryUrl(story)" target="_blank" rel="noopener noreferrer" class="story-title">
+                {{ story.title }}
+              </a>
+              <span class="domain-pill">{{ getDomain(story.url) }}</span>
+            </div>
+            <div class="story-meta">
+              <span class="points">{{ story.score }} points</span>
+              <span>by {{ story.by }}</span>
+              <span>{{ formatTimeAgo(story.time) }}</span>
+              <a [href]="getDiscussionUrl(story.id)" target="_blank" rel="noopener noreferrer" class="comments-link">
+                {{ story.descendants ?? 0 }} comments
+              </a>
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</div>

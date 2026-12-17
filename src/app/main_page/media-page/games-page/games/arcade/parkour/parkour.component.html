@@ -1,0 +1,68 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="parkour"
+  title="Parkour"
+  instructions="Run across rooftops infinitely! Jump gaps, slide under vents, and climb walls."
+  [controls]="[
+    'Space / W / Up Arrow: Jump & Double Jump (or Wall-Kick)',
+    'S / Down Arrow: Slide under overhead vents',
+    'Mobile: Tap JUMP / SLIDE buttons'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="pk-container">
+  <div class="hud">
+    <span>Dist: {{ score }}m</span>
+    <span>Best: {{ bestScore }}m</span>
+    <span>Games: {{ totalGames }}</span>
+    <div class="stamina-wrap" title="Climb Stamina">
+      <span class="stamina-label">STAMINA</span>
+      <div class="stamina-track">
+        <div
+          class="stamina-fill"
+          [style.width.%]="stamina"
+          [class.low]="stamina <= 34"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas #gameCanvas [width]="width" [height]="height"></canvas>
+
+    @if (!started && !gameOver) {
+    <div class="overlay" (click)="handleJump()">
+      <p class="overlay-title">ROOFTOP PARKOUR</p>
+      <p>Press Space / Up or tap Jump to run!</p>
+      <button class="action-btn" (click)="handleJump(); $event.stopPropagation()">Start Run</button>
+    </div>
+    }
+
+    @if (gameOver) {
+    <div class="overlay">
+      <p class="overlay-title">WIPEOUT!</p>
+      <p>Distance: {{ score }}m</p>
+      <button class="action-btn" (click)="resetGame()">Run Again</button>
+    </div>
+    }
+  </div>
+
+  <div class="mobile-controls">
+    <button
+      class="ctrl-btn"
+      (pointerdown)="handleSlideStart($event)"
+      (pointerup)="handleSlideEnd()"
+      (pointercancel)="handleSlideEnd()"
+      (pointerleave)="handleSlideEnd()"
+    >
+      SLIDE
+    </button>
+    <button class="ctrl-btn" (pointerdown)="handleJump($event)">
+      JUMP / CLIMB
+    </button>
+  </div>
+</div>
+
+<app-mute-button />

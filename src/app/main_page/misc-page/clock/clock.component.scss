@@ -93,9 +93,48 @@
 }
 
 .analog-panel {
+  position: relative;
   align-items: center;
   justify-content: flex-start;
   align-self: start;
+}
+
+.clock-style-buttons {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 15;
+  display: grid;
+  grid-template-columns: repeat(2, 32px);
+  gap: 0.35rem;
+}
+
+.style-circle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid #000000;
+  background: rgba(255, 255, 255, 0.9);
+  color: #000000;
+  font-size: 0.95rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &.active {
+    background: #facc15;
+    transform: scale(1.12);
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+  }
 }
 
 .analog-clock {
@@ -123,6 +162,33 @@
   margin-top: 0.4rem;
 }
 
+.tz-clock-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.tz-action-btn {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #000000;
+  border: 2.5px solid #000000;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
 .tz-panel {
   align-items: stretch;
   max-height: calc(100dvh - var(--header-offset) - 3rem);
@@ -130,6 +196,9 @@
 }
 
 .tz-row {
+  width: 100%;
+  background: transparent;
+  border: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -137,11 +206,32 @@
   border-bottom: 2px solid #000000;
   font-weight: bold;
   font-size: 1.1rem;
+  color: #000000;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  &.selected {
+    background: #fef08a;
+    color: #000000;
+  }
 }
 
 .utc-row {
   background: #000000;
   color: #ffffff;
+
+  &:hover {
+    background: #1f2937;
+  }
+
+  &.selected {
+    background: #facc15;
+    color: #000000;
+  }
 }
 
 .mobile-tz-toggle {

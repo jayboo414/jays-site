@@ -81,6 +81,13 @@
   overflow: auto;
   padding: 0.5rem;
   box-sizing: border-box;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+
+  &.dragging {
+    cursor: grabbing;
+  }
 }
 
 .tree-svg {

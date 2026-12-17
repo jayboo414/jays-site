@@ -3,7 +3,7 @@
     gameKey="shootout"
     title="Western Shootout"
     instructions="1v1 Cowboy vs Cowgirl duel! Each player has 3 lives and a 6-shot revolver that automatically reloads when empty."
-    [controls]="['Cowboy (P1): W jump, S drop platform, A/D move, Q shoot', 'Cowgirl (P2): Up jump, Down drop platform, Left/Right move, / shoot']"
+    [controls]="['Cowboy (P1): W jump, S drop, A/D move, Q shoot, E dash', 'Cowgirl (P2): Up jump, Down drop, Left/Right move, / shoot, . super jump']"
     (start)="onInstructionsStart()"
   />
 }
@@ -54,6 +54,15 @@
     </div>
   </div>
 
+  <div class="controls-panel">
+    <span class="ctrl-group p1">
+      <strong>COWBOY:</strong> A/D Move · W Jump · S Drop · Q Shoot · E Dash
+    </span>
+    <span class="ctrl-group p2">
+      <strong>COWGIRL:</strong> ←/→ Move · ↑ Jump · ↓ Drop · / Shoot · . Super Jump
+    </span>
+  </div>
+
   <div class="arena-wrap">
     <canvas #shootoutCanvas [width]="canvasW" [height]="canvasH" class="shootout-canvas"></canvas>
 
@@ -80,9 +89,11 @@
       <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('w', true)" (pointerup)="setTouchKey('w', false)">▲</button>
       <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('s', true)" (pointerup)="setTouchKey('s', false)">▼</button>
       <button type="button" class="ctrl-btn shoot" (pointerdown)="setTouchKey('q', true)" (pointerup)="setTouchKey('q', false)">🔫</button>
+      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('e', true)" (pointerup)="setTouchKey('e', false)">⚡</button>
     </div>
 
     <div class="player-pad p2">
+      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('.', true)" (pointerup)="setTouchKey('.', false)">⬆</button>
       <button type="button" class="ctrl-btn shoot" (pointerdown)="setTouchKey('/', true)" (pointerup)="setTouchKey('/', false)">🔫</button>
       <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('arrowup', true)" (pointerup)="setTouchKey('arrowup', false)">▲</button>
       <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('arrowdown', true)" (pointerup)="setTouchKey('arrowdown', false)">▼</button>

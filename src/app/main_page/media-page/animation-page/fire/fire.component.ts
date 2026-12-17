@@ -66,10 +66,52 @@ export class FireComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // 3. Wooden mantel
+    // 3. Wooden mantel with engraved divine pattern
     rect(58, 52, 204, 10, ['#3d2516', '#4a2d1b']);
     rect(60, 52, 200, 7, ['#5c3a21', '#694327', '#4f311b']);
     rect(60, 52, 200, 2, ['#7a4e2d', '#875733']);
+
+    // Carved divine filigree along the wooden mantel & crossbeam
+    const carvePixel = (x: number, y: number, w = 1, h = 1, lit = false) => {
+      bg.fillStyle = lit ? '#9a6842' : '#26140a';
+      bg.fillRect(x, y, w, h);
+    };
+    // Centerpiece sacred sunburst / mandala carved into mantel (centered at x=160, y=56)
+    for (let dx = -10; dx <= 10; dx++) {
+      carvePixel(160 + dx, 55 + (Math.abs(dx) % 2));
+      if (Math.abs(dx) % 3 === 0) carvePixel(160 + dx, 54, 1, 1, true);
+    }
+    carvePixel(158, 54, 5, 4);
+    carvePixel(159, 55, 3, 2, true);
+    carvePixel(160, 53, 1, 6, true);
+    carvePixel(156, 56, 9, 1, true);
+    // Flanking repeating divine diamond & trefoil knotwork along mantel
+    for (let mx = 66; mx <= 250; mx += 12) {
+      if (mx >= 146 && mx <= 174) continue;
+      carvePixel(mx, 54, 1, 1);
+      carvePixel(mx - 1, 55, 3, 1);
+      carvePixel(mx - 2, 56, 5, 1);
+      carvePixel(mx - 1, 57, 3, 1);
+      carvePixel(mx, 58, 1, 1);
+      carvePixel(mx, 56, 1, 1, true);
+      carvePixel(mx + 5, 55, 2, 3);
+      carvePixel(mx + 5, 56, 1, 1, true);
+    }
+    // Engraved sacred runes on horizontal oak beam (y=85..89) and side panels
+    for (let bx = 4; bx < W; bx += 14) {
+      if (bx >= 64 && bx <= 254) continue;
+      carvePixel(bx, 85, 1, 4);
+      carvePixel(bx - 2, 86, 5, 1);
+      carvePixel(bx - 1, 88, 3, 1);
+      carvePixel(bx + 1, 86, 1, 1, true);
+      // Vertical panel divine chalice/tree-of-life motif
+      if (bx < 60 || bx > 260) {
+        carvePixel(bx, 48, 1, 7);
+        carvePixel(bx - 2, 50, 5, 1);
+        carvePixel(bx - 1, 49, 3, 1, true);
+        carvePixel(bx - 1, 53, 3, 1);
+      }
+    }
 
     // 4. Firebox opening with non-uniform dark gray round stones
     rect(92, 68, 136, 90, ['#101214', '#14171a', '#0c0e10']);
@@ -160,7 +202,7 @@ export class FireComponent implements AfterViewInit, OnDestroy {
     rect(228, 37, 14, 15, ['#d4a373', '#c29161'], 1);
     rect(230, 39, 10, 11, ['#8ecae6', '#72b5d4'], 1);
 
-    // 9. Cylindrical logs
+    // 9. Cylindrical logs with carved divine runes
     const drawCylindricalLog = (x: number, y: number, w: number, h: number) => {
       rect(x, y + h - 3, w, 3, ['#331c0e', '#261409'], 1);
       rect(x, y + 2, w, h - 5, ['#4a2c18', '#59361e', '#3d2413'], 1);
@@ -169,39 +211,106 @@ export class FireComponent implements AfterViewInit, OnDestroy {
       rect(x - 1, y + 2, 2, h - 4, ['#c49a6c', '#d4ab7d'], 1);
       rect(x + w - 2, y + 1, 4, h - 2, ['#8c5e3c', '#7a5133'], 1);
       rect(x + w - 1, y + 2, 2, h - 4, ['#c49a6c', '#d4ab7d'], 1);
+      // Carved sacred geometric markings along the bark
+      for (let rx = x + 10; rx < x + w - 10; rx += 14) {
+        bg.fillStyle = '#241208';
+        bg.fillRect(rx, y + 3, 1, 4);
+        bg.fillRect(rx - 2, y + 4, 5, 1);
+        bg.fillStyle = '#8f5d38';
+        bg.fillRect(rx + 1, y + 4, 1, 1);
+      }
     };
     drawCylindricalLog(116, 146, 88, 10);
     drawCylindricalLog(126, 138, 68, 9);
 
-    const particles: { x: number; y: number; vy: number; life: number; max: number }[] = [];
-    const palette = ['#fff3b0', '#ffba08', '#f48c06', '#dc2f02', '#6a040f'];
+    // 10. Bed of charred ash & coal chunks at bottom of firebox
+    rect(100, 152, 120, 6, ['#181212', '#221716', '#100c0c'], 1);
+    const coals: { x: number; y: number; w: number; h: number; phase: number; speed: number; hot: boolean }[] = [];
+    for (let cx = 104; cx < 214; cx += 5) {
+      const cw = 3 + Math.floor(Math.random() * 4);
+      const ch = 2 + Math.floor(Math.random() * 3);
+      const cy = 151 + Math.floor(Math.random() * 5);
+      bg.fillStyle = '#140e0e';
+      bg.fillRect(cx - 1, cy, cw + 1, ch + 1);
+      coals.push({
+        x: cx,
+        y: cy,
+        w: cw,
+        h: ch,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.04 + Math.random() * 0.07,
+        hot: Math.random() < 0.35
+      });
+    }
+
+    const particles: {
+      x: number;
+      y: number;
+      vy: number;
+      life: number;
+      max: number;
+      flickerPhase: number;
+      flickerSpeed: number;
+    }[] = [];
+    const yellowShades = ['#fff9d6', '#fff3b0', '#ffe169', '#ffd166', '#ffba08', '#faa307'];
+    const redShades = ['#f48c06', '#e85d04', '#dc2f02', '#d00000', '#b5171e', '#9d0208', '#6a040f'];
+    const coalPalette = ['#370617', '#6a040f', '#9d0208', '#d00000', '#e85d04', '#ffba08', '#fff3b0'];
+    let tick = 0;
 
     const loop = () => {
+      tick++;
       ctx.drawImage(bgCanvas, 0, 0);
 
-      for (let i = 0; i < 12; i++) {
+      // Animated glowing coals at bottom of fire
+      for (const c of coals) {
+        const pulse = 0.5 + 0.5 * Math.sin(tick * c.speed + c.phase);
+        const maxIdx = c.hot ? coalPalette.length - 1 : coalPalette.length - 3;
+        const idx = Math.min(maxIdx, Math.floor(pulse * (maxIdx + 0.99)));
+        ctx.fillStyle = coalPalette[idx];
+        ctx.fillRect(c.x, c.y, c.w, c.h);
+        if (c.hot && pulse > 0.72) {
+          ctx.fillStyle = '#fff3b0';
+          ctx.fillRect(c.x + 1, c.y, Math.max(1, c.w - 2), 1);
+        }
+      }
+
+      for (let i = 0; i < 14; i++) {
         particles.push({
-          x: 160 + Math.floor((Math.random() - 0.5) * 58),
-          y: 142,
-          vy: 0.9 + Math.random() * 1.8,
+          x: 160 + Math.floor((Math.random() - 0.5) * 62),
+          y: 146,
+          vy: 0.85 + Math.random() * 1.9,
           life: 0,
-          max: 42 + Math.floor(Math.random() * 42)
+          max: 40 + Math.floor(Math.random() * 44),
+          flickerPhase: Math.random() * Math.PI * 2,
+          flickerSpeed: 0.28 + Math.random() * 0.35
         });
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.y -= p.vy;
-        p.x += Math.round((Math.random() - 0.5) * 1.2);
+        p.x += Math.round((Math.random() - 0.5) * 1.25);
         p.life++;
         const t = p.life / p.max;
         if (t >= 1) {
           particles.splice(i, 1);
           continue;
         }
-        const colorIdx = Math.min(palette.length - 1, Math.floor(t * palette.length));
-        const size = t < 0.4 ? 6 : t < 0.75 ? 4 : 3;
-        ctx.fillStyle = palette[colorIdx];
+        // Flicker across shades of yellow in the lower/hot core and shades of red higher up
+        const flicker = 0.5 + 0.5 * Math.sin(p.life * p.flickerSpeed + p.flickerPhase);
+        const useYellow = t < 0.42 || (t < 0.65 && flicker > 0.62);
+        if (useYellow) {
+          const yIdx = Math.min(
+            yellowShades.length - 1,
+            Math.floor((t * 1.1 + (1 - flicker) * 0.45) * yellowShades.length)
+          );
+          ctx.fillStyle = yellowShades[yIdx];
+        } else {
+          const rNorm = Math.max(0, Math.min(0.99, (t - 0.32) / 0.68 + (flicker - 0.5) * 0.28));
+          const rIdx = Math.min(redShades.length - 1, Math.floor(rNorm * redShades.length));
+          ctx.fillStyle = redShades[rIdx];
+        }
+        const size = t < 0.38 ? 6 : t < 0.72 ? 4 : 3;
         ctx.fillRect(Math.floor(p.x), Math.floor(p.y), size, size);
       }
 

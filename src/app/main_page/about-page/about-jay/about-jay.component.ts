@@ -1,4 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
+
+type PhotoManifest = Record<string, string[]>;
+const PHOTO_CDN_BASE = '/photos-cdn/';
 
 @Component({
   selector: 'app-about-jay',
@@ -8,6 +11,11 @@ import { Component } from '@angular/core';
 })
 export class AboutJayComponent {
   activeTab: 'bio' | 'photos' = 'bio';
+  photos: string[] = [];
+  currentPhotoIndex = 0;
+  photosLoading = false;
+  private photosLoaded = false;
+  private touchStartX = 0;
 
   readonly words = [
     'dreamer', 'photographer', 'boy', 'man', 'artist', 'athlete', 'activist',
@@ -26,6 +34,71 @@ export class AboutJayComponent {
 
   constructor() {
     this.pickRandomWord();
+  }
+
+  openPhotosTab(): void {
+    this.activeTab = 'photos';
+    if (!this.photosLoaded) {
+      void this.loadJayPhotos();
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (this.activeTab !== 'photos' || this.photos.length === 0) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.nextPhoto();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.prevPhoto();
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    this.touchStartX = event.changedTouches[0]?.clientX ?? 0;
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    if (this.activeTab !== 'photos' || this.photos.length === 0) return;
+    const endX = event.changedTouches[0]?.clientX ?? 0;
+    const dx = endX - this.touchStartX;
+    if (dx < -40) this.nextPhoto();
+    else if (dx > 40) this.prevPhoto();
+  }
+
+  nextPhoto(): void {
+    if (this.photos.length === 0) return;
+    this.currentPhotoIndex = (this.currentPhotoIndex + 1) % this.photos.length;
+  }
+
+  prevPhoto(): void {
+    if (this.photos.length === 0) return;
+    this.currentPhotoIndex = (this.currentPhotoIndex - 1 + this.photos.length) % this.photos.length;
+  }
+
+  get currentPhotoUrl(): string {
+    return this.photos[this.currentPhotoIndex] ?? '';
+  }
+
+  private async loadJayPhotos(): Promise<void> {
+    this.photosLoading = true;
+    this.photosLoaded = true;
+    try {
+      const res = await fetch(`${PHOTO_CDN_BASE}manifest.json`);
+      if (!res.ok) return;
+      const manifest = (await res.json()) as PhotoManifest;
+      const list = manifest['jay'] ?? manifest['about-jay'] ?? [];
+      this.photos = list.map((entry) =>
+        entry.startsWith('http://') || entry.startsWith('https://') || entry.startsWith('/')
+          ? entry
+          : `${PHOTO_CDN_BASE}${entry}`
+      );
+    } catch {
+      this.photos = [];
+    } finally {
+      this.photosLoading = false;
+    }
   }
 
   pickRandomWord(animate = false): void {

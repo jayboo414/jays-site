@@ -9,7 +9,18 @@ import {
   ViewChild,
 } from '@angular/core';
 
-type SavannaAnimalKind = 'elephant' | 'lion' | 'zebra' | 'giraffe' | 'ostrich';
+type SavannaAnimalKind =
+  | 'elephant'
+  | 'lion'
+  | 'zebra'
+  | 'giraffe'
+  | 'ostrich'
+  | 'rhino'
+  | 'antelope'
+  | 'jackal'
+  | 'hyena'
+  | 'warthog'
+  | 'meerkat';
 type EmoteKind = 'heart' | 'note' | 'alert' | 'question';
 
 interface SavannaAnimal {
@@ -212,12 +223,18 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // 5. Animals: Elephants, Lions, Zebras, Giraffes, Ostriches
+    // 5. Animals: Elephants, Lions, Zebras, Giraffes, Ostriches, Rhinos, Antelopes, Jackals, Hyenas, Warthogs, Meerkats
     this.spawnAnimals('elephant', 3);
     this.spawnAnimals('lion', 3);
     this.spawnAnimals('zebra', 4);
     this.spawnAnimals('giraffe', 3);
     this.spawnAnimals('ostrich', 4);
+    this.spawnAnimals('rhino', 2);
+    this.spawnAnimals('antelope', 4);
+    this.spawnAnimals('jackal', 3);
+    this.spawnAnimals('hyena', 3);
+    this.spawnAnimals('warthog', 3);
+    this.spawnAnimals('meerkat', 4);
 
     // 6. Sunlit dust motes
     for (let i = 0; i < 14; i++) {
@@ -582,7 +599,8 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(x + 7, Math.floor(H * 0.48) + 5, 2, 1);
     }
 
-    // 2. Watering puddles
+    // 2. Rock mountains & cascading waterfall + watering puddles
+    this.drawRockMountainsAndWaterfall(ctx, tSec);
     for (const p of this.puddles) {
       this.drawPuddle(ctx, p, tSec);
     }
@@ -616,6 +634,89 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
     for (const m of this.motes) {
       ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1);
     }
+  }
+
+  private drawRockMountainsAndWaterfall(ctx: CanvasRenderingContext2D, tSec: number): void {
+    const W = this.gridW;
+    const H = this.gridH;
+    const wfX = Math.floor(W * 0.72);
+    const poolY = Math.floor(H * 0.36);
+
+    // Stepped sandstone & granite rock mountain range along the top ridge
+    const peaks = [
+      { cx: Math.floor(W * 0.12), w: 56, h: 20 },
+      { cx: Math.floor(W * 0.28), w: 46, h: 16 },
+      { cx: Math.floor(W * 0.45), w: 62, h: 22 },
+      { cx: wfX - 2, w: 68, h: Math.max(24, poolY - 6) },
+      { cx: Math.floor(W * 0.91), w: 52, h: 18 },
+    ];
+
+    for (const pk of peaks) {
+      const left = pk.cx - Math.floor(pk.w / 2);
+      // Base shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.fillRect(left + 2, pk.h, pk.w - 4, 3);
+
+      // Dark rock cliff base
+      ctx.fillStyle = '#6b4226';
+      ctx.fillRect(left, 0, pk.w, pk.h);
+
+      // Mid sandstone rock layers
+      ctx.fillStyle = '#8d5632';
+      ctx.fillRect(left + 4, 0, pk.w - 10, pk.h - 3);
+
+      // Stepped sunlit ridge highlights
+      ctx.fillStyle = '#b47447';
+      ctx.fillRect(left + 8, 0, Math.floor(pk.w * 0.55), Math.max(4, pk.h - 8));
+      ctx.fillStyle = '#d19262';
+      ctx.fillRect(left + 12, 0, Math.floor(pk.w * 0.32), Math.max(3, pk.h - 12));
+
+      // Scattered gray granite boulders at the mountain base
+      ctx.fillStyle = '#78716c';
+      ctx.fillRect(left + 3, pk.h - 3, 5, 3);
+      ctx.fillRect(left + pk.w - 9, pk.h - 3, 5, 3);
+      ctx.fillStyle = '#a8a29e';
+      ctx.fillRect(left + 4, pk.h - 3, 2, 1);
+      ctx.fillRect(left + pk.w - 8, pk.h - 3, 2, 1);
+    }
+
+    // Animated pixel waterfall pouring down the cliff at wfX into the upper-right watering hole
+    const wfTop = 2;
+    const wfBot = poolY - 1;
+    const wfW = 10;
+    const wfLeft = wfX - Math.floor(wfW / 2);
+
+    // Rock channel walls
+    ctx.fillStyle = '#4a2c18';
+    ctx.fillRect(wfLeft - 2, wfTop, wfW + 4, wfBot - wfTop);
+
+    // Deep blue rushing water column
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(wfLeft, wfTop, wfW, wfBot - wfTop);
+
+    // Bright cyan inner stream
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(wfLeft + 2, wfTop, wfW - 4, wfBot - wfTop);
+
+    // Animated falling white foam streaks
+    const frame = Math.floor(tSec * 14);
+    ctx.fillStyle = '#e0f2fe';
+    for (let y = wfTop + (frame % 4); y < wfBot - 1; y += 4) {
+      ctx.fillRect(wfLeft + 1, y, 2, 2);
+      ctx.fillRect(wfLeft + 5, y + 1, 2, 2);
+    }
+    for (let y = wfTop + ((frame + 2) % 5); y < wfBot - 1; y += 5) {
+      ctx.fillRect(wfLeft + 3, y, 1, 3);
+      ctx.fillRect(wfLeft + 7, y, 1, 2);
+    }
+
+    // Bubbling splash mist at the bottom of the waterfall
+    const splashShift = frame % 2;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(wfLeft - 2 + splashShift, wfBot - 2, wfW + 4, 2);
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(wfLeft - 3, wfBot - 1, 2, 2);
+    ctx.fillRect(wfLeft + wfW + 1, wfBot - 1, 2, 2);
   }
 
   private drawPuddle(ctx: CanvasRenderingContext2D, p: Puddle, tSec: number): void {
@@ -824,6 +925,113 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(4, -11 + headBob, 1, 1);
       ctx.fillStyle = '#111111';
       ctx.fillRect(3, -12 + headBob, 1, 1);
+    } else if (a.kind === 'rhino') {
+      // Thick slate-gray legs & armored body
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(-5, -3, 2, 3);
+      ctx.fillRect(2, -3 - step, 2, 3);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(-6, -9, 10, 6);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, -9, 1, 5); // armor fold
+      // Head & curved ivory horns
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(3, -8 + headBob, 4, 4);
+      ctx.fillRect(3, -10 + headBob, 1, 2); // ear
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(6, -10 + headBob, 1, 3); // main horn
+      ctx.fillRect(5, -9 + headBob, 1, 1); // rear horn
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(5, -7 + headBob, 1, 1);
+    } else if (a.kind === 'antelope') {
+      // Slender legs & tan-ochre body with white belly
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(-3, -4, 1, 4);
+      ctx.fillRect(2, -4 - step, 1, 4);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-4, -7, 7, 3);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(-3, -5, 5, 1); // white belly
+      // Neck, head & swept horns
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(2, -10 + headBob, 2, 4);
+      ctx.fillRect(3, -11 + headBob, 3, 2);
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(1, -13 + headBob, 2, 2); // swept horns
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(4, -10 + headBob, 1, 1);
+    } else if (a.kind === 'jackal') {
+      // Legs & sleek golden-rust body with dark silver saddle
+      ctx.fillStyle = '#a16227';
+      ctx.fillRect(-3, -2, 1, 2);
+      ctx.fillRect(2, -2 - step, 1, 2);
+      ctx.fillStyle = '#c27832';
+      ctx.fillRect(-4, -5, 7, 3);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(-3, -5, 4, 1); // dark saddle
+      // Bushy tail
+      ctx.fillStyle = '#c27832';
+      ctx.fillRect(-5, -4, 1, 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-6, -3, 1, 1);
+      // Pointed ears & snout
+      ctx.fillStyle = '#c27832';
+      ctx.fillRect(2, -7 + headBob, 3, 3);
+      ctx.fillRect(5, -6 + headBob, 1, 1);
+      ctx.fillRect(2, -8 + headBob, 1, 1);
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(4, -7 + headBob, 1, 1);
+    } else if (a.kind === 'hyena') {
+      // Sloped tan-brown body with dark spots & mane
+      ctx.fillStyle = '#8c663e';
+      ctx.fillRect(-3, -2, 1, 2);
+      ctx.fillRect(2, -3 - step, 1, 3);
+      ctx.fillStyle = '#b48a5a';
+      ctx.fillRect(-4, -5, 7, 3);
+      ctx.fillRect(-3, -6, 6, 1);
+      // Spots
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(-3, -5, 1, 1);
+      ctx.fillRect(-1, -4, 1, 1);
+      ctx.fillRect(1, -5, 1, 1);
+      // Head, rounded ear & dark muzzle
+      ctx.fillStyle = '#b48a5a';
+      ctx.fillRect(2, -8 + headBob, 3, 3);
+      ctx.fillRect(2, -9 + headBob, 1, 1);
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(4, -7 + headBob, 2, 2);
+    } else if (a.kind === 'warthog') {
+      // Stocky brown-gray body, bristly mane & white tusks
+      ctx.fillStyle = '#4e3629';
+      ctx.fillRect(-3, -2, 1, 2);
+      ctx.fillRect(2, -2 - step, 1, 2);
+      ctx.fillStyle = '#6b4f3a';
+      ctx.fillRect(-4, -6, 7, 4);
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(-2, -7, 5, 1); // bristly mane
+      // Upright tail
+      ctx.fillStyle = '#6b4f3a';
+      ctx.fillRect(-5, -7, 1, 3);
+      // Head & curved tusks
+      ctx.fillRect(2, -6 + headBob, 3, 3);
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(5, -5 + headBob, 1, 2); // tusk
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(4, -6 + headBob, 1, 1);
+    } else if (a.kind === 'meerkat') {
+      // Cute upright tan meerkat standing on hind legs with dark eye mask
+      ctx.fillStyle = '#b4834e';
+      ctx.fillRect(-2, -2, 1, 2); // tail prop
+      ctx.fillStyle = '#d6a46c';
+      ctx.fillRect(-1, -6, 2, 6); // upright body
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(0, -5, 1, 3); // cream chest
+      // Head & dark eye mask
+      ctx.fillStyle = '#d6a46c';
+      ctx.fillRect(-1, -8 + headBob, 3, 2);
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(1, -8 + headBob, 1, 1); // eye mask
+      ctx.fillRect(-1, -8 + headBob, 1, 1); // ear
     }
 
     ctx.restore();

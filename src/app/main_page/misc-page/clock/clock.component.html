@@ -33,6 +33,19 @@
 
   <!-- Middle: Large Analog Clock -->
   <section class="panel analog-panel">
+    <div class="clock-style-buttons" aria-label="Clock Styles">
+      @for (s of clockStyles; track s.id) {
+        <button
+          type="button"
+          class="style-circle-btn"
+          [class.active]="clockStyle === s.id"
+          [attr.title]="s.label"
+          [attr.aria-label]="s.label"
+          (click)="setClockStyle(s.id)"
+        >{{ s.icon }}</button>
+      }
+    </div>
+
     <svg viewBox="0 0 300 300" class="analog-clock">
       <defs>
         <linearGradient id="siteGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -40,17 +53,98 @@
           <stop offset="50%" stop-color="#8e1c98" />
           <stop offset="100%" stop-color="#ae2206" />
         </linearGradient>
+        <radialGradient id="oceanGlass" cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="rgba(186, 230, 253, 0.55)" />
+          <stop offset="60%" stop-color="rgba(14, 165, 233, 0.36)" />
+          <stop offset="100%" stop-color="rgba(3, 105, 161, 0.55)" />
+        </radialGradient>
+        <radialGradient id="caveBackdrop" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#e2e8f0" />
+          <stop offset="58%" stop-color="#cbd5e1" />
+          <stop offset="82%" stop-color="#475569" />
+          <stop offset="100%" stop-color="#0f172a" />
+        </radialGradient>
+        <radialGradient id="fireBackdrop" cx="50%" cy="55%" r="65%">
+          <stop offset="0%" stop-color="#f97316" />
+          <stop offset="45%" stop-color="#dc2626" />
+          <stop offset="85%" stop-color="#991b1b" />
+          <stop offset="100%" stop-color="#450a0a" />
+        </radialGradient>
+        <radialGradient id="goldDial" cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stop-color="#fef9c3" />
+          <stop offset="45%" stop-color="#facc15" />
+          <stop offset="85%" stop-color="#ca8a04" />
+          <stop offset="100%" stop-color="#854d0e" />
+        </radialGradient>
+        <radialGradient id="silverDial" cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="50%" stop-color="#e2e8f0" />
+          <stop offset="85%" stop-color="#94a3b8" />
+          <stop offset="100%" stop-color="#64748b" />
+        </radialGradient>
+        <clipPath id="clockFaceClip">
+          <circle cx="150" cy="150" r="136" />
+        </clipPath>
       </defs>
 
-      <!-- Outer ring & face -->
-      <circle cx="150" cy="150" r="142" fill="#ffffff" stroke="#000000" stroke-width="8" />
-      <circle cx="150" cy="150" r="130" fill="none" stroke="url(#siteGrad)" stroke-width="6" />
+      <!-- Background Face by Style -->
+      @if (clockStyle === 'simple') {
+        <circle cx="150" cy="150" r="142" fill="#ffffff" stroke="#000000" stroke-width="8" />
+        <circle cx="150" cy="150" r="130" fill="none" stroke="url(#siteGrad)" stroke-width="6" />
+      } @else if (clockStyle === 'ocean') {
+        <circle cx="150" cy="150" r="142" fill="url(#oceanGlass)" stroke="#0284c7" stroke-width="8" />
+        <g clip-path="url(#clockFaceClip)">
+          <path [attr.d]="oceanBackWavePath" fill="rgba(2, 132, 199, 0.42)" />
+          <path [attr.d]="oceanWavePath" fill="rgba(14, 165, 233, 0.52)" />
+          @for (b of bubbles; track $index) {
+            <circle [attr.cx]="b.x" [attr.cy]="b.y" [attr.r]="b.r" fill="rgba(224, 242, 254, 0.7)" stroke="#7dd3fc" stroke-width="0.8" />
+          }
+        </g>
+        <circle cx="150" cy="150" r="134" fill="none" stroke="rgba(224, 242, 254, 0.55)" stroke-width="3" />
+      } @else if (clockStyle === 'nature') {
+        <circle cx="150" cy="150" r="142" fill="#166534" stroke="#14532d" stroke-width="8" />
+        <g clip-path="url(#clockFaceClip)">
+          <!-- Layered lush bushes -->
+          <circle cx="48" cy="68" r="46" fill="#15803d" />
+          <circle cx="252" cy="70" r="48" fill="#15803d" />
+          <circle cx="52" cy="240" r="50" fill="#15803d" />
+          <circle cx="248" cy="238" r="48" fill="#15803d" />
+          <circle cx="150" cy="36" r="44" fill="#22c55e" opacity="0.65" />
+          <circle cx="150" cy="264" r="44" fill="#22c55e" opacity="0.65" />
+          <circle cx="150" cy="150" r="95" fill="#16a34a" opacity="0.4" />
+        </g>
+      } @else if (clockStyle === 'cave') {
+        <!-- Cave: Ornate jeweled background -->
+        <circle cx="150" cy="150" r="142" fill="url(#caveBackdrop)" stroke="#1e293b" stroke-width="8" />
+        <circle cx="150" cy="150" r="133" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4" />
+        <circle cx="150" cy="150" r="122" fill="none" stroke="rgba(251, 191, 36, 0.35)" stroke-width="2" />
+      } @else if (clockStyle === 'noir') {
+        <!-- Plain Black Background -->
+        <circle cx="150" cy="150" r="142" fill="#000000" stroke="#27272a" stroke-width="8" />
+        <circle cx="150" cy="150" r="130" fill="none" stroke="url(#siteGrad)" stroke-width="4" />
+      } @else if (clockStyle === 'fire') {
+        <!-- Red Fire Clock -->
+        <circle cx="150" cy="150" r="142" fill="url(#fireBackdrop)" stroke="#7f1d1d" stroke-width="8" />
+        <g clip-path="url(#clockFaceClip)">
+          <path d="M20,290 Q70,190 110,250 Q150,145 190,245 Q235,180 285,290 Z" fill="rgba(251, 146, 60, 0.45)" />
+          <path d="M45,290 Q95,215 130,260 Q160,185 195,255 Q230,210 265,290 Z" fill="rgba(250, 204, 21, 0.35)" />
+        </g>
+      } @else if (clockStyle === 'gold') {
+        <!-- Simple Elegant Gold Watch -->
+        <circle cx="150" cy="150" r="142" fill="url(#goldDial)" stroke="#000000" stroke-width="8" />
+        <circle cx="150" cy="150" r="132" fill="none" stroke="#000000" stroke-width="1.5" />
+      } @else {
+        <!-- Simple Elegant Silver Watch -->
+        <circle cx="150" cy="150" r="142" fill="url(#silverDial)" stroke="#000000" stroke-width="8" />
+        <circle cx="150" cy="150" r="132" fill="none" stroke="#000000" stroke-width="1.5" />
+      }
 
       <!-- Minute dashes -->
       @for (deg of minuteTicks; track deg) {
         <line
           x1="150" y1="24" x2="150" y2="31"
-          stroke="#000000" stroke-width="1.5" stroke-linecap="round"
+          [attr.stroke]="clockStyle === 'ocean' ? '#dc2626' : clockStyle === 'nature' ? '#f472b6' : clockStyle === 'noir' ? '#ffffff' : clockStyle === 'fire' ? '#38bdf8' : '#000000'"
+          stroke-width="1.5" stroke-linecap="round"
           [attr.transform]="'rotate(' + deg + ' 150 150)'"
         />
       }
@@ -59,7 +153,8 @@
       @for (deg of ticks; track deg) {
         <line
           x1="150" y1="24" x2="150" y2="38"
-          stroke="#000000" stroke-width="4" stroke-linecap="round"
+          [attr.stroke]="clockStyle === 'ocean' ? '#dc2626' : clockStyle === 'nature' ? '#ec4899' : clockStyle === 'noir' ? '#ffffff' : clockStyle === 'fire' ? '#60a5fa' : '#000000'"
+          stroke-width="4" stroke-linecap="round"
           [attr.transform]="'rotate(' + deg + ' 150 150)'"
         />
       }
@@ -73,52 +168,185 @@
           dominant-baseline="central"
           font-size="16"
           font-weight="bold"
-          fill="#000000"
+          [attr.fill]="clockStyle === 'ocean' ? '#dc2626' : clockStyle === 'nature' ? '#f472b6' : clockStyle === 'noir' ? '#ffffff' : clockStyle === 'fire' ? '#60a5fa' : '#000000'"
         >{{ h.num }}</text>
       }
 
-      <!-- Artistic Hour Hand (tapered spear) -->
-      <polygon
-        points="150,70 156,150 150,164 144,150"
-        fill="#000000"
-        [attr.transform]="'rotate(' + hourAngle + ' 150 150)'"
-      />
-
-      <!-- Artistic Minute Hand (elongated diamond) -->
-      <polygon
-        points="150,40 154,150 150,168 146,150"
-        fill="url(#siteGrad)"
-        [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'"
-      />
-
-      <!-- Artistic Second Hand (needle + counterweight ring) -->
-      <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
-        <line x1="150" y1="176" x2="150" y2="30" stroke="#ae2206" stroke-width="2.5" stroke-linecap="round" />
-        <circle cx="150" cy="176" r="5" fill="none" stroke="#ae2206" stroke-width="2.5" />
-      </g>
-
-      <!-- Center cap -->
-      <circle cx="150" cy="150" r="7" fill="#000000" />
+      <!-- Hands by Style -->
+      @if (clockStyle === 'simple') {
+        <polygon
+          points="150,70 156,150 150,164 144,150"
+          fill="#000000"
+          [attr.transform]="'rotate(' + hourAngle + ' 150 150)'"
+        />
+        <polygon
+          points="150,40 154,150 150,168 146,150"
+          fill="url(#siteGrad)"
+          [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'"
+        />
+        <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+          <line x1="150" y1="176" x2="150" y2="30" stroke="#ae2206" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="150" cy="176" r="5" fill="none" stroke="#ae2206" stroke-width="2.5" />
+        </g>
+        <circle cx="150" cy="150" r="7" fill="#000000" />
+      } @else if (clockStyle === 'ocean') {
+        <!-- Fish Hour Hand -->
+        <g [attr.transform]="'rotate(' + hourAngle + ' 150 150)'">
+          <polygon points="150,152 142,166 158,166" fill="#1e3a8a" />
+          <ellipse cx="150" cy="112" rx="9" ry="34" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.5" />
+          <circle cx="153" cy="88" r="2.2" fill="#ffffff" />
+          <circle cx="153" cy="88" r="1" fill="#000000" />
+        </g>
+        <!-- Fish Minute Hand -->
+        <g [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'">
+          <polygon points="150,154 144,168 156,168" fill="#0284c7" />
+          <ellipse cx="150" cy="96" rx="6.5" ry="48" fill="#06b6d4" stroke="#0f172a" stroke-width="1.4" />
+          <circle cx="152" cy="58" r="2" fill="#ffffff" />
+          <circle cx="152" cy="58" r="0.9" fill="#000000" />
+        </g>
+        <!-- Fish Second Hand -->
+        <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+          <polygon points="150,158 145,172 155,172" fill="#ea580c" />
+          <ellipse cx="150" cy="90" rx="4.2" ry="56" fill="#f97316" stroke="#7c2d12" stroke-width="1.2" />
+          <circle cx="151.5" cy="42" r="1.6" fill="#ffffff" />
+        </g>
+        <circle cx="150" cy="150" r="6" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
+      } @else if (clockStyle === 'nature') {
+        <!-- Trunk Hour Hand -->
+        <g [attr.transform]="'rotate(' + hourAngle + ' 150 150)'">
+          <path d="M144,158 L146,78 L150,68 L154,78 L156,158 Z" fill="#78350f" stroke="#451a03" stroke-width="1.5" />
+          <line x1="150" y1="145" x2="150" y2="88" stroke="#92400e" stroke-width="2" />
+        </g>
+        <!-- Branch Minute Hand -->
+        <g [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'">
+          <path d="M147,160 L148.5,46 L151.5,46 L153,160 Z" fill="#92400e" stroke="#451a03" stroke-width="1.2" />
+          <ellipse cx="156" cy="72" rx="6" ry="3" transform="rotate(-35 156 72)" fill="#4ade80" />
+          <ellipse cx="144" cy="95" rx="6" ry="3" transform="rotate(35 144 95)" fill="#22c55e" />
+        </g>
+        <!-- Stick Second Hand -->
+        <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+          <line x1="150" y1="170" x2="150" y2="32" stroke="#b45309" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="150" cy="32" r="3.5" fill="#f472b6" />
+        </g>
+        <circle cx="150" cy="150" r="7" fill="#451a03" />
+      } @else if (clockStyle === 'cave') {
+        <!-- Cave: Sapphire Hour, Jade Minute, Ruby Second -->
+        <polygon
+          points="150,68 157,145 150,164 143,145"
+          fill="#2563eb"
+          stroke="#1e3a8a"
+          stroke-width="1.5"
+          [attr.transform]="'rotate(' + hourAngle + ' 150 150)'"
+        />
+        <polygon
+          points="150,38 155,146 150,168 145,146"
+          fill="#10b981"
+          stroke="#064e3b"
+          stroke-width="1.5"
+          [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'"
+        />
+        <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+          <polygon points="150,28 152.5,150 150,174 147.5,150" fill="#e11d48" stroke="#881337" stroke-width="1" />
+          <polygon points="150,168 155,176 150,184 145,176" fill="#f43f5e" stroke="#881337" stroke-width="1" />
+        </g>
+        <circle cx="150" cy="150" r="7" fill="#fbbf24" stroke="#78350f" stroke-width="1.8" />
+      } @else if (clockStyle === 'noir') {
+        <!-- Noir: Site color scheme hands -->
+        <polygon
+          points="150,70 156,150 150,164 144,150"
+          fill="#871fc3"
+          [attr.transform]="'rotate(' + hourAngle + ' 150 150)'"
+        />
+        <polygon
+          points="150,40 154,150 150,168 146,150"
+          fill="#8e1c98"
+          [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'"
+        />
+        <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+          <line x1="150" y1="176" x2="150" y2="30" stroke="#ae2206" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="150" cy="176" r="5" fill="none" stroke="#ae2206" stroke-width="2.5" />
+        </g>
+        <circle cx="150" cy="150" r="7" fill="url(#siteGrad)" />
+      } @else if (clockStyle === 'fire') {
+        <!-- Fire: Flame/molten gold & blue-tipped hands -->
+        <polygon
+          points="150,70 156,150 150,164 144,150"
+          fill="#fef08a"
+          stroke="#7f1d1d"
+          stroke-width="1.2"
+          [attr.transform]="'rotate(' + hourAngle + ' 150 150)'"
+        />
+        <polygon
+          points="150,40 154,150 150,168 146,150"
+          fill="#facc15"
+          stroke="#7f1d1d"
+          stroke-width="1.2"
+          [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'"
+        />
+        <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+          <line x1="150" y1="176" x2="150" y2="30" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="150" cy="176" r="4.5" fill="#38bdf8" />
+        </g>
+        <circle cx="150" cy="150" r="7" fill="#fbbf24" stroke="#450a0a" stroke-width="1.5" />
+      } @else {
+        <!-- Gold & Silver Watches: Elegant all-black hands -->
+        <polygon
+          points="150,72 155,150 150,162 145,150"
+          fill="#000000"
+          [attr.transform]="'rotate(' + hourAngle + ' 150 150)'"
+        />
+        <polygon
+          points="150,38 153.5,150 150,166 146.5,150"
+          fill="#000000"
+          [attr.transform]="'rotate(' + minuteAngle + ' 150 150)'"
+        />
+        <g [attr.transform]="'rotate(' + secondAngle + ' 150 150)'">
+          <line x1="150" y1="174" x2="150" y2="30" stroke="#000000" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="150" cy="174" r="3.5" fill="#000000" />
+        </g>
+        <circle cx="150" cy="150" r="6" fill="#000000" />
+      }
     </svg>
 
     <div class="center-digital-clock">
       <div class="digital-main">{{ localDigitalTime }}</div>
       <div class="digital-meta">{{ localTimeZone }} · {{ localUtcOffset }}</div>
+      <div class="tz-clock-actions">
+        <button
+          type="button"
+          class="tz-action-btn"
+          [disabled]="isCurrentDefault"
+          (click)="setAsDefaultTimeZone()"
+        >{{ isCurrentDefault ? 'Default ✓' : 'Set as Default' }}</button>
+        @if (selectedTimeZone !== null) {
+          <button type="button" class="tz-action-btn" (click)="useLocalTimeZone()">Use Local</button>
+        }
+      </div>
     </div>
   </section>
 
   <!-- Right: Time Zones -->
   <section class="panel tz-panel" [class.mobile-open]="showMobileTimezones">
     <h2>Time Zones</h2>
-    <div class="tz-row utc-row">
-      <span class="tz-city">UTC</span>
+    <button
+      type="button"
+      class="tz-row utc-row"
+      [class.selected]="selectedTimeZone === 'UTC'"
+      (click)="selectTimeZone('UTC', 'UTC', 'UTC±00:00')"
+    >
+      <span class="tz-city">UTC @if (defaultTimeZone === 'UTC') { ★ }</span>
       <span class="tz-time">{{ utcTime }}</span>
-    </div>
+    </button>
     @for (c of cities; track c.city) {
-      <div class="tz-row">
-        <span class="tz-city">{{ c.city }} <small>({{ c.utc }})</small></span>
+      <button
+        type="button"
+        class="tz-row"
+        [class.selected]="selectedTimeZone === c.timeZone"
+        (click)="selectTimeZone(c.timeZone, c.city, c.utc)"
+      >
+        <span class="tz-city">{{ c.city }} <small>({{ c.utc }})</small> @if (defaultTimeZone === c.timeZone) { ★ }</span>
         <span class="tz-time">{{ getCityTime(c.timeZone) }}</span>
-      </div>
+      </button>
     }
   </section>
 </div>

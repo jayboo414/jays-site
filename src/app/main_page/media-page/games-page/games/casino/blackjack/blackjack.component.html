@@ -16,13 +16,40 @@
       <h2>Dealer ({{ revealDealer ? handValue(dealerHand) : '?' }})</h2>
       <div class="cards">
         @for (card of dealerHand; track $index; let i = $index) {
-        <div class="card" [class.red]="card.suit === '♥' || card.suit === '♦'">
-          @if (i === 1 && !revealDealer) {
-          ?
-          } @else {
-          {{ card.rank }}{{ card.suit }}
-          }
-        </div>
+          <app-casino-card
+            [rank]="card.rank"
+            [suit]="card.suit"
+            [faceDown]="i === 1 && !revealDealer"
+          />
+        }
+      </div>
+    </div>
+
+    <div class="bet-zone">
+      <div class="bet-selector">
+        @for (amt of betOptions; track amt) {
+          <button
+            type="button"
+            class="chip-btn"
+            [class.active]="bet === amt"
+            [disabled]="inRound"
+            (click)="setBet(amt)"
+          >${{ amt }}</button>
+        }
+      </div>
+
+      <div class="bet-circle" [class.has-bet]="totalBet > 0">
+        @if (totalBet > 0) {
+          <div class="chip-stack">
+            @for (idx of chipStack; track idx) {
+              <div class="poker-chip" [style.transform]="'translateY(' + (-idx * 4) + 'px)'">
+                <span>$</span>
+              </div>
+            }
+          </div>
+          <span class="bet-amount">${{ totalBet }}</span>
+        } @else {
+          <span class="bet-prompt">BET ${{ bet }}</span>
         }
       </div>
     </div>
@@ -36,9 +63,7 @@
         </h2>
         <div class="cards">
           @for (card of hand; track $index) {
-          <div class="card" [class.red]="card.suit === '♥' || card.suit === '♦'">
-            {{ card.rank }}{{ card.suit }}
-          </div>
+            <app-casino-card [rank]="card.rank" [suit]="card.suit" />
           }
         </div>
       </div>
@@ -46,7 +71,7 @@
     </div>
 
     <div class="actions">
-      <button (click)="deal()" [disabled]="inRound">DEAL ($50)</button>
+      <button (click)="deal()" [disabled]="inRound">DEAL (${{ bet }})</button>
       <button (click)="hit()" [disabled]="!inRound">HIT</button>
       <button (click)="stand()" [disabled]="!inRound">STAND</button>
       <button (click)="doubleDown()" [disabled]="!canDoubleDown">DOUBLE</button>

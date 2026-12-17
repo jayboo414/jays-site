@@ -62,33 +62,49 @@ interface DriftingPetal {
 const PIXEL_SCALE = 4;
 
 const FLOWER_SHAPES: FlowerShape[] = [
-  // 0: Sakura (5 notched anime cherry-blossom petals)
-  { name: 'Sakura', petals: 5, baseRadius: 0.56, petalAmp: 0.42, sharpness: 0.85, notch: 0.16, centerRatio: 0.22, swayAmp: 0.05 },
-  // 1: Daisy (12 slender rounded petals)
-  { name: 'Daisy', petals: 12, baseRadius: 0.44, petalAmp: 0.54, sharpness: 1.35, notch: 0.0, centerRatio: 0.28, swayAmp: 0.04 },
-  // 2: Star Lily (6 pointed anime star petals)
-  { name: 'Lily', petals: 6, baseRadius: 0.42, petalAmp: 0.58, sharpness: 1.9, notch: 0.0, centerRatio: 0.18, swayAmp: 0.06 },
-  // 3: Clover / Hydrangea (4 plump heart-like petals)
-  { name: 'Hydrangea', petals: 4, baseRadius: 0.6, petalAmp: 0.36, sharpness: 0.72, notch: 0.12, centerRatio: 0.2, swayAmp: 0.045 },
-  // 4: Sunflower / Lotus (14 rich layered petals)
-  { name: 'Lotus', petals: 14, baseRadius: 0.52, petalAmp: 0.46, sharpness: 1.55, notch: 0.0, centerRatio: 0.32, swayAmp: 0.035 },
-  // 5: Bellflower (3 broad cupped petals)
-  { name: 'Bellflower', petals: 3, baseRadius: 0.62, petalAmp: 0.35, sharpness: 0.78, notch: 0.06, centerRatio: 0.22, swayAmp: 0.055 }
+  // 0: Rose (7 lush overlapping cupped petals)
+  { name: 'Rose', petals: 7, baseRadius: 0.56, petalAmp: 0.36, sharpness: 0.78, notch: 0.14, centerRatio: 0.24, swayAmp: 0.045 },
+  // 1: Tulip (3 sculptural Cézanne cupped lobes)
+  { name: 'Tulip', petals: 3, baseRadius: 0.60, petalAmp: 0.38, sharpness: 0.88, notch: 0.08, centerRatio: 0.20, swayAmp: 0.05 },
+  // 2: Sunflower (16 radiant Van Gogh crown petals)
+  { name: 'Sunflower', petals: 16, baseRadius: 0.50, petalAmp: 0.48, sharpness: 1.62, notch: 0.0, centerRatio: 0.34, swayAmp: 0.035 },
+  // 3: Daisy (12 slender star-like petals)
+  { name: 'Daisy', petals: 12, baseRadius: 0.44, petalAmp: 0.54, sharpness: 1.38, notch: 0.0, centerRatio: 0.28, swayAmp: 0.04 },
+  // 4: Lily (6 pointed expressive star petals)
+  { name: 'Lily', petals: 6, baseRadius: 0.42, petalAmp: 0.58, sharpness: 1.92, notch: 0.0, centerRatio: 0.18, swayAmp: 0.055 },
+  // 5: Orchid (5 exotic sculptural notched petals)
+  { name: 'Orchid', petals: 5, baseRadius: 0.48, petalAmp: 0.48, sharpness: 1.15, notch: 0.18, centerRatio: 0.22, swayAmp: 0.05 },
+  // 6: Lavender (8 slender Provençal spike petals)
+  { name: 'Lavender', petals: 8, baseRadius: 0.46, petalAmp: 0.50, sharpness: 1.48, notch: 0.04, centerRatio: 0.20, swayAmp: 0.06 },
+  // 7: Peony (10 ruffled painterly petals)
+  { name: 'Peony', petals: 10, baseRadius: 0.58, petalAmp: 0.38, sharpness: 0.76, notch: 0.14, centerRatio: 0.26, swayAmp: 0.04 },
+  // 8: Hydrangea (4 plump geometric color-plane florets)
+  { name: 'Hydrangea', petals: 4, baseRadius: 0.62, petalAmp: 0.35, sharpness: 0.70, notch: 0.14, centerRatio: 0.20, swayAmp: 0.045 },
+  // 9: Marigold (14 dense notched saffron petals)
+  { name: 'Marigold', petals: 14, baseRadius: 0.54, petalAmp: 0.44, sharpness: 1.25, notch: 0.10, centerRatio: 0.30, swayAmp: 0.038 }
 ];
 
 const PALETTES: ColorPalette[] = [
-  // Sakura Pink
-  { petal: [255, 168, 206], shadow: [224, 108, 164], highlight: [255, 225, 240], outline: [92, 32, 68], center: [255, 232, 120] },
-  // Anime Lavender
-  { petal: [196, 152, 255], shadow: [142, 92, 218], highlight: [236, 218, 255], outline: [62, 30, 108], center: [255, 240, 150] },
-  // Sky Cyan
-  { petal: [128, 224, 255], shadow: [68, 164, 224], highlight: [215, 248, 255], outline: [28, 72, 112], center: [255, 224, 102] },
-  // Coral Rose
-  { petal: [255, 132, 124], shadow: [214, 72, 78], highlight: [255, 204, 196], outline: [96, 24, 34], center: [255, 242, 140] },
-  // Marigold Gold
-  { petal: [255, 208, 92], shadow: [232, 144, 36], highlight: [255, 244, 178], outline: [104, 54, 14], center: [164, 78, 28] },
-  // Mint Blossom
-  { petal: [142, 242, 198], shadow: [76, 192, 148], highlight: [222, 255, 238], outline: [24, 82, 62], center: [255, 196, 222] }
+  // 0: Rose — Alizarin Crimson & Vermilion
+  { petal: [216, 62, 74], shadow: [138, 28, 46], highlight: [248, 152, 134], outline: [58, 16, 28], center: [242, 194, 72] },
+  // 1: Tulip — Cézanne Terracotta & Cadmium Orange
+  { petal: [236, 114, 52], shadow: [168, 62, 28], highlight: [252, 196, 108], outline: [72, 28, 18], center: [245, 218, 92] },
+  // 2: Sunflower — Van Gogh Arles Cadmium Yellow & Burnt Umber
+  { petal: [248, 198, 46], shadow: [198, 124, 24], highlight: [255, 242, 148], outline: [78, 42, 14], center: [92, 48, 22] },
+  // 3: Daisy — Impasto Cream & Cobalt Shadow
+  { petal: [246, 240, 220], shadow: [164, 178, 206], highlight: [255, 254, 244], outline: [46, 58, 96], center: [238, 178, 42] },
+  // 4: Lily — Warm Ivory & Ochre-Rose
+  { petal: [244, 206, 188], shadow: [192, 118, 114], highlight: [255, 242, 226], outline: [82, 36, 44], center: [228, 152, 44] },
+  // 5: Orchid — Mauve-Violet & Ochre Lip
+  { petal: [188, 112, 204], shadow: [112, 48, 138], highlight: [236, 188, 242], outline: [52, 20, 74], center: [244, 186, 68] },
+  // 6: Lavender — Provençal Ultramarine-Violet
+  { petal: [148, 128, 226], shadow: [86, 68, 168], highlight: [212, 198, 248], outline: [36, 28, 92], center: [232, 214, 124] },
+  // 7: Peony — Coral-Blush & Rose Ochre
+  { petal: [242, 146, 164], shadow: [184, 78, 108], highlight: [255, 214, 222], outline: [88, 28, 52], center: [248, 216, 104] },
+  // 8: Hydrangea — Cerulean & Prussian Blue
+  { petal: [96, 168, 228], shadow: [44, 96, 168], highlight: [186, 226, 252], outline: [20, 44, 94], center: [232, 224, 136] },
+  // 9: Marigold — Deep Saffron & Burnt Sienna
+  { petal: [244, 148, 38], shadow: [182, 74, 18], highlight: [255, 216, 98], outline: [84, 34, 12], center: [132, 54, 18] }
 ];
 
 @Component({
@@ -177,15 +193,18 @@ export class FlowerComponent implements AfterViewInit, OnDestroy {
   }
 
   private initScene(): void {
-    // Hero centerpiece flower + surrounding garden of morphing anime pixel flowers
+    // 10-flower Provençal garden (Van Gogh × Cézanne): Rose, Tulip, Sunflower, Daisy, Lily, Orchid, Lavender, Peony, Hydrangea, Marigold
     const layout = [
-      { xFrac: 0.50, yFrac: 0.46, stemHeight: 0.42, scale: 1.38 },
-      { xFrac: 0.22, yFrac: 0.54, stemHeight: 0.34, scale: 0.98 },
-      { xFrac: 0.78, yFrac: 0.53, stemHeight: 0.35, scale: 1.02 },
-      { xFrac: 0.35, yFrac: 0.66, stemHeight: 0.26, scale: 0.80 },
-      { xFrac: 0.66, yFrac: 0.67, stemHeight: 0.25, scale: 0.82 },
-      { xFrac: 0.11, yFrac: 0.68, stemHeight: 0.24, scale: 0.68 },
-      { xFrac: 0.89, yFrac: 0.68, stemHeight: 0.24, scale: 0.70 }
+      { xFrac: 0.50, yFrac: 0.44, stemHeight: 0.44, scale: 1.36 },
+      { xFrac: 0.23, yFrac: 0.50, stemHeight: 0.37, scale: 1.04 },
+      { xFrac: 0.77, yFrac: 0.49, stemHeight: 0.38, scale: 1.06 },
+      { xFrac: 0.36, yFrac: 0.60, stemHeight: 0.30, scale: 0.88 },
+      { xFrac: 0.64, yFrac: 0.61, stemHeight: 0.29, scale: 0.90 },
+      { xFrac: 0.11, yFrac: 0.62, stemHeight: 0.28, scale: 0.76 },
+      { xFrac: 0.89, yFrac: 0.62, stemHeight: 0.28, scale: 0.78 },
+      { xFrac: 0.44, yFrac: 0.72, stemHeight: 0.20, scale: 0.72 },
+      { xFrac: 0.58, yFrac: 0.73, stemHeight: 0.19, scale: 0.72 },
+      { xFrac: 0.29, yFrac: 0.74, stemHeight: 0.18, scale: 0.68 }
     ];
 
     this.flowers = layout.map((cfg, idx) => {
@@ -271,41 +290,82 @@ export class FlowerComponent implements AfterViewInit, OnDestroy {
     const w = this.gridW;
     const h = this.gridH;
 
-    // 1. Slowly shifting anime twilight/pastel sky backdrop
-    const skyShift = this.time * 0.25;
-    const h1 = (280 + Math.sin(skyShift * 0.015) * 45 + 360) % 360;
-    const h2 = (335 + Math.cos(skyShift * 0.012) * 40 + 360) % 360;
-    const h3 = (210 + Math.sin(skyShift * 0.018) * 35 + 360) % 360;
+    // 1. Van Gogh ultramarine/cobalt & golden-ochre swirling oil sky
+    const skyShift = this.time * 0.22;
+    const h1 = (224 + Math.sin(skyShift * 0.015) * 14 + 360) % 360;
+    const h2 = (212 + Math.cos(skyShift * 0.012) * 18 + 360) % 360;
+    const h3 = (44 + Math.sin(skyShift * 0.018) * 12 + 360) % 360;
 
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-    skyGrad.addColorStop(0, `hsl(${h1}, 58%, 22%)`);
-    skyGrad.addColorStop(0.55, `hsl(${h2}, 62%, 38%)`);
-    skyGrad.addColorStop(1, `hsl(${h3}, 55%, 30%)`);
+    skyGrad.addColorStop(0, `hsl(${h1}, 68%, 16%)`);
+    skyGrad.addColorStop(0.55, `hsl(${h2}, 58%, 32%)`);
+    skyGrad.addColorStop(1, `hsl(${h3}, 56%, 44%)`);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Soft pixel dithered anime sun/moon glow behind the center flower
-    const glowR = Math.round(Math.min(w, h) * 0.34);
-    const gx = Math.round(w * 0.5);
-    const gy = Math.round(h * 0.44);
-    for (let r = glowR; r > 4; r -= 5) {
-      const alpha = 0.035 * (1 - r / glowR);
-      ctx.fillStyle = `hsla(${(h2 + 30) % 360}, 90%, 82%, ${alpha.toFixed(3)})`;
-      ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+    // Van Gogh swirling impasto sky brushstrokes
+    const skyLimit = Math.floor(h * 0.72);
+    for (let y = 4; y < skyLimit; y += 5) {
+      for (let x = 3; x < w; x += 8) {
+        const swirl =
+          Math.sin(x * 0.04 + y * 0.05 + this.time * 0.018) +
+          Math.cos(x * 0.025 - y * 0.04 - this.time * 0.012);
+        const len = 3 + Math.round(Math.abs(swirl) * 2);
+        const isWarm = swirl > 0.85;
+        ctx.fillStyle = isWarm
+          ? `hsla(${46 + Math.round(swirl * 10)}, 86%, 72%, 0.28)`
+          : `hsla(${214 + Math.round(swirl * 16)}, 72%, ${42 + Math.round(swirl * 12)}%, 0.34)`;
+        ctx.fillRect(x, y + Math.round(swirl * 1.5), len, 1);
+      }
     }
 
-    // 2. Rolling pixel meadow hills at the bottom
-    const hillTop = Math.floor(h * 0.72);
-    const grassHue = (128 + Math.sin(this.time * 0.008) * 18 + 360) % 360;
-    ctx.fillStyle = `hsl(${grassHue}, 44%, 24%)`;
+    // Radiant Van Gogh halo & concentric impasto rings behind the centerpiece
+    const glowR = Math.round(Math.min(w, h) * 0.36);
+    const gx = Math.round(w * 0.5);
+    const gy = Math.round(h * 0.42);
+    for (let r = glowR; r > 6; r -= 6) {
+      const alpha = 0.055 * (1 - r / glowR);
+      ctx.fillStyle = `hsla(46, 94%, 74%, ${alpha.toFixed(3)})`;
+      ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+      // Dashed impasto halo ring
+      const steps = Math.max(8, Math.round(r * 0.55));
+      ctx.fillStyle = `hsla(48, 96%, 80%, ${(0.18 * (1 - r / glowR)).toFixed(3)})`;
+      for (let s = 0; s < steps; s += 2) {
+        const ang = (s / steps) * Math.PI * 2 + this.time * 0.008 * (r % 12 === 0 ? 1 : -1);
+        const rx = Math.round(gx + Math.cos(ang) * r);
+        const ry = Math.round(gy + Math.sin(ang) * r);
+        ctx.fillRect(rx, ry, 2, 1);
+      }
+    }
+
+    // 2. Cézanne constructive color-plane hills at the bottom
+    const hillTop = Math.floor(h * 0.70);
+    // Distant cool viridian-blue ridge
+    ctx.fillStyle = 'hsl(154, 42%, 22%)';
     for (let x = 0; x < w; x++) {
-      const wave = Math.round(Math.sin(x * 0.045 + 0.5) * 4 + Math.cos(x * 0.02) * 3);
+      const facet = Math.floor(x / 10) * 10;
+      const wave = Math.round(Math.sin(facet * 0.04 + 0.5) * 5 + Math.cos(x * 0.02) * 2);
       ctx.fillRect(x, hillTop + wave, 1, h - (hillTop + wave));
     }
-    ctx.fillStyle = `hsl(${(grassHue + 12) % 360}, 48%, 32%)`;
+    // Midground warm ochre & olive-sage constructive planes
     for (let x = 0; x < w; x++) {
-      const wave = Math.round(Math.sin(x * 0.06 + 2.2) * 3 + 7);
+      const planeIdx = Math.floor(x / 12);
+      const isOchrePlane = planeIdx % 3 === 0;
+      ctx.fillStyle = isOchrePlane ? 'hsl(42, 48%, 34%)' : 'hsl(118, 38%, 27%)';
+      const wave = Math.round(Math.sin(x * 0.055 + 2.1) * 3 + 7);
       ctx.fillRect(x, hillTop + wave, 1, h - (hillTop + wave));
+    }
+    // Foreground impasto meadow brushstrokes
+    for (let y = hillTop + 10; y < h; y += 4) {
+      for (let x = (y % 8); x < w; x += 7) {
+        const tone = (x + y) % 3;
+        ctx.fillStyle = tone === 0
+          ? 'hsla(46, 66%, 46%, 0.42)'
+          : tone === 1
+            ? 'hsla(138, 46%, 36%, 0.45)'
+            : 'hsla(24, 52%, 34%, 0.35)';
+        ctx.fillRect(x, y, 3, 1);
+      }
     }
 
     // 3. Draw back-to-front flowers
@@ -398,15 +458,21 @@ export class FlowerComponent implements AfterViewInit, OnDestroy {
           continue;
         }
 
-        // Outer crisp anime pixel outline
-        if (dist >= targetR - 0.15) {
+        // Van Gogh directional impasto brushstroke + Cézanne sculptural color-plane shading
+        const impasto = Math.sin(dist * 11 + angle * 3 + this.time * 0.02);
+        const facet = ((Math.floor((dx + dy) * 3) + Math.floor(angle * 2)) % 2 === 0);
+
+        if (dist >= targetR - 0.14) {
           ctx.fillStyle = this.rgba(outlineRgb, fadeAlpha);
-        } else if (dist < targetR * 0.56) {
-          // Inner shadow band near center
+        } else if (dist < targetR * 0.54 || (dy > targetR * 0.25 && impasto < -0.25)) {
+          // Deep oil shadow plane
           ctx.fillStyle = this.rgba(shadowRgb, fadeAlpha);
-        } else if (dy < -targetR * 0.18 && dist > targetR * 0.68) {
-          // Top cel-shaded anime highlight rim
+        } else if ((dy < -targetR * 0.14 && dist > targetR * 0.62) || impasto > 0.58) {
+          // Luminous impasto ridge highlight
           ctx.fillStyle = this.rgba(highlightRgb, fadeAlpha);
+        } else if (facet && impasto < -0.1) {
+          // Cézanne constructive mid-shadow facet
+          ctx.fillStyle = this.rgba(shadowRgb, fadeAlpha * 0.9);
         } else {
           ctx.fillStyle = this.rgba(petalRgb, fadeAlpha);
         }

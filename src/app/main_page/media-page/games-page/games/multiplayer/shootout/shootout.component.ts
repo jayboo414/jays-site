@@ -38,6 +38,9 @@ interface Fighter {
   shootCooldown: number;
   invulnTimer: number;
   walkPhase: number;
+  dashTimer: number;
+  dashCooldown: number;
+  superJumpCooldown: number;
 }
 
 interface Bullet {
@@ -63,6 +66,12 @@ interface Cactus {
 }
 
 interface Mesa {
+  x: number;
+  w: number;
+  h: number;
+}
+
+interface Barrel {
   x: number;
   w: number;
   h: number;
@@ -112,6 +121,7 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
   private platforms: Platform[] = [];
   private cacti: Cactus[] = [];
   private mesas: Mesa[] = [];
+  private barrels: Barrel[] = [];
   private fighters: Fighter[] = [];
   private bullets: Bullet[] = [];
   private particles: DustParticle[] = [];
@@ -199,6 +209,9 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
         shootCooldown: 0,
         invulnTimer: 0,
         walkPhase: 0,
+        dashTimer: 0,
+        dashCooldown: 0,
+        superJumpCooldown: 0,
       },
       {
         id: 2,
@@ -216,6 +229,9 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
         shootCooldown: 0,
         invulnTimer: 0,
         walkPhase: 0,
+        dashTimer: 0,
+        dashCooldown: 0,
+        superJumpCooldown: 0,
       },
     ];
     this.syncHud();
@@ -267,6 +283,22 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
         h: 14 + Math.floor(Math.random() * 18),
       });
     }
+
+    // 1-3 wooden barrels on the ground that block bullets
+    this.barrels = [];
+    const barrelCount = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < barrelCount; i++) {
+      const bw = 14;
+      const bh = 18;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const bx = 92 + Math.floor(Math.random() * (ARENA_W - 184 - bw));
+        const overlaps = this.barrels.some((bar) => Math.abs(bar.x - bx) < 34);
+        if (!overlaps) {
+          this.barrels.push({ x: bx, w: bw, h: bh });
+          break;
+        }
+      }
+    }
   }
 
   // ---------- Keyboard Controls ----------
@@ -276,11 +308,11 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.showInstructions || this.winnerText) return;
     const k = event.key.toLowerCase();
 
-    if (['w', 'a', 's', 'd', 'q', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', '/'].includes(k)) {
+    if (['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', '/', '.'].includes(k)) {
       event.preventDefault();
     }
 
-    // Jump & Drop-through triggers
+    // Jump, Dash & Drop-through triggers
     if (k === 'w' && !this.keys.has('w')) {
       this.tryJump(this.fighters[0]);
     }
@@ -289,6 +321,9 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (k === 'q' && !this.keys.has('q')) {
       this.tryShoot(this.fighters[0]);
+    }
+    if (k === 'e' && !this.keys.has('e')) {
+      this.tryDash(this.fighters[0]);
     }
 
     if (k === 'arrowup' && !this.keys.has('arrowup')) {
@@ -299,6 +334,9 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (k === '/' && !this.keys.has('/')) {
       this.tryShoot(this.fighters[1]);
+    }
+    if (k === '.' && !this.keys.has('.')) {
+      this.trySuperJump(this.fighters[1]);
     }
 
     this.keys.add(k);
@@ -315,9 +353,11 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
       if (k === 'w') this.tryJump(this.fighters[0]);
       else if (k === 's') this.fighters[0].dropThroughTimer = 0.22;
       else if (k === 'q') this.tryShoot(this.fighters[0]);
+      else if (k === 'e') this.tryDash(this.fighters[0]);
       else if (k === 'arrowup') this.tryJump(this.fighters[1]);
       else if (k === 'arrowdown') this.fighters[1].dropThroughTimer = 0.22;
       else if (k === '/') this.tryShoot(this.fighters[1]);
+      else if (k === '.') this.trySuperJump(this.fighters[1]);
       this.keys.add(k);
     } else {
       this.keys.delete(k);
@@ -329,6 +369,25 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
       f.vy = JUMP_VEL;
       f.onGround = false;
       this.spawnDust(f.x, f.y, '#e2b170', 4);
+    }
+  }
+
+  private tryDash(f: Fighter): void {
+    if (f.dashCooldown > 0 || f.dashTimer > 0) return;
+    f.dashTimer = 0.14;
+    f.dashCooldown = 0.75;
+    this.spawnDust(f.x, f.y - 6, '#fde047', 6);
+    this.soundEffects.playWoosh();
+  }
+
+  private trySuperJump(f: Fighter): void {
+    if (f.onGround && f.superJumpCooldown <= 0) {
+      // sqrt(3) velocity yields 3x jump height (h = v^2 / 2g)
+      f.vy = JUMP_VEL * Math.SQRT2 * 1.2247;
+      f.onGround = false;
+      f.superJumpCooldown = 0.9;
+      this.spawnDust(f.x, f.y, '#67e8f9', 8);
+      this.soundEffects.playJump();
     }
   }
 
@@ -349,7 +408,18 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
       color: f.id === 1 ? '#fde047' : '#67e8f9',
     });
 
-    this.spawnDust(f.x + f.facing * 10, f.y - 9, '#fef08a', 3);
+    this.spawnDust(f.x + f.facing * 10, f.y - 9, '#fef08a', 4);
+    // Gun barrel smoke puffs
+    for (let i = 0; i < 6; i++) {
+      this.particles.push({
+        x: f.x + f.facing * 11 + (Math.random() - 0.5) * 3,
+        y: f.y - 10 + (Math.random() - 0.5) * 2,
+        vx: f.facing * (12 + Math.random() * 18) + (Math.random() - 0.5) * 10,
+        vy: -14 - Math.random() * 22,
+        color: i % 2 === 0 ? '#e2e8f0' : '#94a3b8',
+        life: 0.45 + Math.random() * 0.25,
+      });
+    }
     this.soundEffects.playFlip();
     this.syncHud();
   }
@@ -375,6 +445,8 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
       if (f.shootCooldown > 0) f.shootCooldown -= dt;
       if (f.invulnTimer > 0) f.invulnTimer -= dt;
       if (f.dropThroughTimer > 0) f.dropThroughTimer -= dt;
+      if (f.dashCooldown > 0) f.dashCooldown -= dt;
+      if (f.superJumpCooldown > 0) f.superJumpCooldown -= dt;
 
       if (f.reloadTimer > 0) {
         f.reloadTimer -= dt;
@@ -388,13 +460,18 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
       const moveLeft = f.id === 1 ? this.keys.has('a') : this.keys.has('arrowleft');
       const moveRight = f.id === 1 ? this.keys.has('d') : this.keys.has('arrowright');
 
-      f.vx = 0;
-      if (moveLeft) {
-        f.vx = -MOVE_SPEED;
-        f.facing = -1;
-      } else if (moveRight) {
-        f.vx = MOVE_SPEED;
-        f.facing = 1;
+      if (f.dashTimer > 0) {
+        f.dashTimer -= dt;
+        f.vx = f.facing * 420;
+      } else {
+        f.vx = 0;
+        if (moveLeft) {
+          f.vx = -MOVE_SPEED;
+          f.facing = -1;
+        } else if (moveRight) {
+          f.vx = MOVE_SPEED;
+          f.facing = 1;
+        }
       }
 
       if (f.vx !== 0 && f.onGround) {
@@ -436,6 +513,17 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
 
       if (b.x < -8 || b.x > ARENA_W + 8) {
         this.bullets.splice(i, 1);
+        continue;
+      }
+
+      // Check barrel bullet-blocking collision
+      const hitBarrel = this.barrels.some(
+        (bar) => b.x >= bar.x && b.x <= bar.x + bar.w && b.y >= GROUND_Y - bar.h && b.y <= GROUND_Y
+      );
+      if (hitBarrel) {
+        this.bullets.splice(i, 1);
+        this.spawnDust(b.x, b.y, '#d97706', 4);
+        this.soundEffects.playClick();
         continue;
       }
 
@@ -531,36 +619,100 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
     const ctx = this.ctx;
     if (!ctx) return;
 
-    // 1. Sunset Western Sky Bands
-    const sky = ['#4a2545', '#7b334f', '#b34b48', '#d97843', '#f2aa52', '#fbd37a'];
-    const bandH = Math.ceil(GROUND_Y / sky.length);
-    for (let i = 0; i < sky.length; i++) {
-      ctx.fillStyle = sky[i];
-      ctx.fillRect(0, i * bandH, ARENA_W, bandH + 1);
-    }
+    // 1. Rich Luminous Desert Sunset Sky
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    skyGrad.addColorStop(0, '#1e1b4b');
+    skyGrad.addColorStop(0.25, '#6d28d9');
+    skyGrad.addColorStop(0.5, '#be185d');
+    skyGrad.addColorStop(0.75, '#ea580c');
+    skyGrad.addColorStop(0.9, '#f59e0b');
+    skyGrad.addColorStop(1, '#fef08a');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, ARENA_W, GROUND_Y);
 
-    // Setting desert sun
-    ctx.fillStyle = '#fff3b0';
+    // Subtle twilight stars & sunlit clouds
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    for (const [sx, sy] of [[32, 18], [94, 12], [148, 24], [255, 14], [322, 22], [374, 10]]) {
+      ctx.fillRect(sx, sy, 1, 1);
+    }
+    ctx.fillStyle = 'rgba(254, 215, 170, 0.35)';
+    ctx.fillRect(42, 46, 54, 5);
+    ctx.fillRect(54, 42, 32, 4);
+    ctx.fillRect(280, 38, 66, 6);
+    ctx.fillRect(296, 33, 36, 5);
+
+    // Glowing setting desert sun + halo
+    const sunGrad = ctx.createRadialGradient(ARENA_W / 2, GROUND_Y - 46, 6, ARENA_W / 2, GROUND_Y - 46, 48);
+    sunGrad.addColorStop(0, '#fffbeb');
+    sunGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.75)');
+    sunGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+    ctx.fillStyle = sunGrad;
     ctx.beginPath();
-    ctx.arc(ARENA_W / 2, GROUND_Y - 46, 26, 0, Math.PI * 2);
+    ctx.arc(ARENA_W / 2, GROUND_Y - 46, 48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath();
+    ctx.arc(ARENA_W / 2, GROUND_Y - 46, 20, 0, Math.PI * 2);
     ctx.fill();
 
     // Distant red-rock mesas
     for (let i = 0; i < this.mesas.length; i++) {
       const m = this.mesas[i];
-      ctx.fillStyle = i % 2 === 0 ? '#7c3f34' : '#99503d';
+      ctx.fillStyle = i % 2 === 0 ? '#6b2c2c' : '#853831';
       ctx.fillRect(m.x, GROUND_Y - m.h, m.w, m.h);
       ctx.fillRect(m.x + 12, GROUND_Y - m.h - 10, Math.max(20, m.w - 24), 10);
     }
 
-    // Background saguaro cacti
+    // 1b. Stardew Valley Aesthetic Western Town Buildings (Saloon, Bank, Drug Store)
+    this.drawTownBuildings(ctx);
+
+    // Wooden ground barrels
+    for (const bar of this.barrels) {
+      const by = GROUND_Y - bar.h;
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(bar.x - 1, by - 1, bar.w + 2, bar.h + 2);
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(bar.x, by, bar.w, bar.h);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(bar.x + 2, by + 1, bar.w - 6, bar.h - 2);
+      // Iron barrel bands
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(bar.x, by + 3, bar.w, 2);
+      ctx.fillRect(bar.x, by + bar.h - 5, bar.w, 2);
+    }
+
+    // Upgraded Textured Saguaro Cacti
     for (const c of this.cacti) {
-      ctx.fillStyle = '#386641';
-      ctx.fillRect(c.x - 1, GROUND_Y - c.h, 3, c.h);
-      ctx.fillRect(c.x - 5, GROUND_Y - Math.floor(c.h * 0.65), 4, 2);
-      ctx.fillRect(c.x - 5, GROUND_Y - Math.floor(c.h * 0.85), 2, Math.floor(c.h * 0.22));
-      ctx.fillRect(c.x + 2, GROUND_Y - Math.floor(c.h * 0.52), 4, 2);
-      ctx.fillRect(c.x + 4, GROUND_Y - Math.floor(c.h * 0.78), 2, Math.floor(c.h * 0.28));
+      const top = GROUND_Y - c.h;
+      // Dark outline & main trunk
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(c.x - 2, top - 1, 6, c.h + 1);
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(c.x - 1, top, 4, c.h);
+      // Sunlit vertical rib highlight
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(c.x, top + 1, 1, c.h - 2);
+      // Left & right arms
+      const armLY = GROUND_Y - Math.floor(c.h * 0.65);
+      const armLH = Math.floor(c.h * 0.24);
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(c.x - 7, armLY - 1, 6, 4);
+      ctx.fillRect(c.x - 7, armLY - armLH, 4, armLH + 2);
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(c.x - 6, armLY, 5, 2);
+      ctx.fillRect(c.x - 6, armLY - armLH + 1, 2, armLH);
+
+      const armRY = GROUND_Y - Math.floor(c.h * 0.52);
+      const armRH = Math.floor(c.h * 0.28);
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(c.x + 3, armRY - 1, 6, 4);
+      ctx.fillRect(c.x + 5, armRY - armRH, 4, armRH + 2);
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(c.x + 3, armRY, 5, 2);
+      ctx.fillRect(c.x + 6, armRY - armRH + 1, 2, armRH);
+      // Tiny desert blossom on top
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(c.x, top - 2, 2, 2);
     }
 
     // 2. Flat sandy desert ground
@@ -577,7 +729,6 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.fillRect(p.x, p.y, p.w, 6);
       ctx.fillStyle = '#9c5a34';
       ctx.fillRect(p.x, p.y, p.w, 2);
-      // Plank ticks
       ctx.fillStyle = '#4a2917';
       for (let px = p.x + 10; px < p.x + p.w - 4; px += 14) {
         ctx.fillRect(px, p.y, 1, 6);
@@ -597,11 +748,81 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 1, 3, 2);
     }
 
-    // 6. Dust & hit particles
+    // 6. Dust, gun smoke & hit particles
     for (const pt of this.particles) {
+      const isSmoke = pt.color === '#e2e8f0' || pt.color === '#94a3b8';
+      ctx.globalAlpha = isSmoke ? Math.min(0.75, pt.life * 1.4) : 1;
       ctx.fillStyle = pt.color;
-      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 2, 2);
+      const sz = isSmoke ? 3 : 2;
+      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), sz, sz);
     }
+    ctx.globalAlpha = 1;
+  }
+
+  private drawTownBuildings(ctx: CanvasRenderingContext2D): void {
+    // 1. SALOON (Left)
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(16, GROUND_Y - 62, 74, 62);
+    ctx.fillStyle = '#9a4e24';
+    ctx.fillRect(18, GROUND_Y - 60, 70, 60);
+    // False-front gable & roof trim
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(28, GROUND_Y - 72, 50, 12);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(34, GROUND_Y - 69, 38, 7);
+    ctx.fillStyle = '#451a03';
+    ctx.font = 'bold 5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SALOON', 53, GROUND_Y - 64);
+    // Porch awning & warm lantern windows
+    ctx.fillStyle = '#7c2d12';
+    ctx.fillRect(14, GROUND_Y - 32, 78, 5);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(24, GROUND_Y - 52, 12, 12);
+    ctx.fillRect(70, GROUND_Y - 52, 12, 12);
+    // Batwing doors
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(46, GROUND_Y - 22, 6, 18);
+    ctx.fillRect(54, GROUND_Y - 22, 6, 18);
+
+    // 2. BANK (Center)
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(162, GROUND_Y - 58, 76, 58);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(164, GROUND_Y - 56, 72, 56);
+    // Classical pediment & columns
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(160, GROUND_Y - 64, 80, 8);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(182, GROUND_Y - 62, 36, 5);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('BANK', 200, GROUND_Y - 58);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(170, GROUND_Y - 50, 5, 50);
+    ctx.fillRect(225, GROUND_Y - 50, 5, 50);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(191, GROUND_Y - 26, 18, 26);
+
+    // 3. DRUG STORE (Right)
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(306, GROUND_Y - 56, 76, 56);
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(308, GROUND_Y - 54, 72, 54);
+    ctx.fillStyle = '#15803d';
+    ctx.fillRect(304, GROUND_Y - 62, 80, 8);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('DRUGS', 344, GROUND_Y - 56);
+    // Striped Stardew awning & apothecary window
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(306, GROUND_Y - 32, 76, 6);
+    ctx.fillStyle = '#f8fafc';
+    for (let ax = 312; ax < 378; ax += 12) {
+      ctx.fillRect(ax, GROUND_Y - 32, 6, 6);
+    }
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(318, GROUND_Y - 22, 18, 14);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(348, GROUND_Y - 24, 14, 24);
   }
 
   private drawFighter(ctx: CanvasRenderingContext2D, f: Fighter): void {
@@ -612,71 +833,86 @@ export class ShootoutComponent implements OnInit, AfterViewInit, OnDestroy {
     const x = Math.round(f.x);
     const y = Math.round(f.y);
     const step = f.vx !== 0 && f.onGround ? Math.round(Math.sin(f.walkPhase) * 1.5) : 0;
+    const capeWave = Math.round(Math.sin(f.walkPhase * 1.2) * 1.5);
 
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(f.facing, 1);
 
     if (f.id === 1) {
-      // COWBOY
-      // Boots & legs
-      ctx.fillStyle = '#3b2416';
-      ctx.fillRect(-3 - step, -4, 2, 4);
-      ctx.fillRect(1 + step, -4, 2, 4);
-      // Denim pants
-      ctx.fillStyle = '#2b4c7e';
-      ctx.fillRect(-3, -8, 6, 4);
-      // Brown leather vest & shirt
-      ctx.fillStyle = '#8c4a27';
-      ctx.fillRect(-4, -13, 8, 5);
-      // Red bandana
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(-2, -13, 5, 2);
-      // Face
-      ctx.fillStyle = '#f3c6a5';
-      ctx.fillRect(-2, -16, 5, 3);
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(1, -15, 1, 1);
-      // Cowboy Stetson hat
-      ctx.fillStyle = '#5c3317';
-      ctx.fillRect(-6, -17, 12, 2);
-      ctx.fillRect(-3, -20, 7, 3);
-      // Revolver
-      ctx.fillStyle = '#374151';
-      ctx.fillRect(4, -10, 5, 2);
-      ctx.fillStyle = '#9ca3af';
-      ctx.fillRect(6, -11, 4, 1);
-    } else {
-      // COWGIRL
-      // Boots & legs
-      ctx.fillStyle = '#5c3317';
-      ctx.fillRect(-3 - step, -4, 2, 4);
-      ctx.fillRect(1 + step, -4, 2, 4);
-      // Skirt / jeans
-      ctx.fillStyle = '#0f766e';
+      // COWBOY (LoL / Overwatch / Terraria stylized outlaw)
+      // Flowing crimson serape cape
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(-7, -14, 5, 10 + capeWave);
+      // Armored boots & spurs
+      ctx.fillStyle = '#29170b';
+      ctx.fillRect(-3 - step, -4, 3, 4);
+      ctx.fillRect(1 + step, -4, 3, 4);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-4 - step, -2, 1, 1);
+      // Dark tactical denim & belt buckle
+      ctx.fillStyle = '#1e3a8a';
       ctx.fillRect(-4, -8, 8, 4);
-      // Turquoise vest
-      ctx.fillStyle = '#14b8a6';
-      ctx.fillRect(-4, -13, 8, 5);
-      // Braided hair
-      ctx.fillStyle = '#7c2d12';
-      ctx.fillRect(-4, -15, 2, 6);
-      // Face
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(0, -8, 2, 2);
+      // Leather breastplate / vest + crimson scarf
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(-4, -14, 8, 6);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-3, -14, 7, 2);
+      // Rugged face + glowing cyber-eye glint
+      ctx.fillStyle = '#f3c6a5';
+      ctx.fillRect(-2, -17, 5, 3);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(1, -16, 2, 1);
+      // Wide Stetson with gold band
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(-7, -18, 14, 2);
+      ctx.fillRect(-4, -21, 8, 3);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-4, -19, 8, 1);
+      // Glowing gold-and-steel Peacekeeper revolver
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(4, -11, 6, 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(6, -12, 5, 1);
+    } else {
+      // COWGIRL (LoL / Overwatch / Terraria stylized sharpshooter)
+      // Flowing teal duster coat
+      ctx.fillStyle = '#115e59';
+      ctx.fillRect(-7, -14, 5, 10 + capeWave);
+      // Boots
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(-3 - step, -4, 3, 4);
+      ctx.fillRect(1 + step, -4, 3, 4);
+      // Charcoal trousers & gold buckle
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-4, -8, 8, 4);
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(0, -8, 2, 2);
+      // Turquoise tactical vest
+      ctx.fillStyle = '#0d9488';
+      ctx.fillRect(-4, -14, 8, 6);
+      // Flowing copper hair
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(-5, -16, 3, 7);
+      // Face + sharp eye
       ctx.fillStyle = '#f6cfb0';
-      ctx.fillRect(-2, -16, 5, 3);
+      ctx.fillRect(-2, -17, 5, 3);
       ctx.fillStyle = '#111827';
-      ctx.fillRect(1, -15, 1, 1);
-      // Cowgirl hat with ribbon
+      ctx.fillRect(1, -16, 2, 1);
+      // Plumed cowgirl hat
       ctx.fillStyle = '#d9b382';
-      ctx.fillRect(-6, -17, 12, 2);
-      ctx.fillRect(-3, -20, 7, 3);
+      ctx.fillRect(-7, -18, 14, 2);
+      ctx.fillRect(-4, -21, 8, 3);
       ctx.fillStyle = '#ec4899';
-      ctx.fillRect(-3, -18, 7, 1);
-      // Revolver
-      ctx.fillStyle = '#374151';
-      ctx.fillRect(4, -10, 5, 2);
-      ctx.fillStyle = '#e5e7eb';
-      ctx.fillRect(6, -11, 4, 1);
+      ctx.fillRect(-4, -19, 8, 1);
+      ctx.fillRect(-6, -22, 3, 2);
+      // Chrome & cyan sharpshooter revolver
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(4, -11, 6, 2);
+      ctx.fillStyle = '#67e8f9';
+      ctx.fillRect(6, -12, 5, 1);
     }
 
     ctx.restore();

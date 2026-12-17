@@ -240,21 +240,36 @@ export class CircusComponent implements AfterViewInit, OnDestroy {
     ctx.lineWidth = 8;
     ctx.stroke();
 
+    // 2b. Floating glowing lanterns rising inside the Big Top
+    this.drawFloatingLanterns(ctx, w, h);
+
     // 3. Tall Bleachers on Left & Right with Old-Timey Patrons
     this.drawBleachersAndPatrons(ctx, w, h);
 
-    // 4. Strongmen (left-center & right-center)
+    // 3b. Flipping fairies in the upper tent air
+    this.drawFlippingFairies(ctx, w, h);
+
+    // 4. Harp Elves flanking the ring
+    this.drawHarpElves(ctx, w, h);
+
+    // 4b. Dancing Dragon in center-back ring
+    this.drawDancingDragon(ctx, w * 0.50, h * 0.73);
+
+    // 5. Strongmen (left-center & right-center)
     this.drawStrongMan(ctx, w * 0.34, h * 0.77, 0);
     this.drawStrongMan(ctx, w * 0.66, h * 0.77, 1.8);
 
-    // 5. Dancing Lion on Pedestal
+    // 6. Dancing Lion on Pedestal
     this.drawDancingLion(ctx, w * 0.44, h * 0.8);
 
-    // 6. Ballerinas
+    // 7. Ballerinas
     this.drawBallerina(ctx, w * 0.54, h * 0.81, 0, '#f472b6');
     this.drawBallerina(ctx, w * 0.60, h * 0.79, 1.5, '#fb7185');
 
-    // 7. Brass & Crimson Circus Cannon + Flying Acrobat
+    // 8. 5 Cheerleaders along the front ring
+    this.drawCheerleaders(ctx, w, h);
+
+    // 9. Brass & Crimson Circus Cannon + Flying Acrobat
     this.drawCannon(ctx, w * 0.25, h * 0.81);
     if (this.acrobat.active) {
       this.drawFlyingAcrobat(ctx);
@@ -640,5 +655,320 @@ export class CircusComponent implements AfterViewInit, OnDestroy {
     ctx.stroke();
 
     ctx.restore();
+  }
+
+  private drawFloatingLanterns(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    for (let i = 0; i < 10; i++) {
+      const speed = 14 + (i % 4) * 4;
+      const rawY = h * 0.78 - ((this.time * speed + i * 73) % (h * 0.72));
+      const lx = w * (0.14 + (i * 0.08)) + Math.sin(this.time * 1.1 + i * 1.7) * 18;
+      const ly = rawY;
+
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(Math.sin(this.time * 1.5 + i) * 0.08);
+
+      // Warm radial glow
+      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
+      glow.addColorStop(0, 'rgba(254, 240, 138, 0.7)');
+      glow.addColorStop(0.5, 'rgba(249, 115, 22, 0.28)');
+      glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Paper lantern body
+      ctx.fillStyle = i % 2 === 0 ? '#f59e0b' : '#fb7185';
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-8, -11, 16, 22, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner flame core
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(0, 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  private drawCheerleaders(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const xs = [w * 0.30, w * 0.40, w * 0.50, w * 0.60, w * 0.70];
+    for (let i = 0; i < xs.length; i++) {
+      const jump = Math.abs(Math.sin(this.time * 3.2 + i * 0.65)) * 12;
+      const armWave = Math.sin(this.time * 6 + i * 0.8) * 0.5;
+      const x = xs[i];
+      const y = h * 0.91 - jump;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Legs
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-4, -14);
+      ctx.lineTo(-6, 0);
+      ctx.moveTo(4, -14);
+      ctx.lineTo(6, 0);
+      ctx.stroke();
+
+      // Pleated crimson cheer skirt
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -24);
+      ctx.lineTo(7, -24);
+      ctx.lineTo(12, -12);
+      ctx.lineTo(-12, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // White & gold sweater top
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-6, -34, 12, 11);
+      ctx.strokeRect(-6, -34, 12, 11);
+
+      // Head
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, -41, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Raised arms + fluffy pom-poms
+      for (const side of [-1, 1] as const) {
+        ctx.save();
+        ctx.translate(side * 6, -32);
+        ctx.rotate(side * (-0.9 + armWave));
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(side * 10, -10);
+        ctx.stroke();
+
+        ctx.fillStyle = side === -1 ? '#facc15' : '#ef4444';
+        ctx.beginPath();
+        ctx.arc(side * 12, -12, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  private drawDancingDragon(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    const bounce = Math.abs(Math.sin(this.time * 3.4)) * 10;
+    const sway = Math.sin(this.time * 2.4) * 8;
+
+    ctx.save();
+    ctx.translate(x + sway, y - bounce);
+
+    // Bat-like emerald & gold wings
+    const wingFlap = Math.sin(this.time * 6) * 0.35;
+    for (const side of [-1, 1] as const) {
+      ctx.save();
+      ctx.translate(side * 8, -30);
+      ctx.rotate(side * wingFlap);
+      ctx.fillStyle = '#059669';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(side * 28, -18);
+      ctx.lineTo(side * 22, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Dragon tail & body
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-10, -12);
+    ctx.quadraticCurveTo(-28, -4 + Math.sin(this.time * 5) * 6, -34, -18);
+    ctx.stroke();
+
+    ctx.fillStyle = '#10b981';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -22, 16, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold belly scales
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.ellipse(0, -20, 8, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dragon head & horns
+    ctx.fillStyle = '#059669';
+    ctx.beginPath();
+    ctx.arc(0, -46, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.moveTo(-6, -55); ctx.lineTo(-11, -67); ctx.lineTo(-2, -57);
+    ctx.moveTo(6, -55); ctx.lineTo(11, -67); ctx.lineTo(2, -57);
+    ctx.fill();
+
+    // Eyes & little fire puff
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(-6, -49, 4, 4);
+    ctx.fillRect(2, -49, 4, 4);
+    if (Math.sin(this.time * 4) > 0.4) {
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.85)';
+      ctx.beginPath();
+      ctx.arc(16, -46, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(14, -46, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  private drawFlippingFairies(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const colors = ['#a855f7', '#38bdf8', '#f472b6'];
+    for (let i = 0; i < 3; i++) {
+      const fx = w * (0.28 + i * 0.22) + Math.sin(this.time * 1.4 + i * 2) * 45;
+      const fy = h * (0.26 + (i % 2) * 0.12) + Math.cos(this.time * 1.9 + i) * 24;
+      const flipRot = this.time * 3.8 + i * 2.1;
+
+      // Trailing pixie dust
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+      for (let d = 1; d <= 3; d++) {
+        ctx.beginPath();
+        ctx.arc(fx - d * 10, fy + Math.sin(this.time * 5 + d) * 4, 2.5 - d * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(flipRot);
+
+      // Iridescent wings
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(-6, -4, 10, 5, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(-6, 4, 9, 4, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fairy dress & head
+      ctx.fillStyle = colors[i];
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(8, 8);
+      ctx.lineTo(-8, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, -10, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  private drawHarpElves(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const spots = [
+      { x: w * 0.19, y: h * 0.78, dir: 1 as const },
+      { x: w * 0.81, y: h * 0.78, dir: -1 as const }
+    ];
+
+    for (const s of spots) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.scale(s.dir, 1);
+
+      // Elf tunic & legs
+      ctx.fillStyle = '#15803d';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-7, -30, 14, 18);
+      ctx.strokeRect(-7, -30, 14, 18);
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-4, -12); ctx.lineTo(-4, 0);
+      ctx.moveTo(4, -12); ctx.lineTo(4, 0);
+      ctx.stroke();
+
+      // Head, pointed elf ear & green cap
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -37, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-6, -37);
+      ctx.lineTo(-12, -41);
+      ctx.lineTo(-5, -34);
+      ctx.fill();
+
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.moveTo(-7, -40);
+      ctx.lineTo(0, -52);
+      ctx.lineTo(7, -40);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ornate Golden Standing Harp
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(10, -44);
+      ctx.quadraticCurveTo(26, -40, 22, -10);
+      ctx.lineTo(10, 0);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 1;
+      for (let st = 13; st <= 20; st += 2.5) {
+        ctx.beginPath();
+        ctx.moveTo(st, -38);
+        ctx.lineTo(st - 1, -6);
+        ctx.stroke();
+      }
+
+      // Floating musical note
+      const noteY = -52 - ((this.time * 18) % 24);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('♪', 14, noteY);
+
+      ctx.restore();
+    }
   }
 }

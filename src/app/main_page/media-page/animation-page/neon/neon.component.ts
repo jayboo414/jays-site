@@ -67,6 +67,60 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
       phase: Math.random() * Math.PI * 2
     }));
 
+    // 9 rainbow colored kitties dashing around in random directions
+    const kittyColors = [
+      '#ff0055',
+      '#ff6b00',
+      '#ffd60a',
+      '#00ff66',
+      '#00f5d4',
+      '#00bbf9',
+      '#7209b7',
+      '#f72585',
+      '#ff99c8'
+    ];
+    const kitties = kittyColors.map((color) => {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 4.2 + Math.random() * 3.2;
+      return {
+        x: 60 + Math.random() * Math.max(80, W - 120),
+        y: 60 + Math.random() * Math.max(80, H - 120),
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        color,
+        dashTimer: 40 + Math.floor(Math.random() * 90),
+        trail: [] as Array<{ x: number; y: number }>
+      };
+    });
+
+    // Spinning stop signs
+    const stopSigns = Array.from({ length: 4 }, (_, i) => ({
+      x: (W / 5) * (i + 1),
+      y: 90 + (i % 2) * Math.max(120, H * 0.45),
+      vx: (i % 2 === 0 ? 1 : -1) * (0.7 + Math.random() * 0.6),
+      vy: (i % 3 === 0 ? 0.6 : -0.6),
+      rot: Math.random() * Math.PI * 2,
+      spin: (i % 2 === 0 ? 1 : -1) * (0.04 + Math.random() * 0.03),
+      r: 26
+    }));
+
+    // Fat bumble bees
+    const bumbleBees = Array.from({ length: 5 }, (_, i) => ({
+      x: Math.random() * W,
+      y: 70 + Math.random() * Math.max(100, H - 140),
+      vx: (i % 2 === 0 ? 1 : -1) * (1.8 + Math.random() * 1.1),
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // Rolling koalas
+    const koalas = Array.from({ length: 4 }, (_, i) => ({
+      x: 80 + Math.random() * Math.max(100, W - 160),
+      y: 90 + Math.random() * Math.max(100, H - 180),
+      vx: (i % 2 === 0 ? 1 : -1) * (2.0 + Math.random() * 1.2),
+      vy: (i % 3 === 0 ? 1 : -1) * (1.1 + Math.random() * 0.8),
+      rot: Math.random() * Math.PI * 2
+    }));
+
     const drawBird = (b: (typeof birds)[number]) => {
       const flap = Math.sin(b.phase) * 14;
       ctx.save();
@@ -333,7 +387,7 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(px - p, py + 2 * p, p, 2 * p);
     };
 
-    const S = 0.8; // 20% slower overall
+    const S = 0.4; // Half speed overall
     let tick = 0;
 
     const drawFractalLightning = (
@@ -521,6 +575,182 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
         if (b.vx > 0 && b.x > W + 80) b.x = -80;
         if (b.vx < 0 && b.x < -80) b.x = W + 80;
         drawBird(b);
+      }
+
+      // 12. 9 rainbow kitties dashing around in random directions
+      for (const k of kitties) {
+        k.trail.push({ x: k.x, y: k.y });
+        if (k.trail.length > 8) k.trail.shift();
+
+        k.dashTimer--;
+        if (k.dashTimer <= 0) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 4.2 + Math.random() * 3.5;
+          k.vx = Math.cos(ang) * spd;
+          k.vy = Math.sin(ang) * spd;
+          k.dashTimer = 35 + Math.floor(Math.random() * 85);
+        }
+
+        k.x += k.vx * S;
+        k.y += k.vy * S;
+        if (k.x < 24) { k.x = 24; k.vx = Math.abs(k.vx); }
+        if (k.x > W - 24) { k.x = W - 24; k.vx = -Math.abs(k.vx); }
+        if (k.y < 24) { k.y = 24; k.vy = Math.abs(k.vy); }
+        if (k.y > H - 24) { k.y = H - 24; k.vy = -Math.abs(k.vy); }
+
+        ctx.save();
+        for (let t = 0; t < k.trail.length; t++) {
+          ctx.globalAlpha = ((t + 1) / k.trail.length) * 0.35;
+          ctx.fillStyle = k.color;
+          ctx.beginPath();
+          ctx.arc(k.trail[t].x, k.trail[t].y, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.translate(k.x, k.y);
+        ctx.scale(k.vx >= 0 ? 1 : -1, 1);
+        ctx.shadowColor = k.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = k.color;
+        // Kitty body & swishing tail
+        ctx.beginPath();
+        ctx.ellipse(-2, 4, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = k.color;
+        ctx.beginPath();
+        ctx.moveTo(-12, 3);
+        ctx.quadraticCurveTo(-20, -6 + Math.sin(tick * 0.25) * 5, -16, -10);
+        ctx.stroke();
+        // Kitty head & pointy ears
+        ctx.beginPath();
+        ctx.arc(8, -2, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(2, -7); ctx.lineTo(4, -15); ctx.lineTo(8, -9);
+        ctx.moveTo(8, -9); ctx.lineTo(12, -15); ctx.lineTo(14, -7);
+        ctx.fill();
+        // Eyes
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(6, -4, 2, 2);
+        ctx.fillRect(11, -4, 2, 2);
+        ctx.restore();
+      }
+
+      // 13. Spinning stop signs
+      for (const s of stopSigns) {
+        s.x += s.vx * S;
+        s.y += s.vy * S;
+        s.rot += s.spin * S;
+        if (s.x < 40 || s.x > W - 40) s.vx *= -1;
+        if (s.y < 40 || s.y > H - 40) s.vy *= -1;
+
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 + Math.PI / 8;
+          const px = Math.cos(a) * s.r;
+          const py = Math.sin(a) * s.r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('STOP', 0, 1);
+        ctx.restore();
+      }
+
+      // 14. Fat bumble bees
+      for (const bee of bumbleBees) {
+        bee.phase += 0.22 * S;
+        bee.x += bee.vx * S;
+        const by = bee.y + Math.sin(bee.phase * 0.5) * 18;
+        if (bee.vx > 0 && bee.x > W + 40) bee.x = -40;
+        if (bee.vx < 0 && bee.x < -40) bee.x = W + 40;
+
+        ctx.save();
+        ctx.translate(bee.x, by);
+        ctx.scale(bee.vx >= 0 ? 1 : -1, 1);
+        // Fluttering wings
+        const wingY = Math.sin(bee.phase * 2.5) * 4;
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.78)';
+        ctx.beginPath();
+        ctx.ellipse(-2, -12 + wingY, 7, 10, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(4, -11 - wingY, 6, 9, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        // Chubby round yellow body + black stripes
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#ffd60a';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(-7, -10, 4, 20);
+        ctx.fillRect(0, -11, 4, 22);
+        // Stinger & eye
+        ctx.beginPath();
+        ctx.moveTo(-15, 0);
+        ctx.lineTo(-20, -2);
+        ctx.lineTo(-20, 2);
+        ctx.fill();
+        ctx.fillRect(10, -4, 3, 3);
+        ctx.restore();
+      }
+
+      // 15. Rolling koalas
+      for (const ko of koalas) {
+        ko.x += ko.vx * S;
+        ko.y += ko.vy * S;
+        ko.rot += ko.vx * 0.045 * S;
+        if (ko.x < 30 || ko.x > W - 30) ko.vx *= -1;
+        if (ko.y < 30 || ko.y > H - 30) ko.vy *= -1;
+
+        ctx.save();
+        ctx.translate(ko.x, ko.y);
+        ctx.rotate(ko.rot);
+        ctx.shadowColor = '#94a3b8';
+        ctx.shadowBlur = 10;
+        // Fluffy ears
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(-11, -10, 7, 0, Math.PI * 2);
+        ctx.arc(11, -10, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(-11, -10, 3.5, 0, Math.PI * 2);
+        ctx.arc(11, -10, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Round koala ball body/head
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // Big dark oval nose & eyes
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 3.5, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-7, -4, 3, 3);
+        ctx.fillRect(4, -4, 3, 3);
+        ctx.restore();
       }
 
       this.animId = requestAnimationFrame(loop);

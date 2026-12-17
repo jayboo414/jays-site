@@ -69,6 +69,25 @@
   text-shadow: 1px 1px 0 #000000;
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.style-btn {
+  padding: 0.35rem 0.85rem;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.9);
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffd54f;
+  }
+}
+
 .reset-btn {
   padding: 0.35rem 0.9rem;
   font-weight: bold;
@@ -90,9 +109,21 @@
   display: grid;
   grid-template-columns: minmax(110px, 1fr) 6fr minmax(110px, 1fr);
   gap: 1rem;
-  padding: 1rem;
+  padding: 1.15rem;
   box-sizing: border-box;
-  background: linear-gradient(135deg, rgba(135, 31, 195, 0.72), rgba(142, 28, 152, 0.72), rgba(174, 34, 6, 0.72));
+  /* Detailed Carved Mahogany Wood Board */
+  background:
+    repeating-linear-gradient(176deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(178deg, rgba(255, 210, 165, 0.06) 0 1px, transparent 1px 14px),
+    linear-gradient(155deg, #6b2f1b 0%, #4a1e10 48%, #2e1108 100%);
+  border-top: 4px solid #d4af37;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+
+  .simple-ui & {
+    background: linear-gradient(135deg, rgba(135, 31, 195, 0.72), rgba(142, 28, 152, 0.72), rgba(174, 34, 6, 0.72));
+    border-top: none;
+    box-shadow: none;
+  }
 }
 
 .store {
@@ -101,11 +132,17 @@
   align-items: center;
   justify-content: space-between;
   padding: 1rem 0.75rem;
-  background: rgba(0, 0, 0, 0.34);
-  border: 5px solid #000000;
+  background: radial-gradient(ellipse at 50% 50%, #240f08 0%, #170804 100%);
+  border: 4px solid #854d0e;
   border-radius: 32px;
-  box-shadow: inset 0 6px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 10px 24px rgba(0, 0, 0, 0.85), 0 2px 0 rgba(255, 215, 170, 0.15);
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+  .simple-ui & {
+    background: rgba(0, 0, 0, 0.34);
+    border: 5px solid #000000;
+    box-shadow: inset 0 6px 20px rgba(0, 0, 0, 0.5);
+  }
 
   &.active-turn {
     border-color: #ffd54f;
@@ -151,12 +188,18 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 0.5rem;
-  background: rgba(0, 0, 0, 0.34);
-  border: 5px solid #000000;
+  background: radial-gradient(ellipse at 50% 50%, #2a120a 0%, #170804 100%);
+  border: 4px solid #854d0e;
   border-radius: 28px;
-  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.85), 0 2px 0 rgba(255, 215, 170, 0.14);
   cursor: default;
   transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+
+  .simple-ui & {
+    background: rgba(0, 0, 0, 0.34);
+    border: 5px solid #000000;
+    box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.5);
+  }
 
   &.playable {
     cursor: pointer;
@@ -204,19 +247,41 @@
 }
 
 .pebble {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #fff8dc, #f5c542 55%, #b57c00);
-  border: 2px solid #000000;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  width: 17px;
+  height: 15px;
+  border-radius: 42% 58% 48% 52% / 55% 40% 60% 45%;
+  background: linear-gradient(135deg, #cbd5e1 0%, #64748b 55%, #334155 100%);
+  border: 1.5px solid #0f172a;
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.45), 0 2px 4px rgba(0, 0, 0, 0.65);
+
+  &:nth-child(3n) {
+    border-radius: 58% 42% 62% 38% / 44% 58% 42% 56%;
+    background: linear-gradient(140deg, #d6d3d1 0%, #78716c 55%, #44403c 100%);
+    transform: rotate(18deg);
+  }
+
+  &:nth-child(3n + 1) {
+    border-radius: 36% 64% 44% 56% / 60% 38% 62% 40%;
+    background: linear-gradient(130deg, #94a3b8 0%, #475569 60%, #1e293b 100%);
+    transform: rotate(-16deg);
+  }
+
+  .simple-ui & {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff8dc, #f5c542 55%, #b57c00);
+    border: 2px solid #000000;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    transform: none;
+  }
 }
 
-.p1-pebble {
+.simple-ui .p1-pebble {
   background: radial-gradient(circle at 30% 30%, #ffd6ff, #c77dff 55%, #6a0dad);
 }
 
-.p2-pebble {
+.simple-ui .p2-pebble {
   background: radial-gradient(circle at 30% 30%, #ffd6d6, #ff6b6b 55%, #b31217);
 }
 
@@ -266,7 +331,26 @@
   }
 
   .mode-btns button,
-  .reset-btn {
+  .top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.style-btn {
+  padding: 0.35rem 0.85rem;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.9);
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffd54f;
+  }
+}
+
+.reset-btn {
     padding: 0.2rem 0.5rem;
     font-size: 0.75rem;
     border-width: 2px;

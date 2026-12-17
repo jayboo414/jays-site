@@ -1,0 +1,154 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.inf-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100dvh - var(--header-offset));
+  background: #0f131a;
+  color: #ffffff;
+  overflow: hidden;
+  user-select: none;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem 0.45rem 8.5rem;
+  background: rgba(0, 0, 0, 0.75);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.hud-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pill {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.3rem 0.65rem;
+  font-weight: 800;
+  font-size: 0.85rem;
+
+  &.hp {
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+
+  &.shield {
+    border-color: #38bdf8;
+    color: #7dd3fc;
+  }
+
+  &.speed {
+    border-color: #facc15;
+    color: #fef08a;
+  }
+}
+
+.weapon-bar {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.wpn-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 0.32rem 0.65rem;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  &.active {
+    background: #dc2626;
+    border-color: #facc15;
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .lock {
+    margin-left: 0.25rem;
+    font-size: 0.72rem;
+    color: #facc15;
+  }
+}
+
+.mode-btn,
+.restart-btn {
+  background: #0f172a;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  padding: 0.32rem 0.65rem;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: #7c3aed;
+  border-color: #facc15;
+}
+
+.arena-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  background: #1a1d24;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.overlay-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #facc15;
+}
+
+.action-btn {
+  padding: 0.75rem 1.8rem;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffffff;
+  background: #dc2626;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  cursor: pointer;
+}

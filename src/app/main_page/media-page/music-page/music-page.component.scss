@@ -4,8 +4,8 @@
 }
 
 .music-container {
-  height: calc(100dvh - var(--header-offset));
-  overflow: hidden;
+  min-height: calc(100dvh - var(--header-offset));
+  overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: center;

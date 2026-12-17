@@ -1,6 +1,4 @@
 <div class="astro-container">
-  <canvas #bgCanvas class="nirvana-bg-canvas"></canvas>
-
   <div class="top-bar">
     <div class="sign-strip">
       @for (s of signs; track s.name) {
@@ -23,28 +21,34 @@
   </div>
 
   <div class="astro-stage">
-    <div class="constellation-frame">
-      <canvas #constellationCanvas width="320" height="320"></canvas>
-      <div class="constellation-caption">{{ selectedSign.symbol }} {{ selectedSign.name }}</div>
+    <div class="left-panels">
+      <div class="constellation-frame">
+        <canvas #constellationCanvas width="320" height="320"></canvas>
+        <div class="constellation-caption">{{ selectedSign.symbol }} {{ selectedSign.name }}</div>
+      </div>
+
+      <div class="sign-panel">
+        <div class="meta-row">
+          <span class="pill">{{ selectedSign.dates }}</span>
+          <span class="pill accent">{{ selectedSign.element }}</span>
+          <span class="pill">Ruler: {{ selectedSign.planet }}</span>
+        </div>
+
+        <h1>{{ selectedSign.symbol }} {{ selectedSign.name }}</h1>
+
+        <div class="traits-row">
+          @for (t of selectedSign.traits; track t) {
+            <span class="trait-pill">{{ t }}</span>
+          }
+        </div>
+
+        <p class="reading-text">{{ selectedSign.reading }}</p>
+        <p class="reading-text secondary">{{ selectedSign.nirvanaNote }}</p>
+      </div>
     </div>
 
-    <div class="sign-panel">
-      <div class="meta-row">
-        <span class="pill">{{ selectedSign.dates }}</span>
-        <span class="pill accent">{{ selectedSign.element }}</span>
-        <span class="pill">Ruler: {{ selectedSign.planet }}</span>
-      </div>
-
-      <h1>{{ selectedSign.symbol }} {{ selectedSign.name }}</h1>
-
-      <div class="traits-row">
-        @for (t of selectedSign.traits; track t) {
-          <span class="trait-pill">{{ t }}</span>
-        }
-      </div>
-
-      <p class="reading-text">{{ selectedSign.reading }}</p>
-      <p class="reading-text secondary">{{ selectedSign.nirvanaNote }}</p>
+    <div class="bg-stage">
+      <canvas #bgCanvas class="nirvana-bg-canvas"></canvas>
     </div>
   </div>
 </div>

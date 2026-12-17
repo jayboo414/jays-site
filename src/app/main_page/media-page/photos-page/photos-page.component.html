@@ -1,10 +1,23 @@
 @if (category) {
-  <div class="coming-soon-container">
-    <div class="coming-soon-card">
-      <h1>{{ category.toUpperCase() }}</h1>
-      <p>Coming soon.</p>
-    </div>
+<div class="gallery-viewer" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+  @if (loading) {
+  <div class="status-card">
+    <h1>{{ category.toUpperCase() }}</h1>
+    <p>Loading photos...</p>
   </div>
+  } @else if (photos.length === 0) {
+  <div class="status-card">
+    <h1>{{ category.toUpperCase() }}</h1>
+  </div>
+  } @else {
+  <img class="full-photo" [src]="currentPhotoUrl" [alt]="category + ' photo ' + (currentIndex + 1)" />
+
+  <div class="counter-pill">{{ currentIndex + 1 }} / {{ photos.length }}</div>
+
+  <button type="button" class="nav-zone left" aria-label="Previous photo" (click)="prev()"></button>
+  <button type="button" class="nav-zone right" aria-label="Next photo" (click)="next()"></button>
+  }
+</div>
 } @else {
-  <app-infinite-nav-list [items]="navItems" />
+<app-infinite-nav-list [items]="navItems" />
 }

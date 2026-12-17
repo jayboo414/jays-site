@@ -1,5 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 
+export type ClockStyle = 'simple' | 'ocean' | 'nature' | 'cave' | 'noir' | 'fire' | 'gold' | 'silver';
+
 interface TimerState {
   minutes: number;
   seconds: number;
@@ -14,6 +16,8 @@ interface TimeZoneCity {
   utc: string;
   timeZone: string;
 }
+
+const DEFAULT_TZ_STORAGE_KEY = 'jays_site_clock_default_tz';
 
 @Component({
   selector: 'app-clock',
@@ -59,6 +63,37 @@ export class ClockComponent implements OnDestroy {
 
   now = new Date();
   showMobileTimezones = false;
+  clockStyle: ClockStyle = 'simple';
+  selectedTimeZone: string | null = null;
+  selectedLabel: string | null = null;
+  selectedUtc: string | null = null;
+  defaultTimeZone: string | null = null;
+  readonly clockStyles: { id: ClockStyle; label: string; icon: string }[] = [
+    { id: 'simple', label: 'Simple', icon: '○' },
+    { id: 'ocean', label: 'Ocean', icon: '🐟' },
+    { id: 'nature', label: 'Nature', icon: '🌿' },
+    { id: 'cave', label: 'Cave', icon: '💎' },
+    { id: 'noir', label: 'Black', icon: '●' },
+    { id: 'fire', label: 'Fire', icon: '🔥' },
+    { id: 'gold', label: 'Gold Watch', icon: 'G' },
+    { id: 'silver', label: 'Silver Watch', icon: 'S' }
+  ];
+
+  // Live 1D water physics state for Ocean mode
+  private readonly waveN = 28;
+  private waveY = Array(28).fill(0);
+  private waveV = Array(28).fill(0);
+  private waveTime = 0;
+  oceanWavePath = 'M 0 175 L 300 175 L 300 300 L 0 300 Z';
+  oceanBackWavePath = 'M 0 178 L 300 178 L 300 300 L 0 300 Z';
+  bubbles = [
+    { x: 95, y: 240, r: 4, speed: 0.9 },
+    { x: 145, y: 265, r: 3, speed: 1.2 },
+    { x: 195, y: 225, r: 5, speed: 0.75 },
+    { x: 120, y: 210, r: 2.5, speed: 1.4 },
+    { x: 220, y: 255, r: 3.5, speed: 1.0 }
+  ];
+
   readonly ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   readonly minuteTicks = Array.from({ length: 60 }, (_, i) => i * 6);
   readonly hourLabels = Array.from({ length: 12 }, (_, i) => {
@@ -73,25 +108,162 @@ export class ClockComponent implements OnDestroy {
   private clockInterval: ReturnType<typeof setInterval>;
 
   constructor() {
+    this.loadDefaultTimeZone();
     this.clockInterval = setInterval(() => {
       this.now = new Date();
-    }, 100);
+      if (this.clockStyle === 'ocean') {
+        this.stepWaterPhysics();
+      }
+    }, 50);
+  }
+
+  private loadDefaultTimeZone(): void {
+    if (typeof localStorage === 'undefined') return;
+    const saved = localStorage.getItem(DEFAULT_TZ_STORAGE_KEY);
+    if (!saved) return;
+    this.defaultTimeZone = saved;
+    if (saved === 'UTC') {
+      this.selectedTimeZone = 'UTC';
+      this.selectedLabel = 'UTC';
+      this.selectedUtc = 'UTC±00:00';
+      return;
+    }
+    const found = this.cities.find((c) => c.timeZone === saved);
+    if (found) {
+      this.selectedTimeZone = found.timeZone;
+      this.selectedLabel = found.city;
+      this.selectedUtc = found.utc;
+    }
+  }
+
+  selectTimeZone(timeZone: string, label: string, utc: string): void {
+    this.selectedTimeZone = timeZone;
+    this.selectedLabel = label;
+    this.selectedUtc = utc;
+  }
+
+  useLocalTimeZone(): void {
+    this.selectedTimeZone = null;
+    this.selectedLabel = null;
+    this.selectedUtc = null;
+  }
+
+  setAsDefaultTimeZone(): void {
+    const tz = this.selectedTimeZone;
+    this.defaultTimeZone = tz;
+    if (typeof localStorage === 'undefined') return;
+    if (tz) {
+      localStorage.setItem(DEFAULT_TZ_STORAGE_KEY, tz);
+    } else {
+      localStorage.removeItem(DEFAULT_TZ_STORAGE_KEY);
+    }
+  }
+
+  get isCurrentDefault(): boolean {
+    return this.selectedTimeZone === this.defaultTimeZone;
+  }
+
+  private getDisplayHMS(): { hours: number; minutes: number; seconds: number } {
+    if (!this.selectedTimeZone) {
+      return {
+        hours: this.now.getHours(),
+        minutes: this.now.getMinutes(),
+        seconds: this.now.getSeconds()
+      };
+    }
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: this.selectedTimeZone,
+      hour12: false,
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric'
+    }).formatToParts(this.now);
+    const getNum = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+    return {
+      hours: getNum('hour') % 24,
+      minutes: getNum('minute'),
+      seconds: getNum('second')
+    };
+  }
+
+  setClockStyle(style: ClockStyle): void {
+    this.clockStyle = style;
+    if (style === 'ocean') {
+      // Trigger a splash impulse when switching to Ocean
+      this.waveV[Math.floor(this.waveN / 2)] = -5.5;
+      this.stepWaterPhysics();
+    }
+  }
+
+  private stepWaterPhysics(): void {
+    this.waveTime += 0.09;
+    const k = 0.045;
+    const damp = 0.965;
+    const spread = 0.18;
+
+    // Gentle periodic sloshing force
+    this.waveV[2] += Math.sin(this.waveTime * 1.4) * 0.25;
+    this.waveV[this.waveN - 3] += Math.cos(this.waveTime * 1.1) * 0.22;
+
+    for (let i = 0; i < this.waveN; i++) {
+      const acc = -k * this.waveY[i];
+      this.waveV[i] = (this.waveV[i] + acc) * damp;
+      this.waveY[i] += this.waveV[i];
+    }
+
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < this.waveN; i++) {
+        if (i > 0) {
+          const d = spread * (this.waveY[i] - this.waveY[i - 1]);
+          this.waveV[i - 1] += d;
+        }
+        if (i < this.waveN - 1) {
+          const d = spread * (this.waveY[i] - this.waveY[i + 1]);
+          this.waveV[i + 1] += d;
+        }
+      }
+    }
+
+    const baseLevel = 166;
+    const stepX = 300 / (this.waveN - 1);
+    let front = `M 0 ${baseLevel + this.waveY[0]}`;
+    let back = `M 0 ${baseLevel + 6 - this.waveY[0] * 0.6}`;
+    for (let i = 1; i < this.waveN; i++) {
+      const x = (i * stepX).toFixed(1);
+      const y = (baseLevel + this.waveY[i] + Math.sin(this.waveTime * 1.8 + i * 0.45) * 3.5).toFixed(1);
+      const by = (baseLevel + 5 - this.waveY[i] * 0.65 + Math.cos(this.waveTime * 1.4 + i * 0.4) * 3).toFixed(1);
+      front += ` L ${x} ${y}`;
+      back += ` L ${x} ${by}`;
+    }
+    this.oceanWavePath = `${front} L 300 300 L 0 300 Z`;
+    this.oceanBackWavePath = `${back} L 300 300 L 0 300 Z`;
+
+    for (const b of this.bubbles) {
+      b.y -= b.speed;
+      if (b.y < baseLevel + 6) {
+        b.y = 268;
+        b.x = 75 + Math.random() * 150;
+      }
+    }
   }
 
   get secondAngle(): number {
-    return this.now.getSeconds() * 6;
+    return this.getDisplayHMS().seconds * 6;
   }
 
   get minuteAngle(): number {
-    return this.now.getMinutes() * 6 + this.now.getSeconds() * 0.1;
+    const { minutes, seconds } = this.getDisplayHMS();
+    return minutes * 6 + seconds * 0.1;
   }
 
   get hourAngle(): number {
-    return (this.now.getHours() % 12) * 30 + this.now.getMinutes() * 0.5;
+    const { hours, minutes } = this.getDisplayHMS();
+    return (hours % 12) * 30 + minutes * 0.5;
   }
 
   get localDigitalTime(): string {
     return this.now.toLocaleTimeString('en-US', {
+      ...(this.selectedTimeZone ? { timeZone: this.selectedTimeZone } : {}),
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
@@ -100,10 +272,13 @@ export class ClockComponent implements OnDestroy {
   }
 
   get localTimeZone(): string {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return this.selectedLabel ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   }
 
   get localUtcOffset(): string {
+    if (this.selectedUtc) {
+      return this.selectedUtc;
+    }
     const offsetMin = -this.now.getTimezoneOffset();
     const sign = offsetMin >= 0 ? '+' : '-';
     const abs = Math.abs(offsetMin);

@@ -34,9 +34,9 @@ export class MuseumsPageComponent implements OnInit {
   ];
 
   navItems: NavItem[] = [
-    { title: 'CLEVELAND MUSEUM OF ART', link: '/photos/museums/cleveland' },
+    { title: 'CLEVELAND', link: '/photos/museums/cleveland' },
     { title: 'THE MET', link: '/photos/museums/met' },
-    { title: 'VICTORIA AND ALBERT MUSEUM', link: '/photos/museums/vam' }
+    { title: 'VICTORIA ALBERT', link: '/photos/museums/vam' }
   ];
 
   ngOnInit(): void {

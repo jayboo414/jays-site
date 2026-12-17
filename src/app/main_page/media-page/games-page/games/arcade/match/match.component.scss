@@ -158,10 +158,18 @@
   }
 }
 
-.icon-svg {
-  width: 86%;
-  height: 86%;
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
   pointer-events: none;
+}
+
+.icon-svg {
+  width: 90%;
+  height: 90%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
 }
 
 .summary-overlay {

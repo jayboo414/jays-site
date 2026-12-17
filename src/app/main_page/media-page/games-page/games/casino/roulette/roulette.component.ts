@@ -13,6 +13,11 @@ export type BetType =
 
 const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 
+export interface PlacedBet {
+  bet: BetType;
+  amount: number;
+}
+
 @Component({
   selector: 'app-roulette',
   standalone: true,
@@ -25,7 +30,8 @@ export class RouletteComponent implements OnDestroy {
   showMobileBets = false;
   chips = 1000;
   bestChips = 1000;
-  readonly betAmount = 50;
+  betAmount = 50;
+  readonly betOptions = [10, 25, 50, 100, 250, 500];
   readonly numbers = Array.from({ length: 36 }, (_, i) => i + 1);
   readonly wheelSlots = Array.from({ length: 37 }, (_, i) => {
     const angle = (i / 37) * Math.PI * 2 - Math.PI / 2;
@@ -36,14 +42,18 @@ export class RouletteComponent implements OnDestroy {
     };
   });
 
-  selectedBet: BetType = { kind: 'color', value: 'red', label: 'RED' };
+  placedBets: PlacedBet[] = [{ bet: { kind: 'color', value: 'red', label: 'RED' }, amount: 50 }];
   spinning = false;
   displayNumber: number | null = null;
-  message = 'Select a bet and click SPIN WHEEL ($50)';
+  message = 'Place one or more bets and click SPIN WHEEL';
   gamesPlayed = 0;
   wins = 0;
   losses = 0;
   private spinTimer?: ReturnType<typeof setInterval>;
+
+  get totalWager(): number {
+    return this.placedBets.reduce((sum, b) => sum + b.amount, 0);
+  }
 
   constructor(
     private userData: UserDataService,
@@ -69,16 +79,38 @@ export class RouletteComponent implements OnDestroy {
     return this.isRed(n) ? 'red' : 'black';
   }
 
+  setBetAmount(amount: number): void {
+    if (this.spinning) return;
+    this.betAmount = amount;
+    this.sfx.playScore();
+  }
+
+  getBetAmount(kind: BetType['kind'], value: BetType['value']): number {
+    return this.placedBets.find((p) => p.bet.kind === kind && p.bet.value === value)?.amount ?? 0;
+  }
+
   selectBet(bet: BetType): void {
     if (this.spinning) return;
-    this.selectedBet = bet;
+    const existing = this.placedBets.find((p) => p.bet.kind === bet.kind && p.bet.value === bet.value);
+    if (existing) {
+      existing.amount += this.betAmount;
+    } else {
+      this.placedBets.push({ bet, amount: this.betAmount });
+    }
+    this.sfx.playClick();
+  }
+
+  clearBets(): void {
+    if (this.spinning) return;
+    this.placedBets = [];
     this.sfx.playClick();
   }
 
   spinWheel(): void {
-    if (this.spinning) return;
-    if (this.chips < this.betAmount) this.chips = 1000;
-    this.chips -= this.betAmount;
+    if (this.spinning || this.totalWager <= 0) return;
+    const wager = this.totalWager;
+    if (this.chips < wager) this.chips = Math.max(1000, wager);
+    this.chips -= wager;
     this.spinning = true;
     this.message = 'Spinning wheel...';
     this.sfx.playFlip();
@@ -101,31 +133,38 @@ export class RouletteComponent implements OnDestroy {
   }
 
   private evaluate(n: number): void {
-    const bet = this.selectedBet;
-    let multiplier = 0;
+    let totalPayout = 0;
 
-    if (bet.kind === 'number' && n === bet.value) {
-      multiplier = 36;
-    } else if (bet.kind === 'dozen' && n > 0) {
-      const doz = n <= 12 ? 1 : n <= 24 ? 2 : 3;
-      if (doz === bet.value) multiplier = 3;
-    } else if (bet.kind === 'color' && n > 0) {
-      const col = this.isRed(n) ? 'red' : 'black';
-      if (col === bet.value) multiplier = 2;
-    } else if (bet.kind === 'parity' && n > 0) {
-      const par = n % 2 === 0 ? 'even' : 'odd';
-      if (par === bet.value) multiplier = 2;
-    } else if (bet.kind === 'range' && n > 0) {
-      const rng = n <= 18 ? 'low' : 'high';
-      if (rng === bet.value) multiplier = 2;
+    for (const placed of this.placedBets) {
+      const bet = placed.bet;
+      let multiplier = 0;
+
+      if (bet.kind === 'number' && n === bet.value) {
+        multiplier = 36;
+      } else if (bet.kind === 'dozen' && n > 0) {
+        const doz = n <= 12 ? 1 : n <= 24 ? 2 : 3;
+        if (doz === bet.value) multiplier = 3;
+      } else if (bet.kind === 'color' && n > 0) {
+        const col = this.isRed(n) ? 'red' : 'black';
+        if (col === bet.value) multiplier = 2;
+      } else if (bet.kind === 'parity' && n > 0) {
+        const par = n % 2 === 0 ? 'even' : 'odd';
+        if (par === bet.value) multiplier = 2;
+      } else if (bet.kind === 'range' && n > 0) {
+        const rng = n <= 18 ? 'low' : 'high';
+        if (rng === bet.value) multiplier = 2;
+      }
+
+      if (multiplier > 0) {
+        totalPayout += placed.amount * multiplier;
+      }
     }
 
     this.gamesPlayed = this.userData.incrementStat('roulettePlayed');
-    if (multiplier > 0) {
-      const payout = this.betAmount * multiplier;
-      this.chips += payout;
+    if (totalPayout > 0) {
+      this.chips += totalPayout;
       this.wins = this.userData.incrementStat('rouletteWins');
-      this.message = `Landed on ${n} (${this.getColor(n).toUpperCase()})! Won $${payout}!`;
+      this.message = `Landed on ${n} (${this.getColor(n).toUpperCase()})! Won $${totalPayout}!`;
       this.sfx.playWin();
     } else {
       this.losses = this.userData.incrementStat('rouletteLosses');

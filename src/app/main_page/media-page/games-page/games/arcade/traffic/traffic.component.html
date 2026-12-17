@@ -1,0 +1,33 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="traffic"
+  title="Traffic"
+  instructions="Clear the pixel-art traffic jam! Click any car (2x1) or truck (2x2, 2x3, 2x4) whose front path off the grid is unobstructed to make it drive away. Clearing the grid automatically deals a new random puzzle."
+  [controls]="[
+    'Click / Tap a vehicle facing off the grid to drive it away',
+    'New Grid: Generate a fresh random traffic puzzle anytime'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="traffic-container">
+  <div class="top-bar">
+    <div class="hud-pills">
+      <span class="pill">VEHICLES: {{ vehiclesRemaining }}/{{ totalVehicles }}</span>
+      <span class="pill">CLICKS: {{ moves }}</span>
+      <span class="pill cleared">CLEARED: {{ gridsCleared }}</span>
+    </div>
+    <button type="button" class="reset-btn" (click)="generateRandomGrid()">New Grid</button>
+  </div>
+
+  <div class="board-wrap">
+    <canvas
+      #gameCanvas
+      class="traffic-canvas"
+      (pointermove)="onPointerMove($event)"
+      (pointerleave)="onPointerLeave()"
+      (pointerdown)="onPointerDown($event)"
+    ></canvas>
+  </div>
+</div>

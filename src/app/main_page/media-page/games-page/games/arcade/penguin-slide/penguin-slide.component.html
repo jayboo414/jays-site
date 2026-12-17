@@ -18,6 +18,9 @@
     <span>Fish: {{ fishCount }}</span>
     <span>Best: {{ bestScore }}</span>
     <span>Games: {{ totalGames }}</span>
+    <button type="button" class="style-toggle-btn" (click)="toggleSimpleStyle($event)">
+      Style: {{ simpleStyle ? 'Simple' : 'Art' }}
+    </button>
   </div>
 
   <div class="canvas-wrapper">

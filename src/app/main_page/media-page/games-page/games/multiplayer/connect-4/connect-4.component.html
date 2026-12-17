@@ -21,17 +21,22 @@
     <button class="reset-btn" (click)="resetGame()">NEW GAME</button>
   </div>
 
-  <div class="c4-board">
-    @for (row of board; track $index; let r = $index) {
-      @for (cell of row; track $index; let c = $index) {
-        <div class="c4-cell" (click)="dropToken(c)">
-          <div
-            class="token"
-            [style.background]="cell === 1 ? p1Color : cell === 2 ? p2Color : '#0f172a'"
-          ></div>
-        </div>
+  <div class="board-stage">
+    <div class="c4-board">
+      @for (row of board; track $index; let r = $index) {
+        @for (cell of row; track $index; let c = $index) {
+          <div class="c4-cell" (click)="dropToken(c)">
+            <div
+              class="token"
+              [class.empty]="cell === 0"
+              [class.p1]="cell === 1"
+              [class.p2]="cell === 2"
+              [style.--token-color]="cell === 1 ? p1Color : cell === 2 ? p2Color : '#0b1222'"
+            ></div>
+          </div>
+        }
       }
-    }
+    </div>
   </div>
 </div>
 

@@ -1,0 +1,99 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="rockPaperScissors"
+  title="Rock Paper Scissors"
+  instructions="Duel against the Computer or a second player! Both choices stay secret until both players lock in."
+  [controls]="[
+    'Player 1: 1 = Rock, 2 = Paper, 3 = Scissors (or click buttons)',
+    'Player 2: 8 = Rock, 9 = Paper, 0 = Scissors',
+    'Result reveals automatically once both players have pressed!'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="rps-container">
+  <div class="top-bar">
+    <div class="mode-switch">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="mode === 'cpu'"
+        (click)="setMode('cpu')"
+      >
+        VS Computer
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="mode === 'pvp'"
+        (click)="setMode('pvp')"
+      >
+        2 Players
+      </button>
+    </div>
+
+    <div class="scoreboard">
+      <span class="p1">P1: {{ p1Wins }}</span>
+      <span class="draws">Draws: {{ draws }}</span>
+      <span class="p2">{{ mode === 'cpu' ? 'CPU' : 'P2' }}: {{ p2Wins }}</span>
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas #arenaCanvas [width]="canvasW" [height]="canvasH" class="arena-canvas"></canvas>
+
+    @if (phase === 'result') {
+      <div class="result-bar">
+        <span class="result-text">{{ resultText }}</span>
+        <button type="button" class="next-btn" (click)="nextRound()">Next Round</button>
+      </div>
+    }
+  </div>
+
+  <div class="controls-row">
+    <div class="player-pad">
+      <div class="pad-label">
+        Player 1
+        @if (p1Choice && phase === 'waiting') {
+          <span class="ready-badge">LOCKED ✓</span>
+        }
+      </div>
+      <div class="btn-group">
+        <button type="button" class="choice-btn" (click)="pickP1('rock')" [disabled]="phase !== 'waiting'">
+          <span class="key-tag">1</span> Rock
+        </button>
+        <button type="button" class="choice-btn" (click)="pickP1('paper')" [disabled]="phase !== 'waiting'">
+          <span class="key-tag">2</span> Paper
+        </button>
+        <button type="button" class="choice-btn" (click)="pickP1('scissors')" [disabled]="phase !== 'waiting'">
+          <span class="key-tag">3</span> Scissors
+        </button>
+      </div>
+    </div>
+
+    @if (mode === 'pvp') {
+      <div class="player-pad p2-pad">
+        <div class="pad-label">
+          Player 2
+          @if (p2Choice && phase === 'waiting') {
+            <span class="ready-badge">LOCKED ✓</span>
+          }
+        </div>
+        <div class="btn-group">
+          <button type="button" class="choice-btn" (click)="pickP2('rock')" [disabled]="phase !== 'waiting'">
+            <span class="key-tag">8</span> Rock
+          </button>
+          <button type="button" class="choice-btn" (click)="pickP2('paper')" [disabled]="phase !== 'waiting'">
+            <span class="key-tag">9</span> Paper
+          </button>
+          <button type="button" class="choice-btn" (click)="pickP2('scissors')" [disabled]="phase !== 'waiting'">
+            <span class="key-tag">0</span> Scissors
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

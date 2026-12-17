@@ -28,6 +28,7 @@ export class MancalaComponent implements OnDestroy {
 
   showInstructions = true;
   showMobileInfo = false;
+  simpleGraphics = false;
   mode: 'pvc' | 'pvp' = 'pvc';
   pits: number[] = [];
   currentPlayer: 1 | 2 = 1;
@@ -104,8 +105,12 @@ export class MancalaComponent implements OnDestroy {
     this.executeMove(idx);
   }
 
+  toggleSimpleGraphics(): void {
+    this.simpleGraphics = !this.simpleGraphics;
+  }
+
   getPebbleSlots(count: number): number[] {
-    const visible = Math.min(count, 24);
+    const visible = this.simpleGraphics ? Math.min(count, 24) : count;
     return Array.from({ length: visible }, (_, i) => i);
   }
 

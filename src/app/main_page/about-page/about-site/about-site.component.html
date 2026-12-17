@@ -12,7 +12,17 @@
       <button type="button" class="zoom-btn" aria-label="Zoom in" (click)="zoomIn()">+</button>
       <button type="button" class="zoom-btn" aria-label="Zoom out" (click)="zoomOut()">−</button>
     </div>
-    <div #sitemapContainer class="sitemap-graph">
+    <div
+      #sitemapContainer
+      class="sitemap-graph"
+      [class.dragging]="isDraggingMap"
+      (pointerdown)="onMapPointerDown($event)"
+      (pointermove)="onMapPointerMove($event)"
+      (pointerup)="onMapPointerUp()"
+      (pointercancel)="onMapPointerUp()"
+      (pointerleave)="onMapPointerUp()"
+      (wheel)="onMapWheel($event)"
+    >
       <svg class="tree-svg" [attr.width]="svgW * sitemapZoom" [attr.height]="svgH * sitemapZoom"
         [attr.viewBox]="'0 0 ' + svgW + ' ' + svgH">
         <defs>
@@ -33,7 +43,7 @@
             <stop offset="100%" stop-color="#38bdf8" />
           </linearGradient>
           <linearGradient id="level-grad-4" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#3b82f6" />
+            <stop offset="1. 0%" stop-color="#3b82f6" />
             <stop offset="100%" stop-color="#8b5cf6" />
           </linearGradient>
           <linearGradient id="level-grad-5" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -122,7 +132,8 @@ SOFTWARE.</pre>
           <button type="button" class="toggle-btn" [class.active]="navTheme === 'dark'" (click)="setNavTheme('dark')">
             Dark Mode
           </button>
-          <button type="button" class="toggle-btn" [class.active]="navTheme === 'default'" (click)="setNavTheme('default')">
+          <button type="button" class="toggle-btn" [class.active]="navTheme === 'default'"
+            (click)="setNavTheme('default')">
             Default
           </button>
         </div>
@@ -130,7 +141,8 @@ SOFTWARE.</pre>
       <hr class="settings-divider" />
       <div class="setting-row">
         <span class="setting-label">Infinite Scroll on Nav Bars</span>
-        <button type="button" class="toggle-btn" [class.active]="!infiniteScrollDisabled" (click)="toggleInfiniteScroll()">
+        <button type="button" class="toggle-btn" [class.active]="!infiniteScrollDisabled"
+          (click)="toggleInfiniteScroll()">
           {{ infiniteScrollDisabled ? 'Off' : 'On' }}
         </button>
       </div>

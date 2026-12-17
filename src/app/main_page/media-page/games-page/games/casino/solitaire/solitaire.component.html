@@ -35,7 +35,8 @@
       <div class="left-piles">
         <button class="pile-slot stock-slot" (click)="drawFromStock()">
           @if (stock.length > 0) {
-            <div class="card card-back">
+            <div class="stock-card-wrap">
+              <app-casino-card [faceDown]="true" [compact]="true" />
               <span class="back-count">{{ stock.length }}</span>
             </div>
           } @else {
@@ -46,15 +47,12 @@
         <div class="pile-slot waste-slot" (click)="onWasteClick()" (dblclick)="onWasteDoubleClick()">
           @if (waste.length > 0) {
             @let topWaste = waste[waste.length - 1];
-            <div
-              class="card face-up"
-              [class.red]="topWaste.red"
-              [class.selected]="isSelected('waste', 0)"
-            >
-              <span class="corner top-left">{{ rankLabel(topWaste.rank) }}{{ topWaste.suit }}</span>
-              <span class="center-pip">{{ topWaste.suit }}</span>
-              <span class="corner bottom-right">{{ rankLabel(topWaste.rank) }}{{ topWaste.suit }}</span>
-            </div>
+            <app-casino-card
+              [rank]="rankLabel(topWaste.rank)"
+              [suit]="topWaste.suit"
+              [selected]="isSelected('waste', 0)"
+              [compact]="true"
+            />
           } @else {
             <span class="empty-label">Waste</span>
           }
@@ -66,15 +64,12 @@
           <button class="pile-slot foundation-slot" (click)="onFoundationClick(fIdx)">
             @if (pile.length > 0) {
               @let topF = pile[pile.length - 1];
-              <div
-                class="card face-up"
-                [class.red]="topF.red"
-                [class.selected]="isSelected('foundation', fIdx)"
-              >
-                <span class="corner top-left">{{ rankLabel(topF.rank) }}{{ topF.suit }}</span>
-                <span class="center-pip">{{ topF.suit }}</span>
-                <span class="corner bottom-right">{{ rankLabel(topF.rank) }}{{ topF.suit }}</span>
-              </div>
+              <app-casino-card
+                [rank]="rankLabel(topF.rank)"
+                [suit]="topF.suit"
+                [selected]="isSelected('foundation', fIdx)"
+                [compact]="true"
+              />
             } @else {
               <span class="empty-label suit-hint" [class.red]="fIdx === 1 || fIdx === 2">{{ suitLabel(fIdx) }}</span>
             }
@@ -101,17 +96,14 @@
                 (dblclick)="onTableauDoubleClick(cIdx, rIdx)"
               >
                 @if (card.faceUp) {
-                  <div
-                    class="card face-up"
-                    [class.red]="card.red"
-                    [class.selected]="isSelected('tableau', cIdx, rIdx)"
-                  >
-                    <span class="corner top-left">{{ rankLabel(card.rank) }} {{ card.suit }}</span>
-                    <span class="center-pip">{{ card.suit }}</span>
-                    <span class="corner bottom-right">{{ rankLabel(card.rank) }}{{ card.suit }}</span>
-                  </div>
+                  <app-casino-card
+                    [rank]="rankLabel(card.rank)"
+                    [suit]="card.suit"
+                    [selected]="isSelected('tableau', cIdx, rIdx)"
+                    [compact]="true"
+                  />
                 } @else {
-                  <div class="card card-back"></div>
+                  <app-casino-card [faceDown]="true" [compact]="true" />
                 }
               </div>
             }

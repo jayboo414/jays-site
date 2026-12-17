@@ -1,0 +1,81 @@
+<div class="otd-container">
+  <div class="top-bar">
+    <div class="title-group">
+      <h1>ON THIS DAY — {{ formattedDate }}</h1>
+      <span class="subtitle">Historical events powered by Wikimedia</span>
+    </div>
+
+    <div class="date-controls">
+      <select [(ngModel)]="selectedMonth" (ngModelChange)="onDateChange()" aria-label="Month">
+        @for (m of months; track m; let idx = $index) {
+          <option [ngValue]="idx + 1">{{ m }}</option>
+        }
+      </select>
+      <input
+        type="number"
+        min="1"
+        max="31"
+        [(ngModel)]="selectedDay"
+        (change)="onDateChange()"
+        aria-label="Day"
+      />
+      <button type="button" class="today-btn" (click)="resetToToday()">Today</button>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <button [class.active]="category === 'selected'" (click)="selectCategory('selected')">
+      Selected ({{ data.selected?.length ?? 0 }})
+    </button>
+    <button [class.active]="category === 'events'" (click)="selectCategory('events')">
+      Events ({{ data.events?.length ?? 0 }})
+    </button>
+    <button [class.active]="category === 'births'" (click)="selectCategory('births')">
+      Births ({{ data.births?.length ?? 0 }})
+    </button>
+    <button [class.active]="category === 'deaths'" (click)="selectCategory('deaths')">
+      Deaths ({{ data.deaths?.length ?? 0 }})
+    </button>
+    <button [class.active]="category === 'holidays'" (click)="selectCategory('holidays')">
+      Holidays ({{ data.holidays?.length ?? 0 }})
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="status-card">
+      <p>Loading history for {{ formattedDate }} from Wikimedia...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-card">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button type="button" class="today-btn" (click)="loadOnThisDay()">Retry</button>
+    </div>
+  } @else if (entries.length === 0) {
+    <div class="status-card">
+      <p>No entries found for {{ formattedDate }} in this category.</p>
+    </div>
+  } @else {
+    <div class="entries-list">
+      @for (entry of entries; track entry.text + $index) {
+        <article class="entry-card">
+          @if (getPrimaryPage(entry)?.thumbnail?.source; as thumb) {
+            <img class="entry-thumb" [src]="thumb" [alt]="getPrimaryPage(entry)?.titles?.normalized || 'History'" loading="lazy" referrerpolicy="no-referrer" />
+          }
+          <div class="entry-body">
+            <div class="entry-top">
+              @if (entry.year !== undefined) {
+                <span class="year-badge">{{ entry.year }}</span>
+              }
+              @if (getPrimaryPage(entry)?.content_urls?.desktop?.page; as pageUrl) {
+                <a class="wiki-link" [href]="pageUrl" target="_blank" rel="noopener noreferrer">
+                  {{ getPrimaryPage(entry)?.titles?.normalized || 'Read on Wikipedia' }} ↗
+                </a>
+              }
+            </div>
+            <p class="entry-text">{{ entry.text }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

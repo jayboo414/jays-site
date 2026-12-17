@@ -1,0 +1,173 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.wiki-container {
+  min-height: calc(100dvh - var(--header-offset));
+  width: 100%;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  padding: 1.5rem 2rem 2.5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.top-controls {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background: #ffffff;
+  color: #000000;
+  border: 4px solid #000000;
+  outline: none;
+}
+
+.search-btn,
+.toggle-btn {
+  padding: 0.7rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  background: #ffffff;
+  color: #000000;
+  border: 4px solid #000000;
+  cursor: pointer;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill-btn {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.92);
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+
+  &.active,
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.status-card,
+.article-card {
+  width: 100%;
+  max-width: 960px;
+  background: #ffffff;
+  color: #111827;
+  border: 5px solid #000000;
+  padding: 1.75rem 2rem;
+  box-sizing: border-box;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.status-card {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.error-text {
+  color: #b91c1c;
+  margin-top: 0;
+}
+
+.suggest-label {
+  margin: 0.5rem 0;
+  color: #111827;
+}
+
+.article-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 3px solid #000000;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.4rem);
+    font-weight: 900;
+    color: #000000;
+  }
+}
+
+.wiki-link {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: #6d28d9;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.wiki-section {
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 0.25rem;
+
+    &.sub-heading {
+      font-size: 1.1rem;
+      border-bottom: none;
+    }
+  }
+
+  p {
+    margin: 0.55rem 0;
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: #1f2937;
+  }
+}
+
+.raw-wikitext {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  background: #f8fafc;
+  padding: 1rem;
+  border: 2px solid #cbd5e1;
+  max-height: 65vh;
+  overflow-y: auto;
+}

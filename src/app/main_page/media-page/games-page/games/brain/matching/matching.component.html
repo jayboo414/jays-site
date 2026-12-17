@@ -33,6 +33,46 @@
   </div>
 
   <div class="board-stage">
+    <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+      <defs>
+        <radialGradient id="m-gold" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fef9c3" />
+          <stop offset="50%" stop-color="#facc15" />
+          <stop offset="100%" stop-color="#b45309" />
+        </radialGradient>
+        <radialGradient id="m-ruby" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fda4af" />
+          <stop offset="45%" stop-color="#ef4444" />
+          <stop offset="100%" stop-color="#881337" />
+        </radialGradient>
+        <radialGradient id="m-sapphire" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#bae6fd" />
+          <stop offset="45%" stop-color="#38bdf8" />
+          <stop offset="100%" stop-color="#1e3a8a" />
+        </radialGradient>
+        <radialGradient id="m-emerald" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#a7f3d0" />
+          <stop offset="50%" stop-color="#22c55e" />
+          <stop offset="100%" stop-color="#14532d" />
+        </radialGradient>
+        <linearGradient id="m-flame" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a" />
+          <stop offset="45%" stop-color="#f97316" />
+          <stop offset="100%" stop-color="#b91c1c" />
+        </linearGradient>
+        <linearGradient id="m-silver" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="50%" stop-color="#cbd5e1" />
+          <stop offset="100%" stop-color="#475569" />
+        </linearGradient>
+        <radialGradient id="m-violet" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#f5d0fe" />
+          <stop offset="50%" stop-color="#c084fc" />
+          <stop offset="100%" stop-color="#6b21a8" />
+        </radialGradient>
+      </defs>
+    </svg>
+
     <div class="tile-grid">
       @for (tile of tiles; track tile.id; let idx = $index) {
         <button
@@ -48,118 +88,119 @@
               @switch (tile.iconId) {
                 @case (0) {
                   <!-- Sun -->
-                  <circle cx="32" cy="32" r="13" fill="#facc15" stroke="#000" stroke-width="3" />
-                  <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
-                    <line x1="32" y1="6" x2="32" y2="14" />
-                    <line x1="32" y1="50" x2="32" y2="58" />
-                    <line x1="6" y1="32" x2="14" y2="32" />
-                    <line x1="50" y1="32" x2="58" y2="32" />
-                    <line x1="13" y1="13" x2="19" y2="19" />
-                    <line x1="45" y1="45" x2="51" y2="51" />
-                    <line x1="51" y1="13" x2="45" y2="19" />
-                    <line x1="19" y1="45" x2="13" y2="51" />
+                  <g stroke="#d97706" stroke-width="4.5" stroke-linecap="round">
+                    <line x1="32" y1="6" x2="32" y2="14" /><line x1="32" y1="50" x2="32" y2="58" />
+                    <line x1="6" y1="32" x2="14" y2="32" /><line x1="50" y1="32" x2="58" y2="32" />
+                    <line x1="13" y1="13" x2="19" y2="19" /><line x1="45" y1="45" x2="51" y2="51" />
+                    <line x1="51" y1="13" x2="45" y2="19" /><line x1="19" y1="45" x2="13" y2="51" />
                   </g>
+                  <circle cx="32" cy="32" r="14" fill="url(#m-gold)" stroke="#78350f" stroke-width="2.4" />
+                  <ellipse cx="27" cy="26" rx="4" ry="2.5" transform="rotate(-25 27 26)" fill="rgba(255,255,255,0.75)" />
                 }
                 @case (1) {
                   <!-- Crescent Moon -->
-                  <path d="M40 12A20 20 0 1 0 52 44A16 16 0 1 1 40 12Z" fill="#fde047" stroke="#000" stroke-width="3" />
-                  <polygon points="46,16 48,21 53,21 49,24 50,29 46,26 42,29 43,24 39,21 44,21" fill="#ffffff" stroke="#000" stroke-width="1.5" />
+                  <path d="M40 11A21 21 0 1 0 53 45A16 16 0 1 1 40 11Z" fill="url(#m-gold)" stroke="#78350f" stroke-width="2.4" />
+                  <polygon points="46,15 48,20 53,20 49,23 50,28 46,25 42,28 43,23 39,20 44,20" fill="#ffffff" stroke="#b45309" stroke-width="1.2" />
                 }
                 @case (2) {
                   <!-- Star -->
-                  <polygon points="32,7 39,23 57,24 43,36 47,54 32,44 17,54 21,36 7,24 25,23" fill="#fbbf24" stroke="#000" stroke-width="3" stroke-linejoin="round" />
+                  <polygon points="32,7 39,23 57,24 43,36 47,54 32,44 17,54 21,36 7,24 25,23" fill="url(#m-gold)" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round" />
+                  <polygon points="32,12 36,24 48,25 32,32" fill="rgba(255,255,255,0.35)" />
                 }
                 @case (3) {
                   <!-- Heart -->
-                  <path d="M32 54C32 54 10 39 10 23C10 15 16 10 23 10C28 10 31 13 32 16C33 13 36 10 41 10C48 10 54 15 54 23C54 39 32 54 32 54Z" fill="#ef4444" stroke="#000" stroke-width="3" stroke-linejoin="round" />
+                  <path d="M32 54C32 54 10 39 10 23C10 15 16 10 23 10C28 10 31 13 32 16C33 13 36 10 41 10C48 10 54 15 54 23C54 39 32 54 32 54Z" fill="url(#m-ruby)" stroke="#450a0a" stroke-width="2.5" stroke-linejoin="round" />
+                  <ellipse cx="21" cy="20" rx="4.5" ry="2.8" transform="rotate(-30 21 20)" fill="rgba(255,255,255,0.75)" />
                 }
                 @case (4) {
                   <!-- Lightning Bolt -->
-                  <polygon points="36,6 14,35 30,35 26,58 50,27 34,27" fill="#facc15" stroke="#000" stroke-width="3" stroke-linejoin="round" />
+                  <polygon points="37,6 14,35 30,35 26,58 51,27 34,27" fill="url(#m-gold)" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round" />
                 }
                 @case (5) {
                   <!-- Diamond Gem -->
-                  <polygon points="18,14 46,14 56,27 32,54 8,27" fill="#38bdf8" stroke="#000" stroke-width="3" stroke-linejoin="round" />
-                  <polyline points="8,27 56,27" stroke="#000" stroke-width="2.5" />
-                  <polyline points="24,14 20,27 32,54 44,27 40,14" fill="none" stroke="#000" stroke-width="2" />
+                  <polygon points="18,14 46,14 56,27 32,54 8,27" fill="url(#m-sapphire)" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+                  <polygon points="18,14 32,27 46,14" fill="rgba(255,255,255,0.45)" />
+                  <polyline points="8,27 56,27" stroke="#e0f2fe" stroke-width="1.8" />
+                  <polyline points="24,14 20,27 32,54 44,27 40,14" fill="none" stroke="#0369a1" stroke-width="1.6" />
                 }
                 @case (6) {
                   <!-- Flame -->
-                  <path d="M33 8C38 18 48 24 48 37C48 48 41 56 32 56C22 56 16 48 16 38C16 28 24 23 26 14C29 18 32 18 33 8Z" fill="#f97316" stroke="#000" stroke-width="3" stroke-linejoin="round" />
-                  <path d="M32 30C36 35 39 39 39 44C39 49 36 52 32 52C28 52 25 49 25 44C25 39 29 36 32 30Z" fill="#fde047" />
+                  <path d="M33 8C38 18 48 24 48 37C48 48 41 56 32 56C22 56 16 48 16 38C16 28 24 23 26 14C29 18 32 18 33 8Z" fill="url(#m-flame)" stroke="#7f1d1d" stroke-width="2.4" stroke-linejoin="round" />
+                  <path d="M32 30C36 35 39 39 39 44C39 49 36 52 32 52C28 52 25 49 25 44C25 39 29 36 32 30Z" fill="#fef08a" />
                 }
                 @case (7) {
                   <!-- Water Drop -->
-                  <path d="M32 9C32 9 14 30 14 40C14 50 22 56 32 56C42 56 50 50 50 40C50 30 32 9 32 9Z" fill="#3b82f6" stroke="#000" stroke-width="3" />
-                  <path d="M23 41C23 45 26 48 29 49" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" />
+                  <path d="M32 9C32 9 14 30 14 40C14 50 22 56 32 56C42 56 50 50 50 40C50 30 32 9 32 9Z" fill="url(#m-sapphire)" stroke="#1e3a8a" stroke-width="2.5" />
+                  <path d="M23 41C23 45 26 48 29 49" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.8" />
                 }
                 @case (8) {
                   <!-- Leaf -->
-                  <path d="M14 50C14 24 28 12 52 12C52 36 40 50 14 50Z" fill="#22c55e" stroke="#000" stroke-width="3" stroke-linejoin="round" />
-                  <path d="M12 52L42 22" stroke="#000" stroke-width="3" stroke-linecap="round" />
+                  <path d="M14 50C14 24 28 12 52 12C52 36 40 50 14 50Z" fill="url(#m-emerald)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round" />
+                  <path d="M12 52L42 22" stroke="#dcfce7" stroke-width="2.5" stroke-linecap="round" />
                 }
                 @case (9) {
                   <!-- Crown -->
-                  <polygon points="10,48 10,20 22,32 32,14 42,32 54,20 54,48" fill="#fbbf24" stroke="#000" stroke-width="3" stroke-linejoin="round" />
-                  <rect x="10" y="48" width="44" height="6" fill="#d97706" stroke="#000" stroke-width="3" />
-                  <circle cx="32" cy="36" r="3.5" fill="#ef4444" />
+                  <polygon points="10,48 10,20 22,32 32,14 42,32 54,20 54,48" fill="url(#m-gold)" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round" />
+                  <rect x="10" y="48" width="44" height="6" rx="2" fill="#d97706" stroke="#78350f" stroke-width="2.4" />
+                  <circle cx="32" cy="36" r="4" fill="url(#m-ruby)" stroke="#450a0a" stroke-width="1.2" />
                 }
                 @case (10) {
                   <!-- Rocket -->
-                  <path d="M32 8C42 18 44 32 40 44L24 44C20 32 22 18 32 8Z" fill="#e2e8f0" stroke="#000" stroke-width="3" />
-                  <polygon points="24,34 13,44 24,44" fill="#ef4444" stroke="#000" stroke-width="2.5" stroke-linejoin="round" />
-                  <polygon points="40,34 51,44 40,44" fill="#ef4444" stroke="#000" stroke-width="2.5" stroke-linejoin="round" />
-                  <circle cx="32" cy="26" r="5" fill="#38bdf8" stroke="#000" stroke-width="2.5" />
-                  <polygon points="27,44 32,57 37,44" fill="#f97316" stroke="#000" stroke-width="2" />
+                  <path d="M32 8C42 18 44 32 40 44L24 44C20 32 22 18 32 8Z" fill="url(#m-silver)" stroke="#0f172a" stroke-width="2.5" />
+                  <polygon points="24,34 13,44 24,44" fill="url(#m-ruby)" stroke="#450a0a" stroke-width="2" stroke-linejoin="round" />
+                  <polygon points="40,34 51,44 40,44" fill="url(#m-ruby)" stroke="#450a0a" stroke-width="2" stroke-linejoin="round" />
+                  <circle cx="32" cy="26" r="5.5" fill="url(#m-sapphire)" stroke="#0f172a" stroke-width="2" />
+                  <polygon points="27,44 32,57 37,44" fill="url(#m-flame)" stroke="#7f1d1d" stroke-width="1.5" />
                 }
                 @case (11) {
                   <!-- Anchor -->
-                  <circle cx="32" cy="14" r="5" fill="none" stroke="#1e293b" stroke-width="4" />
+                  <circle cx="32" cy="14" r="5" fill="none" stroke="#334155" stroke-width="4" />
                   <line x1="32" y1="19" x2="32" y2="52" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
                   <line x1="20" y1="27" x2="44" y2="27" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
-                  <path d="M13 38C13 48 22 54 32 54C42 54 51 48 51 38" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
+                  <path d="M13 38C13 48 22 54 32 54C42 54 51 48 51 38" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" />
                 }
                 @case (12) {
                   <!-- Hourglass -->
-                  <line x1="16" y1="10" x2="48" y2="10" stroke="#000" stroke-width="4" stroke-linecap="round" />
-                  <line x1="16" y1="54" x2="48" y2="54" stroke="#000" stroke-width="4" stroke-linecap="round" />
-                  <polygon points="19,12 45,12 32,32" fill="#c084fc" stroke="#000" stroke-width="2.5" />
-                  <polygon points="32,32 19,52 45,52" fill="#facc15" stroke="#000" stroke-width="2.5" />
+                  <line x1="16" y1="10" x2="48" y2="10" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+                  <line x1="16" y1="54" x2="48" y2="54" stroke="#78350f" stroke-width="4.5" stroke-linecap="round" />
+                  <polygon points="19,12 45,12 32,32" fill="url(#m-violet)" stroke="#3b0764" stroke-width="2" />
+                  <polygon points="32,32 19,52 45,52" fill="url(#m-gold)" stroke="#78350f" stroke-width="2" />
                 }
                 @case (13) {
                   <!-- Key -->
-                  <circle cx="21" cy="32" r="11" fill="#fbbf24" stroke="#000" stroke-width="3" />
-                  <circle cx="21" cy="32" r="4" fill="#ffffff" stroke="#000" stroke-width="2" />
-                  <rect x="31" y="29" width="24" height="6" fill="#fbbf24" stroke="#000" stroke-width="2.5" />
-                  <rect x="43" y="35" width="4" height="8" fill="#fbbf24" stroke="#000" stroke-width="2" />
-                  <rect x="50" y="35" width="4" height="10" fill="#fbbf24" stroke="#000" stroke-width="2" />
+                  <circle cx="21" cy="32" r="11" fill="url(#m-gold)" stroke="#78350f" stroke-width="2.5" />
+                  <circle cx="21" cy="32" r="4" fill="#ffffff" stroke="#78350f" stroke-width="1.8" />
+                  <rect x="31" y="29" width="24" height="6" rx="2" fill="url(#m-gold)" stroke="#78350f" stroke-width="2" />
+                  <rect x="43" y="35" width="4" height="8" fill="#eab308" stroke="#78350f" stroke-width="1.6" />
+                  <rect x="50" y="35" width="4" height="10" fill="#eab308" stroke="#78350f" stroke-width="1.6" />
                 }
                 @case (14) {
                   <!-- Music Note -->
-                  <path d="M24 44V16L50 11V39" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-                  <line x1="24" y1="23" x2="50" y2="18" stroke="#000" stroke-width="4.5" />
-                  <ellipse cx="19" cy="45" rx="7" ry="5.5" fill="#ec4899" stroke="#000" stroke-width="3" />
-                  <ellipse cx="45" cy="40" rx="7" ry="5.5" fill="#ec4899" stroke="#000" stroke-width="3" />
+                  <path d="M24 44V16L50 11V39" fill="none" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <line x1="24" y1="23" x2="50" y2="18" stroke="#1e1b4b" stroke-width="4.5" />
+                  <ellipse cx="19" cy="45" rx="7.5" ry="5.5" fill="url(#m-violet)" stroke="#3b0764" stroke-width="2.2" />
+                  <ellipse cx="45" cy="40" rx="7.5" ry="5.5" fill="url(#m-violet)" stroke="#3b0764" stroke-width="2.2" />
                 }
                 @case (15) {
                   <!-- Bell -->
-                  <path d="M18 42C18 26 22 14 32 14C42 14 46 26 46 42L52 48H12L18 42Z" fill="#facc15" stroke="#000" stroke-width="3" stroke-linejoin="round" />
-                  <circle cx="32" cy="52" r="5" fill="#b45309" stroke="#000" stroke-width="2.5" />
+                  <circle cx="32" cy="52" r="5" fill="#92400e" stroke="#451a03" stroke-width="2" />
+                  <path d="M18 42C18 26 22 14 32 14C42 14 46 26 46 42L52 48H12L18 42Z" fill="url(#m-gold)" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round" />
+                  <path d="M24 22 Q22 33 21 41" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="3" stroke-linecap="round" />
                 }
                 @case (16) {
                   <!-- Target -->
-                  <circle cx="32" cy="32" r="23" fill="#ef4444" stroke="#000" stroke-width="3" />
-                  <circle cx="32" cy="32" r="15" fill="#ffffff" stroke="#000" stroke-width="2.5" />
-                  <circle cx="32" cy="32" r="7" fill="#ef4444" stroke="#000" stroke-width="2.5" />
+                  <circle cx="32" cy="32" r="23" fill="url(#m-ruby)" stroke="#450a0a" stroke-width="2.5" />
+                  <circle cx="32" cy="32" r="15" fill="#ffffff" stroke="#7f1d1d" stroke-width="2" />
+                  <circle cx="32" cy="32" r="7.5" fill="url(#m-ruby)" stroke="#450a0a" stroke-width="2" />
                 }
                 @case (17) {
                   <!-- Snowflake -->
-                  <g stroke="#0ea5e9" stroke-width="4" stroke-linecap="round">
+                  <g stroke="#0ea5e9" stroke-width="4.2" stroke-linecap="round">
                     <line x1="32" y1="8" x2="32" y2="56" />
                     <line x1="11" y1="20" x2="53" y2="44" />
                     <line x1="53" y1="20" x2="11" y2="44" />
                   </g>
-                  <circle cx="32" cy="32" r="5" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" />
+                  <circle cx="32" cy="32" r="6" fill="url(#m-sapphire)" stroke="#0369a1" stroke-width="2" />
                 }
               }
             </svg>

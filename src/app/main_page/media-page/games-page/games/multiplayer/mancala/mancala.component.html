@@ -13,7 +13,7 @@
   />
 }
 
-<div class="mancala-container" [class.mobile-info-open]="showMobileInfo">
+<div class="mancala-container" [class.mobile-info-open]="showMobileInfo" [class.simple-ui]="simpleGraphics">
   <button type="button" class="mobile-info-toggle" (click)="showMobileInfo = !showMobileInfo">
     {{ showMobileInfo ? '✕' : 'ℹ Info' }}
   </button>
@@ -47,7 +47,12 @@
       <span>Played: {{ gamesPlayed }}</span>
     </div>
 
-    <button class="reset-btn" (click)="resetGame()">New Game</button>
+    <div class="top-actions">
+      <button type="button" class="style-btn" (click)="toggleSimpleGraphics()">
+        Style: {{ simpleGraphics ? 'Simple' : 'Mahogany' }}
+      </button>
+      <button class="reset-btn" (click)="resetGame()">New Game</button>
+    </div>
   </div>
 
   <div class="mancala-board">

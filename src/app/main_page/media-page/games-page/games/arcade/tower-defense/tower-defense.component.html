@@ -15,7 +15,7 @@
         <button
           type="button"
           class="tower-btn"
-          [class.selected]="selectedTowerKind === t.kind"
+          [class.selected]="!selectedTower && selectedTowerKind === t.kind"
           [class.cant-afford]="gold < t.cost"
           (click)="selectTower(t.kind)">
           <span class="t-name">{{ t.name }} ({{ t.cost }}g)</span>
@@ -24,17 +24,41 @@
       }
     </div>
 
+    @if (selectedTower) {
+      <div class="upgrade-bar">
+        <span class="upg-title">Upgrade ({{ selectedTower.kind }}):</span>
+        @if (selectedTower.upgrade) {
+          <span class="upg-done">Upgraded: {{ selectedTower.upgrade.replace('_', ' ') }}</span>
+        } @else {
+          @for (u of availableUpgrades; track u.id) {
+            <button
+              type="button"
+              class="upgrade-btn"
+              [class.cant-afford]="gold < u.cost"
+              [disabled]="gold < u.cost"
+              (click)="applyUpgrade(u.id)">
+              <span class="t-name">{{ u.name }} ({{ u.cost }}g)</span>
+              <span class="t-desc">{{ u.desc }}</span>
+            </button>
+          }
+        }
+      </div>
+    }
+
     <div class="hud-stats">
       <div class="stat-pill">LIVES: {{ lives }}</div>
       <div class="stat-pill gold">GOLD: {{ gold }}</div>
-      <div class="stat-pill">ROUND: {{ round }}/{{ maxRounds }}</div>
+      <div class="stat-pill">ROUND: {{ round <= 10 ? round + '/10' : 'SECRET 11' }}</div>
       <div class="stat-pill">P: {{ gamesPlayed }} | W: {{ wins }} | L: {{ losses }}</div>
       <button
         type="button"
         class="start-round-btn"
         [disabled]="roundActive || gameState !== 'playing'"
         (click)="startNextRound()">
-        {{ roundActive ? 'WAVE ACTIVE' : (round === 0 ? 'START ROUND 1' : 'NEXT ROUND') }}
+        {{ roundActive ? 'WAVE ACTIVE' : (round === 0 ? 'START ROUND 1' : (round === 10 ? 'SECRET ROUND 11' : 'NEXT ROUND')) }}
+      </button>
+      <button type="button" class="mode-btn" [class.easy]="difficulty === 'easy'" (click)="toggleDifficulty()">
+        {{ difficulty === 'easy' ? 'EASY (2X GOLD)' : 'HARD' }}
       </button>
       <button type="button" class="reset-btn" (click)="newGame()">
         NEW MAP

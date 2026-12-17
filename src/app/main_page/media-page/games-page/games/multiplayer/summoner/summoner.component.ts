@@ -297,9 +297,40 @@ export class SummonerComponent implements OnInit, AfterViewInit, OnDestroy {
           this.spawnBurst(enemyBaseX, GROUND_Y - 34, '#f97316', 7);
         }
       } else {
-        // March forward toward enemy base
-        m.x += dir * m.speed * dt;
-        m.walkPhase += dt * 10;
+        // March forward toward enemy base (medics never pass in front of allied troops)
+        let canAdvance = true;
+        if (m.kind === 'medic') {
+          const frontAllies = this.minions.filter(
+            (a) => a.team === m.team && a.hp > 0 && a.kind !== 'medic'
+          );
+          if (frontAllies.length > 0) {
+            if (dir === 1) {
+              const frontX = Math.max(...frontAllies.map((a) => a.x));
+              const maxX = frontX - 26;
+              if (m.x >= maxX) {
+                canAdvance = false;
+              } else {
+                m.x = Math.min(maxX, m.x + dir * m.speed * dt);
+                m.walkPhase += dt * 10;
+                canAdvance = false;
+              }
+            } else {
+              const frontX = Math.min(...frontAllies.map((a) => a.x));
+              const minX = frontX + 26;
+              if (m.x <= minX) {
+                canAdvance = false;
+              } else {
+                m.x = Math.max(minX, m.x + dir * m.speed * dt);
+                m.walkPhase += dt * 10;
+                canAdvance = false;
+              }
+            }
+          }
+        }
+        if (canAdvance) {
+          m.x += dir * m.speed * dt;
+          m.walkPhase += dt * 10;
+        }
       }
     }
 
@@ -437,36 +468,128 @@ export class SummonerComponent implements OnInit, AfterViewInit, OnDestroy {
     const ctx = this.ctx;
     if (!ctx) return;
 
-    // 1. Pixel dusk sky
+    // 1. Pixel dusk sky + stars
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    sky.addColorStop(0, '#1e1035');
-    sky.addColorStop(0.65, '#4c1d95');
+    sky.addColorStop(0, '#0f0a24');
+    sky.addColorStop(0.5, '#3b1566');
     sky.addColorStop(1, '#9d174d');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, this.width, GROUND_Y);
 
-    // Distant pixel mountains
-    ctx.fillStyle = '#2e1065';
-    const peaks = [0, 80, 180, 290, 410, 520, 640, 760, 880];
-    for (let i = 0; i < peaks.length - 1; i++) {
-      const mid = (peaks[i] + peaks[i + 1]) / 2;
-      const ph = 70 + (i % 3) * 38;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    for (const [sx, sy] of [
+      [55, 26], [140, 18], [235, 38], [340, 14], [460, 28],
+      [575, 16], [685, 34], [790, 20], [845, 44]
+    ]) {
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    // Far misty mountain silhouettes
+    ctx.fillStyle = '#1e1344';
+    const farPeaks = [0, 110, 220, 350, 470, 590, 720, 880];
+    for (let i = 0; i < farPeaks.length - 1; i++) {
+      const mid = (farPeaks[i] + farPeaks[i + 1]) / 2;
+      const ph = 95 + (i % 3) * 32;
       ctx.beginPath();
-      ctx.moveTo(peaks[i], GROUND_Y);
+      ctx.moveTo(farPeaks[i], GROUND_Y);
       ctx.lineTo(mid, GROUND_Y - ph);
-      ctx.lineTo(peaks[i + 1], GROUND_Y);
+      ctx.lineTo(farPeaks[i + 1], GROUND_Y);
       ctx.closePath();
       ctx.fill();
     }
 
-    // 2. Pixel Grass & Cobblestone Arena Floor
+    // Mid-ground shaded & snow-capped Middle-earth / Westeros peaks
+    const peaks = [0, 95, 195, 310, 430, 545, 665, 780, 880];
+    for (let i = 0; i < peaks.length - 1; i++) {
+      const lx = peaks[i];
+      const rx = peaks[i + 1];
+      const mid = (lx + rx) / 2;
+      const ph = 65 + (i % 3) * 34;
+      const py = GROUND_Y - ph;
+
+      // Lit western slope
+      ctx.fillStyle = '#4c1d95';
+      ctx.beginPath();
+      ctx.moveTo(lx, GROUND_Y);
+      ctx.lineTo(mid, py);
+      ctx.lineTo(mid + 6, GROUND_Y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Shadowed eastern slope
+      ctx.fillStyle = '#25104d';
+      ctx.beginPath();
+      ctx.moveTo(mid, py);
+      ctx.lineTo(mid + 6, GROUND_Y);
+      ctx.lineTo(rx, GROUND_Y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow-capped crest
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+      ctx.beginPath();
+      ctx.moveTo(mid, py);
+      ctx.lineTo(mid - 16, py + 22);
+      ctx.lineTo(mid - 4, py + 17);
+      ctx.lineTo(mid + 14, py + 24);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Horizon mist
+    const mist = ctx.createLinearGradient(0, GROUND_Y - 26, 0, GROUND_Y);
+    mist.addColorStop(0, 'rgba(248, 250, 252, 0)');
+    mist.addColorStop(1, 'rgba(248, 250, 252, 0.16)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, GROUND_Y - 26, this.width, 26);
+
+    // 2. Detailed Grass Verge, Cobblestone Street & Foreground Rocks
     ctx.fillStyle = '#14532d';
-    ctx.fillRect(0, GROUND_Y - 10, this.width, 18);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(0, GROUND_Y + 8, this.width, this.height - GROUND_Y);
+    ctx.fillRect(0, GROUND_Y - 12, this.width, 16);
+    ctx.fillStyle = '#166534';
+    for (let gx = 6; gx < this.width; gx += 22) {
+      ctx.fillRect(gx, GROUND_Y - 14, 4, 4);
+      ctx.fillRect(gx + 8, GROUND_Y - 13, 3, 3);
+    }
+
+    // Road curb & mortar bed
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, GROUND_Y + 4, this.width, this.height - GROUND_Y);
     ctx.fillStyle = '#475569';
-    for (let x = 0; x < this.width; x += 32) {
-      ctx.fillRect(x + 2, GROUND_Y + 12, 26, 8);
+    ctx.fillRect(0, GROUND_Y + 4, this.width, 4);
+
+    // Staggered beveled cobblestone pavers
+    for (let row = 0; row < 3; row++) {
+      const ry = GROUND_Y + 11 + row * 18;
+      const offset = row % 2 === 0 ? 0 : 18;
+      for (let x = -offset; x < this.width; x += 36) {
+        ctx.fillStyle = (x + row) % 72 === 0 ? '#334155' : '#3f4b5e';
+        ctx.beginPath();
+        ctx.roundRect(x + 2, ry, 32, 14, 4);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.fillRect(x + 5, ry + 1, 24, 2);
+      }
+    }
+
+    // Foreground rocks & roadside boulders
+    for (const [rx, ry, rw, rh] of [
+      [24, GROUND_Y + 44, 18, 10],
+      [148, GROUND_Y + 50, 22, 12],
+      [295, GROUND_Y + 46, 16, 9],
+      [440, GROUND_Y + 52, 24, 12],
+      [590, GROUND_Y + 45, 18, 10],
+      [740, GROUND_Y + 48, 22, 11],
+      [835, GROUND_Y + 44, 16, 9]
+    ]) {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, rw, rh, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.ellipse(rx - 2, ry - 2, rw * 0.72, rh * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // 3. Left & Right Pixel Castles (Bases)
@@ -495,100 +618,261 @@ export class SummonerComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private drawBase(ctx: CanvasRenderingContext2D, x: number, team: 1 | 2, hp: number): void {
-    const primary = team === 1 ? '#7e22ce' : '#b91c1c';
-    const trim = team === 1 ? '#38bdf8' : '#facc15';
-
     ctx.save();
     ctx.translate(x, GROUND_Y);
 
-    // Stone tower
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-30, -110, 60, 110);
-    ctx.fillStyle = primary;
-    ctx.fillRect(-26, -104, 52, 98);
+    if (team === 1) {
+      // Left Base: Gondor / Minas Tirith White-Stone Citadel
+      // Outer tiered stone keep
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-38, -124, 76, 124);
+      const stoneGrad = ctx.createLinearGradient(-34, -120, 34, 0);
+      stoneGrad.addColorStop(0, '#f8fafc');
+      stoneGrad.addColorStop(0.6, '#cbd5e1');
+      stoneGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = stoneGrad;
+      ctx.fillRect(-34, -120, 68, 120);
 
-    // Battlements
-    for (let bx = -30; bx <= 18; bx += 16) {
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(bx, -124, 12, 16);
+      // Spire & royal sapphire roof
+      ctx.fillStyle = '#1e40af';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-26, -120);
+      ctx.lineTo(0, -162);
+      ctx.lineTo(26, -120);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Battlements & royal banner
+      for (let bx = -36; bx <= 24; bx += 15) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(bx, -132, 11, 14);
+        ctx.strokeRect(bx, -132, 11, 14);
+      }
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-3, -104, 6, 30);
+
+      // Arched Citadel Gate
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.arc(0, -32, 14, Math.PI, 0);
+      ctx.lineTo(14, 0);
+      ctx.lineTo(-14, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Right Base: Barad-dur / Mordor Dark Obsidian Spire
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(-38, -126, 76, 126);
+      const darkGrad = ctx.createLinearGradient(-34, -122, 34, 0);
+      darkGrad.addColorStop(0, '#3f3f46');
+      darkGrad.addColorStop(0.5, '#18181b');
+      darkGrad.addColorStop(1, '#09090b');
+      ctx.fillStyle = darkGrad;
+      ctx.fillRect(-34, -122, 68, 122);
+
+      // Spiked twin obsidian horns + flaming Eye beacon
+      ctx.fillStyle = '#18181b';
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-34, -122);
+      ctx.lineTo(-18, -166);
+      ctx.lineTo(-6, -122);
+      ctx.moveTo(6, -122);
+      ctx.lineTo(18, -166);
+      ctx.lineTo(34, -122);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing Eye of Sauron / Ember Core
+      const eyeGlow = ctx.createRadialGradient(0, -148, 2, 0, -148, 16);
+      eyeGlow.addColorStop(0, '#fef08a');
+      eyeGlow.addColorStop(0.5, '#f97316');
+      eyeGlow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = eyeGlow;
+      ctx.beginPath();
+      ctx.arc(0, -148, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(-1.5, -155, 3, 14);
+
+      // Crimson iron war gate
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath();
+      ctx.arc(0, -32, 14, Math.PI, 0);
+      ctx.lineTo(14, 0);
+      ctx.lineTo(-14, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
     }
 
-    // Glowing portal gate
-    ctx.fillStyle = trim;
-    ctx.fillRect(-12, -46, 24, 46);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-8, -40, 16, 40);
-
-    // Base HP bar above tower
+    // Ornate Base HP bar above tower
     const pct = Math.max(0, hp / BASE_MAX_HP);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(-34, -142, 68, 12);
-    ctx.fillStyle = team === 1 ? '#a855f7' : '#ef4444';
-    ctx.fillRect(-32, -140, Math.round(64 * pct), 8);
+    ctx.fillStyle = '#09090b';
+    ctx.beginPath();
+    ctx.roundRect(-38, -182, 76, 13, 6);
+    ctx.fill();
+    ctx.fillStyle = team === 1 ? '#38bdf8' : '#ef4444';
+    ctx.beginPath();
+    ctx.roundRect(-36, -180, Math.max(0, Math.round(72 * pct)), 9, 4);
+    ctx.fill();
 
     ctx.restore();
   }
 
   private drawMinion(ctx: CanvasRenderingContext2D, m: Minion): void {
     const dir = m.team === 1 ? 1 : -1;
-    const bob = Math.abs(Math.sin(m.walkPhase)) * 3;
-    const teamColor = m.team === 1 ? '#9333ea' : '#dc2626';
+    const bob = Math.abs(Math.sin(m.walkPhase)) * 3.5;
+    const stride = Math.sin(m.walkPhase) * 4;
+    const armor = m.team === 1 ? '#2563eb' : '#dc2626';
+    const trim = m.team === 1 ? '#93c5fd' : '#fca5a5';
 
     ctx.save();
     ctx.translate(Math.round(m.x), Math.round(m.y - bob));
     ctx.scale(dir, 1);
 
-    // Pixel shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.fillRect(-10, -2 + bob, 20, 4);
+    // Soft AAA ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, bob, 13, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Animated boots
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#09090b';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-7 + stride, -7, 6, 7, 2);
+    ctx.roundRect(1 - stride, -7, 6, 7, 2);
+    ctx.fill();
+    ctx.stroke();
 
     if (m.kind === 'warrior') {
-      // Armored pixel warrior with helmet, shield & sword
-      ctx.fillStyle = teamColor;
-      ctx.fillRect(-8, -24, 16, 16);
-      ctx.fillStyle = '#cbd5e1'; // helmet
-      ctx.fillRect(-7, -34, 14, 10);
-      ctx.fillStyle = '#111827'; // visor
-      ctx.fillRect(1, -31, 6, 3);
-      ctx.fillStyle = '#facc15'; // shield
-      ctx.fillRect(5, -24, 5, 14);
-      ctx.fillStyle = '#e2e8f0'; // sword
-      ctx.fillRect(10, -28, 3, 14);
-    } else if (m.kind === 'medic') {
-      // White-robed pixel medic with glowing green cross staff
+      // Modern mobile game Knight / Warrior
+      // Flowing team cape
+      ctx.fillStyle = m.team === 1 ? '#1d4ed8' : '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(-6, -26);
+      ctx.lineTo(-16, -6);
+      ctx.lineTo(-6, -8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Armored torso
+      ctx.fillStyle = armor;
+      ctx.beginPath();
+      ctx.roundRect(-9, -27, 18, 21, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rounded steel helmet + plume
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(0, -34, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, -36, 7, 4);
+      ctx.fillStyle = trim;
+      ctx.beginPath();
+      ctx.ellipse(-2, -45, 7, 3, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kite Shield + Broadsword
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.roundRect(5, -26, 8, 16, 3);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(-8, -24, 16, 18);
-      ctx.fillStyle = teamColor;
-      ctx.fillRect(-6, -33, 12, 9);
-      ctx.fillStyle = '#22c55e'; // healing cross
+      ctx.fillRect(12, -34, 3.5, 18);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(10, -18, 7, 3);
+    } else if (m.kind === 'medic') {
+      // Modern mobile game Cleric / Medic
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-9, -27, 18, 21, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Emerald healing cross + shoulder mantle
+      ctx.fillStyle = armor;
+      ctx.beginPath();
+      ctx.roundRect(-10, -28, 20, 7, 3);
+      ctx.fill();
+      ctx.fillStyle = '#22c55e';
       ctx.fillRect(-2, -20, 4, 10);
       ctx.fillRect(-5, -17, 10, 4);
-      ctx.fillStyle = '#fde047'; // staff
-      ctx.fillRect(8, -32, 3, 28);
-    } else {
-      // Pointed-hat pixel witch with glowing arcane orb
-      ctx.fillStyle = teamColor;
-      ctx.fillRect(-8, -24, 16, 18);
-      ctx.fillStyle = '#1e1b4b'; // pointed hat
-      ctx.fillRect(-10, -32, 20, 4);
-      ctx.fillRect(-6, -42, 12, 10);
-      ctx.fillRect(-2, -48, 4, 6);
-      ctx.fillStyle = '#38bdf8'; // arcane orb
-      ctx.fillRect(10, -26, 6, 6);
-    }
 
-    // Mini legs
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-6, -8, 4, 8);
-    ctx.fillRect(2, -8, 4, 8);
+      // Hooded head & friendly face
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, -34, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden Healing Staff with glowing emerald orb
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(11, -38);
+      ctx.lineTo(11, -2);
+      ctx.stroke();
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(11, -40, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Modern mobile game Arcane Witch / Mage
+      ctx.fillStyle = armor;
+      ctx.beginPath();
+      ctx.roundRect(-9, -27, 18, 21, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Face + Pointed Wizard Hat
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, -33, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.moveTo(-13, -37);
+      ctx.lineTo(13, -37);
+      ctx.lineTo(0, -54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-7, -40, 14, 2.5);
+
+      // Floating glowing arcane orb
+      ctx.fillStyle = m.team === 1 ? '#38bdf8' : '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(12, -24, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     ctx.restore();
 
-    // Unit HP bar
+    // Sleek mobile-game rounded HP bar
     const hpPct = Math.max(0, m.hp / m.maxHp);
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(Math.round(m.x - 12), Math.round(m.y - 54), 24, 5);
+    ctx.fillStyle = '#09090b';
+    ctx.beginPath();
+    ctx.roundRect(Math.round(m.x - 13), Math.round(m.y - 59), 26, 6, 3);
+    ctx.fill();
     ctx.fillStyle = m.team === 1 ? '#4ade80' : '#fb923c';
-    ctx.fillRect(Math.round(m.x - 11), Math.round(m.y - 53), Math.round(22 * hpPct), 3);
+    ctx.beginPath();
+    ctx.roundRect(Math.round(m.x - 12), Math.round(m.y - 58), Math.max(0, Math.round(24 * hpPct)), 4, 2);
+    ctx.fill();
   }
 }

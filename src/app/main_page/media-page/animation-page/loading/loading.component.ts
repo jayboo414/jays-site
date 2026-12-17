@@ -14,8 +14,11 @@ export class LoadingComponent {
   readonly cells = Array.from({ length: 64 }, (_, i) => {
     const row = Math.floor(i / 8);
     const col = i % 8;
+    const isBar = (row + col) % 3 === 1;
     return {
       id: i,
+      isBar,
+      barVariant: (row + col) % 4,
       variant: (col + row * 3) % 8,
       rowVariant: row,
       c1: this.randomColor(),

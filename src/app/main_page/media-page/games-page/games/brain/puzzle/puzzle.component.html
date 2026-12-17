@@ -1,0 +1,110 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="puzzle"
+  title="Puzzle"
+  instructions="Fit all uniquely colored pieces into the 5×5 grid. Aligned pieces merge seamlessly together!"
+  [controls]="[
+    'Click a piece in the tray to select it, then click a cell on the 5×5 grid to place it',
+    'Click a placed piece on the grid to return it to the tray',
+    'Switch between the 5 puzzles using the top tabs'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="pz-container">
+  <div class="pz-header">
+    <div class="puzzle-tabs">
+      @for (puz of puzzles; track puz.id; let idx = $index) {
+        <button
+          class="tab-btn"
+          [class.active]="currentPuzzleIndex === idx"
+          [class.solved]="solvedMap[puz.id]"
+          (click)="selectPuzzle(idx)"
+        >
+          {{ idx + 1 }}. {{ puz.name }}
+          @if (solvedMap[puz.id]) {
+            <span class="check">✓</span>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="hud">
+      <span>Solved: {{ solvedCount }} / {{ puzzles.length }}</span>
+      <span>Moves: {{ moves }}</span>
+      <button class="reset-btn" (click)="resetCurrentPuzzle()">Reset</button>
+    </div>
+  </div>
+
+  <div class="pz-stage">
+    <!-- 5x5 Grid -->
+    <div class="board-wrap">
+      <div class="grid-5x5" (mouseleave)="hoverCell = null">
+        @for (row of gridRows; track row) {
+          @for (col of gridCols; track col) {
+            <button
+              type="button"
+              class="cell"
+              [style.background]="getCellColor(row, col)"
+              [class.occupied]="!!board[row][col]"
+              [class.preview-valid]="isPreviewCell(row, col) && previewValid"
+              [class.preview-invalid]="isPreviewCell(row, col) && !previewValid"
+              [class.merge-top]="shouldMergeEdge(row, col, -1, 0)"
+              [class.merge-bottom]="shouldMergeEdge(row, col, 1, 0)"
+              [class.merge-left]="shouldMergeEdge(row, col, 0, -1)"
+              [class.merge-right]="shouldMergeEdge(row, col, 0, 1)"
+              [class.just-merged]="isJustMerged(row, col)"
+              (mouseenter)="onCellHover(row, col)"
+              (click)="onCellClick(row, col)"
+            ></button>
+          }
+        }
+      </div>
+
+      @if (puzzleSolved) {
+        <div class="solved-banner">
+          <span>Puzzle Complete!</span>
+          @if (currentPuzzleIndex < puzzles.length - 1) {
+            <button class="next-btn" (click)="selectPuzzle(currentPuzzleIndex + 1)">Next Puzzle →</button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Piece Tray -->
+    <div class="tray">
+      <div class="tray-title">Pieces (click to select)</div>
+      <div class="tray-list">
+        @for (piece of currentPuzzle.pieces; track piece.id) {
+          @if (!placedPieces[piece.id]) {
+            <button
+              type="button"
+              class="piece-card"
+              [class.selected]="selectedPieceId === piece.id"
+              (click)="selectPiece(piece.id)"
+            >
+              <div
+                class="mini-grid"
+                [style.gridTemplateColumns]="'repeat(' + getPieceBounds(piece).cols + ', 18px)'"
+              >
+                @for (cell of getPieceMiniCells(piece); track $index) {
+                  <div
+                    class="mini-cell"
+                    [style.background]="cell ? piece.color : 'transparent'"
+                    [class.filled]="cell"
+                  ></div>
+                }
+              </div>
+            </button>
+          }
+        }
+        @if (allPiecesPlaced && !puzzleSolved) {
+          <p class="tray-hint">All pieces placed! Click any piece on the grid to adjust alignment.</p>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-mute-button />

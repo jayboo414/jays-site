@@ -17,15 +17,47 @@
   background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
   user-select: none;
   cursor: pointer;
+
+  &.simple-ui {
+    background: #ffffff;
+
+    .hud {
+      color: #000000;
+      text-shadow: none;
+    }
+
+    .simple-toggle-btn {
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+  }
 }
 
 .hud {
   display: flex;
+  align-items: center;
   gap: 2.5rem;
   font-size: 1.5rem;
   font-weight: bold;
   color: #ffffff;
   text-shadow: 2px 2px 0 #000000;
+}
+
+.simple-toggle-btn {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.95rem;
+  font-weight: bold;
+  background: #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
 }
 
 .canvas-wrapper {

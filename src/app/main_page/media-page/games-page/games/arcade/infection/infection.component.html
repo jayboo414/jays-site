@@ -1,0 +1,82 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="infection"
+  title="Infection"
+  instructions="Survive 4 escalating rounds of zombies on an open street! Avoid the central fire pit (it burns both you and zombies)."
+  [controls]="[
+    'WASD or Arrow Keys: Move',
+    'Mouse Aim + Left Click: Attack / Shoot (hold for SMG)',
+    'Right Click: Reload | 1-4 Keys: Switch Unlocked Weapons'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="inf-container">
+  <div class="top-bar">
+    <div class="hud-pills">
+      <span class="pill hp">HP: {{ playerHp }}/{{ maxHp }}</span>
+      <span class="pill">ROUND: {{ round }}{{ infiniteMode ? ' (∞)' : '/4' }}</span>
+      <span class="pill">ZOMBIES: {{ remainingZombies }}</span>
+      <span class="pill">KILLS: {{ kills }}</span>
+      @if (shieldTimer > 0) {
+        <span class="pill shield">SHIELD {{ shieldTimer.toFixed(1) }}s</span>
+      }
+      @if (speedTimer > 0) {
+        <span class="pill speed">SPEED {{ speedTimer.toFixed(1) }}s</span>
+      }
+      <span class="pill">
+        @if (reloading) {
+          RELOADING...
+        } @else if (currentWeapon === 'knife') {
+          KNIFE (MELEE)
+        } @else {
+          AMMO: {{ ammo }}/{{ maxAmmo }}
+        }
+      </span>
+    </div>
+
+    <div class="weapon-bar">
+      @for (w of weapons; track w.id; let idx = $index) {
+        <button
+          type="button"
+          class="wpn-btn"
+          [class.active]="currentWeapon === w.id"
+          [disabled]="round < w.unlockRound"
+          (click)="selectWeapon(w.id)"
+        >
+          {{ idx + 1 }}. {{ w.name }}
+          @if (round < w.unlockRound) {
+            <span class="lock">R{{ w.unlockRound }}</span>
+          }
+        </button>
+      }
+      <button type="button" class="mode-btn" [class.active]="infiniteMode" (click)="toggleInfiniteMode()">
+        {{ infiniteMode ? 'INFINITE: ON' : 'INFINITE: OFF' }}
+      </button>
+      <button type="button" class="restart-btn" (click)="resetGame()">RESTART</button>
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas
+      #gameCanvas
+      [width]="width"
+      [height]="height"
+      (mousemove)="onMouseMove($event)"
+      (mousedown)="onMouseDown($event)"
+      (mouseup)="onMouseUp($event)"
+      (contextmenu)="$event.preventDefault()"
+    ></canvas>
+
+    @if (gameState !== 'playing') {
+      <div class="overlay">
+        <p class="overlay-title">{{ gameState === 'won' ? 'SURVIVED THE INFECTION!' : 'INFECTED — GAME OVER' }}</p>
+        <p>Round Reached: {{ round }}/4 | Kills: {{ kills }} | Games: {{ totalGames }}</p>
+        <button type="button" class="action-btn" (click)="resetGame()">Play Again</button>
+      </div>
+    }
+  </div>
+</div>
+
+<app-mute-button />

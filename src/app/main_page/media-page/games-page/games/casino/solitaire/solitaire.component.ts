@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
+import { CasinoCardComponent } from '../casino-card/casino-card.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
 
@@ -38,7 +39,7 @@ const RANK_LABELS: Record<number, string> = {
 @Component({
   selector: 'app-solitaire',
   standalone: true,
-  imports: [GameInstructionsComponent, MuteButtonComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent, CasinoCardComponent],
   templateUrl: './solitaire.component.html',
   styleUrl: './solitaire.component.scss'
 })

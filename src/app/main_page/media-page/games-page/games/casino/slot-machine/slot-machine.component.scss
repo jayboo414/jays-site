@@ -14,57 +14,168 @@
   box-sizing: border-box;
 }
 
+.machine-outline {
+  padding: 12px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #facc15 0%, #b45309 50%, #78350f 100%);
+  border: 6px solid #09090b;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
+  max-width: 96vw;
+}
+
+.machine-rig {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
 .slot-machine {
-  width: min(860px, 92vw);
-  background: #ffffff;
-  border: 6px solid #000000;
-  padding: 2.25rem;
+  width: min(760px, 78vw);
+  background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+  border: 5px solid #09090b;
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.25rem;
+  color: #ffffff;
+  box-sizing: border-box;
+}
+
+.marquee {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #fef08a;
+  background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b);
+  border: 3px solid #facc15;
+  border-radius: 10px;
+  padding: 0.35rem 1rem;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
 .slot-header {
   display: flex;
   justify-content: space-between;
-  font-size: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 1.1rem;
   font-weight: bold;
+}
+
+.status-msg {
+  color: #fde047;
 }
 
 .reels {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  gap: 1rem;
+  background: #020617;
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 4px solid #d4af37;
 }
 
 .reel {
-  height: 220px;
-  background: #0f172a;
-  border: 5px solid #000000;
+  height: 195px;
+  background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 30%, #ffffff 70%, #cbd5e1 100%);
+  border: 4px solid #09090b;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 6rem;
+  box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.22);
+}
+
+.slot-icon {
+  width: 78%;
+  height: 78%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.28));
 }
 
 .spin-btn {
-  padding: 1.25rem;
-  font-size: 1.8rem;
+  padding: 1rem;
+  font-size: 1.35rem;
   font-weight: 900;
-  background: #000000;
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
   color: #ffffff;
-  border: 4px solid #000000;
+  border: 4px solid #09090b;
+  border-radius: 10px;
   cursor: pointer;
+  letter-spacing: 0.04em;
 
   &:hover:not(:disabled) {
-    background: #ffffff;
-    color: #000000;
+    filter: brightness(1.1);
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.65;
     cursor: default;
   }
+}
+
+/* Ornate Right-Hand Lever */
+.lever-assembly {
+  position: relative;
+  width: 68px;
+  height: 220px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.72;
+  }
+}
+
+.lever-mount {
+  width: 24px;
+  height: 78px;
+  background: linear-gradient(90deg, #b45309, #facc15, #92400e);
+  border: 4px solid #09090b;
+  border-left: none;
+  border-radius: 0 12px 12px 0;
+}
+
+.lever-arm {
+  position: absolute;
+  left: 16px;
+  bottom: 106px;
+  width: 14px;
+  height: 120px;
+  background: linear-gradient(90deg, #cbd5e1, #ffffff, #64748b);
+  border: 3px solid #09090b;
+  border-radius: 8px;
+  transform-origin: bottom center;
+  transform: rotate(10deg);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lever-assembly.ready:hover .lever-arm {
+  transform: rotate(22deg);
+}
+
+.lever-assembly.pulled .lever-arm {
+  transform: rotate(138deg);
+}
+
+.lever-knob {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fca5a5 0%, #dc2626 55%, #7f1d1d 100%);
+  border: 4px solid #09090b;
+  box-shadow: 0 0 0 3px #facc15;
 }
 
 @media (pointer: coarse), (max-width: 768px) {

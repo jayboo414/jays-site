@@ -102,6 +102,7 @@ export class VillageComponent implements AfterViewInit, OnDestroy {
   private sunLight!: THREE.DirectionalLight;
   private seaMesh!: THREE.Mesh;
   private seaBaseY!: Float32Array;
+  private shipGroup?: THREE.Group;
   private cubesInstanced!: THREE.InstancedMesh;
   private cubesData: VillageCube[] = [];
 
@@ -188,9 +189,9 @@ export class VillageComponent implements AfterViewInit, OnDestroy {
     scene.environment = this.envRT.texture;
     scene.environmentIntensity = 0.45;
 
-    const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 220);
-    camera.position.set(13.5, 13.5, 30.5);
-    camera.lookAt(0, 5.2, -1.5);
+    const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.5, 240);
+    camera.position.set(16.5, 16.5, 42.0);
+    camera.lookAt(0, 4.2, 2.5);
     this.camera = camera;
 
     // Ultra HD 4K Golden-Hour Mediterranean Sunlight + Shadows
@@ -317,6 +318,12 @@ export class VillageComponent implements AfterViewInit, OnDestroy {
     this.addBoat(-3.5, 0.12, 13.5, '#d9534f', 0.35);
     this.addBoat(9.5, 0.12, 14.2, '#2d7db8', -0.25);
 
+    // Wooden harbor dock, sailing ship, cobblestone roads, and coastal statue
+    this.addDock(3.2, 9.2);
+    this.shipGroup = this.addShip(-16, 0.2, 17.8);
+    this.addRoads();
+    this.addStatue(-1.5, 5.2);
+
     // 4. Mediterranean Cypress & Olive Trees grounded on exact cliff height
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c4028', roughness: 0.9 });
     const cypressMat = new THREE.MeshStandardMaterial({ color: '#2e5930', roughness: 0.85 });
@@ -381,6 +388,200 @@ export class VillageComponent implements AfterViewInit, OnDestroy {
 
     grp.position.set(x, y, z);
     grp.rotation.y = rotY;
+    this.scene.add(grp);
+  }
+
+  private addDock(x: number, startZ: number): void {
+    const grp = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({ color: '#7c5333', roughness: 0.85 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ color: '#4a301d', roughness: 0.9 });
+    const lanternMat = new THREE.MeshStandardMaterial({
+      color: '#fde047',
+      emissive: '#f59e0b',
+      emissiveIntensity: 0.9
+    });
+
+    const dockLen = 6.6;
+    const dockW = 2.0;
+
+    // Timber planks along pier
+    for (let pz = 0; pz < dockLen; pz += 0.42) {
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(dockW, 0.14, 0.36), woodMat);
+      plank.position.set(0, 0.55, pz);
+      plank.castShadow = true;
+      plank.receiveShadow = true;
+      grp.add(plank);
+    }
+
+    // Side stringer rails
+    for (const sx of [-dockW / 2 + 0.08, dockW / 2 - 0.08]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, dockLen), darkWoodMat);
+      rail.position.set(sx, 0.44, dockLen / 2 - 0.2);
+      grp.add(rail);
+    }
+
+    // Pilings & mooring bollards
+    for (let pz = 0.4; pz <= dockLen - 0.3; pz += 1.9) {
+      for (const sx of [-dockW / 2 + 0.12, dockW / 2 - 0.12]) {
+        const piling = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.8, 8), darkWoodMat);
+        piling.position.set(sx, -0.05, pz);
+        piling.castShadow = true;
+        grp.add(piling);
+      }
+    }
+
+    // Harbor lantern post at tip of dock
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.4, 6), darkWoodMat);
+    post.position.set(dockW / 2 - 0.15, 1.25, dockLen - 0.4);
+    grp.add(post);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 0.24), lanternMat);
+    lamp.position.set(dockW / 2 - 0.15, 2.0, dockLen - 0.4);
+    grp.add(lamp);
+
+    grp.position.set(x, 0, startZ);
+    this.scene.add(grp);
+  }
+
+  private addShip(x: number, y: number, z: number): THREE.Group {
+    const grp = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({ color: '#5c341d', roughness: 0.72 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: '#d4a373', roughness: 0.7 });
+    const sailMat = new THREE.MeshStandardMaterial({
+      color: '#fefce8',
+      roughness: 0.8,
+      side: THREE.DoubleSide
+    });
+    const flagMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.6 });
+
+    // Hull & bow
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.1, 1.9), hullMat);
+    hull.position.y = 0.45;
+    hull.castShadow = true;
+    hull.receiveShadow = true;
+    grp.add(hull);
+
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.9, 4), hullMat);
+    bow.rotation.z = -Math.PI / 2;
+    bow.rotation.x = Math.PI / 4;
+    bow.position.set(3.7, 0.52, 0);
+    bow.castShadow = true;
+    grp.add(bow);
+
+    // Raised stern cabin
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.85, 1.65), trimMat);
+    cabin.position.set(-1.85, 1.25, 0);
+    cabin.castShadow = true;
+    grp.add(cabin);
+
+    // Tall main mast + yardarms + billowing sails
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 5.0, 8), trimMat);
+    mast.position.set(0.3, 3.2, 0);
+    mast.castShadow = true;
+    grp.add(mast);
+
+    const mainSail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.7, 2.6), sailMat);
+    mainSail.position.set(0.45, 3.3, 0);
+    mainSail.castShadow = true;
+    grp.add(mainSail);
+
+    const foreMast = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 3.6, 8), trimMat);
+    foreMast.position.set(2.1, 2.5, 0);
+    grp.add(foreMast);
+
+    const foreSail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.9, 1.8), sailMat);
+    foreSail.position.set(2.22, 2.6, 0);
+    foreSail.castShadow = true;
+    grp.add(foreSail);
+
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.35, 0.06), flagMat);
+    flag.position.set(-0.05, 5.6, 0);
+    grp.add(flag);
+
+    grp.position.set(x, y, z);
+    this.scene.add(grp);
+    return grp;
+  }
+
+  private addRoads(): void {
+    const stoneMat = new THREE.MeshStandardMaterial({ color: '#b8afa2', roughness: 0.92 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: '#9c9284', roughness: 0.95 });
+
+    const placeRoadSegment = (rx: number, rz: number, w: number, d: number, rotY = 0) => {
+      const ry = Math.max(0.14, this.getCliffHeight(rx, rz) + 0.05);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.14, d), stoneMat);
+      slab.position.set(rx, ry, rz);
+      slab.rotation.y = rotY;
+      slab.receiveShadow = true;
+      this.scene.add(slab);
+    };
+
+    // Main winding coastal village road
+    for (let x = -11.5; x <= 10.5; x += 1.15) {
+      const z = 5.4 + Math.sin(x * 0.28) * 1.15;
+      placeRoadSegment(x, z, 1.35, 1.25, Math.cos(x * 0.28) * -0.25);
+    }
+
+    // Spur road leading straight down to the harbor dock (x = 3.2)
+    for (let z = 5.6; z <= 9.0; z += 0.85) {
+      const ry = Math.max(0.14, this.getCliffHeight(3.2, z) + 0.05);
+      const step = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.16, 0.95), trimMat);
+      step.position.set(3.2, ry, z);
+      step.receiveShadow = true;
+      this.scene.add(step);
+    }
+  }
+
+  private addStatue(x: number, z: number): void {
+    const grp = new THREE.Group();
+    const stoneMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.65 });
+    const bronzeMat = new THREE.MeshStandardMaterial({
+      color: '#b45309',
+      roughness: 0.42,
+      metalness: 0.45
+    });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: '#facc15',
+      emissive: '#d97706',
+      emissiveIntensity: 0.35,
+      roughness: 0.3
+    });
+
+    // Tiered stone pedestal
+    const base1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 1.6), stoneMat);
+    base1.position.y = 0.18;
+    base1.castShadow = true;
+    base1.receiveShadow = true;
+    grp.add(base1);
+
+    const base2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, 1.1), stoneMat);
+    base2.position.y = 0.82;
+    base2.castShadow = true;
+    base2.receiveShadow = true;
+    grp.add(base2);
+
+    // Bronze figure
+    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 1.15, 10), bronzeMat);
+    robe.position.y = 1.88;
+    robe.castShadow = true;
+    grp.add(robe);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), bronzeMat);
+    head.position.y = 2.65;
+    head.castShadow = true;
+    grp.add(head);
+
+    // Raised arm holding golden torch/laurel
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.65, 6), bronzeMat);
+    arm.position.set(0.28, 2.5, 0.05);
+    arm.rotation.z = -0.45;
+    grp.add(arm);
+
+    const torch = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), goldMat);
+    torch.position.set(0.42, 2.82, 0.05);
+    grp.add(torch);
+
+    const y = Math.max(0.2, this.getCliffHeight(x, z));
+    grp.position.set(x, y, z);
     this.scene.add(grp);
   }
 
@@ -627,7 +828,18 @@ export class VillageComponent implements AfterViewInit, OnDestroy {
       this.seaMesh.geometry.computeVertexNormals();
     }
 
-    // 2. Update cube crumble from Theatre.js (stationary camera, no panning)
+    // 2. Animate sailing ship cruising across the harbor
+    if (this.shipGroup) {
+      this.shipGroup.position.x += 0.028;
+      if (this.shipGroup.position.x > 22) {
+        this.shipGroup.position.x = -22;
+      }
+      this.shipGroup.position.y = 0.16 + Math.sin(tSec * 1.6) * 0.14;
+      this.shipGroup.rotation.z = Math.sin(tSec * 1.2) * 0.04;
+      this.shipGroup.rotation.x = Math.cos(tSec * 1.4) * 0.03;
+    }
+
+    // 3. Update cube crumble from Theatre.js (stationary camera, no panning)
     this.updateCubes(this.currentCrumble);
 
     // 4. Golden-hour sun elevation driven by Theatre.js

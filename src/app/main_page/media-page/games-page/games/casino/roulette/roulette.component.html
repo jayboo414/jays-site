@@ -6,7 +6,7 @@
 <div class="roulette-container">
   <div class="top-bar">
     <span>Chips: ${{ chips }} (Best: ${{ bestChips }}) | Played: {{ gamesPlayed }} (W: {{ wins }} / L: {{ losses }})</span>
-    <span>Bet: <strong>{{ selectedBet.label }}</strong> ($50)</span>
+    <span>Total Bet: <strong>${{ totalWager }}</strong> ({{ placedBets.length }} spots)</span>
     <span>{{ message }}</span>
   </div>
 
@@ -14,8 +14,24 @@
     <div class="wheel-display" [class]="getColor(displayNumber)" [class.spinning]="spinning">
       {{ displayNumber !== null ? displayNumber : '?' }}
     </div>
-    <button class="spin-btn" (click)="spinWheel()" [disabled]="spinning">
-      {{ spinning ? 'SPINNING...' : 'SPIN WHEEL ($50)' }}
+
+    <div class="bet-selector">
+      @for (amt of betOptions; track amt) {
+        <button
+          type="button"
+          class="chip-btn"
+          [class.active]="betAmount === amt"
+          [disabled]="spinning"
+          (click)="setBetAmount(amt)"
+        >${{ amt }}</button>
+      }
+    </div>
+
+    <button class="spin-btn" (click)="spinWheel()" [disabled]="spinning || totalWager === 0">
+      {{ spinning ? 'SPINNING...' : 'SPIN WHEEL ($' + totalWager + ')' }}
+    </button>
+    <button type="button" class="clear-btn" (click)="clearBets()" [disabled]="spinning || placedBets.length === 0">
+      CLEAR
     </button>
     <button type="button" class="mobile-bets-btn" (click)="showMobileBets = !showMobileBets">
       {{ showMobileBets ? '✕ Close Bets' : '🎲 Bets' }}
@@ -37,42 +53,75 @@
 
     <div class="betting-board" [class.mobile-open]="showMobileBets">
       <div class="mobile-bets-header">
-        <span>Place Bet: {{ selectedBet.label }} ($50)</span>
+        <span>Total Bet: ${{ totalWager }}</span>
         <button type="button" class="close-bets-btn" (click)="showMobileBets = false">Done</button>
       </div>
     <div class="numbers-grid">
-      <button class="num-btn green zero" [class.selected]="selectedBet.kind === 'number' && selectedBet.value === 0"
+      <button class="num-btn green zero" [class.selected]="getBetAmount('number', 0) > 0"
         (click)="selectBet({ kind: 'number', value: 0, label: '0' })">
         0
+        @if (getBetAmount('number', 0) > 0) {
+          <span class="bet-chip">${{ getBetAmount('number', 0) }}</span>
+        }
       </button>
       @for (n of numbers; track n) {
       <button class="num-btn" [class.red]="isRed(n)" [class.black]="!isRed(n)"
-        [class.selected]="selectedBet.kind === 'number' && selectedBet.value === n"
+        [class.selected]="getBetAmount('number', n) > 0"
         (click)="selectBet({ kind: 'number', value: n, label: '#' + n })">
         {{ n }}
+        @if (getBetAmount('number', n) > 0) {
+          <span class="bet-chip">${{ getBetAmount('number', n) }}</span>
+        }
       </button>
       }
     </div>
 
     <div class="outside-bets">
-      <button [class.selected]="selectedBet.kind === 'dozen' && selectedBet.value === 1"
-        (click)="selectBet({ kind: 'dozen', value: 1, label: '1st 12 (1-12)' })">1st 12</button>
-      <button [class.selected]="selectedBet.kind === 'dozen' && selectedBet.value === 2"
-        (click)="selectBet({ kind: 'dozen', value: 2, label: '2nd 12 (13-24)' })">2nd 12</button>
-      <button [class.selected]="selectedBet.kind === 'dozen' && selectedBet.value === 3"
-        (click)="selectBet({ kind: 'dozen', value: 3, label: '3rd 12 (25-36)' })">3rd 12</button>
-      <button class="red-bet" [class.selected]="selectedBet.kind === 'color' && selectedBet.value === 'red'"
-        (click)="selectBet({ kind: 'color', value: 'red', label: 'RED' })">RED</button>
-      <button class="black-bet" [class.selected]="selectedBet.kind === 'color' && selectedBet.value === 'black'"
-        (click)="selectBet({ kind: 'color', value: 'black', label: 'BLACK' })">BLACK</button>
-      <button [class.selected]="selectedBet.kind === 'parity' && selectedBet.value === 'even'"
-        (click)="selectBet({ kind: 'parity', value: 'even', label: 'EVEN' })">EVEN</button>
-      <button [class.selected]="selectedBet.kind === 'parity' && selectedBet.value === 'odd'"
-        (click)="selectBet({ kind: 'parity', value: 'odd', label: 'ODD' })">ODD</button>
-      <button [class.selected]="selectedBet.kind === 'range' && selectedBet.value === 'low'"
-        (click)="selectBet({ kind: 'range', value: 'low', label: 'LOW (1-18)' })">LOW (1-18)</button>
-      <button [class.selected]="selectedBet.kind === 'range' && selectedBet.value === 'high'"
-        (click)="selectBet({ kind: 'range', value: 'high', label: 'HIGH (19-36)' })">HIGH (19-36)</button>
+      <button [class.selected]="getBetAmount('dozen', 1) > 0"
+        (click)="selectBet({ kind: 'dozen', value: 1, label: '1st 12 (1-12)' })">
+        1st 12
+        @if (getBetAmount('dozen', 1) > 0) { <span class="bet-chip">${{ getBetAmount('dozen', 1) }}</span> }
+      </button>
+      <button [class.selected]="getBetAmount('dozen', 2) > 0"
+        (click)="selectBet({ kind: 'dozen', value: 2, label: '2nd 12 (13-24)' })">
+        2nd 12
+        @if (getBetAmount('dozen', 2) > 0) { <span class="bet-chip">${{ getBetAmount('dozen', 2) }}</span> }
+      </button>
+      <button [class.selected]="getBetAmount('dozen', 3) > 0"
+        (click)="selectBet({ kind: 'dozen', value: 3, label: '3rd 12 (25-36)' })">
+        3rd 12
+        @if (getBetAmount('dozen', 3) > 0) { <span class="bet-chip">${{ getBetAmount('dozen', 3) }}</span> }
+      </button>
+      <button class="red-bet" [class.selected]="getBetAmount('color', 'red') > 0"
+        (click)="selectBet({ kind: 'color', value: 'red', label: 'RED' })">
+        RED
+        @if (getBetAmount('color', 'red') > 0) { <span class="bet-chip">${{ getBetAmount('color', 'red') }}</span> }
+      </button>
+      <button class="black-bet" [class.selected]="getBetAmount('color', 'black') > 0"
+        (click)="selectBet({ kind: 'color', value: 'black', label: 'BLACK' })">
+        BLACK
+        @if (getBetAmount('color', 'black') > 0) { <span class="bet-chip">${{ getBetAmount('color', 'black') }}</span> }
+      </button>
+      <button [class.selected]="getBetAmount('parity', 'even') > 0"
+        (click)="selectBet({ kind: 'parity', value: 'even', label: 'EVEN' })">
+        EVEN
+        @if (getBetAmount('parity', 'even') > 0) { <span class="bet-chip">${{ getBetAmount('parity', 'even') }}</span> }
+      </button>
+      <button [class.selected]="getBetAmount('parity', 'odd') > 0"
+        (click)="selectBet({ kind: 'parity', value: 'odd', label: 'ODD' })">
+        ODD
+        @if (getBetAmount('parity', 'odd') > 0) { <span class="bet-chip">${{ getBetAmount('parity', 'odd') }}</span> }
+      </button>
+      <button [class.selected]="getBetAmount('range', 'low') > 0"
+        (click)="selectBet({ kind: 'range', value: 'low', label: 'LOW (1-18)' })">
+        LOW (1-18)
+        @if (getBetAmount('range', 'low') > 0) { <span class="bet-chip">${{ getBetAmount('range', 'low') }}</span> }
+      </button>
+      <button [class.selected]="getBetAmount('range', 'high') > 0"
+        (click)="selectBet({ kind: 'range', value: 'high', label: 'HIGH (19-36)' })">
+        HIGH (19-36)
+        @if (getBetAmount('range', 'high') > 0) { <span class="bet-chip">${{ getBetAmount('range', 'high') }}</span> }
+      </button>
     </div>
   </div>
 </div>

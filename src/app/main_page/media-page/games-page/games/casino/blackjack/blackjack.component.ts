@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
+import { CasinoCardComponent } from '../casino-card/casino-card.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
 
@@ -13,7 +14,7 @@ interface Card {
 @Component({
   selector: 'app-blackjack',
   standalone: true,
-  imports: [GameInstructionsComponent, MuteButtonComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent, CasinoCardComponent],
   templateUrl: './blackjack.component.html',
   styleUrl: './blackjack.component.scss'
 })
@@ -21,7 +22,8 @@ export class BlackjackComponent {
   showInstructions = true;
   chips = 1000;
   bestChips = 1000;
-  readonly bet = 50;
+  bet = 50;
+  readonly betOptions = [10, 25, 50, 100, 250, 500];
   deck: Card[] = [];
   playerHands: Card[][] = [[]];
   handBets: number[] = [50];
@@ -29,11 +31,27 @@ export class BlackjackComponent {
   dealerHand: Card[] = [];
   inRound = false;
   revealDealer = false;
-  message = 'Click DEAL to play ($50 bet)';
+  message = 'Choose your bet and click DEAL';
+
+  setBet(amount: number): void {
+    if (this.inRound) return;
+    this.bet = amount;
+    this.sfx.playScore();
+  }
   gamesPlayed = 0;
   wins = 0;
   losses = 0;
   pushes = 0;
+
+  get totalBet(): number {
+    return this.inRound ? this.handBets.reduce((sum, b) => sum + b, 0) : 0;
+  }
+
+  get chipStack(): number[] {
+    if (this.totalBet <= 0) return [];
+    const count = Math.min(6, Math.max(1, Math.round(this.totalBet / 25)));
+    return Array.from({ length: count }, (_, i) => i);
+  }
 
   constructor(
     private userData: UserDataService,

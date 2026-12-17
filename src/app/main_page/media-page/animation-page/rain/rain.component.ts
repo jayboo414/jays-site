@@ -265,12 +265,43 @@ export class RainComponent implements AfterViewInit, OnDestroy {
       }
     };
 
-    // Storm clouds drifting across the top half of the screen
-    const clouds = Array.from({ length: 22 }, () => ({
+    // Multi-type clouds drifting across the sky: Cirrus, Cirrocumulus, Altocumulus, Stratus, plus Storm clouds
+    type CloudKind = 'cirrus' | 'cirrocumulus' | 'altocumulus' | 'stratus' | 'storm';
+    const cloudKinds: CloudKind[] = ['cirrus', 'cirrocumulus', 'altocumulus', 'stratus', 'storm'];
+    const clouds = Array.from({ length: 32 }, (_, i) => {
+      const kind = cloudKinds[i % cloudKinds.length];
+      const y =
+        kind === 'cirrus'
+          ? 14 + Math.random() * 55
+          : kind === 'cirrocumulus'
+            ? 28 + Math.random() * 65
+            : kind === 'altocumulus'
+              ? 65 + Math.random() * 85
+              : kind === 'stratus'
+                ? 95 + Math.random() * Math.max(40, H * 0.25)
+                : 24 + Math.random() * (H * 0.36);
+      return {
+        kind,
+        x: Math.random() * W,
+        y,
+        r: kind === 'stratus' ? 60 + Math.random() * 65 : 28 + Math.random() * 40,
+        speed:
+          kind === 'cirrus'
+            ? 0.22 + Math.random() * 0.16
+            : kind === 'stratus'
+              ? 0.08 + Math.random() * 0.1
+              : 0.12 + Math.random() * 0.2
+      };
+    });
+
+    // Glowing lightning bugs hovering around the shoreline & trees
+    const fireflies = Array.from({ length: 28 }, () => ({
       x: Math.random() * W,
-      y: 22 + Math.random() * (H * 0.42),
-      r: 36 + Math.random() * 44,
-      speed: 0.1 + Math.random() * 0.22
+      y: Math.max(40, lakeY - 70) + Math.random() * Math.max(40, H - lakeY + 50),
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.3,
+      phase: Math.random() * Math.PI * 2,
+      pulseSpeed: 0.04 + Math.random() * 0.05
     }));
 
     let lightningFlash = 0;
@@ -378,20 +409,56 @@ export class RainComponent implements AfterViewInit, OnDestroy {
     const drawBackground = () => {
       ctx.drawImage(bgCanvas, 0, 0);
 
-      // Storm clouds in the sky (separate paths per puff to avoid connecting-line triangles)
+      // Multi-layer clouds in the sky
       for (const c of clouds) {
         c.x += c.speed;
-        if (c.x - c.r * 2 > W) c.x = -c.r * 2;
-        ctx.fillStyle = 'rgba(24, 38, 56, 0.85)';
-        const puffs = [
-          [c.x, c.y, c.r],
-          [c.x - c.r * 0.6, c.y + 8, c.r * 0.75],
-          [c.x + c.r * 0.65, c.y + 6, c.r * 0.8]
-        ];
-        for (const [px, py, pr] of puffs) {
+        if (c.x - c.r * 2.5 > W) c.x = -c.r * 2.5;
+
+        if (c.kind === 'cirrus') {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.34)';
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = 'round';
+          for (let s = 0; s < 3; s++) {
+            ctx.beginPath();
+            ctx.moveTo(c.x - c.r + s * 8, c.y + s * 5);
+            ctx.quadraticCurveTo(c.x, c.y - 8 + s * 4, c.x + c.r * 1.1, c.y + s * 6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (c.kind === 'cirrocumulus') {
+          ctx.fillStyle = 'rgba(186, 202, 222, 0.4)';
+          for (let row = 0; row < 2; row++) {
+            for (let col = -2; col <= 2; col++) {
+              ctx.beginPath();
+              ctx.arc(c.x + col * 11 + row * 5, c.y + row * 8, 5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (c.kind === 'altocumulus') {
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.56)';
+          for (let k = -2; k <= 2; k++) {
+            ctx.beginPath();
+            ctx.arc(c.x + k * 14, c.y + (k % 2) * 4, 11, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (c.kind === 'stratus') {
+          ctx.fillStyle = 'rgba(38, 58, 82, 0.62)';
           ctx.beginPath();
-          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.roundRect(c.x - c.r * 1.4, c.y, c.r * 2.8, 16, 8);
           ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgba(24, 38, 56, 0.85)';
+          const puffs = [
+            [c.x, c.y, c.r],
+            [c.x - c.r * 0.6, c.y + 8, c.r * 0.75],
+            [c.x + c.r * 0.65, c.y + 6, c.r * 0.8]
+          ];
+          for (const [px, py, pr] of puffs) {
+            ctx.beginPath();
+            ctx.arc(px, py, pr, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
 
@@ -506,6 +573,35 @@ export class RainComponent implements AfterViewInit, OnDestroy {
       // Foreground close-up rain (in front of trees, reaching bottom of page)
       for (const d of drops) {
         if (d.layer === 2) drawDrop(d);
+      }
+
+      // Glowing lightning bugs hovering near the trees and shoreline
+      for (const f of fireflies) {
+        f.phase += f.pulseSpeed;
+        f.x += f.vx + Math.sin(f.phase * 0.7) * 0.25;
+        f.y += f.vy + Math.cos(f.phase * 0.6) * 0.2;
+        if (f.x < 10) f.x = W - 10;
+        if (f.x > W - 10) f.x = 10;
+        if (f.y < Math.max(30, lakeY - 80)) f.y = H - 20;
+        if (f.y > H - 12) f.y = Math.max(40, lakeY - 70);
+
+        const glow = Math.max(0.08, (Math.sin(f.phase) + 1) * 0.5);
+        ctx.save();
+        ctx.globalAlpha = glow;
+        const halo = ctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, 10);
+        halo.addColorStop(0, '#fef08a');
+        halo.addColorStop(0.4, 'rgba(190, 242, 100, 0.55)');
+        halo.addColorStop(1, 'rgba(190, 242, 100, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       this.animId = requestAnimationFrame(loop);

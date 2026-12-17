@@ -1,7 +1,7 @@
 <div class="about-jay-page">
   <div class="tab-bar">
     <button [class.active]="activeTab === 'bio'" (click)="activeTab = 'bio'">Bio</button>
-    <button [class.active]="activeTab === 'photos'" (click)="activeTab = 'photos'">Photos</button>
+    <button [class.active]="activeTab === 'photos'" (click)="openPhotosTab()">Photos</button>
   </div>
 
   @if (activeTab === 'bio') {
@@ -68,11 +68,22 @@
     </div>
   </div>
   } @else if (activeTab === 'photos') {
-  <div class="tab-panel">
+  <div class="gallery-viewer" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+    @if (photosLoading) {
     <div class="info-card">
       <h1>Photos</h1>
-      <p>Coming soon.</p>
+      <p>Loading photos...</p>
     </div>
+    } @else if (photos.length === 0) {
+    <div class="info-card">
+      <h1>Photos</h1>
+    </div>
+    } @else {
+    <img class="full-photo" [src]="currentPhotoUrl" [alt]="'Jay photo ' + (currentPhotoIndex + 1)" />
+    <div class="counter-pill">{{ currentPhotoIndex + 1 }} / {{ photos.length }}</div>
+    <button type="button" class="nav-zone left" aria-label="Previous photo" (click)="prevPhoto()"></button>
+    <button type="button" class="nav-zone right" aria-label="Next photo" (click)="nextPhoto()"></button>
+    }
   </div>
   }
 </div>

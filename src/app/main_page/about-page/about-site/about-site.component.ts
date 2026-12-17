@@ -27,7 +27,7 @@ interface PositionedNode {
 export class AboutSiteComponent implements AfterViewInit {
   @ViewChild('sitemapContainer') sitemapContainer?: ElementRef<HTMLDivElement>;
   activeTab: 'sitemap' | 'info' | 'patch-notes' | 'settings' = 'sitemap';
-  patchNotes = 'Patch notes coming soon...';
+  patchNotes = 'Initial Launch: Added games(Multiplayer, Arcade, Brain, Casino), animation, articles, poems, short stories, weather, calculator, calender, dictionary, conversions, clock, notepad, settings, faith, site info, about me, map \n Version 1.1: Added finance-> crypto, economy, exchange rates, indexes, stocks. Library. Museum art. Pokedex. Added, updated animations and games.';
   cookieMessage = 'This site stores data like game highscores, visited pages, notes, and calender entries in your cookies. No data is collected. Disable cookies on this site to opt out.';
   cookiesCleared = false;
   showResetConfirm = false;
@@ -68,10 +68,13 @@ export class AboutSiteComponent implements AfterViewInit {
               { label: 'Conway', route: '/animation/conway' },
               { label: 'Cyber', route: '/animation/cyber' },
               { label: 'Eyeball', route: '/animation/eyeball' },
+              { label: 'Fall', route: '/animation/fall' },
               { label: 'Farm', route: '/animation/farm' },
               { label: 'Fire', route: '/animation/fire' },
               { label: 'Flower', route: '/animation/flower' },
               { label: 'Galaxy', route: '/animation/galaxy' },
+              { label: 'Highway', route: '/animation/highway' },
+              { label: 'Kitten', route: '/animation/kitten' },
               { label: 'Loading', route: '/animation/loading' },
               { label: 'Marble Run', route: '/animation/marble-run' },
               { label: 'Mesh', route: '/animation/mesh' },
@@ -113,14 +116,17 @@ export class AboutSiteComponent implements AfterViewInit {
                     ]
                   },
                   { label: 'Block Drop', route: '/games/block-drop' },
+                  { label: 'Infection', route: '/games/infection' },
                   { label: 'Pokedex', route: '/games/pokedex' },
                   { label: 'Match', route: '/games/match' },
                   { label: 'Paint', route: '/games/paint' },
+                  { label: 'Parkour', route: '/games/parkour' },
                   { label: 'Penguin Fly', route: '/games/penguin-fly' },
                   { label: 'Snake', route: '/games/snake' },
                   { label: 'Sushi Maze', route: '/games/sushi-maze' },
                   { label: 'Penguin Slide', route: '/games/penguin-slide' },
-                  { label: 'Tower Defense', route: '/games/tower-defense' }
+                  { label: 'Tower Defense', route: '/games/tower-defense' },
+                  { label: 'Traffic', route: '/games/traffic' }
                 ]
               },
               {
@@ -133,6 +139,7 @@ export class AboutSiteComponent implements AfterViewInit {
                   { label: 'Matching', route: '/games/matching' },
                   { label: 'Memory', route: '/games/memory' },
                   { label: 'Minesweeper', route: '/games/minesweeper' },
+                  { label: 'Puzzle', route: '/games/puzzle' },
                   { label: 'Reaction', route: '/games/reaction' },
                   { label: 'State Guesser', route: '/games/state-guesser' },
                   { label: 'Sudoku', route: '/games/sudoku' },
@@ -162,6 +169,7 @@ export class AboutSiteComponent implements AfterViewInit {
                   { label: 'Connect 4', route: '/games/connect-4' },
                   { label: 'Mancala', route: '/games/mancala' },
                   { label: 'Racing', route: '/games/racing' },
+                  { label: 'Rock Paper Scissors', route: '/games/rock-paper-scissors' },
                   { label: 'Shootout', route: '/games/shootout' },
                   { label: 'Summoner', route: '/games/summoner' },
                   { label: 'Tic-Tac-Toe', route: '/games/tic-tac-toe' }
@@ -178,6 +186,18 @@ export class AboutSiteComponent implements AfterViewInit {
           },
           { label: 'Music', route: '/music' },
           {
+            label: 'News',
+            route: '/news',
+            children: [
+              { label: 'BBC News', route: '/news/bbc' },
+              { label: 'Hacker News', route: '/news/hacker-news' },
+              { label: 'New York Times', route: '/news/nyt' },
+              { label: 'NPR News', route: '/news/npr' },
+              { label: 'On This Day', route: '/news/on-this-day' },
+              { label: 'Reddit News', route: '/news/reddit' }
+            ]
+          },
+          {
             label: 'Photos',
             route: '/photos',
             children: [
@@ -188,9 +208,9 @@ export class AboutSiteComponent implements AfterViewInit {
                 label: 'Museums',
                 route: '/photos/museums',
                 children: [
-                  { label: 'Cleveland Museum of Art', route: '/photos/museums/cleveland' },
+                  { label: 'Cleveland', route: '/photos/museums/cleveland' },
                   { label: 'The Met', route: '/photos/museums/met' },
-                  { label: 'Victoria and Albert Museum', route: '/photos/museums/vam' }
+                  { label: 'Victoria Albert', route: '/photos/museums/vam' }
                 ]
               }
             ]
@@ -204,7 +224,8 @@ export class AboutSiteComponent implements AfterViewInit {
               { label: 'Quotes', route: '/writing/quotes' },
               { label: 'Short Stories', route: '/writing/short-stories' }
             ]
-          }
+          },
+          { label: 'Wikipedia', route: '/wikipedia' }
         ]
       },
       {
@@ -246,10 +267,16 @@ export class AboutSiteComponent implements AfterViewInit {
     ]
   };
 
-  readonly svgW = 9200;
-  readonly svgH = 9200;
+  readonly svgW = 12800;
+  readonly svgH = 6800;
   readonly graphNodes: PositionedNode[] = [];
   sitemapZoom = 0.22;
+  isDraggingMap = false;
+  private didDragMap = false;
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private dragScrollLeft = 0;
+  private dragScrollTop = 0;
 
   constructor(
     private router: Router,
@@ -275,6 +302,63 @@ export class AboutSiteComponent implements AfterViewInit {
 
   zoomOut(): void {
     this.setZoom(Math.max(0.1, +(this.sitemapZoom - 0.08).toFixed(2)));
+  }
+
+  onMapWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const el = this.sitemapContainer?.nativeElement;
+    if (!el) return;
+    const prevZoom = this.sitemapZoom;
+    const factor = event.deltaY < 0 ? 1.12 : 0.89;
+    const nextZoom = Math.min(1.6, Math.max(0.04, +(prevZoom * factor).toFixed(4)));
+    if (nextZoom === prevZoom) return;
+
+    const rect = el.getBoundingClientRect();
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
+    const worldX = (el.scrollLeft + mouseX) / prevZoom;
+    const worldY = (el.scrollTop + mouseY) / prevZoom;
+
+    this.sitemapZoom = nextZoom;
+    setTimeout(() => {
+      el.scrollLeft = Math.max(0, worldX * nextZoom - mouseX);
+      el.scrollTop = Math.max(0, worldY * nextZoom - mouseY);
+    });
+  }
+
+  onMapPointerDown(event: PointerEvent): void {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    const el = this.sitemapContainer?.nativeElement;
+    if (!el) return;
+    this.isDraggingMap = true;
+    this.didDragMap = false;
+    this.dragStartX = event.clientX;
+    this.dragStartY = event.clientY;
+    this.dragScrollLeft = el.scrollLeft;
+    this.dragScrollTop = el.scrollTop;
+  }
+
+  onMapPointerMove(event: PointerEvent): void {
+    if (!this.isDraggingMap) return;
+    const el = this.sitemapContainer?.nativeElement;
+    if (!el) return;
+    const dx = event.clientX - this.dragStartX;
+    const dy = event.clientY - this.dragStartY;
+    if (Math.hypot(dx, dy) > 5) {
+      this.didDragMap = true;
+    }
+    el.scrollLeft = this.dragScrollLeft - dx;
+    el.scrollTop = this.dragScrollTop - dy;
+  }
+
+  onMapPointerUp(): void {
+    if (!this.isDraggingMap) return;
+    this.isDraggingMap = false;
+    if (this.didDragMap) {
+      setTimeout(() => {
+        this.didDragMap = false;
+      });
+    }
   }
 
   private setZoom(nextZoom: number): void {
@@ -419,13 +503,35 @@ export class AboutSiteComponent implements AfterViewInit {
           branchDist = 620 + Math.min(420, leafCount * 16);
         }
 
-        const childX = x + branchDist * Math.cos(childAngle);
-        const childY = y + branchDist * Math.sin(childAngle);
-        placeSubtree(child, depth + 1, idx, childX, childY, childAngle, childSectorSpan, branchDist);
+        const angle =
+          child.route === '/shop'
+            ? Math.PI * 0.5
+            : child.route === '/about'
+              ? Math.PI * 0.34
+              : child.route === '/writing'
+                ? Math.PI * 0.75
+                : child.route === '/animation'
+                  ? -Math.PI * 0.75
+                  : child.route === '/games/brain'
+                    ? -Math.PI * 0.08
+                    : childAngle;
+        const dist =
+          child.route === '/about'
+            ? 880
+            : child.route === '/writing'
+              ? 520
+              : child.route === '/animation'
+                ? 560
+                : child.route === '/games/brain'
+                  ? 1480
+                  : branchDist;
+        const childX = x + dist * 1.35 * Math.cos(angle);
+        const childY = y + dist * 0.78 * Math.sin(angle);
+        placeSubtree(child, depth + 1, idx, childX, childY, angle, childSectorSpan, dist);
       }
     };
 
-    placeSubtree(this.siteTree, 0, null, cx, cy, -Math.PI / 2, Math.PI * 2, 0);
+    placeSubtree(this.siteTree, 0, null, cx, cy, 0, Math.PI * 2, 0);
 
     // Gentle parent-clump spring + hard oval collision separation (no overlaps, clusters stay tight)
     const minDx = 370;
@@ -491,6 +597,7 @@ export class AboutSiteComponent implements AfterViewInit {
   }
 
   go(route: string): void {
+    if (this.didDragMap) return;
     this.router.navigateByUrl(route);
   }
 

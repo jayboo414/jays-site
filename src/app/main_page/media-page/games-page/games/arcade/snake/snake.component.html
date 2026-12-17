@@ -10,16 +10,46 @@
     <button class="reset-btn" (click)="resetGame()">New Game</button>
   </div>
 
-  <div class="canvas-wrapper">
-    <canvas #gameCanvas [width]="size" [height]="size"></canvas>
+  <div class="play-area">
+    <div class="canvas-wrapper">
+      <canvas #gameCanvas [width]="size" [height]="size"></canvas>
 
-    @if (gameOver) {
-    <div class="overlay">
-      <p class="overlay-title">Game Over!</p>
-      <p>Score: {{ score }}</p>
-      <button class="reset-btn" (click)="resetGame()">Play Again</button>
+      @if (gameOver) {
+      <div class="overlay">
+        <p class="overlay-title">Game Over!</p>
+        <p>Score: {{ score }}</p>
+        <button class="reset-btn" (click)="resetGame()">Play Again</button>
+      </div>
+      }
     </div>
-    }
+
+    <aside class="options-panel">
+      <h3 class="options-title">Options</h3>
+
+      <button type="button" class="opt-toggle" [class.active]="lethalWalls" (click)="toggleLethalWalls()">
+        <span>Lethal Walls</span>
+        <span class="opt-badge">{{ lethalWalls ? 'ON' : 'OFF' }}</span>
+      </button>
+
+      <button type="button" class="opt-toggle" [class.active]="threeApples" (click)="toggleThreeApples()">
+        <span>3 Apples</span>
+        <span class="opt-badge">{{ threeApples ? 'ON' : 'OFF' }}</span>
+      </button>
+
+      <div class="opt-group">
+        <span class="opt-label">Speed</span>
+        <div class="speed-row">
+          <button type="button" class="speed-btn" [class.active]="speedMode === 'half'" (click)="setSpeed('half')">Half</button>
+          <button type="button" class="speed-btn" [class.active]="speedMode === 'regular'" (click)="setSpeed('regular')">Regular</button>
+          <button type="button" class="speed-btn" [class.active]="speedMode === 'fast'" (click)="setSpeed('fast')">Fast</button>
+        </div>
+      </div>
+
+      <button type="button" class="opt-toggle" [class.active]="simpleUi" (click)="toggleSimpleUi()">
+        <span>Simple UI</span>
+        <span class="opt-badge">{{ simpleUi ? 'ON' : 'OFF' }}</span>
+      </button>
+    </aside>
   </div>
 
   <div class="touch-dpad">

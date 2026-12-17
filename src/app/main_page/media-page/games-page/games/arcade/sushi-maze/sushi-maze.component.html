@@ -1,6 +1,6 @@
 @if (showInstructions) {
 <app-game-instructions gameKey="sushiMaze" title="Sushi Maze"
-  instructions="Eat all the pellets in the maze while avoiding the Sushi. Eat a large power pellet to turn Sushi blue and eat them for bonus points!"
+  instructions="Eat all the pellets in the maze while avoiding Michelin-star Sushi. Grab a Soy Sauce bottle to turn Sushi edible, and a Sake bottle for Super Speed!"
   [controls]="['Arrow keys or WASD to steer the dragon']" (start)="showInstructions = false" />
 }
 <div class="pm-container" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">

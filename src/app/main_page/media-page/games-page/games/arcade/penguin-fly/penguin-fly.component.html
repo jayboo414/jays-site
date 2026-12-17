@@ -2,11 +2,14 @@
 <app-game-instructions gameKey="penguinFly" title="Penguin Fly" instructions="Avoid the icebergs!"
   [controls]="['Click anywhere or press any key to flap upward']" (start)="showInstructions = false" />
 }
-<div class="pf-container" (click)="flap()">
+<div class="pf-container" [class.simple-ui]="simpleUi" (click)="flap()">
   <div class="hud">
     <span>Score: {{ score }}</span>
     <span>Best: {{ bestScore }}</span>
     <span>Games: {{ totalGames }}</span>
+    <button class="simple-toggle-btn" (click)="toggleSimpleUi($event)">
+      {{ simpleUi ? 'Art UI' : 'Simple UI' }}
+    </button>
   </div>
 
   <div class="canvas-wrapper">

@@ -30,30 +30,58 @@
 
   <div class="hud-bar">
     <div class="player-hud p1">
-      <span class="mana-pill">P1 Mana: {{ p1ManaInt }} / 10</span>
-      <button [disabled]="p1ManaInt < costs.warrior || !!winner" (click)="summon(1, 'warrior')">
-        [1] Warrior ({{ costs.warrior }})
-      </button>
-      <button [disabled]="p1ManaInt < costs.medic || !!winner" (click)="summon(1, 'medic')">
-        [2] Medic ({{ costs.medic }})
-      </button>
-      <button [disabled]="p1ManaInt < costs.witch || !!winner" (click)="summon(1, 'witch')">
-        [3] Witch ({{ costs.witch }})
-      </button>
+      <div class="mana-meter">
+        <span class="mana-gem">💧 {{ p1ManaInt }}/10</span>
+        <div class="mana-track"><div class="mana-fill" [style.width.%]="p1ManaInt * 10"></div></div>
+      </div>
+      <div class="card-deck">
+        <button class="unit-card" [disabled]="p1ManaInt < costs.warrior || !!winner" (click)="summon(1, 'warrior')">
+          <span class="cost-badge">{{ costs.warrior }}</span>
+          <span class="unit-art">⚔️</span>
+          <span class="unit-name">Warrior</span>
+          <span class="key-hint">1</span>
+        </button>
+        <button class="unit-card" [disabled]="p1ManaInt < costs.medic || !!winner" (click)="summon(1, 'medic')">
+          <span class="cost-badge">{{ costs.medic }}</span>
+          <span class="unit-art">✚</span>
+          <span class="unit-name">Medic</span>
+          <span class="key-hint">2</span>
+        </button>
+        <button class="unit-card" [disabled]="p1ManaInt < costs.witch || !!winner" (click)="summon(1, 'witch')">
+          <span class="cost-badge">{{ costs.witch }}</span>
+          <span class="unit-art">🔮</span>
+          <span class="unit-name">Witch</span>
+          <span class="key-hint">3</span>
+        </button>
+      </div>
     </div>
 
     <div class="player-hud p2">
-      <span class="mana-pill">{{ mode === 'pvc' ? 'CPU' : 'P2' }} Mana: {{ p2ManaInt }} / 10</span>
+      <div class="mana-meter p2-meter">
+        <span class="mana-gem">{{ mode === 'pvc' ? 'CPU' : 'P2' }} 💧 {{ p2ManaInt }}/10</span>
+        <div class="mana-track"><div class="mana-fill p2-fill" [style.width.%]="p2ManaInt * 10"></div></div>
+      </div>
       @if (mode === 'pvp') {
-        <button [disabled]="p2ManaInt < costs.warrior || !!winner" (click)="summon(2, 'warrior')">
-          [8] Warrior ({{ costs.warrior }})
-        </button>
-        <button [disabled]="p2ManaInt < costs.medic || !!winner" (click)="summon(2, 'medic')">
-          [9] Medic ({{ costs.medic }})
-        </button>
-        <button [disabled]="p2ManaInt < costs.witch || !!winner" (click)="summon(2, 'witch')">
-          [0] Witch ({{ costs.witch }})
-        </button>
+        <div class="card-deck">
+          <button class="unit-card" [disabled]="p2ManaInt < costs.warrior || !!winner" (click)="summon(2, 'warrior')">
+            <span class="cost-badge">{{ costs.warrior }}</span>
+            <span class="unit-art">⚔️</span>
+            <span class="unit-name">Warrior</span>
+            <span class="key-hint">8</span>
+          </button>
+          <button class="unit-card" [disabled]="p2ManaInt < costs.medic || !!winner" (click)="summon(2, 'medic')">
+            <span class="cost-badge">{{ costs.medic }}</span>
+            <span class="unit-art">✚</span>
+            <span class="unit-name">Medic</span>
+            <span class="key-hint">9</span>
+          </button>
+          <button class="unit-card" [disabled]="p2ManaInt < costs.witch || !!winner" (click)="summon(2, 'witch')">
+            <span class="cost-badge">{{ costs.witch }}</span>
+            <span class="unit-art">🔮</span>
+            <span class="unit-name">Witch</span>
+            <span class="key-hint">0</span>
+          </button>
+        </div>
       }
     </div>
   </div>

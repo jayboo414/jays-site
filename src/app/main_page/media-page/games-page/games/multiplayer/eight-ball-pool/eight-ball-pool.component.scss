@@ -8,7 +8,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: #090d16;
   box-sizing: border-box;
 }
 
@@ -17,25 +17,27 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 0.45rem 1rem 0.45rem 8.5rem;
+  padding: 0.5rem 1.25rem 0.5rem 8.5rem;
   box-sizing: border-box;
-  color: #ffffff;
-  font-weight: bold;
-  font-size: 1.15rem;
+  background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+  border-bottom: 2px solid #d4af37;
+  color: #f8fafc;
+  font-weight: 800;
+  font-size: 1.05rem;
   flex-shrink: 0;
 }
 
 .reset-btn {
-  padding: 0.4rem 0.9rem;
-  font-weight: bold;
-  background: #ffffff;
-  color: #000000;
-  border: 3px solid #000000;
+  padding: 0.4rem 1rem;
+  font-weight: 900;
+  background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+  color: #09090b;
+  border: 2px solid #09090b;
+  border-radius: 8px;
   cursor: pointer;
 
   &:hover {
-    background: #000000;
-    color: #ffffff;
+    filter: brightness(1.08);
   }
 }
 
@@ -44,7 +46,6 @@
   width: 100%;
   min-height: 0;
   touch-action: none;
-  border-top: 4px solid #000000;
   cursor: crosshair;
 }
 

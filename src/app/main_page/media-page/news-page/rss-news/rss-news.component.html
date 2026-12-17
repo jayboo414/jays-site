@@ -1,0 +1,61 @@
+<div class="rss-container">
+  <div class="top-bar">
+    <div class="title-group">
+      <h1>{{ headerTitle }}</h1>
+      <span class="subtitle">{{ headerSubtitle }}</span>
+    </div>
+
+    <div class="controls">
+      <div class="source-tabs">
+        <button [class.active]="selectedSource === 'all'" (click)="selectSource('all')">All Sources</button>
+        @for (src of sourceList; track src.key) {
+          <button [class.active]="selectedSource === src.key" (click)="selectSource(src.key)">
+            {{ src.key === 'bbc' ? 'BBC World' : src.key === 'nyt' ? 'NY Times' : 'NPR News' }}
+          </button>
+        }
+      </div>
+      <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="status-card">
+      <p>Fetching latest articles...</p>
+    </div>
+  } @else if (errorMessage) {
+    <div class="status-card">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button class="refresh-btn" (click)="refresh()">Retry</button>
+    </div>
+  } @else if (articles.length === 0) {
+    <div class="status-card">
+      <p>No articles found.</p>
+    </div>
+  } @else {
+    <div class="articles-list">
+      @for (article of articles; track article.link + $index) {
+        <article class="article-card">
+          @if (article.thumbnail) {
+            <img class="article-thumb" [src]="article.thumbnail" [alt]="article.title" loading="lazy" referrerpolicy="no-referrer" />
+          }
+          <div class="article-body">
+            <div class="article-meta">
+              <span class="source-badge" [style.background]="article.badgeColor">
+                {{ article.sourceName }}
+              </span>
+              <span class="time-ago">{{ formatTimeAgo(article.timestampMs) }}</span>
+            </div>
+            <a [href]="article.link" target="_blank" rel="noopener noreferrer" class="article-title">
+              {{ article.title }}
+            </a>
+            @if (article.description) {
+              <p class="article-desc">{{ article.description }}</p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>
