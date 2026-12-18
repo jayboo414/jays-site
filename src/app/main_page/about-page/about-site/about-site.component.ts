@@ -189,10 +189,8 @@ export class AboutSiteComponent implements AfterViewInit {
             label: 'News',
             route: '/news',
             children: [
-              { label: 'BBC News', route: '/news/bbc' },
+              { label: 'BBC-NPR-NYT', route: '/news/bbc-npr-nyt' },
               { label: 'Hacker News', route: '/news/hacker-news' },
-              { label: 'New York Times', route: '/news/nyt' },
-              { label: 'NPR News', route: '/news/npr' },
               { label: 'On This Day', route: '/news/on-this-day' },
               { label: 'Reddit News', route: '/news/reddit' }
             ]
@@ -225,7 +223,19 @@ export class AboutSiteComponent implements AfterViewInit {
               { label: 'Short Stories', route: '/writing/short-stories' }
             ]
           },
-          { label: 'Wikipedia', route: '/wikipedia' }
+          { label: 'Wikipedia', route: '/wikipedia' },
+          {
+            label: 'Sports',
+            route: '/sports',
+            children: [
+              { label: 'Baseball', route: '/sports/baseball' },
+              { label: 'Basketball', route: '/sports/basketball' },
+              { label: 'Football', route: '/sports/football' },
+              { label: 'Hockey', route: '/sports/hockey' },
+              { label: 'Soccer', route: '/sports/soccer' },
+              { label: 'Tennis', route: '/sports/tennis' }
+            ]
+          }
         ]
       },
       {

@@ -63,6 +63,29 @@
     </span>
   </div>
 
+  <div class="touch-controls touch-controls-top">
+    <div class="player-pad p2">
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('.', true)" (pointerup)="setTouchKey('.', false)"
+        (pointercancel)="setTouchKey('.', false)" (pointerleave)="setTouchKey('.', false)">⬆</button>
+      <button type="button" class="ctrl-btn shoot"
+        (pointerdown)="setTouchKey('/', true)" (pointerup)="setTouchKey('/', false)"
+        (pointercancel)="setTouchKey('/', false)" (pointerleave)="setTouchKey('/', false)">🔫</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('arrowup', true)" (pointerup)="setTouchKey('arrowup', false)"
+        (pointercancel)="setTouchKey('arrowup', false)" (pointerleave)="setTouchKey('arrowup', false)">▲</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('arrowdown', true)" (pointerup)="setTouchKey('arrowdown', false)"
+        (pointercancel)="setTouchKey('arrowdown', false)" (pointerleave)="setTouchKey('arrowdown', false)">▼</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('arrowleft', true)" (pointerup)="setTouchKey('arrowleft', false)"
+        (pointercancel)="setTouchKey('arrowleft', false)" (pointerleave)="setTouchKey('arrowleft', false)">◀</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('arrowright', true)" (pointerup)="setTouchKey('arrowright', false)"
+        (pointercancel)="setTouchKey('arrowright', false)" (pointerleave)="setTouchKey('arrowright', false)">▶</button>
+    </div>
+  </div>
+
   <div class="arena-wrap">
     <canvas #shootoutCanvas [width]="canvasW" [height]="canvasH" class="shootout-canvas"></canvas>
 
@@ -78,7 +101,7 @@
     }
   </div>
 
-  <div class="touch-controls">
+  <div class="touch-controls touch-controls-bottom">
     <div class="player-pad p1">
       <button type="button" class="ctrl-btn"
         (pointerdown)="setTouchKey('a', true)" (pointerup)="setTouchKey('a', false)"
@@ -86,23 +109,18 @@
       <button type="button" class="ctrl-btn"
         (pointerdown)="setTouchKey('d', true)" (pointerup)="setTouchKey('d', false)"
         (pointercancel)="setTouchKey('d', false)" (pointerleave)="setTouchKey('d', false)">▶</button>
-      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('w', true)" (pointerup)="setTouchKey('w', false)">▲</button>
-      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('s', true)" (pointerup)="setTouchKey('s', false)">▼</button>
-      <button type="button" class="ctrl-btn shoot" (pointerdown)="setTouchKey('q', true)" (pointerup)="setTouchKey('q', false)">🔫</button>
-      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('e', true)" (pointerup)="setTouchKey('e', false)">⚡</button>
-    </div>
-
-    <div class="player-pad p2">
-      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('.', true)" (pointerup)="setTouchKey('.', false)">⬆</button>
-      <button type="button" class="ctrl-btn shoot" (pointerdown)="setTouchKey('/', true)" (pointerup)="setTouchKey('/', false)">🔫</button>
-      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('arrowup', true)" (pointerup)="setTouchKey('arrowup', false)">▲</button>
-      <button type="button" class="ctrl-btn" (pointerdown)="setTouchKey('arrowdown', true)" (pointerup)="setTouchKey('arrowdown', false)">▼</button>
       <button type="button" class="ctrl-btn"
-        (pointerdown)="setTouchKey('arrowleft', true)" (pointerup)="setTouchKey('arrowleft', false)"
-        (pointercancel)="setTouchKey('arrowleft', false)" (pointerleave)="setTouchKey('arrowleft', false)">◀</button>
+        (pointerdown)="setTouchKey('w', true)" (pointerup)="setTouchKey('w', false)"
+        (pointercancel)="setTouchKey('w', false)" (pointerleave)="setTouchKey('w', false)">▲</button>
       <button type="button" class="ctrl-btn"
-        (pointerdown)="setTouchKey('arrowright', true)" (pointerup)="setTouchKey('arrowright', false)"
-        (pointercancel)="setTouchKey('arrowright', false)" (pointerleave)="setTouchKey('arrowright', false)">▶</button>
+        (pointerdown)="setTouchKey('s', true)" (pointerup)="setTouchKey('s', false)"
+        (pointercancel)="setTouchKey('s', false)" (pointerleave)="setTouchKey('s', false)">▼</button>
+      <button type="button" class="ctrl-btn shoot"
+        (pointerdown)="setTouchKey('q', true)" (pointerup)="setTouchKey('q', false)"
+        (pointercancel)="setTouchKey('q', false)" (pointerleave)="setTouchKey('q', false)">🔫</button>
+      <button type="button" class="ctrl-btn"
+        (pointerdown)="setTouchKey('e', true)" (pointerup)="setTouchKey('e', false)"
+        (pointercancel)="setTouchKey('e', false)" (pointerleave)="setTouchKey('e', false)">⚡</button>
     </div>
   </div>
 </div>

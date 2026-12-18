@@ -19,6 +19,7 @@ export class SudokuComponent {
   fixed: boolean[][] = [];
   solution: number[][] = [];
   selected: [number, number] | null = null;
+  keypadOpen = false;
   won = false;
   gamesPlayed = 0;
   easyWins = 0;
@@ -95,6 +96,35 @@ export class SudokuComponent {
 
   selectCell(r: number, c: number): void {
     this.selected = [r, c];
+    if (!this.fixed[r][c] && !this.won) {
+      this.keypadOpen = true;
+    } else {
+      this.keypadOpen = false;
+    }
+  }
+
+  closeKeypad(): void {
+    this.keypadOpen = false;
+  }
+
+  isDigitAllowedForSelected(n: number): boolean {
+    if (!this.selected) return false;
+    const [r, c] = this.selected;
+    if (this.fixed[r][c]) return false;
+    for (let i = 0; i < 9; i++) {
+      if (i !== c && this.board[r][i] === n) return false;
+      if (i !== r && this.board[i][c] === n) return false;
+    }
+    const br = Math.floor(r / 3) * 3;
+    const bc = Math.floor(c / 3) * 3;
+    for (let dr = 0; dr < 3; dr++) {
+      for (let dc = 0; dc < 3; dc++) {
+        const rr = br + dr;
+        const cc = bc + dc;
+        if ((rr !== r || cc !== c) && this.board[rr][cc] === n) return false;
+      }
+    }
+    return true;
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -116,6 +146,7 @@ export class SudokuComponent {
       this.gamesPlayed = this.userData.incrementStat('sudokuPlayed');
     }
     this.board[r][c] = n;
+    this.keypadOpen = false;
     this.sfx.playMove();
     this.checkWin();
   }

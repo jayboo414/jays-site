@@ -66,8 +66,38 @@
       (mousemove)="onMouseMove($event)"
       (mousedown)="onMouseDown($event)"
       (mouseup)="onMouseUp($event)"
+      (touchstart)="onCanvasTouchStart($event)"
+      (touchmove)="onCanvasTouchMove($event)"
+      (touchend)="onCanvasTouchEnd($event)"
+      (touchcancel)="onCanvasTouchEnd($event)"
       (contextmenu)="$event.preventDefault()"
     ></canvas>
+
+    @if (gameState === 'playing') {
+      <div
+        class="mobile-joystick"
+        (touchstart)="onJoystickTouchStart($event)"
+        (touchmove)="onJoystickTouchMove($event)"
+        (touchend)="onJoystickTouchEnd($event)"
+        (touchcancel)="onJoystickTouchEnd($event)"
+      >
+        <div
+          class="joystick-knob"
+          [style.transform]="'translate(' + joyKnobX + 'px, ' + joyKnobY + 'px)'"
+        ></div>
+      </div>
+
+      @if (currentWeapon !== 'knife') {
+        <button
+          type="button"
+          class="mobile-reload-btn"
+          (touchstart)="$event.preventDefault(); $event.stopPropagation(); startReload()"
+          (click)="startReload()"
+        >
+          RELOAD
+        </button>
+      }
+    }
 
     @if (gameState !== 'playing') {
       <div class="overlay">

@@ -195,12 +195,14 @@
 
 .player-pad {
   display: flex;
-  gap: 0.25rem;
+  width: 100%;
+  gap: 0.35rem;
 }
 
 .ctrl-btn {
-  padding: 0.42rem 0.62rem;
-  font-size: 0.85rem;
+  flex: 1;
+  padding: 0.5rem 0.4rem;
+  font-size: 0.9rem;
   font-weight: 900;
   background: rgba(255, 255, 255, 0.92);
   color: #000000;
@@ -217,21 +219,70 @@
 @media (pointer: coarse), (max-width: 768px) {
   .touch-controls {
     display: flex;
+    width: 100%;
+    padding: 0.15rem 0;
+    box-sizing: border-box;
+  }
+
+  .controls-panel {
+    display: none;
   }
 
   .shootout-container {
     height: calc(100dvh - var(--header-offset));
     overflow: hidden;
+    padding: 0.25rem 0.35rem;
+    gap: 0.2rem;
   }
 
   .top-bar {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.72rem;
-    gap: 0.35rem;
+    padding: 0 0 0 3.4rem;
+    margin-bottom: 0;
+    font-size: 0.68rem;
+    gap: 0.22rem;
+  }
+
+  .player-hud {
+    padding: 0.16rem 0.38rem;
+    gap: 0.32rem;
+    border-radius: 6px;
+  }
+
+  .p-name {
+    font-size: 0.66rem;
+  }
+
+  .hearts {
+    font-size: 0.85rem;
+    gap: 1px;
+  }
+
+  .ammo {
+    min-width: 0;
+    gap: 2px;
+    font-size: 0.66rem;
+  }
+
+  .bullet-pip {
+    width: 4px;
+    height: 9px;
   }
 
   .new-map-btn {
-    padding: 0.18rem 0.45rem;
-    font-size: 0.72rem;
+    padding: 0.16rem 0.42rem;
+    font-size: 0.68rem;
+  }
+
+  .arena-wrap {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border-width: 3px;
+  }
+
+  .shootout-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
   }
 }

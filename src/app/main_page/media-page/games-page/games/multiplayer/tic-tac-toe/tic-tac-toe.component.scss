@@ -108,3 +108,56 @@
   font-size: 1rem;
   opacity: 0.9;
 }
+
+@media (max-width: 768px) {
+  .ttt-container {
+    justify-content: space-evenly;
+    gap: 0.5rem;
+    padding: 0.65rem 0.6rem;
+  }
+
+  .mode-toggle {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+
+    button {
+      padding: 0.4rem 0.85rem;
+      font-size: 0.85rem;
+      border-width: 3px;
+    }
+  }
+
+  .status {
+    font-size: 1.2rem;
+    text-align: center;
+  }
+
+  .board {
+    grid-template-columns: repeat(3, min(26vw, 15vh));
+    grid-template-rows: repeat(3, min(26vw, 15vh));
+    gap: 4px;
+    border-width: 4px;
+  }
+
+  .cell {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .reset-btn {
+    padding: 0.4rem 1.25rem;
+    font-size: 0.95rem;
+    border-width: 3px;
+  }
+
+  .stats-bar {
+    gap: 0.9rem;
+    font-size: 0.9rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pct {
+    font-size: 0.78rem;
+  }
+}

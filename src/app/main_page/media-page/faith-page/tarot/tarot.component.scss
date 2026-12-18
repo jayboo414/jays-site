@@ -260,6 +260,7 @@
   }
 
   .tarot-stage {
+    position: relative;
     flex-direction: column;
   }
 
@@ -268,7 +269,11 @@
   }
 
   .bg-stage {
-    min-height: 320px;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    min-height: 100%;
+    pointer-events: none;
   }
 
   .reading-panel {

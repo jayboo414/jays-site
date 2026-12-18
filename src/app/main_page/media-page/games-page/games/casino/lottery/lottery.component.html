@@ -74,14 +74,19 @@
       </defs>
     </svg>
 
-    <div class="scratch-grid">
+    <div
+      class="scratch-grid"
+      (pointerdown)="onGridPointerDown($event)"
+      (pointermove)="onGridPointerMove($event)"
+      (pointerup)="onGlobalPointerUp()"
+      (pointercancel)="onGlobalPointerUp()"
+    >
       @for (cell of cells; track cell.index) {
         <div
           class="scratch-cell"
+          [attr.data-cell-index]="cell.index"
           [class.scratched]="cell.scratched"
-          [class.winner]="cell.isWinningCell"
-          (pointerdown)="onCellPointerDown(cell.index, $event)"
-          (pointermove)="onCellPointerMove(cell.index, $event)">
+          [class.winner]="cell.isWinningCell">
 
           <div class="icon-under">
             @switch (cell.icon) {

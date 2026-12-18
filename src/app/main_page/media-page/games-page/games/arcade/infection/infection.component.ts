@@ -135,6 +135,14 @@ export class InfectionComponent implements AfterViewInit, OnDestroy {
   private mouseY = 280;
   private mouseDown = false;
   private fireCooldown = 0;
+
+  // Mobile virtual joystick state
+  joyX = 0;
+  joyY = 0;
+  joyKnobX = 0;
+  joyKnobY = 0;
+  private joyTouchId: number | null = null;
+  private aimTouchId: number | null = null;
   private reloadTimer = 0;
   private playerFireTick = 0;
   private hurtCooldown = 0;
@@ -221,6 +229,107 @@ export class InfectionComponent implements AfterViewInit, OnDestroy {
     if (event.button === 0) {
       this.mouseDown = false;
     }
+  }
+
+  onJoystickTouchStart(event: TouchEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.showInstructions || this.gameState !== 'playing') return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    this.joyTouchId = touch.identifier;
+    this.updateJoystickFromTouch(touch, event.currentTarget as HTMLElement);
+  }
+
+  onJoystickTouchMove(event: TouchEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.joyTouchId === null) return;
+    for (let i = 0; i < event.changedTouches.length; i++) {
+      const t = event.changedTouches[i];
+      if (t.identifier === this.joyTouchId) {
+        this.updateJoystickFromTouch(t, event.currentTarget as HTMLElement);
+        break;
+      }
+    }
+  }
+
+  onJoystickTouchEnd(event: TouchEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    for (let i = 0; i < event.changedTouches.length; i++) {
+      if (event.changedTouches[i].identifier === this.joyTouchId) {
+        this.joyTouchId = null;
+        this.joyX = 0;
+        this.joyY = 0;
+        this.joyKnobX = 0;
+        this.joyKnobY = 0;
+        break;
+      }
+    }
+  }
+
+  private updateJoystickFromTouch(touch: Touch, el: HTMLElement): void {
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    const dx = touch.clientX - cx;
+    const dy = touch.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    const clamped = Math.min(dist, maxR);
+    const angle = Math.atan2(dy, dx);
+    this.joyKnobX = Math.cos(angle) * clamped;
+    this.joyKnobY = Math.sin(angle) * clamped;
+    if (dist > 6) {
+      this.joyX = (Math.cos(angle) * clamped) / maxR;
+      this.joyY = (Math.sin(angle) * clamped) / maxR;
+    } else {
+      this.joyX = 0;
+      this.joyY = 0;
+    }
+  }
+
+  onCanvasTouchStart(event: TouchEvent): void {
+    event.preventDefault();
+    if (this.showInstructions || this.gameState !== 'playing') return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    this.aimTouchId = touch.identifier;
+    this.updateAimFromClient(touch.clientX, touch.clientY);
+    this.mouseDown = true;
+    this.tryAttack();
+  }
+
+  onCanvasTouchMove(event: TouchEvent): void {
+    event.preventDefault();
+    if (this.aimTouchId === null) return;
+    for (let i = 0; i < event.changedTouches.length; i++) {
+      const t = event.changedTouches[i];
+      if (t.identifier === this.aimTouchId) {
+        this.updateAimFromClient(t.clientX, t.clientY);
+        break;
+      }
+    }
+  }
+
+  onCanvasTouchEnd(event: TouchEvent): void {
+    event.preventDefault();
+    for (let i = 0; i < event.changedTouches.length; i++) {
+      if (event.changedTouches[i].identifier === this.aimTouchId) {
+        this.aimTouchId = null;
+        this.mouseDown = false;
+        break;
+      }
+    }
+  }
+
+  private updateAimFromClient(clientX: number, clientY: number): void {
+    const rect = this.canvasRef.nativeElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    this.mouseX = ((clientX - rect.left) / rect.width) * this.width;
+    this.mouseY = ((clientY - rect.top) / rect.height) * this.height;
+    this.aimAngle = Math.atan2(this.mouseY - this.py, this.mouseX - this.px);
   }
 
   selectWeapon(id: WeaponId): void {
@@ -366,7 +475,7 @@ export class InfectionComponent implements AfterViewInit, OnDestroy {
     this.remainingZombies = this.spawnRemaining + this.zombies.length;
   }
 
-  private startReload(): void {
+  startReload(): void {
     const def = WEAPONS.find((w) => w.id === this.currentWeapon)!;
     if (def.maxAmmo === 0 || this.reloading || this.weaponAmmo[def.id] >= def.maxAmmo) return;
     this.reloading = true;
@@ -491,14 +600,14 @@ export class InfectionComponent implements AfterViewInit, OnDestroy {
     if (this.shieldTimer > 0) this.shieldTimer = Math.max(0, this.shieldTimer - dt);
     if (this.speedTimer > 0) this.speedTimer = Math.max(0, this.speedTimer - dt);
 
-    let mx = 0;
-    let my = 0;
+    let mx = this.joyX;
+    let my = this.joyY;
     if (this.keys.has('w') || this.keys.has('arrowup')) my -= 1;
     if (this.keys.has('s') || this.keys.has('arrowdown')) my += 1;
     if (this.keys.has('a') || this.keys.has('arrowleft')) mx -= 1;
     if (this.keys.has('d') || this.keys.has('arrowright')) mx += 1;
     if (mx !== 0 || my !== 0) {
-      const len = Math.hypot(mx, my);
+      const len = Math.max(1, Math.hypot(mx, my));
       const pSpeed = this.speedTimer > 0 ? 285 : 185;
       const nextX = Math.max(24, Math.min(this.width - 24, this.px + (mx / len) * pSpeed * dt));
       const nextY = Math.max(24, Math.min(this.height - 24, this.py + (my / len) * pSpeed * dt));

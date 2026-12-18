@@ -45,6 +45,30 @@
     </div>
   </div>
 
+  @if (mode === '1v1') {
+    <div class="touch-controls touch-controls-top">
+      <div class="player-pad p2">
+        <div class="touch-group">
+          <button type="button" class="ctrl-btn"
+            (pointerdown)="setTouchKey('arrowleft', true)" (pointerup)="setTouchKey('arrowleft', false)"
+            (pointercancel)="setTouchKey('arrowleft', false)" (pointerleave)="setTouchKey('arrowleft', false)">◀</button>
+          <button type="button" class="ctrl-btn"
+            (pointerdown)="setTouchKey('arrowright', true)" (pointerup)="setTouchKey('arrowright', false)"
+            (pointercancel)="setTouchKey('arrowright', false)" (pointerleave)="setTouchKey('arrowright', false)">▶</button>
+        </div>
+        <span class="pad-label p2">P2</span>
+        <div class="touch-group">
+          <button type="button" class="ctrl-btn rev"
+            (pointerdown)="setTouchKey('arrowdown', true)" (pointerup)="setTouchKey('arrowdown', false)"
+            (pointercancel)="setTouchKey('arrowdown', false)" (pointerleave)="setTouchKey('arrowdown', false)">REV</button>
+          <button type="button" class="ctrl-btn gas"
+            (pointerdown)="setTouchKey('arrowup', true)" (pointerup)="setTouchKey('arrowup', false)"
+            (pointercancel)="setTouchKey('arrowup', false)" (pointerleave)="setTouchKey('arrowup', false)">GAS</button>
+        </div>
+      </div>
+    </div>
+  }
+
   <div class="arena-wrap">
     <canvas #raceCanvas width="420" height="240" class="race-canvas"></canvas>
 
@@ -60,7 +84,7 @@
     }
   </div>
 
-  <div class="touch-controls">
+  <div class="touch-controls touch-controls-bottom">
     <div class="player-pad p1">
       <div class="touch-group">
         <button type="button" class="ctrl-btn"
@@ -70,6 +94,7 @@
           (pointerdown)="setTouchKey('d', true)" (pointerup)="setTouchKey('d', false)"
           (pointercancel)="setTouchKey('d', false)" (pointerleave)="setTouchKey('d', false)">▶</button>
       </div>
+      <span class="pad-label p1">P1</span>
       <div class="touch-group">
         <button type="button" class="ctrl-btn rev"
           (pointerdown)="setTouchKey('s', true)" (pointerup)="setTouchKey('s', false)"
@@ -79,27 +104,6 @@
           (pointercancel)="setTouchKey('w', false)" (pointerleave)="setTouchKey('w', false)">GAS</button>
       </div>
     </div>
-
-    @if (mode === '1v1') {
-      <div class="player-pad p2">
-        <div class="touch-group">
-          <button type="button" class="ctrl-btn"
-            (pointerdown)="setTouchKey('arrowleft', true)" (pointerup)="setTouchKey('arrowleft', false)"
-            (pointercancel)="setTouchKey('arrowleft', false)" (pointerleave)="setTouchKey('arrowleft', false)">◀</button>
-          <button type="button" class="ctrl-btn"
-            (pointerdown)="setTouchKey('arrowright', true)" (pointerup)="setTouchKey('arrowright', false)"
-            (pointercancel)="setTouchKey('arrowright', false)" (pointerleave)="setTouchKey('arrowright', false)">▶</button>
-        </div>
-        <div class="touch-group">
-          <button type="button" class="ctrl-btn rev"
-            (pointerdown)="setTouchKey('arrowdown', true)" (pointerup)="setTouchKey('arrowdown', false)"
-            (pointercancel)="setTouchKey('arrowdown', false)" (pointerleave)="setTouchKey('arrowdown', false)">REV</button>
-          <button type="button" class="ctrl-btn gas"
-            (pointerdown)="setTouchKey('arrowup', true)" (pointerup)="setTouchKey('arrowup', false)"
-            (pointercancel)="setTouchKey('arrowup', false)" (pointerleave)="setTouchKey('arrowup', false)">GAS</button>
-        </div>
-      </div>
-    }
   </div>
 </div>
 

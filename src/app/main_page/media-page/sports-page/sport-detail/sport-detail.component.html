@@ -1,0 +1,436 @@
+<div class="sport-container" [class.fullscreen-mode]="hasLiveMlb || sportKey === 'tennis'">
+  <div class="league-bar">
+    @for (league of info.leagues; track league.id) {
+      <button
+        type="button"
+        class="league-btn"
+        [class.active]="selectedLeague.id === league.id"
+        (click)="selectLeague(league)"
+      >
+        {{ league.name }}
+      </button>
+    }
+  </div>
+
+  @if (sportKey === 'tennis') {
+    <div class="standings-shell">
+      <div class="standings-header">
+        <div class="title-block">
+          <span class="sport-icon">{{ info.icon }}</span>
+          <h1>{{ selectedLeague.name }} — Top 150 Rankings</h1>
+        </div>
+        @if (tennisSubtitle) {
+          <span class="tennis-subtitle">{{ tennisSubtitle }}</span>
+        }
+      </div>
+
+      @if (tennisLoading) {
+        <div class="status-box">Loading {{ selectedLeague.name }} top 150 rankings...</div>
+      } @else if (tennisError) {
+        <div class="status-box error">
+          <p>{{ tennisError }}</p>
+          <button type="button" class="retry-btn" (click)="loadTennisRankings()">Retry</button>
+        </div>
+      } @else {
+        <div class="standings-group">
+          <h2 class="group-title">{{ selectedLeague.name }} Singles (1–{{ tennisRankings.length }})</h2>
+          <div class="table-scroll">
+            <table class="standings-table stats-leaders-table">
+              <thead>
+                <tr>
+                  <th>RK</th>
+                  <th class="col-team">PLAYER</th>
+                  <th class="col-team">COUNTRY</th>
+                  <th class="hide-sm">AGE</th>
+                  <th>POINTS</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of tennisRankings; track p.id + '-' + p.rank) {
+                  <tr>
+                    <td class="num stat-val">{{ p.rank }}</td>
+                    <td class="col-team">
+                      @if (p.headshot) {
+                        <img class="player-headshot" [src]="p.headshot" [alt]="p.name" loading="lazy" referrerpolicy="no-referrer" />
+                      }
+                      <span>{{ p.name }}</span>
+                    </td>
+                    <td class="col-team muted">
+                      @if (p.flag) {
+                        <img class="country-flag" [src]="p.flag" [alt]="p.country" loading="lazy" referrerpolicy="no-referrer" />
+                      }
+                      <span class="team-full">{{ p.country }}</span>
+                      <span class="team-short">{{ p.countryCode || p.country }}</span>
+                    </td>
+                    <td class="num hide-sm">{{ p.age ?? '-' }}</td>
+                    <td class="num stat-val">{{ p.points.toLocaleString() }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (hasLiveMlb) {
+    <div class="standings-shell">
+      <div class="standings-header">
+        <div class="title-block">
+          <span class="sport-icon">{{ info.icon }}</span>
+          <h1>{{ selectedLeague.name }} — {{ seasonDisplayLabel }}</h1>
+        </div>
+
+        <div class="header-controls">
+          <div class="season-toggle">
+            <button [class.active]="seasonChoice === 'current'" (click)="setSeason('current')">
+              Current
+            </button>
+            <button [class.active]="seasonChoice === 'last'" (click)="setSeason('last')">
+              Last Season
+            </button>
+          </div>
+
+          <div class="main-tabs">
+            <button [class.active]="mlbTab === 'standings'" (click)="setMlbTab('standings')">Standings</button>
+            <button [class.active]="mlbTab === 'schedule'" (click)="setMlbTab('schedule')">Schedule</button>
+            <button [class.active]="mlbTab === 'stats'" (click)="setMlbTab('stats')">Stats</button>
+          </div>
+        </div>
+      </div>
+
+      @if (selectedTeam; as team) {
+        <div class="team-detail-bar">
+          <button type="button" class="back-team-btn" (click)="closeTeam()">← Back to {{ selectedLeague.name }}</button>
+          <div class="team-banner">
+            @if (team.logo) {
+              <img class="team-logo-lg" [src]="team.logo" [alt]="team.abbr" referrerpolicy="no-referrer" />
+            }
+            <div>
+              <h2 class="team-detail-name">{{ team.name }}</h2>
+              <span class="team-record">
+                {{ soccerCode ? (team.wins + '-' + team.gb + '-' + team.losses + ' · ' + team.streak + ' PTS') : selectedLeague.id === 'nhl' ? (team.wins + '-' + team.losses + '-' + team.gb + ' · ' + (team.pts ?? '0') + ' PTS') : (team.wins + '-' + team.losses + ' (' + team.winPctDisplay + ')') }}
+              </span>
+            </div>
+          </div>
+          <div class="scope-tabs">
+            <button [class.active]="teamTab === 'roster'" (click)="setTeamTab('roster')">Roster</button>
+            <button [class.active]="teamTab === 'stats'" (click)="setTeamTab('stats')">Team Stats</button>
+            <button [class.active]="teamTab === 'schedule'" (click)="setTeamTab('schedule')">Schedule</button>
+          </div>
+        </div>
+
+        @if (teamLoading) {
+          <div class="status-box">Loading {{ team.name }} details...</div>
+        } @else if (teamError) {
+          <div class="status-box error">{{ teamError }}</div>
+        } @else if (teamTab === 'roster') {
+          <div class="standings-group">
+            <h2 class="group-title">{{ team.name }} Roster ({{ activeYear }})</h2>
+            <div class="table-scroll">
+              <table class="standings-table">
+                <thead>
+                  <tr>
+                    <th class="col-team">#</th>
+                    <th class="col-team">PLAYER</th>
+                    <th>POS</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of teamRoster; track p.id + p.name) {
+                    <tr>
+                      <td class="col-team muted">{{ p.jersey }}</td>
+                      <td class="col-team">{{ p.name }}</td>
+                      <td class="num">{{ p.position }}</td>
+                      <td class="num">{{ p.status }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        } @else if (teamTab === 'stats') {
+          <div class="team-stats-grid">
+            <div class="standings-group">
+              <h2 class="group-title">{{ selectedLeague.id === 'mlb' ? 'Team Hitting' : soccerCode ? 'Team Record' : 'Team Offense' }} ({{ seasonDisplayLabel }})</h2>
+              <div class="stat-cards-grid">
+                @for (st of teamHittingStats; track st.label) {
+                  <div class="team-stat-card">
+                    <span class="ts-label">{{ st.label }}</span>
+                    <span class="ts-val">{{ st.value }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="standings-group">
+              <h2 class="group-title">{{ selectedLeague.id === 'mlb' ? 'Team Pitching' : soccerCode ? 'Goals' : selectedLeague.id === 'nhl' ? 'Team Defense & Goalies' : 'Team Defense & General' }} ({{ seasonDisplayLabel }})</h2>
+              <div class="stat-cards-grid">
+                @for (st of teamPitchingStats; track st.label) {
+                  <div class="team-stat-card">
+                    <span class="ts-label">{{ st.label }}</span>
+                    <span class="ts-val">{{ st.value }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        } @else if (teamTab === 'schedule') {
+          <div class="schedule-stream">
+            @for (g of teamSchedule; track g.gamePk + $index) {
+              <div class="game-row" [class.past]="g.isPastOrLive">
+                <div class="game-meta">
+                  <span class="game-date">{{ g.dateLabel }}</span>
+                  <span class="game-status">{{ g.isPastOrLive ? g.status : g.timeLabel }}</span>
+                </div>
+                <div class="matchup">
+                  <div class="team-line" [class.winner]="g.awayWinner">
+                    <span class="t-name">{{ g.awayName }}</span>
+                    <span class="t-score">{{ g.awayScore ?? '-' }}</span>
+                  </div>
+                  <div class="team-line" [class.winner]="g.homeWinner">
+                    <span class="t-name">{{ g.homeName }}</span>
+                    <span class="t-score">{{ g.homeScore ?? '-' }}</span>
+                  </div>
+                </div>
+                <div class="game-venue">{{ g.venue }}</div>
+              </div>
+            }
+          </div>
+        }
+      } @else if (mlbTab === 'standings') {
+        <div class="sub-bar">
+          <div class="scope-tabs">
+            @if (selectedLeague.id !== 'wnba' && selectedLeague.id !== 'ncaaf' && !soccerCode) {
+              <button [class.active]="standingsScope === 'division'" (click)="setScope('division')">Division</button>
+            }
+            <button [class.active]="standingsScope === 'league' || ((selectedLeague.id === 'wnba' || selectedLeague.id === 'ncaaf' || !!soccerCode) && standingsScope === 'division')" (click)="setScope('league')">
+              {{ selectedLeague.id === 'mlb' ? 'League' : soccerCode ? 'Table / Groups' : 'Conference' }}
+            </button>
+            <button [class.active]="standingsScope === 'overall'" (click)="setScope('overall')">Overall</button>
+          </div>
+        </div>
+
+        @if (standingsLoading) {
+          <div class="status-box">Loading {{ selectedLeague.name }} standings...</div>
+        } @else if (standingsError) {
+          <div class="status-box error">
+            <p>{{ standingsError }}</p>
+            <button type="button" class="retry-btn" (click)="loadActiveMlbTab()">Retry</button>
+          </div>
+        } @else {
+          @for (group of activeGroups; track group.title) {
+            <div class="standings-group">
+              <h2 class="group-title">{{ group.title }}</h2>
+              <div class="table-scroll">
+                <table class="standings-table stats-leaders-table">
+                  <thead>
+                    <tr>
+                      <th class="col-team">TEAM</th>
+                      @if (soccerCode) {
+                        <th>GP</th>
+                        <th>W</th>
+                        <th>D</th>
+                        <th>L</th>
+                        <th class="hide-sm">GF</th>
+                        <th class="hide-sm">GA</th>
+                        <th>GD</th>
+                        <th>PTS</th>
+                      } @else if (selectedLeague.id === 'nhl') {
+                        <th>GP</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>OTL</th>
+                        <th>PTS</th>
+                        <th class="hide-sm">GF</th>
+                        <th class="hide-sm">GA</th>
+                        <th>DIFF</th>
+                        <th class="hide-md">HOME</th>
+                        <th class="hide-md">AWAY</th>
+                        <th class="hide-sm">L10</th>
+                        <th>STRK</th>
+                      } @else {
+                        <th>W</th>
+                        <th>L</th>
+                        <th>PCT</th>
+                        <th>{{ (selectedLeague.id === 'nfl' || selectedLeague.id === 'ncaaf') ? 'T' : 'GB' }}</th>
+                        <th class="hide-sm">{{ selectedLeague.id === 'mlb' ? 'RS' : (selectedLeague.id === 'nfl' || selectedLeague.id === 'ncaaf') ? 'PF' : 'PPG' }}</th>
+                        <th class="hide-sm">{{ selectedLeague.id === 'mlb' ? 'RA' : (selectedLeague.id === 'nfl' || selectedLeague.id === 'ncaaf') ? 'PA' : 'OPPG' }}</th>
+                        <th>DIFF</th>
+                        <th class="hide-md">HOME</th>
+                        <th class="hide-md">AWAY</th>
+                        <th class="hide-sm">{{ (selectedLeague.id === 'nfl' || selectedLeague.id === 'ncaaf') ? 'DIV' : 'L10' }}</th>
+                        <th>STRK</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of group.rows; track row.teamId; let idx = $index) {
+                      <tr class="team-row" (click)="openTeam(row)">
+                        <td class="col-team">
+                          <span class="rank">{{ idx + 1 }}</span>
+                          @if (row.logo) {
+                            <img class="team-logo" [src]="row.logo" [alt]="row.abbr" loading="lazy" referrerpolicy="no-referrer" />
+                          }
+                          <span class="team-full clickable">{{ row.name }}</span>
+                          <span class="team-short clickable">{{ row.abbr || row.shortName }}</span>
+                        </td>
+                        @if (soccerCode) {
+                          <td class="num">{{ row.winPctDisplay }}</td>
+                          <td class="num">{{ row.wins }}</td>
+                          <td class="num">{{ row.gb }}</td>
+                          <td class="num">{{ row.losses }}</td>
+                          <td class="num hide-sm">{{ row.rs }}</td>
+                          <td class="num hide-sm">{{ row.ra }}</td>
+                          <td class="num" [class.pos]="row.diff.startsWith('+')" [class.neg]="row.diff.startsWith('-')">
+                            {{ row.diff }}
+                          </td>
+                          <td class="num stat-val">{{ row.streak }}</td>
+                        } @else if (selectedLeague.id === 'nhl') {
+                          <td class="num">{{ row.winPctDisplay }}</td>
+                          <td class="num">{{ row.wins }}</td>
+                          <td class="num">{{ row.losses }}</td>
+                          <td class="num">{{ row.gb }}</td>
+                          <td class="num stat-val">{{ row.pts ?? '0' }}</td>
+                          <td class="num hide-sm">{{ row.rs }}</td>
+                          <td class="num hide-sm">{{ row.ra }}</td>
+                          <td class="num" [class.pos]="row.diff.startsWith('+')" [class.neg]="row.diff.startsWith('-')">
+                            {{ row.diff }}
+                          </td>
+                          <td class="num hide-md">{{ row.home }}</td>
+                          <td class="num hide-md">{{ row.away }}</td>
+                          <td class="num hide-sm">{{ row.l10 }}</td>
+                          <td class="num">{{ row.streak }}</td>
+                        } @else {
+                          <td class="num">{{ row.wins }}</td>
+                          <td class="num">{{ row.losses }}</td>
+                          <td class="num">{{ row.winPctDisplay }}</td>
+                          <td class="num">{{ row.gb }}</td>
+                          <td class="num hide-sm">{{ row.rs }}</td>
+                          <td class="num hide-sm">{{ row.ra }}</td>
+                          <td class="num" [class.pos]="row.diff.startsWith('+')" [class.neg]="row.diff.startsWith('-')">
+                            {{ row.diff }}
+                          </td>
+                          <td class="num hide-md">{{ row.home }}</td>
+                          <td class="num hide-md">{{ row.away }}</td>
+                          <td class="num hide-sm">{{ row.l10 }}</td>
+                          <td class="num">{{ row.streak }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        }
+      } @else if (mlbTab === 'schedule') {
+        @if (scheduleLoading) {
+          <div class="status-box">Loading MLB schedule...</div>
+        } @else if (scheduleError) {
+          <div class="status-box error">
+            <p>{{ scheduleError }}</p>
+            <button type="button" class="retry-btn" (click)="loadMlbSchedule()">Retry</button>
+          </div>
+        } @else if (scheduleGames.length === 0) {
+          <div class="status-box">No games found for this date window.</div>
+        } @else {
+          <div class="schedule-stream">
+            @for (g of scheduleGames; track g.gamePk + $index) {
+              <div class="game-row" [class.past]="g.isPastOrLive">
+                <div class="game-meta">
+                  <span class="game-date">{{ g.dateLabel }}</span>
+                  <span class="game-status">{{ g.isPastOrLive ? g.status : g.timeLabel }}</span>
+                </div>
+                <div class="matchup">
+                  <div class="team-line" [class.winner]="g.awayWinner">
+                    <span class="t-name">{{ g.awayName }} <small>({{ g.awayRecord }})</small></span>
+                    <span class="t-score">{{ g.awayScore ?? '-' }}</span>
+                  </div>
+                  <div class="team-line" [class.winner]="g.homeWinner">
+                    <span class="t-name">{{ g.homeName }} <small>({{ g.homeRecord }})</small></span>
+                    <span class="t-score">{{ g.homeScore ?? '-' }}</span>
+                  </div>
+                </div>
+                <div class="game-venue">{{ g.venue }}</div>
+              </div>
+            }
+          </div>
+        }
+      } @else if (mlbTab === 'stats') {
+        @if (statsLoading) {
+          <div class="status-box">Loading Top 25 MLB leaders...</div>
+        } @else if (statsError) {
+          <div class="status-box error">
+            <p>{{ statsError }}</p>
+            <button type="button" class="retry-btn" (click)="loadMlbStats()">Retry</button>
+          </div>
+        } @else {
+          <div class="stat-cat-bar">
+            @for (cat of statCategories; track cat.key) {
+              <button
+                type="button"
+                [class.active]="selectedStatKey === cat.key"
+                (click)="selectStatCategory(cat.key)"
+              >
+                {{ cat.label }}
+              </button>
+            }
+          </div>
+
+          @if (activeStatCategory; as cat) {
+            <div class="standings-group">
+              <h2 class="group-title">Leaders — {{ cat.label }} ({{ seasonDisplayLabel }})</h2>
+              <div class="table-scroll">
+                <table class="standings-table stats-leaders-table">
+                  <thead>
+                    <tr>
+                      <th class="col-team">PLAYER</th>
+                      <th class="col-team">TEAM</th>
+                      <th>{{ cat.label.toUpperCase() }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of cat.leaders; track p.rank + p.name) {
+                      <tr>
+                        <td class="col-team">
+                          <span class="rank">{{ p.rank }}</span>
+                          <span>{{ p.name }}</span>
+                        </td>
+                        <td class="col-team muted">{{ p.team }}</td>
+                        <td class="num stat-val">{{ p.value }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        }
+      }
+    </div>
+  } @else {
+    <div class="sport-card">
+      <div class="sport-header">
+        <span class="sport-icon">{{ info.icon }}</span>
+        <div class="title-wrap">
+          <h1>{{ info.title }} — {{ selectedLeague.name }}</h1>
+          <div class="meta-pills">
+            <span class="meta-pill">{{ selectedLeague.region }}</span>
+            <span class="meta-pill accent">{{ selectedLeague.teams }}</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="overview">{{ selectedLeague.summary }}</p>
+
+      <div class="section">
+        <h2>League Format &amp; Key Info</h2>
+        <ul class="facts-list">
+          @for (fact of selectedLeague.highlights; track fact) {
+            <li>{{ fact }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</div>

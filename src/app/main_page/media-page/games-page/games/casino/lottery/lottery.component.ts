@@ -174,24 +174,40 @@ export class LotteryComponent implements OnInit, AfterViewInit {
   }
 
   @HostListener('window:pointerup')
+  @HostListener('window:pointercancel')
   onGlobalPointerUp(): void {
     this.isPointerDown = false;
     this.lastPosByIndex.clear();
   }
 
-  onCellPointerDown(index: number, event: PointerEvent): void {
+  onGridPointerDown(event: PointerEvent): void {
     if (this.showInstructions) return;
     event.preventDefault();
+    const target = event.target as Element | null;
+    if (target?.hasPointerCapture?.(event.pointerId)) {
+      target.releasePointerCapture(event.pointerId);
+    }
     this.isPointerDown = true;
-    this.scratchAt(index, event);
+    this.scratchFromPoint(event.clientX, event.clientY);
   }
 
-  onCellPointerMove(index: number, event: PointerEvent): void {
+  onGridPointerMove(event: PointerEvent): void {
     if (!this.isPointerDown || this.showInstructions) return;
-    this.scratchAt(index, event);
+    event.preventDefault();
+    this.scratchFromPoint(event.clientX, event.clientY);
   }
 
-  private scratchAt(index: number, event: PointerEvent): void {
+  private scratchFromPoint(clientX: number, clientY: number): void {
+    const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const cellEl = el?.closest('[data-cell-index]') as HTMLElement | null;
+    if (!cellEl) return;
+    const index = Number(cellEl.dataset['cellIndex']);
+    if (!Number.isNaN(index)) {
+      this.scratchAt(index, clientX, clientY);
+    }
+  }
+
+  private scratchAt(index: number, clientX: number, clientY: number): void {
     const cell = this.cells[index];
     if (!cell || cell.scratched) return;
 
@@ -210,8 +226,8 @@ export class LotteryComponent implements OnInit, AfterViewInit {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
-    const x = ((event.clientX - rect.left) / rect.width) * CANVAS_W;
-    const y = ((event.clientY - rect.top) / rect.height) * CANVAS_H;
+    const x = ((clientX - rect.left) / rect.width) * CANVAS_W;
+    const y = ((clientY - rect.top) / rect.height) * CANVAS_H;
 
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = '#000000';

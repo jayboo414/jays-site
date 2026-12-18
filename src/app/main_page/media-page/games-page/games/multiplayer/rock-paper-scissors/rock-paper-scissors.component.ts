@@ -113,6 +113,7 @@ export class RockPaperScissorsComponent implements AfterViewInit, OnDestroy {
 
   pickP1(choice: Choice): void {
     if (this.phase !== 'waiting') return;
+    (document.activeElement as HTMLElement | null)?.blur?.();
     this.p1Choice = choice;
     this.p1Variant = Math.floor(Math.random() * 3);
     this.sfx.playClick();
@@ -127,6 +128,7 @@ export class RockPaperScissorsComponent implements AfterViewInit, OnDestroy {
 
   pickP2(choice: Choice): void {
     if (this.phase !== 'waiting' || this.mode !== 'pvp') return;
+    (document.activeElement as HTMLElement | null)?.blur?.();
     this.p2Choice = choice;
     this.p2Variant = Math.floor(Math.random() * 3);
     this.sfx.playClick();

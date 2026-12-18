@@ -15,23 +15,14 @@
 <div class="pz-container">
   <div class="pz-header">
     <div class="puzzle-tabs">
-      @for (puz of puzzles; track puz.id; let idx = $index) {
-        <button
-          class="tab-btn"
-          [class.active]="currentPuzzleIndex === idx"
-          [class.solved]="solvedMap[puz.id]"
-          (click)="selectPuzzle(idx)"
-        >
-          {{ idx + 1 }}. {{ puz.name }}
-          @if (solvedMap[puz.id]) {
-            <span class="check">✓</span>
-          }
-        </button>
-      }
+      <span class="tab-btn active">{{ currentPuzzle.name }}</span>
+      <button type="button" class="tab-btn" (click)="puzzleNumber = puzzleNumber + 1; generateNewPuzzle()">
+        New Puzzle
+      </button>
     </div>
 
     <div class="hud">
-      <span>Solved: {{ solvedCount }} / {{ puzzles.length }}</span>
+      <span>Solved: {{ solvedCount }}</span>
       <span>Moves: {{ moves }}</span>
       <button class="reset-btn" (click)="resetCurrentPuzzle()">Reset</button>
     </div>
@@ -46,6 +37,8 @@
             <button
               type="button"
               class="cell"
+              [attr.data-row]="row"
+              [attr.data-col]="col"
               [style.background]="getCellColor(row, col)"
               [class.occupied]="!!board[row][col]"
               [class.preview-valid]="isPreviewCell(row, col) && previewValid"
@@ -64,17 +57,14 @@
 
       @if (puzzleSolved) {
         <div class="solved-banner">
-          <span>Puzzle Complete!</span>
-          @if (currentPuzzleIndex < puzzles.length - 1) {
-            <button class="next-btn" (click)="selectPuzzle(currentPuzzleIndex + 1)">Next Puzzle →</button>
-          }
+          <span>Puzzle Complete! Dealing next...</span>
         </div>
       }
     </div>
 
     <!-- Piece Tray -->
     <div class="tray">
-      <div class="tray-title">Pieces (click to select)</div>
+      <div class="tray-title">Pieces (tap or drag onto grid)</div>
       <div class="tray-list">
         @for (piece of currentPuzzle.pieces; track piece.id) {
           @if (!placedPieces[piece.id]) {
@@ -82,7 +72,12 @@
               type="button"
               class="piece-card"
               [class.selected]="selectedPieceId === piece.id"
+              [class.dragging]="isDragging && draggingPieceId === piece.id"
               (click)="selectPiece(piece.id)"
+              (touchstart)="onPieceTouchStart($event, piece.id)"
+              (touchmove)="onPieceTouchMove($event)"
+              (touchend)="onPieceTouchEnd($event)"
+              (touchcancel)="onPieceTouchCancel()"
             >
               <div
                 class="mini-grid"
@@ -105,6 +100,26 @@
       </div>
     </div>
   </div>
+  @if (draggedPiece; as dp) {
+    <div
+      class="drag-ghost"
+      [style.left.px]="dragX"
+      [style.top.px]="dragY"
+    >
+      <div
+        class="mini-grid"
+        [style.gridTemplateColumns]="'repeat(' + getPieceBounds(dp).cols + ', 24px)'"
+      >
+        @for (cell of getPieceMiniCells(dp); track $index) {
+          <div
+            class="mini-cell ghost-cell"
+            [style.background]="cell ? dp.color : 'transparent'"
+            [class.filled]="cell"
+          ></div>
+        }
+      </div>
+    </div>
+  }
 </div>
 
 <app-mute-button />

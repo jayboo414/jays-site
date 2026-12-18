@@ -34,10 +34,8 @@ export class NewsPageComponent implements OnInit {
   ];
 
   navItems: NavItem[] = [
-    { title: 'BBC NEWS', link: '/news/bbc' },
+    { title: 'BBC-NPR-NYT', link: '/news/bbc-npr-nyt' },
     { title: 'HACKER NEWS', link: '/news/hacker-news' },
-    { title: 'NEW YORK TIMES', link: '/news/nyt' },
-    { title: 'NPR NEWS', link: '/news/npr' },
     { title: 'ON THIS DAY', link: '/news/on-this-day' },
     { title: 'REDDIT NEWS', link: '/news/reddit' }
   ];

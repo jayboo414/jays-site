@@ -16,3 +16,20 @@
   font-weight: bold;
   margin: 0;
 }
+
+@media (max-width: 768px) {
+  .quote-container {
+    margin: 1.25rem auto;
+    padding: 0 1rem;
+  }
+
+  .quote-text {
+    font-size: clamp(1.25rem, 5.5vw, 1.85rem);
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+
+  .quote-meta {
+    font-size: clamp(0.95rem, 3.8vw, 1.2rem);
+  }
+}

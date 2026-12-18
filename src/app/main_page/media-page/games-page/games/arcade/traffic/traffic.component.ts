@@ -786,22 +786,28 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.fillRect(x, y, 4, localH - 4);
 
     if (v.kind === 'car') {
-      // Hood + cabin + windshield
-      const cabY = y + Math.floor(localH * 0.24);
-      const cabH = Math.floor(localH * 0.5);
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(x + 5, cabY, localW - 10, cabH);
-      ctx.fillStyle = '#38bdf8'; // Windshield
-      ctx.fillRect(x + 6, cabY + 2, localW - 12, Math.floor(cabH * 0.38));
+      // Hood + cabin + larger high-contrast windshield
+      const cabY = y + Math.floor(localH * 0.17);
+      const cabH = Math.floor(localH * 0.54);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + 4, cabY, localW - 8, cabH);
+      const wsH = Math.floor(cabH * 0.56);
+      ctx.fillStyle = '#38bdf8'; // Bigger Windshield
+      ctx.fillRect(x + 5, cabY + 2, localW - 10, wsH);
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.7)'; // Glass glare
+      ctx.fillRect(x + 7, cabY + 4, Math.max(4, Math.floor((localW - 14) * 0.45)), 3);
       ctx.fillStyle = v.palette.roof;
-      ctx.fillRect(x + 6, cabY + Math.floor(cabH * 0.42), localW - 12, Math.floor(cabH * 0.44));
+      ctx.fillRect(x + 5, cabY + wsH + 4, localW - 10, Math.max(4, cabH - wsH - 6));
     } else {
-      // Truck cab at front (top) + cargo container at back
-      const cabH = Math.min(34, Math.floor(localH * 0.32));
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(x + 5, y + 7, localW - 10, Math.floor(cabH * 0.42));
+      // Truck cab at front (top) with bigger windshield + cargo container at back
+      const cabH = Math.min(38, Math.floor(localH * 0.34));
+      const wsBoxH = Math.floor(cabH * 0.62);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + 4, y + 6, localW - 8, wsBoxH);
       ctx.fillStyle = '#7dd3fc';
-      ctx.fillRect(x + 7, y + 9, localW - 14, Math.floor(cabH * 0.28));
+      ctx.fillRect(x + 5, y + 7, localW - 10, wsBoxH - 3);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.fillRect(x + 7, y + 9, Math.max(4, Math.floor((localW - 14) * 0.45)), 3);
 
       // Cab-trailer gap
       const cargoY = y + cabH + 4;
@@ -819,15 +825,30 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Bright Headlights at the front (top edge in local space)
-    const lightW = Math.max(6, Math.floor(localW * 0.2));
+    const lightW = Math.max(7, Math.floor(localW * 0.22));
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(x + 4, y - 1, lightW, 5);
-    ctx.fillRect(x + localW - 4 - lightW, y - 1, lightW, 5);
+    ctx.fillRect(x + 3, y - 1, lightW, 6);
+    ctx.fillRect(x + localW - 3 - lightW, y - 1, lightW, 6);
 
-    // Subtle directional chevron on hood/roof so direction is unmistakable
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillRect(-2, y + 2, 4, 3);
-    ctx.fillRect(-4, y + 4, 8, 2);
+    // Bold outlined directional arrow pointing toward the front (-Y)
+    const arrowCy = v.kind === 'car' ? y + localH * 0.66 : y + localH * 0.64;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, arrowCy - 12);
+    ctx.lineTo(10, arrowCy - 1);
+    ctx.lineTo(4, arrowCy - 1);
+    ctx.lineTo(4, arrowCy + 9);
+    ctx.lineTo(-4, arrowCy + 9);
+    ctx.lineTo(-4, arrowCy - 1);
+    ctx.lineTo(-10, arrowCy - 1);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
 
     // Taillights at back
     ctx.fillStyle = '#ef4444';

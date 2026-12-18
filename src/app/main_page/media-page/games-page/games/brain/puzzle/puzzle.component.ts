@@ -19,97 +19,15 @@ interface PuzzleDef {
   pieces: PuzzlePiece[];
 }
 
-const PUZZLES: PuzzleDef[] = [
-  {
-    id: 'crossroads',
-    name: 'Crossroads',
-    pieces: [
-      { id: 'p1', color: '#ef4444', cells: [[0, 0], [0, 1], [1, 0], [1, 1]], targetOrigin: [0, 0] },
-      { id: 'p2', color: '#3b82f6', cells: [[0, 0], [0, 1], [0, 2], [1, 2]], targetOrigin: [0, 2] },
-      { id: 'p3', color: '#10b981', cells: [[0, 0], [1, 0], [1, 1], [2, 0], [2, 1]], targetOrigin: [2, 0] },
-      { id: 'p4', color: '#f59e0b', cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], targetOrigin: [1, 1] },
-      { id: 'p5', color: '#a855f7', cells: [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2], [2, 3]], targetOrigin: [2, 1] }
-    ].map((p, idx) => {
-      // Exact clean 25-cell partition for Crossroads:
-      // 0: p1 p1 p2 p2 p2
-      // 1: p1 p1 p4 p4 p2
-      // 2: p3 p4 p4 p5 p5
-      // 3: p3 p3 p4 p5 p5
-      // 4: p3 p3 p5 p5 p5
-      const clean: PuzzlePiece[] = [
-        { id: 'p1', color: '#ef4444', cells: [[0, 0], [0, 1], [1, 0], [1, 1]], targetOrigin: [0, 0] },
-        { id: 'p2', color: '#3b82f6', cells: [[0, 0], [0, 1], [0, 2], [1, 2]], targetOrigin: [0, 2] },
-        { id: 'p3', color: '#10b981', cells: [[0, 0], [1, 0], [1, 1], [2, 0], [2, 1]], targetOrigin: [2, 0] },
-        { id: 'p4', color: '#f59e0b', cells: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 1]], targetOrigin: [1, 2] },
-        { id: 'p5', color: '#a855f7', cells: [[0, 1], [0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]], targetOrigin: [2, 2] }
-      ];
-      return clean[idx];
-    })
-  },
-  {
-    id: 'staircase',
-    name: 'Staircase',
-    pieces: [
-      { id: 's1', color: '#ec4899', cells: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]], targetOrigin: [0, 0] },
-      { id: 's2', color: '#06b6d4', cells: [[0, 0], [1, 0], [2, 0], [3, 0]], targetOrigin: [1, 0] },
-      { id: 's3', color: '#84cc16', cells: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0]], targetOrigin: [1, 1] },
-      { id: 's4', color: '#f97316', cells: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]], targetOrigin: [2, 2] },
-      { id: 's5', color: '#8b5cf6', cells: [[0, 0], [1, 0], [1, 1], [1, 2], [1, 3]], targetOrigin: [3, 1] }
-    ]
-  },
-  {
-    id: 'pillars',
-    name: 'Twin Pillars',
-    pieces: [
-      { id: 't1', color: '#14b8a6', cells: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], targetOrigin: [0, 0] },
-      { id: 't2', color: '#eab308', cells: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], targetOrigin: [0, 4] },
-      { id: 't3', color: '#e11d48', cells: [[0, 0], [0, 1], [0, 2], [1, 1]], targetOrigin: [0, 1] },
-      { id: 't4', color: '#6366f1', cells: [[0, 0], [1, 0], [1, 1], [2, 0]], targetOrigin: [1, 1] },
-      { id: 't5', color: '#22c55e', cells: [[0, 1], [1, 1], [2, 0], [2, 1]], targetOrigin: [1, 2] },
-      { id: 't6', color: '#fb923c', cells: [[0, 0], [0, 1], [0, 2]], targetOrigin: [4, 1] }
-    ]
-  },
-  {
-    id: 'diamond',
-    name: 'Diamond',
-    pieces: [
-      { id: 'd1', color: '#0ea5e9', cells: [[0, 0], [0, 1], [1, 0]], targetOrigin: [0, 0] },
-      { id: 'd2', color: '#f43f5e', cells: [[0, 0], [0, 1], [1, 1]], targetOrigin: [0, 3] },
-      { id: 'd3', color: '#a3e635', cells: [[0, 0], [1, 0], [1, 1]], targetOrigin: [3, 0] },
-      { id: 'd4', color: '#c084fc', cells: [[0, 1], [1, 0], [1, 1]], targetOrigin: [3, 3] },
-      { id: 'd5', color: '#fbbf24', cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], targetOrigin: [1, 1] },
-      { id: 'd6', color: '#2dd4bf', cells: [[0, 1], [1, 0], [1, 2], [2, 1], [3, 0], [3, 1], [3, 2], [1, 3]], targetOrigin: [0, 1] }
-    ].map((p, idx) => {
-      // Exact 25-cell partition for Diamond:
-      // 0: d1 d1 d6 d2 d2
-      // 1: d1 d6 d5 d6 d2
-      // 2: d6 d5 d5 d5 d6
-      // 3: d3 d6 d5 d6 d4
-      // 4: d3 d3 d6 d4 d4
-      const clean: PuzzlePiece[] = [
-        { id: 'd1', color: '#0ea5e9', cells: [[0, 0], [0, 1], [1, 0]], targetOrigin: [0, 0] },
-        { id: 'd2', color: '#f43f5e', cells: [[0, 0], [0, 1], [1, 1]], targetOrigin: [0, 3] },
-        { id: 'd3', color: '#a3e635', cells: [[0, 0], [1, 0], [1, 1]], targetOrigin: [3, 0] },
-        { id: 'd4', color: '#c084fc', cells: [[0, 1], [1, 0], [1, 1]], targetOrigin: [3, 3] },
-        { id: 'd5', color: '#fbbf24', cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], targetOrigin: [1, 1] },
-        { id: 'd6', color: '#2dd4bf', cells: [[0, 2], [1, 1], [1, 3], [2, 0], [2, 4], [3, 1], [3, 3], [4, 2]], targetOrigin: [0, 0] }
-      ];
-      return clean[idx];
-    })
-  },
-  {
-    id: 'mosaic',
-    name: 'Mosaic',
-    pieces: [
-      { id: 'm1', color: '#ff595e', cells: [[0, 0], [0, 1], [0, 2]], targetOrigin: [0, 0] },
-      { id: 'm2', color: '#ffca3a', cells: [[0, 0], [0, 1], [1, 1], [2, 1]], targetOrigin: [0, 3] },
-      { id: 'm3', color: '#8ac926', cells: [[0, 0], [1, 0], [2, 0], [2, 1]], targetOrigin: [1, 0] },
-      { id: 'm4', color: '#1982c4', cells: [[0, 0], [0, 1], [0, 2], [1, 1]], targetOrigin: [1, 1] },
-      { id: 'm5', color: '#6a4c93', cells: [[0, 0], [0, 1], [1, 0], [1, 1]], targetOrigin: [3, 0] },
-      { id: 'm6', color: '#f15bb5', cells: [[0, 0], [1, 0], [1, 1], [1, 2]], targetOrigin: [3, 2] },
-      { id: 'm7', color: '#00bbf9', cells: [[0, 1], [1, 0], [1, 1]], targetOrigin: [2, 2] }
-    ]
-  }
+const PIECE_COLORS = [
+  '#ef4444',
+  '#3b82f6',
+  '#10b981',
+  '#f59e0b',
+  '#a855f7',
+  '#ec4899',
+  '#06b6d4',
+  '#84cc16'
 ];
 
 @Component({
@@ -120,11 +38,12 @@ const PUZZLES: PuzzleDef[] = [
   styleUrl: './puzzle.component.scss'
 })
 export class PuzzleComponent {
-  readonly puzzles = PUZZLES;
   readonly gridRows = [0, 1, 2, 3, 4];
   readonly gridCols = [0, 1, 2, 3, 4];
 
-  currentPuzzleIndex = 0;
+  currentPuzzle!: PuzzleDef;
+  puzzleNumber = 1;
+  solvedCount = 0;
   board: (string | null)[][] = this.emptyBoard();
   placedPieces: Record<string, [number, number]> = {};
   selectedPieceId: string | null = null;
@@ -132,23 +51,28 @@ export class PuzzleComponent {
   justMergedKeySet = new Set<string>();
   moves = 0;
   puzzleSolved = false;
-  solvedMap: Record<string, boolean> = {};
   showInstructions = true;
+  private nextPuzzleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Touch drag-and-drop state
+  draggingPieceId: string | null = null;
+  isDragging = false;
+  dragX = 0;
+  dragY = 0;
+  private dragStartX = 0;
+  private dragStartY = 0;
 
   constructor(
     private userData: UserDataService,
     private sfx: SoundEffectsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('puzzle');
-    this.selectPuzzle(0);
+    this.generateNewPuzzle();
   }
 
-  get currentPuzzle(): PuzzleDef {
-    return this.puzzles[this.currentPuzzleIndex];
-  }
-
-  get solvedCount(): number {
-    return Object.values(this.solvedMap).filter(Boolean).length;
+  get draggedPiece(): PuzzlePiece | null {
+    if (!this.draggingPieceId || !this.isDragging) return null;
+    return this.currentPuzzle.pieces.find((p) => p.id === this.draggingPieceId) ?? null;
   }
 
   get allPiecesPlaced(): boolean {
@@ -162,8 +86,12 @@ export class PuzzleComponent {
     return this.canPlacePiece(piece, this.hoverCell[0], this.hoverCell[1]);
   }
 
-  selectPuzzle(index: number): void {
-    this.currentPuzzleIndex = index;
+  generateNewPuzzle(): void {
+    if (this.nextPuzzleTimer !== null) {
+      clearTimeout(this.nextPuzzleTimer);
+      this.nextPuzzleTimer = null;
+    }
+    this.currentPuzzle = this.buildRandomSolvablePuzzle(this.puzzleNumber);
     this.resetCurrentPuzzle();
   }
 
@@ -177,9 +105,208 @@ export class PuzzleComponent {
     this.puzzleSolved = false;
   }
 
+  /**
+   * Generates a random 5x5 polyomino partition so every puzzle is guaranteed
+   * to have an exact 25-cell solution with zero overlap or gaps.
+   */
+  private buildRandomSolvablePuzzle(num: number): PuzzleDef {
+    const dirs: [number, number][] = [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1]
+    ];
+
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const grid = Array.from({ length: 5 }, () => Array<number>(5).fill(-1));
+      const groups: [number, number][][] = [];
+
+      const findUnassigned = (): [number, number] | null => {
+        const candidates: [number, number][] = [];
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (grid[r][c] === -1) candidates.push([r, c]);
+          }
+        }
+        if (candidates.length === 0) return null;
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      };
+
+      while (true) {
+        const start = findUnassigned();
+        if (!start) break;
+
+        const id = groups.length;
+        const targetSize = 3 + Math.floor(Math.random() * 4);
+        const cells: [number, number][] = [start];
+        grid[start[0]][start[1]] = id;
+
+        while (cells.length < targetSize) {
+          const frontier: [number, number][] = [];
+          for (const [r, c] of cells) {
+            for (const [dr, dc] of dirs) {
+              const nr = r + dr;
+              const nc = c + dc;
+              if (
+                nr >= 0 &&
+                nr < 5 &&
+                nc >= 0 &&
+                nc < 5 &&
+                grid[nr][nc] === -1 &&
+                !frontier.some(([fr, fc]) => fr === nr && fc === nc)
+              ) {
+                frontier.push([nr, nc]);
+              }
+            }
+          }
+          if (frontier.length === 0) break;
+          const pick = frontier[Math.floor(Math.random() * frontier.length)];
+          grid[pick[0]][pick[1]] = id;
+          cells.push(pick);
+        }
+
+        groups.push(cells);
+      }
+
+      for (let g = groups.length - 1; g >= 0; g--) {
+        if (groups[g].length >= 3) continue;
+        let merged = false;
+        for (const [r, c] of groups[g]) {
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) {
+              const neighborId = grid[nr][nc];
+              if (neighborId !== g && neighborId !== -1 && groups[neighborId].length <= 6) {
+                for (const [cr, cc] of groups[g]) {
+                  grid[cr][cc] = neighborId;
+                  groups[neighborId].push([cr, cc]);
+                }
+                groups[g] = [];
+                merged = true;
+                break;
+              }
+            }
+          }
+          if (merged) break;
+        }
+      }
+
+      const validGroups = groups.filter((g) => g.length > 0);
+      const allGoodSizes = validGroups.every((g) => g.length >= 2 && g.length <= 7);
+      if (validGroups.length >= 4 && validGroups.length <= 8 && allGoodSizes) {
+        const shuffledColors = [...PIECE_COLORS].sort(() => Math.random() - 0.5);
+        const pieces: PuzzlePiece[] = validGroups
+          .map((cells, idx) => {
+            const minR = Math.min(...cells.map(([r]) => r));
+            const minC = Math.min(...cells.map(([, c]) => c));
+            return {
+              id: `p${idx + 1}`,
+              color: shuffledColors[idx % shuffledColors.length],
+              cells: cells.map(([r, c]) => [r - minR, c - minC] as [number, number]),
+              targetOrigin: [minR, minC] as [number, number]
+            };
+          })
+          .sort(() => Math.random() - 0.5);
+
+        return {
+          id: `rand-${num}-${Date.now()}`,
+          name: `Puzzle #${num}`,
+          pieces
+        };
+      }
+    }
+
+    return {
+      id: `fallback-${num}`,
+      name: `Puzzle #${num}`,
+      pieces: [
+        { id: 'p1', color: '#ef4444', cells: [[0, 0], [0, 1], [1, 0], [1, 1]], targetOrigin: [0, 0] },
+        { id: 'p2', color: '#3b82f6', cells: [[0, 0], [0, 1], [0, 2], [1, 2]], targetOrigin: [0, 2] },
+        { id: 'p3', color: '#10b981', cells: [[0, 0], [1, 0], [1, 1], [2, 0], [2, 1]], targetOrigin: [2, 0] },
+        { id: 'p4', color: '#f59e0b', cells: [[0, 0], [0, 1], [1, 0], [1, 1], [2, 1]], targetOrigin: [1, 2] },
+        { id: 'p5', color: '#a855f7', cells: [[0, 1], [0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]], targetOrigin: [2, 2] }
+      ]
+    };
+  }
+
   selectPiece(pieceId: string): void {
     this.selectedPieceId = this.selectedPieceId === pieceId ? null : pieceId;
     this.sfx.playClick();
+  }
+
+  onPieceTouchStart(event: TouchEvent, pieceId: string): void {
+    if (this.puzzleSolved) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+    this.draggingPieceId = pieceId;
+    this.isDragging = false;
+    this.dragStartX = touch.clientX;
+    this.dragStartY = touch.clientY;
+    this.dragX = touch.clientX;
+    this.dragY = touch.clientY;
+  }
+
+  onPieceTouchMove(event: TouchEvent): void {
+    if (!this.draggingPieceId) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+
+    const dist = Math.hypot(touch.clientX - this.dragStartX, touch.clientY - this.dragStartY);
+    if (dist > 8) {
+      this.isDragging = true;
+      this.selectedPieceId = this.draggingPieceId;
+    }
+
+    if (this.isDragging) {
+      event.preventDefault();
+      this.dragX = touch.clientX;
+      this.dragY = touch.clientY;
+      this.updateHoverFromPoint(touch.clientX, touch.clientY);
+    }
+  }
+
+  onPieceTouchEnd(event: TouchEvent): void {
+    if (!this.draggingPieceId) return;
+    if (this.isDragging) {
+      event.preventDefault();
+      const touch = event.changedTouches[0];
+      if (touch) {
+        this.updateHoverFromPoint(touch.clientX, touch.clientY);
+      }
+      if (this.hoverCell) {
+        const [r, c] = this.hoverCell;
+        const piece = this.currentPuzzle.pieces.find((p) => p.id === this.selectedPieceId);
+        if (piece && this.canPlacePiece(piece, r, c)) {
+          this.onCellClick(r, c);
+        } else {
+          this.sfx.playMove();
+        }
+      }
+    }
+    this.onPieceTouchCancel();
+  }
+
+  onPieceTouchCancel(): void {
+    this.draggingPieceId = null;
+    this.isDragging = false;
+    this.hoverCell = null;
+  }
+
+  private updateHoverFromPoint(clientX: number, clientY: number): void {
+    const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const cellEl = el?.closest('[data-row][data-col]') as HTMLElement | null;
+    if (!cellEl) {
+      this.hoverCell = null;
+      return;
+    }
+    const r = Number(cellEl.dataset['row']);
+    const c = Number(cellEl.dataset['col']);
+    if (!Number.isNaN(r) && !Number.isNaN(c)) {
+      this.hoverCell = [r, c];
+    } else {
+      this.hoverCell = null;
+    }
   }
 
   onCellHover(row: number, col: number): void {
@@ -333,9 +460,13 @@ export class PuzzleComponent {
     const full = this.board.every((row) => row.every((cell) => cell !== null));
     if (full) {
       this.puzzleSolved = true;
-      this.solvedMap[this.currentPuzzle.id] = true;
+      this.solvedCount++;
       this.sfx.playWin();
       this.userData.incrementStat('puzzleTotal');
+      this.nextPuzzleTimer = setTimeout(() => {
+        this.puzzleNumber++;
+        this.generateNewPuzzle();
+      }, 950);
     }
   }
 }

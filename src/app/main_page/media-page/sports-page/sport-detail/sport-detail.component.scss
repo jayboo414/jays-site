@@ -1,0 +1,597 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sport-container {
+  min-height: calc(100dvh - var(--header-offset));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.15rem;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  padding: 1.25rem 1.5rem 2.5rem;
+  box-sizing: border-box;
+
+  &.fullscreen-mode {
+    padding: 0.5rem 0 0;
+    gap: 0.5rem;
+  }
+}
+
+.league-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 1rem 0 8rem;
+  box-sizing: border-box;
+}
+
+.league-btn,
+.scope-tabs button,
+.season-toggle button,
+.main-tabs button,
+.stat-cat-bar button,
+.retry-btn {
+  padding: 0.42rem 0.85rem;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: #ffffff;
+  color: #000000;
+  border: 3px solid #000000;
+  cursor: pointer;
+
+  &.active,
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.standings-shell {
+  width: 100%;
+  flex: 1;
+  background: #ffffff;
+  color: #111827;
+  border-top: 5px solid #000000;
+  padding: 1rem 1.5rem 2rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sport-card {
+  width: 100%;
+  max-width: 820px;
+  background: #ffffff;
+  color: #111827;
+  border: 5px solid #000000;
+  padding: 1.75rem 2rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+}
+
+.standings-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 4px solid #000000;
+  padding-bottom: 0.75rem;
+}
+
+.title-block {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  .sport-icon {
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 3vw, 1.95rem);
+    font-weight: 900;
+    color: #000000;
+  }
+}
+
+.header-controls,
+.sub-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.season-toggle,
+.main-tabs,
+.scope-tabs,
+.stat-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.season-toggle button.active {
+  background: #ffd54f;
+  color: #000000;
+}
+
+.status-box {
+  padding: 1.25rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+
+  &.error {
+    color: #b91c1c;
+  }
+}
+
+.standings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.group-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  background: #000000;
+  color: #ffd54f;
+  padding: 0.4rem 0.75rem;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+
+  th {
+    text-align: right;
+    padding: 0.45rem 0.5rem;
+    border-bottom: 2px solid #000000;
+    font-weight: 900;
+    font-size: 0.78rem;
+    color: #4b5563;
+  }
+
+  td {
+    text-align: right;
+    padding: 0.46rem 0.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 700;
+  }
+
+  tr:hover td {
+    background: #f8fafc;
+  }
+
+  .col-team {
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td.col-team {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  td.muted {
+    display: table-cell;
+    color: #4b5563;
+  }
+
+  .rank {
+    min-width: 1.45rem;
+    color: #6b7280;
+    font-weight: 800;
+  }
+
+  .team-logo {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .player-headshot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #000000;
+    background: #f3f4f6;
+    flex-shrink: 0;
+  }
+
+  .country-flag {
+    width: 22px;
+    height: 15px;
+    object-fit: cover;
+    border: 1px solid #d1d5db;
+    flex-shrink: 0;
+  }
+
+  .team-short {
+    display: none;
+  }
+
+  .pos {
+    color: #15803d;
+  }
+
+  .neg {
+    color: #b91c1c;
+  }
+
+  .stat-val {
+    font-weight: 900;
+    color: #000000;
+  }
+}
+
+.stats-leaders-table {
+  font-size: 1.15rem;
+
+  th {
+    font-size: 0.92rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  td {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .rank {
+    font-size: 1.05rem;
+    min-width: 1.85rem;
+  }
+
+  .stat-val {
+    font-size: 1.25rem;
+  }
+}
+
+.team-row {
+  cursor: pointer;
+
+  &:hover .clickable {
+    text-decoration: underline;
+    color: #6d28d9;
+  }
+}
+
+.team-detail-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  background: #f8fafc;
+  border: 3px solid #000000;
+}
+
+.back-team-btn {
+  padding: 0.42rem 0.85rem;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: #000000;
+  color: #ffffff;
+  border: 3px solid #000000;
+  cursor: pointer;
+}
+
+.team-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.team-logo-lg {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.team-detail-name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.team-record {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.team-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.stat-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+.team-stat-card {
+  border: 2px solid #000000;
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+
+  .ts-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #4b5563;
+  }
+
+  .ts-val {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #000000;
+  }
+}
+
+.schedule-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.game-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 220px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 2px solid #000000;
+  background: #ffffff;
+
+  &.past {
+    background: #f8fafc;
+  }
+}
+
+.game-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  .game-date {
+    font-weight: 900;
+    font-size: 0.88rem;
+  }
+
+  .game-status {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #4b5563;
+  }
+}
+
+.matchup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.team-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+
+  small {
+    color: #6b7280;
+    font-weight: 600;
+  }
+
+  &.winner {
+    font-weight: 900;
+    color: #000000;
+  }
+
+  .t-score {
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+    min-width: 1.5rem;
+    text-align: right;
+  }
+}
+
+.game-venue {
+  font-size: 0.82rem;
+  color: #4b5563;
+  text-align: right;
+}
+
+.sport-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  border-bottom: 4px solid #000000;
+  padding-bottom: 0.85rem;
+
+  .sport-icon {
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+}
+
+.title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3.4vw, 2.15rem);
+    font-weight: 900;
+    color: #000000;
+  }
+}
+
+.meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.meta-pill {
+  padding: 0.2rem 0.65rem;
+  background: #000000;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.8rem;
+
+  &.accent {
+    background: #ffd54f;
+    color: #000000;
+    border: 2px solid #000000;
+  }
+}
+
+.overview {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #1f2937;
+  font-weight: 500;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #000000;
+  }
+}
+
+.facts-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #1f2937;
+}
+
+@media (max-width: 768px) {
+  .league-bar {
+    padding: 0 0.5rem 0 3.4rem;
+    justify-content: flex-start;
+    gap: 0.3rem;
+  }
+
+  .league-btn,
+  .scope-tabs button,
+  .season-toggle button,
+  .main-tabs button,
+  .stat-cat-bar button {
+    padding: 0.28rem 0.55rem;
+    font-size: 0.74rem;
+    border-width: 2px;
+  }
+
+  .standings-shell {
+    padding: 0.75rem 0.65rem 1.5rem;
+    border-top-width: 4px;
+    gap: 0.75rem;
+  }
+
+  .standings-table {
+    font-size: 0.78rem;
+
+    th,
+    td {
+      padding: 0.38rem 0.3rem;
+    }
+
+    .team-full,
+    .hide-sm,
+    .hide-md {
+      display: none;
+    }
+
+    .team-short {
+      display: inline;
+      font-weight: 800;
+    }
+  }
+
+  .stats-leaders-table {
+    font-size: 0.98rem;
+
+    th {
+      font-size: 0.84rem;
+      padding: 0.5rem 0.45rem;
+    }
+
+    td {
+      padding: 0.52rem 0.45rem;
+    }
+
+    .stat-val {
+      font-size: 1.08rem;
+    }
+  }
+
+  .game-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .game-meta {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .game-venue {
+    text-align: left;
+  }
+}
+
+@media (max-width: 960px) {
+  .hide-md {
+    display: none;
+  }
+}
