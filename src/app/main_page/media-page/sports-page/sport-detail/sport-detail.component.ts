@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { AchievementsService } from '../../../../services/achievements.service';
 
 export type SportKey = 'soccer' | 'football' | 'basketball' | 'baseball' | 'hockey' | 'tennis';
 export type StandingsScope = 'division' | 'league' | 'overall';
@@ -545,13 +546,17 @@ export class SportDetailComponent implements OnInit {
   teamSchedule: ScheduleGame[] = [];
   private mlbTeamsCache: Array<{ id: number; name: string; abbreviation: string }> = [];
 
-  constructor(private route: ActivatedRoute) { }
+  constructor(
+    private route: ActivatedRoute,
+    private achievements: AchievementsService
+  ) { }
 
   ngOnInit(): void {
     const key = this.route.snapshot.data['sport'] as SportKey | undefined;
     this.sportKey = key ?? 'soccer';
     this.info = SPORT_DATA[this.sportKey];
     this.selectedLeague = this.info.leagues[0];
+    this.achievements.trackSportLeague(this.selectedLeague.id);
 
     if (this.sportKey === 'tennis') {
       void this.loadTennisRankings();
@@ -606,6 +611,7 @@ export class SportDetailComponent implements OnInit {
   selectLeague(league: LeagueInfo): void {
     if (this.selectedLeague?.id === league.id) return;
     this.selectedLeague = league;
+    this.achievements.trackSportLeague(league.id);
     this.selectedTeam = null;
     this.mlbDivisions = [];
     this.mlbLeagues = [];

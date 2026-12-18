@@ -24,7 +24,8 @@
     <div class="hud">
       <span>Solved: {{ solvedCount }}</span>
       <span>Moves: {{ moves }}</span>
-      <button class="reset-btn" (click)="resetCurrentPuzzle()">Reset</button>
+      <button type="button" class="reset-btn" (click)="showSolution()">Show Solution</button>
+      <button type="button" class="reset-btn" (click)="resetCurrentPuzzle()">Reset</button>
     </div>
   </div>
 
@@ -94,8 +95,10 @@
             </button>
           }
         }
-        @if (allPiecesPlaced && !puzzleSolved) {
+        @if (allPiecesPlaced && !puzzleSolved && !showingSolution) {
           <p class="tray-hint">All pieces placed! Click any piece on the grid to adjust alignment.</p>
+        } @else if (showingSolution) {
+          <p class="tray-hint">Solution shown! Click Reset to try again or New Puzzle for another.</p>
         }
       </div>
     </div>

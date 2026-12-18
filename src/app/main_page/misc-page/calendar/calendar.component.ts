@@ -1,5 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { getHolidaysForYear } from './holidays';
+import { AchievementsService } from '../../../services/achievements.service';
 
 interface CalendarDay {
   day: number | null;
@@ -36,7 +37,7 @@ export class CalendarComponent {
 
   private readonly cookieName = 'jays_calendar_notes';
 
-  constructor() {
+  constructor(private achievements: AchievementsService) {
     this.holidays = getHolidaysForYear(this.currentYear);
     this.loadNotesFromCookie();
     this.buildMonth(this.selectedMonth);
@@ -95,6 +96,7 @@ export class CalendarComponent {
     const trimmed = this.draftText.trim().slice(0, 238);
     if (trimmed) {
       this.notes[cell.dateKey] = trimmed;
+      this.achievements.trackEvent('im_late');
     } else {
       delete this.notes[cell.dateKey];
     }

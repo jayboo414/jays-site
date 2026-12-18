@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AchievementsService } from '../../../services/achievements.service';
 
 export interface UnitDef {
   id: string;
@@ -173,8 +174,11 @@ export class ConversionsComponent {
   fromValue = '1';
   toValue = '';
 
-  constructor() {
+  private initialized = false;
+
+  constructor(private achievements: AchievementsService) {
     this.convert();
+    this.initialized = true;
   }
 
   get compatibleToUnits(): UnitDef[] {
@@ -214,6 +218,9 @@ export class ConversionsComponent {
 
     const base = fromU.toBase(num);
     this.toValue = this.formatNumber(toU.fromBase(base));
+    if (this.initialized) {
+      this.achievements.trackEvent('alchemist');
+    }
   }
 
   private formatNumber(val: number): string {

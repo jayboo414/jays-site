@@ -104,6 +104,10 @@ export class UserDataService {
     return this.data.stats[key] ?? 0;
   }
 
+  getAllStats(): Record<string, number> {
+    return { ...this.data.stats };
+  }
+
   incrementStat(key: string): number {
     const next = (this.data.stats[key] ?? 0) + 1;
     this.data.stats[key] = next;

@@ -44,7 +44,7 @@ interface ToyBall {
   vy: number;
   r: number;
   angle: number;
-  kind: 'yarn' | 'jingle' | 'fish';
+  kind: 'yarn' | 'jingle' | 'fish' | 'mouse' | 'rattle' | 'pillow';
   color: string;
   accent: string;
 }
@@ -83,7 +83,9 @@ const KITTEN_PALETTES: KittenPalette[] = [
   { name: 'Kinako', body: '#f4b266', belly: '#fff5e4', shade: '#d98f42', earInner: '#f7a8b8', stripe: '#c9782c' },
   { name: 'Goma', body: '#4a464d', belly: '#faf6f0', shade: '#353138', earInner: '#efa6b6' },
   { name: 'Sakura', body: '#f9d5c8', belly: '#fffaf5', shade: '#e3b2a1', earInner: '#f28ca6', patch: '#f2a496' },
-  { name: 'Matcha', body: '#c8a98a', belly: '#fbf5ea', shade: '#a68768', earInner: '#f5a9b8', stripe: '#8e6d4e' }
+  { name: 'Matcha', body: '#c8a98a', belly: '#fbf5ea', shade: '#a68768', earInner: '#f5a9b8', stripe: '#8e6d4e' },
+  { name: 'Yuzu', body: '#ffe49e', belly: '#fffdf2', shade: '#e0b960', earInner: '#f7a8b8', patch: '#f4a261' },
+  { name: 'Pebble', body: '#7c8594', belly: '#ffffff', shade: '#596170', earInner: '#efa6b6', stripe: '#484f5c' }
 ];
 
 @Component({
@@ -96,6 +98,7 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
   @ViewChild('kittenCanvas') canvasRef?: ElementRef<HTMLCanvasElement>;
   private animId = 0;
   private resizeHandler?: () => void;
+  private pointerHandler?: (e: PointerEvent) => void;
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef?.nativeElement;
@@ -148,16 +151,21 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
 
     // Toys inside the play pen
     const toys: ToyBall[] = [
-      { x: pen.cx - 50, y: pen.cy + 20, vx: 0.6, vy: -0.3, r: 12, angle: 0, kind: 'yarn', color: '#e76f51', accent: '#f4a261' },
-      { x: pen.cx + 75, y: pen.cy + 38, vx: -0.4, vy: 0.4, r: 9, angle: 0, kind: 'jingle', color: '#72b5d4', accent: '#fff3b0' },
-      { x: pen.cx + 10, y: pen.cy + 58, vx: 0, vy: 0, r: 11, angle: 0.3, kind: 'fish', color: '#f28482', accent: '#f5cac3' }
+      { x: pen.cx - 60, y: pen.cy + 18, vx: 0.6, vy: -0.3, r: 12, angle: 0, kind: 'yarn', color: '#e76f51', accent: '#f4a261' },
+      { x: pen.cx + 75, y: pen.cy + 34, vx: -0.4, vy: 0.4, r: 9, angle: 0, kind: 'jingle', color: '#72b5d4', accent: '#fff3b0' },
+      { x: pen.cx + 10, y: pen.cy + 58, vx: 0, vy: 0, r: 11, angle: 0.3, kind: 'fish', color: '#f28482', accent: '#f5cac3' },
+      { x: pen.cx - 110, y: pen.cy + 42, vx: 0.35, vy: 0.25, r: 10, angle: 0.8, kind: 'mouse', color: '#a8a29e', accent: '#f9a8d4' },
+      { x: pen.cx + 115, y: pen.cy - 8, vx: -0.3, vy: 0.2, r: 10, angle: -0.4, kind: 'rattle', color: '#a78bfa', accent: '#fde047' },
+      { x: pen.cx - 15, y: pen.cy - 18, vx: 0.25, vy: -0.25, r: 11, angle: 0.5, kind: 'pillow', color: '#86efac', accent: '#166534' },
+      { x: pen.cx + 42, y: pen.cy + 4, vx: -0.5, vy: -0.2, r: 10, angle: 1.1, kind: 'yarn', color: '#fbbf24', accent: '#fef08a' }
     ];
 
-    // 6 extra-chubby Ghibli kittens
+    // 6 extra-chubby Ghibli kittens + 2 extra-small kittens
     const kittens: Kitten[] = KITTEN_PALETTES.map((palette, i) => {
       const angle = (i / KITTEN_PALETTES.length) * Math.PI * 2;
       const rx = (pen.right - pen.left) * 0.28;
       const ry = (pen.bottom - pen.top) * 0.26;
+      const isExtraSmall = i >= 6;
       return {
         id: i,
         x: pen.cx + Math.cos(angle) * rx,
@@ -167,8 +175,8 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
         z: 0,
         vz: 0,
         facing: i % 2 === 0 ? 1 : -1,
-        scale: 0.92 + (i % 3) * 0.08,
-        chubby: 1.18 + (i % 2) * 0.1,
+        scale: isExtraSmall ? 0.62 + (i - 6) * 0.05 : 0.92 + (i % 3) * 0.08,
+        chubby: isExtraSmall ? 1.28 : 1.18 + (i % 2) * 0.1,
         palette,
         state: i % 3 === 0 ? 'roll' : 'waddle',
         stateTimer: 60 + Math.floor(Math.random() * 120),
@@ -204,35 +212,74 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
     kittens.forEach(pickTarget);
 
     const drawGhibliRoom = () => {
-      // Warm sunlit Ghibli wall
-      const wallGrad = ctx.createLinearGradient(0, 0, 0, H * 0.56);
-      wallGrad.addColorStop(0, '#f6e7cb');
-      wallGrad.addColorStop(1, '#ecd2ac');
-      ctx.fillStyle = wallGrad;
-      ctx.fillRect(0, 0, W, H * 0.56);
-
-      // Honey-oak floorboards
       const floorY = H * 0.42;
+
+      // 1. Warm textured plaster wall + vertical sage-cream wainscoting
+      const wallGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+      wallGrad.addColorStop(0, '#f8ebd2');
+      wallGrad.addColorStop(0.65, '#f0d8b4');
+      wallGrad.addColorStop(1, '#e3c499');
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 0, W, floorY);
+
+      // Subtle vertical wallpaper stripes & plaster texture
+      ctx.fillStyle = 'rgba(184, 138, 86, 0.055)';
+      for (let wx = 0; wx < W; wx += 28) {
+        ctx.fillRect(wx, 0, 12, floorY);
+      }
+
+      // Lower wooden wainscoting paneling + chair rail & baseboard
+      const wainscotY = floorY * 0.62;
+      const wainscotGrad = ctx.createLinearGradient(0, wainscotY, 0, floorY);
+      wainscotGrad.addColorStop(0, '#e5d4b7');
+      wainscotGrad.addColorStop(1, '#cfb896');
+      ctx.fillStyle = wainscotGrad;
+      ctx.fillRect(0, wainscotY, W, floorY - wainscotY);
+
+      // Wainscoting recessed panels
+      ctx.strokeStyle = 'rgba(128, 96, 62, 0.28)';
+      ctx.lineWidth = 1.5;
+      for (let px = 18; px < W - 40; px += 64) {
+        ctx.strokeRect(px, wainscotY + 10, 48, floorY - wainscotY - 22);
+      }
+
+      // Chair rail & baseboard trim
+      ctx.fillStyle = '#b98d5e';
+      ctx.fillRect(0, wainscotY - 4, W, 6);
+      ctx.fillStyle = '#9c7146';
+      ctx.fillRect(0, floorY - 10, W, 10);
+
+      // 2. Honey-oak floorboards with staggered planks & wood grain outside pen
       const floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
-      floorGrad.addColorStop(0, '#d8a978');
-      floorGrad.addColorStop(1, '#b8824f');
+      floorGrad.addColorStop(0, '#daa976');
+      floorGrad.addColorStop(0.5, '#c6905c');
+      floorGrad.addColorStop(1, '#a67040');
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, floorY, W, H - floorY);
 
-      ctx.strokeStyle = 'rgba(110, 68, 36, 0.22)';
+      ctx.strokeStyle = 'rgba(98, 56, 28, 0.25)';
       ctx.lineWidth = 1.5;
+      let rowIdx = 0;
       for (let y = floorY + 20; y < H; y += 26) {
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(W, y);
         ctx.stroke();
+        const stagger = (rowIdx % 2) * 70;
+        for (let sx = stagger; sx < W; sx += 140) {
+          ctx.beginPath();
+          ctx.moveTo(sx, y - 26);
+          ctx.lineTo(sx, y);
+          ctx.stroke();
+        }
+        rowIdx++;
       }
 
-      // Sunlit garden window in the background
+      // 3. Sunlit garden window in the background
       const winW = Math.min(220, W * 0.28);
       const winH = Math.min(145, H * 0.28);
       const winX = W * 0.5 - winW * 0.5;
-      const winY = H * 0.08;
+      const winY = H * 0.07;
 
       // Sky & Ghibli puffy cloud outside window
       const skyGrad = ctx.createLinearGradient(winX, winY, winX, winY + winH);
@@ -241,7 +288,6 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.fillStyle = skyGrad;
       ctx.fillRect(winX, winY, winW, winH);
 
-      // Puffy Ghibli cloud
       ctx.fillStyle = '#fffdf7';
       ctx.beginPath();
       ctx.arc(winX + winW * 0.35, winY + winH * 0.45, 22, 0, Math.PI * 2);
@@ -249,7 +295,6 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.arc(winX + winW * 0.62, winY + winH * 0.46, 20, 0, Math.PI * 2);
       ctx.fill();
 
-      // Garden greenery outside window
       ctx.fillStyle = '#7bb661';
       ctx.beginPath();
       ctx.arc(winX + winW * 0.2, winY + winH * 0.92, 34, 0, Math.PI * 2);
@@ -257,7 +302,7 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.arc(winX + winW * 0.85, winY + winH * 0.9, 32, 0, Math.PI * 2);
       ctx.fill();
 
-      // Window frame
+      // Window frame & sill
       ctx.strokeStyle = '#6c4932';
       ctx.lineWidth = 6;
       ctx.strokeRect(winX, winY, winW, winH);
@@ -268,6 +313,111 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.moveTo(winX, winY + winH * 0.52);
       ctx.lineTo(winX + winW, winY + winH * 0.52);
       ctx.stroke();
+
+      // Soft linen curtains flanking the window
+      for (const side of [-1, 1]) {
+        const cx = side === -1 ? winX - 24 : winX + winW - 4;
+        const cGrad = ctx.createLinearGradient(cx, winY, cx + 28, winY);
+        cGrad.addColorStop(0, '#f4d5c6');
+        cGrad.addColorStop(0.5, '#fff5ed');
+        cGrad.addColorStop(1, '#dfb5a2');
+        ctx.fillStyle = cGrad;
+        ctx.strokeStyle = '#8b5e46';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(cx, winY - 4, 28, winH + 14, 5);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Framed botanical & cat wall art prints on left & right of window
+      const drawWallFrame = (fx: number, fy: number, fw: number, fh: number, motif: 'cat' | 'leaf') => {
+        ctx.fillStyle = '#6c4932';
+        ctx.fillRect(fx - 4, fy - 4, fw + 8, fh + 8);
+        ctx.fillStyle = '#fffaf0';
+        ctx.fillRect(fx, fy, fw, fh);
+        if (motif === 'cat') {
+          ctx.fillStyle = '#e68a5c';
+          ctx.beginPath();
+          ctx.arc(fx + fw * 0.5, fy + fh * 0.58, fw * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(fx + fw * 0.3, fy + fh * 0.44);
+          ctx.lineTo(fx + fw * 0.36, fy + fh * 0.25);
+          ctx.lineTo(fx + fw * 0.46, fy + fh * 0.4);
+          ctx.moveTo(fx + fw * 0.7, fy + fh * 0.44);
+          ctx.lineTo(fx + fw * 0.64, fy + fh * 0.25);
+          ctx.lineTo(fx + fw * 0.54, fy + fh * 0.4);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#4d7c4f';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(fx + fw * 0.5, fy + fh * 0.8);
+          ctx.quadraticCurveTo(fx + fw * 0.55, fy + fh * 0.45, fx + fw * 0.5, fy + fh * 0.22);
+          ctx.stroke();
+          ctx.fillStyle = '#6fa86b';
+          ctx.beginPath();
+          ctx.ellipse(fx + fw * 0.38, fy + fh * 0.48, 7, 3.5, -0.5, 0, Math.PI * 2);
+          ctx.ellipse(fx + fw * 0.62, fy + fh * 0.42, 7, 3.5, 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+      if (winX > 110) {
+        drawWallFrame(winX * 0.42 - 22, H * 0.12, 44, 54, 'cat');
+        drawWallFrame(W - winX * 0.42 - 22, H * 0.12, 44, 54, 'leaf');
+      }
+
+      // 4. Cozy props outside the play pen (potted plant on left, yarn basket & books on right)
+      if (pen.left > 44) {
+        const plantX = pen.left * 0.5;
+        const plantY = H * 0.76;
+        // Terracotta pot
+        ctx.fillStyle = '#c86d4b';
+        ctx.strokeStyle = '#5a3626';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(plantX - 18, plantY - 22);
+        ctx.lineTo(plantX + 18, plantY - 22);
+        ctx.lineTo(plantX + 13, plantY + 8);
+        ctx.lineTo(plantX - 13, plantY + 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Lush leafy fronds
+        ctx.fillStyle = '#5b9454';
+        for (const [lx, ly, rot] of [[-14, -36, -0.5], [0, -44, 0], [14, -36, 0.5], [-8, -28, -0.8], [9, -28, 0.8]]) {
+          ctx.save();
+          ctx.translate(plantX + lx, plantY + ly);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 8, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Right outside pen: woven basket with yarn + stacked books
+        const bx = pen.right + (W - pen.right) * 0.5;
+        const by = H * 0.78;
+        ctx.fillStyle = '#d4a373';
+        ctx.strokeStyle = '#5a3d2b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 22, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e76f51';
+        ctx.beginPath();
+        ctx.arc(bx - 6, by - 6, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#72b5d4';
+        ctx.beginPath();
+        ctx.arc(bx + 7, by - 5, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
 
       // Diagonal Ghibli sunbeams
       ctx.save();
@@ -388,6 +538,34 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.quadraticCurveTo(rightPoleX - 22, rightPoleY - 98, poms[1].anchorX, poms[1].anchorY);
       ctx.lineWidth = 3;
       ctx.stroke();
+
+      // Center-back inside pen: cozy cardboard cat tunnel & ceramic water/food bowls
+      const tunnelX = pen.cx;
+      const tunnelY = pen.top + 26;
+      ctx.fillStyle = '#c89b6e';
+      ctx.strokeStyle = '#5a3d2b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(tunnelX - 30, tunnelY - 16, 60, 26, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#4a3224';
+      ctx.beginPath();
+      ctx.ellipse(tunnelX + 24, tunnelY - 3, 7, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Food & water bowls
+      for (const [bx, col] of [[pen.left + pw * 0.34, '#7dd3fc'], [pen.left + pw * 0.39, '#fca5a5']] as const) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(bx, pen.top + 24, 10, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(bx, pen.top + 23.5, 7, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     };
 
     const drawPlayPenFront = () => {
@@ -471,6 +649,47 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
         ctx.stroke();
         ctx.fillStyle = toy.accent;
         ctx.fillRect(-toy.r + 1, -2, toy.r * 2 - 2, 4);
+      } else if (toy.kind === 'mouse') {
+        // Cute wind-up mouse plushie
+        ctx.fillStyle = toy.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, toy.r * 1.05, toy.r * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = toy.accent;
+        ctx.beginPath();
+        ctx.arc(toy.r * 0.45, -toy.r * 0.45, 3.5, 0, Math.PI * 2);
+        ctx.arc(toy.r * 0.45, toy.r * 0.45, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-toy.r, 0);
+        ctx.quadraticCurveTo(-toy.r * 1.6, -6, -toy.r * 1.9, 2);
+        ctx.stroke();
+      } else if (toy.kind === 'rattle') {
+        // Rolling bell cylinder
+        ctx.fillStyle = toy.color;
+        ctx.beginPath();
+        ctx.roundRect(-toy.r, -toy.r * 0.6, toy.r * 2, toy.r * 1.2, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = toy.accent;
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (toy.kind === 'pillow') {
+        // Catnip leaf pillow
+        ctx.fillStyle = toy.color;
+        ctx.beginPath();
+        ctx.roundRect(-toy.r * 1.05, -toy.r * 0.65, toy.r * 2.1, toy.r * 1.3, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = toy.accent;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-toy.r * 0.6, 0);
+        ctx.lineTo(toy.r * 0.6, 0);
+        ctx.stroke();
       } else {
         // Cute fish plushie
         ctx.fillStyle = toy.color;
@@ -934,12 +1153,47 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
     };
 
     this.animId = requestAnimationFrame(loop);
+
+    this.pointerHandler = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      for (const toy of toys) {
+        const d = Math.hypot(toy.x - px, toy.y - py);
+        if (d < 85) {
+          const ang = Math.atan2(toy.y - py, toy.x - px);
+          toy.vx += Math.cos(ang) * 3.8;
+          toy.vy += Math.sin(ang) * 3.2;
+        }
+      }
+      for (const pom of poms) {
+        const bx = pom.anchorX + Math.sin(pom.angle) * pom.length;
+        const by = pom.anchorY + Math.cos(pom.angle) * pom.length;
+        if (Math.hypot(bx - px, by - py) < 60) {
+          pom.angVel += (px < bx ? 0.18 : -0.18);
+        }
+      }
+      for (const k of kittens) {
+        if (Math.hypot(k.x - px, k.y - py) < 75 && k.z <= 1) {
+          k.state = 'jump';
+          k.vz = 5.6;
+          k.stateTimer = 45;
+          hearts.push({ x: k.x, y: k.y - 34, vy: -0.7, life: 0, maxLife: 52, scale: 1.05 });
+        }
+      }
+    };
+    canvas.addEventListener('pointerdown', this.pointerHandler);
   }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.animId);
     if (this.resizeHandler) {
       window.removeEventListener('resize', this.resizeHandler);
+    }
+    const canvas = this.canvasRef?.nativeElement;
+    if (canvas && this.pointerHandler) {
+      canvas.removeEventListener('pointerdown', this.pointerHandler);
     }
   }
 }

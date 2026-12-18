@@ -51,6 +51,7 @@ export class PuzzleComponent {
   justMergedKeySet = new Set<string>();
   moves = 0;
   puzzleSolved = false;
+  showingSolution = false;
   showInstructions = true;
   private nextPuzzleTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -102,6 +103,29 @@ export class PuzzleComponent {
     this.hoverCell = null;
     this.justMergedKeySet.clear();
     this.moves = 0;
+    this.puzzleSolved = false;
+    this.showingSolution = false;
+  }
+
+  showSolution(): void {
+    if (this.nextPuzzleTimer !== null) {
+      clearTimeout(this.nextPuzzleTimer);
+      this.nextPuzzleTimer = null;
+    }
+    this.board = this.emptyBoard();
+    this.placedPieces = {};
+    this.selectedPieceId = null;
+    this.hoverCell = null;
+    this.justMergedKeySet.clear();
+
+    for (const piece of this.currentPuzzle.pieces) {
+      const [tr, tc] = piece.targetOrigin;
+      for (const [dr, dc] of piece.cells) {
+        this.board[tr + dr][tc + dc] = piece.id;
+      }
+      this.placedPieces[piece.id] = [tr, tc];
+    }
+    this.showingSolution = true;
     this.puzzleSolved = false;
   }
 

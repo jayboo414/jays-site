@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { AchievementsService } from '../../../services/achievements.service';
 
 interface StickyNote {
   id: number;
@@ -22,7 +23,7 @@ export class NotepadComponent {
   private dragOffsetX = 0;
   private dragOffsetY = 0;
 
-  constructor() {
+  constructor(private achievements: AchievementsService) {
     this.loadNotes();
   }
 
@@ -45,6 +46,9 @@ export class NotepadComponent {
 
   onTextInput(note: StickyNote, event: Event): void {
     note.text = (event.target as HTMLTextAreaElement).value;
+    if (note.text.trim()) {
+      this.achievements.trackEvent('note_taker');
+    }
     this.saveNotes();
   }
 

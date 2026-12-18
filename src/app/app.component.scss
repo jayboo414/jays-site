@@ -29,6 +29,8 @@
   background: #ffffff;
   box-sizing: border-box;
   overflow: visible;
+  display: flex;
+  align-items: stretch;
 }
 
 .rocket-trail {
@@ -86,7 +88,8 @@
 }
 
 .search-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 100%;
   border: none;
   outline: none;
@@ -96,6 +99,25 @@
   box-sizing: border-box;
   background: #ffffff;
   color: #000000;
+}
+
+.random-page-btn {
+  flex-shrink: 0;
+  height: 100%;
+  padding: 0 0.85rem;
+  border: none;
+  border-left: 3px solid #000000;
+  background: #fde047;
+  color: #000000;
+  font-weight: 900;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
 }
 
 .search-dropdown {

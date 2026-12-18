@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { AchievementsService } from '../../../../services/achievements.service';
 
 export interface OpenLibraryBook {
   key: string;
@@ -42,7 +43,10 @@ export class OpenLibraryComponent implements OnInit {
   activeBook: OpenLibraryBook | null = null;
   readerUrl: SafeResourceUrl | null = null;
 
-  constructor(private sanitizer: DomSanitizer) {}
+  constructor(
+    private sanitizer: DomSanitizer,
+    private achievements: AchievementsService
+  ) {}
 
   ngOnInit(): void {
     void this.search(this.query);
@@ -68,6 +72,7 @@ export class OpenLibraryComponent implements OnInit {
 
   openReader(book: OpenLibraryBook): void {
     if (!book.isPublicScan || !book.iaId) return;
+    this.achievements.trackEvent('reader');
     this.activeBook = book;
     this.readerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
       `https://archive.org/embed/${encodeURIComponent(book.iaId)}`

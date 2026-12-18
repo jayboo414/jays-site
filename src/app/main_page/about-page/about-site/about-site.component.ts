@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavTheme, UserDataService } from '../../../services/user-data.service';
+import { AchievementsService, AchievementView } from '../../../services/achievements.service';
 
 interface TreeNode {
   label: string;
@@ -26,7 +27,7 @@ interface PositionedNode {
 })
 export class AboutSiteComponent implements AfterViewInit {
   @ViewChild('sitemapContainer') sitemapContainer?: ElementRef<HTMLDivElement>;
-  activeTab: 'sitemap' | 'info' | 'patch-notes' | 'settings' = 'sitemap';
+  activeTab: 'sitemap' | 'achievements' | 'info' | 'patch-notes' | 'settings' = 'sitemap';
   patchNotes = 'Initial Launch: Added games(Multiplayer, Arcade, Brain, Casino), animation, articles, poems, short stories, weather, calculator, calender, dictionary, conversions, clock, notepad, settings, faith, site info, about me, map \n Version 1.1: Added finance-> crypto, economy, exchange rates, indexes, stocks. Library. Museum art. Pokedex. Added, updated animations and games.';
   cookieMessage = 'This site stores data like game highscores, visited pages, notes, and calender entries in your cookies. No data is collected. Disable cookies on this site to opt out.';
   cookiesCleared = false;
@@ -177,13 +178,6 @@ export class AboutSiteComponent implements AfterViewInit {
               }
             ]
           },
-          {
-            label: 'Library',
-            route: '/library',
-            children: [
-              { label: 'Open Library', route: '/library/open-library' }
-            ]
-          },
           { label: 'Music', route: '/music' },
           {
             label: 'News',
@@ -218,6 +212,7 @@ export class AboutSiteComponent implements AfterViewInit {
             route: '/writing',
             children: [
               { label: 'Articles', route: '/writing/articles' },
+              { label: 'Open Library', route: '/writing/open-library' },
               { label: 'Poems', route: '/writing/poems' },
               { label: 'Quotes', route: '/writing/quotes' },
               { label: 'Short Stories', route: '/writing/short-stories' }
@@ -288,11 +283,46 @@ export class AboutSiteComponent implements AfterViewInit {
   private dragScrollLeft = 0;
   private dragScrollTop = 0;
 
+  readonly allSiteRoutes: string[] = [];
+
   constructor(
     private router: Router,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private achievements: AchievementsService
   ) {
+    this.allSiteRoutes = this.collectAllRoutes(this.siteTree);
     this.layoutTree();
+  }
+
+  private collectAllRoutes(node: TreeNode): string[] {
+    const routes = new Set<string>();
+    const walk = (n: TreeNode) => {
+      if (n.route) routes.add(n.route);
+      for (const c of n.children ?? []) walk(c);
+    };
+    walk(node);
+    return Array.from(routes);
+  }
+
+  get achievementsList(): AchievementView[] {
+    return this.achievements.getAchievements(this.allSiteRoutes);
+  }
+
+  get unlockedCount(): number {
+    return this.achievementsList.filter((a) => a.unlocked).length;
+  }
+
+  get totalPageCount(): number {
+    return this.allSiteRoutes.length;
+  }
+
+  get visitedPageCount(): number {
+    return this.allSiteRoutes.filter((r) => this.userData.isNavVisited(r)).length;
+  }
+
+  get visitedPercent(): number {
+    if (this.totalPageCount === 0) return 0;
+    return Math.round((this.visitedPageCount / this.totalPageCount) * 100);
   }
 
   ngAfterViewInit(): void {
@@ -622,6 +652,7 @@ export class AboutSiteComponent implements AfterViewInit {
   }
 
   setNavTheme(theme: NavTheme): void {
+    this.achievements.trackEvent('my_style');
     this.userData.setNavTheme(theme);
   }
 
@@ -635,6 +666,7 @@ export class AboutSiteComponent implements AfterViewInit {
 
   confirmResetCookies(): void {
     this.userData.resetAll();
+    this.achievements.resetAll();
     localStorage.clear();
     document.cookie.split(';').forEach((c) => {
       const name = c.split('=')[0].trim();

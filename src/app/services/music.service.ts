@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as Tone from 'tone';
+import { AchievementsService } from './achievements.service';
 
 export type Genre = 'Lo-Fi' | 'Jazz' | 'Orchestra' | 'Rock' | 'Electronic' | 'Dance';
 
@@ -23,6 +24,8 @@ export interface Song {
 @Injectable({ providedIn: 'root' })
 export class MusicService {
   readonly genres: Genre[] = ['Lo-Fi', 'Jazz', 'Orchestra', 'Rock', 'Electronic', 'Dance'];
+
+  constructor(private achievements: AchievementsService) {}
 
   readonly songs: Song[] = [
     // Lo-Fi (0..3)
@@ -1478,6 +1481,7 @@ export class MusicService {
     this.isPlaying = true;
 
     const song = this.songs[index];
+    this.achievements.trackSong(song.id);
     const rig = this.createTrackRig(index);
     transport.bpm.value = song.bpm;
     transport.swing = song.swing;

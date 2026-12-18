@@ -8,7 +8,7 @@
       <h1><span class="arrow-text">← </span>BACK</h1>
     </div>
   </div>
-  <div class="header-right" [routerLink]="['/']">
+  <div class="header-right" [routerLink]="['/']" (click)="onHomeClick()">
     <div class="header-date">
       <h1>{{ today | date:'fullDate' }}</h1>
     </div>
@@ -28,6 +28,15 @@
     (keydown.enter)="onSearchEnter()"
     placeholder="Search pages or writing..."
   />
+  <button
+    type="button"
+    class="random-page-btn"
+    title="Go to a random page"
+    aria-label="Random page"
+    (click)="goToRandomPage()"
+  >
+    🎲 Random
+  </button>
   @if (isLaunching) {
     <div class="rocket-trail">
       <div class="pixel-rocket"></div>

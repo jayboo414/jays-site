@@ -14,7 +14,24 @@ import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-but
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
 
-type ObstacleKind = 'crack' | 'iceberg';
+type ObstacleKind = 'crack' | 'iceberg' | 'log' | 'pillar' | 'snowman';
+
+interface SectionDef {
+  name: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard' | 'Extreme';
+  minScore: number;
+  baseSpeed: number;
+  spacingFactor: number;
+  maxObstacles: number;
+  badgeColor: string;
+}
+
+const SECTIONS: SectionDef[] = [
+  { name: 'Frozen Meadow', difficulty: 'Easy', minScore: 0, baseSpeed: 0.008, spacingFactor: 0.50, maxObstacles: 2, badgeColor: '#22c55e' },
+  { name: 'Crystal Canyon', difficulty: 'Medium', minScore: 400, baseSpeed: 0.0094, spacingFactor: 0.46, maxObstacles: 2, badgeColor: '#eab308' },
+  { name: 'Blizzard Gauntlet', difficulty: 'Hard', minScore: 1000, baseSpeed: 0.011, spacingFactor: 0.42, maxObstacles: 3, badgeColor: '#f97316' },
+  { name: 'Avalanche Peak', difficulty: 'Extreme', minScore: 1800, baseSpeed: 0.0128, spacingFactor: 0.38, maxObstacles: 3, badgeColor: '#ef4444' }
+];
 
 interface Obstacle {
   lane: number; // 0 = left, 1 = center, 2 = right
@@ -97,6 +114,8 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
   private distanceAccum = 0;
   private spawnCooldown = 25;
   private frameCount = 0;
+  private currentSectionIndex = 0;
+  private sectionBannerFrames = 0;
 
   private obstacles: Obstacle[] = [];
   private fishes: FishPickup[] = [];
@@ -158,6 +177,8 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     this.distanceAccum = 0;
     this.spawnCooldown = 25;
     this.frameCount = 0;
+    this.currentSectionIndex = 0;
+    this.sectionBannerFrames = 90;
     this.obstacles = [];
     this.fishes = [];
     this.spray = [];
@@ -286,11 +307,32 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     }
   };
 
+  get currentSection(): SectionDef {
+    return SECTIONS[this.currentSectionIndex] ?? SECTIONS[0];
+  }
+
   private update(): void {
     this.frameCount++;
 
-    // Gradually ramp speed up like Subway Surfers
-    this.speed = Math.min(0.0185, 0.0085 + this.frameCount * 0.0000024);
+    // Advance section based on score
+    let nextIdx = 0;
+    for (let i = SECTIONS.length - 1; i >= 0; i--) {
+      if (this.score >= SECTIONS[i].minScore) {
+        nextIdx = i;
+        break;
+      }
+    }
+    if (nextIdx !== this.currentSectionIndex) {
+      this.currentSectionIndex = nextIdx;
+      this.sectionBannerFrames = 110;
+    }
+    if (this.sectionBannerFrames > 0) {
+      this.sectionBannerFrames--;
+    }
+
+    // Ramp speed gradually within current section
+    const sec = this.currentSection;
+    this.speed = Math.min(0.0165, sec.baseSpeed + this.frameCount * 0.0000005);
     this.scrollOffset = (this.scrollOffset + this.speed * 10) % 1;
 
     // Distance points
@@ -338,9 +380,8 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     this.spawnCooldown--;
     if (this.spawnCooldown <= 0) {
       this.spawnWave();
-      // Spacing tightens slightly as speed rises, keeping plenty of reaction time
-      const baseFrames = Math.round(0.46 / this.speed);
-      this.spawnCooldown = Math.max(30, baseFrames + Math.floor(Math.random() * 14));
+      const baseFrames = Math.round(sec.spacingFactor / this.speed);
+      this.spawnCooldown = Math.max(24, baseFrames + Math.floor(Math.random() * 12));
     }
 
     // Move obstacles & check collisions
@@ -357,18 +398,27 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
         const sameLane = Math.abs(this.currentLanePos - obs.lane) < 0.38;
         if (sameLane) {
           if (obs.kind === 'crack') {
-            // Must jump over ice cracks
             if (this.jumpY < 34) {
               this.triggerGameOver('Fell into an ice crack! Press W / ↑ to jump.');
               return;
             }
+          } else if (obs.kind === 'log') {
+            if (this.jumpY < 32) {
+              this.triggerGameOver('Tripped on a frozen log! Press W / ↑ to jump.');
+              return;
+            }
           } else if (obs.kind === 'iceberg') {
-            // Must slide under overhanging icebergs
             const isSlidingLow = this.slideFrames > 0 && this.jumpY < 16;
             if (!isSlidingLow) {
               this.triggerGameOver('Hit an overhanging iceberg! Press S / ↓ to slide.');
               return;
             }
+          } else if (obs.kind === 'pillar') {
+            this.triggerGameOver('Crashed into a crystal ice pillar! Switch lanes with A / D or ← / →.');
+            return;
+          } else if (obs.kind === 'snowman') {
+            this.triggerGameOver('Bumped into a giant snowman! Switch lanes with A / D or ← / →.');
+            return;
           }
         }
       }
@@ -403,17 +453,43 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
   }
 
   private spawnWave(): void {
-    // Choose 1, 2, or 3 lanes to populate. Even when 3 lanes have obstacles,
-    // every crack can be jumped and every iceberg can be slid under, so it's always solvable!
+    const secIdx = this.currentSectionIndex;
     const roll = Math.random();
-    const count = roll < 0.32 ? 1 : roll < 0.8 ? 2 : 3;
+    let count = 1;
+    if (secIdx === 0) {
+      count = roll < 0.45 ? 1 : 2;
+    } else if (secIdx === 1) {
+      count = roll < 0.28 ? 1 : 2;
+    } else if (secIdx === 2) {
+      count = roll < 0.18 ? 1 : roll < 0.72 ? 2 : 3;
+    } else {
+      count = roll < 0.12 ? 1 : roll < 0.58 ? 2 : 3;
+    }
 
     const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
     const chosenLanes = lanes.slice(0, count);
     const freeLanes = lanes.slice(count);
 
+    // Pool of obstacle kinds per difficulty section
+    const pool: ObstacleKind[] =
+      secIdx === 0
+        ? ['crack', 'iceberg', 'snowman']
+        : secIdx === 1
+          ? ['crack', 'iceberg', 'log', 'snowman', 'pillar']
+          : ['crack', 'iceberg', 'log', 'pillar', 'snowman'];
+
+    let solidCount = 0;
     for (const lane of chosenLanes) {
-      const kind: ObstacleKind = Math.random() < 0.5 ? 'crack' : 'iceberg';
+      let kind = pool[Math.floor(Math.random() * pool.length)];
+      // Never block all 3 lanes with undodgeable solid obstacles ('pillar' / 'snowman')
+      const isSolid = kind === 'pillar' || kind === 'snowman';
+      if (isSolid && solidCount >= 2) {
+        kind = Math.random() < 0.5 ? 'crack' : 'iceberg';
+      }
+      if (kind === 'pillar' || kind === 'snowman') {
+        solidCount++;
+      }
+
       this.obstacles.push({
         lane,
         z: 1.02,
@@ -421,18 +497,17 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
         passed: false
       });
 
-      // Occasionally place a bonus fish right over a crack or under an iceberg!
-      if (Math.random() < 0.42) {
+      if ((kind === 'crack' || kind === 'log' || kind === 'iceberg') && Math.random() < 0.42) {
         this.fishes.push({
           lane,
           z: 1.02,
-          elevated: kind === 'crack',
+          elevated: kind === 'crack' || kind === 'log',
           collected: false
         });
       }
     }
 
-    // Sometimes spawn a line of 3 fish along an open lane (Subway Surfers coin trail!)
+    // Sometimes spawn a line of 3 fish along an open lane
     if (freeLanes.length > 0 && Math.random() < 0.65) {
       const fishLane = freeLanes[0];
       for (let i = 0; i < 3; i++) {
@@ -536,8 +611,14 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
           this.drawSimpleObstacle(ctx, item.obs);
         } else if (item.obs.kind === 'crack') {
           this.drawIceCrack(ctx, item.obs);
-        } else {
+        } else if (item.obs.kind === 'iceberg') {
           this.drawOverhangingIceberg(ctx, item.obs);
+        } else if (item.obs.kind === 'log') {
+          this.drawFrozenLog(ctx, item.obs);
+        } else if (item.obs.kind === 'pillar') {
+          this.drawIcePillar(ctx, item.obs);
+        } else {
+          this.drawSnowmanObstacle(ctx, item.obs);
         }
       } else if (item.kind === 'fish') {
         if (!this.simpleStyle) {
@@ -553,6 +634,31 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
 
     if (!this.simpleStyle) {
       this.drawSnow(ctx);
+    }
+
+    // Section transition banner
+    if (this.started && this.sectionBannerFrames > 0 && !this.gameOver) {
+      const sec = this.currentSection;
+      const alpha = Math.min(1, this.sectionBannerFrames / 20);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.strokeStyle = sec.badgeColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(this.width * 0.5 - 190, 22, 380, 52, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = sec.badgeColor;
+      ctx.font = '900 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`SECTION ${this.currentSectionIndex + 1} • ${sec.difficulty.toUpperCase()}`, this.width * 0.5, 42);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 20px sans-serif';
+      ctx.fillText(sec.name, this.width * 0.5, 65);
+      ctx.restore();
     }
   }
 
@@ -570,6 +676,23 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
     if (obs.kind === 'crack') {
       const crackH = Math.max(4, 14 * scale);
       ctx.fillRect(-halfW, -crackH * 0.6, halfW * 2, crackH);
+    } else if (obs.kind === 'log') {
+      const h = Math.max(6, 18 * scale);
+      ctx.beginPath();
+      ctx.roundRect(-halfW, -h, halfW * 2, h, 4);
+      ctx.fill();
+    } else if (obs.kind === 'pillar') {
+      ctx.beginPath();
+      ctx.moveTo(-halfW * 0.65, 0);
+      ctx.lineTo(0, -110 * scale);
+      ctx.lineTo(halfW * 0.65, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else if (obs.kind === 'snowman') {
+      ctx.beginPath();
+      ctx.arc(0, -24 * scale, 22 * scale, 0, Math.PI * 2);
+      ctx.arc(0, -56 * scale, 15 * scale, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       const pillarW = Math.max(6, 16 * scale);
       const clearanceH = 38 * scale;
@@ -578,6 +701,159 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(halfW - pillarW, -archTopH * 0.85, pillarW, archTopH * 0.85);
       ctx.fillRect(-halfW, -archTopH, halfW * 2, archTopH - clearanceH);
     }
+    ctx.restore();
+  }
+
+  private drawFrozenLog(ctx: CanvasRenderingContext2D, obs: Obstacle): void {
+    if (obs.z > 1 || obs.z < -0.1) return;
+    const x = this.getLaneScreenX(obs.lane, obs.z);
+    const y = this.getScreenY(obs.z);
+    const laneW = (this.getTrackHalfWidth(obs.z) * 2) / 3;
+    const scale = this.getScale(obs.z);
+    const halfW = laneW * 0.44;
+    const logH = Math.max(8, 22 * scale);
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(15, 35, 65, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 3 * scale, halfW * 1.02, logH * 0.35, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bark gradient
+    const logGrad = ctx.createLinearGradient(0, -logH, 0, 0);
+    logGrad.addColorStop(0, '#92400e');
+    logGrad.addColorStop(0.5, '#78350f');
+    logGrad.addColorStop(1, '#451a03');
+    ctx.fillStyle = logGrad;
+    ctx.strokeStyle = '#290f02';
+    ctx.lineWidth = Math.max(1.2, 2 * scale);
+    ctx.beginPath();
+    ctx.roundRect(-halfW, -logH, halfW * 2, logH, logH * 0.45);
+    ctx.fill();
+    ctx.stroke();
+
+    // Frost / snow cap on top of log
+    ctx.fillStyle = '#e0f2fe';
+    ctx.beginPath();
+    ctx.roundRect(-halfW * 0.9, -logH, halfW * 1.8, logH * 0.38, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  private drawIcePillar(ctx: CanvasRenderingContext2D, obs: Obstacle): void {
+    if (obs.z > 1 || obs.z < -0.1) return;
+    const x = this.getLaneScreenX(obs.lane, obs.z);
+    const y = this.getScreenY(obs.z);
+    const laneW = (this.getTrackHalfWidth(obs.z) * 2) / 3;
+    const scale = this.getScale(obs.z);
+    const halfW = laneW * 0.38;
+    const h = 115 * scale;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(15, 35, 65, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4 * scale, halfW * 1.1, 10 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Left sunlit crystal facet
+    const leftGrad = ctx.createLinearGradient(-halfW, -h, 0, 0);
+    leftGrad.addColorStop(0, '#e0f2fe');
+    leftGrad.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = leftGrad;
+    ctx.beginPath();
+    ctx.moveTo(-halfW, 0);
+    ctx.lineTo(-halfW * 0.6, -h * 0.72);
+    ctx.lineTo(0, -h);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Right shaded crystal facet
+    const rightGrad = ctx.createLinearGradient(0, -h, halfW, 0);
+    rightGrad.addColorStop(0, '#7dd3fc');
+    rightGrad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = rightGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -h);
+    ctx.lineTo(halfW * 0.65, -h * 0.65);
+    ctx.lineTo(halfW, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp outline
+    ctx.strokeStyle = '#0c4a6e';
+    ctx.lineWidth = Math.max(1.2, 2.2 * scale);
+    ctx.beginPath();
+    ctx.moveTo(-halfW, 0);
+    ctx.lineTo(-halfW * 0.6, -h * 0.72);
+    ctx.lineTo(0, -h);
+    ctx.lineTo(halfW * 0.65, -h * 0.65);
+    ctx.lineTo(halfW, 0);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawSnowmanObstacle(ctx: CanvasRenderingContext2D, obs: Obstacle): void {
+    if (obs.z > 1 || obs.z < -0.1) return;
+    const x = this.getLaneScreenX(obs.lane, obs.z);
+    const y = this.getScreenY(obs.z);
+    const scale = this.getScale(obs.z);
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(15, 35, 65, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4 * scale, 32 * scale, 9 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Snowballs (bottom + middle + head)
+    const bodyGrad = ctx.createRadialGradient(-6 * scale, -30 * scale, 3 * scale, 0, -25 * scale, 32 * scale);
+    bodyGrad.addColorStop(0, '#ffffff');
+    bodyGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = Math.max(1.1, 2 * scale);
+
+    for (const [cy, r] of [[-22, 25], [-52, 18], [-76, 13]] as const) {
+      ctx.beginPath();
+      ctx.arc(0, cy * scale, r * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Red scarf
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-14 * scale, -64 * scale, 28 * scale, 7 * scale);
+
+    // Carrot nose & coal eyes
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(0, -76 * scale);
+    ctx.lineTo(12 * scale, -74 * scale);
+    ctx.lineTo(0, -72 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-5 * scale, -80 * scale, 2.1 * scale, 0, Math.PI * 2);
+    ctx.arc(5 * scale, -80 * scale, 2.1 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Top hat
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-14 * scale, -88 * scale, 28 * scale, 4 * scale);
+    ctx.fillRect(-9 * scale, -104 * scale, 18 * scale, 16 * scale);
     ctx.restore();
   }
 

@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { evaluate, format } from 'mathjs';
 import functionPlot from 'function-plot';
+import { AchievementsService } from '../../../services/achievements.service';
 
 @Component({
   selector: 'app-calculator',
@@ -33,8 +34,10 @@ export class CalculatorComponent implements AfterViewInit {
     '0', '.', '=', '+'
   ];
 
+  constructor(private achievements: AchievementsService) {}
+
   ngAfterViewInit(): void {
-    this.plotGraph();
+    this.plotGraph(false);
   }
 
   onInput(event: Event): void {
@@ -69,6 +72,7 @@ export class CalculatorComponent implements AfterViewInit {
   calculate(): void {
     const expr = this.expression.trim();
     if (!expr) return;
+    this.achievements.trackEvent('mathematician');
     try {
       const value = evaluate(expr);
       const formatted = format(value, { precision: 12 });
@@ -79,10 +83,13 @@ export class CalculatorComponent implements AfterViewInit {
     }
   }
 
-  plotGraph(): void {
+  plotGraph(fromUser = true): void {
     const target = this.graphTarget?.nativeElement;
     const fn = this.graphEquation.trim().replace(/^y\s*=\s*/i, '');
     if (!target || !fn) return;
+    if (fromUser) {
+      this.achievements.trackEvent('mathematician');
+    }
     try {
       this.graphError = '';
       functionPlot({

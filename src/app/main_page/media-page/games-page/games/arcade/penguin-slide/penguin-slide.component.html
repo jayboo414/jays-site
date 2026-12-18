@@ -14,6 +14,7 @@
 
 <div class="ps-container" (click)="startRun()" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
   <div class="hud">
+    <span>Section: {{ currentSection.name }} ({{ currentSection.difficulty }})</span>
     <span>Score: {{ score }}</span>
     <span>Fish: {{ fishCount }}</span>
     <span>Best: {{ bestScore }}</span>

@@ -1,6 +1,7 @@
 import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AchievementsService } from '../../../services/achievements.service';
 
 export type Timeframe = 'daily' | 'weekly' | 'monthly';
 
@@ -53,7 +54,10 @@ export class ScheduleComponent implements OnInit, OnDestroy {
   private readonly isBrowser: boolean;
   private rolloverTimer?: ReturnType<typeof setInterval>;
 
-  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    private achievements: AchievementsService
+  ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
@@ -129,6 +133,7 @@ export class ScheduleComponent implements OnInit, OnDestroy {
     });
 
     this.showAddModal = false;
+    this.achievements.trackEvent('planner');
     this.save();
   }
 

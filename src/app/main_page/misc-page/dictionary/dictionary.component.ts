@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AchievementsService } from '../../../services/achievements.service';
 
 interface Phonetic {
   text?: string;
@@ -70,7 +71,10 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   private abortController: AbortController | null = null;
   private readonly isBrowser: boolean;
 
-  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    private achievements: AchievementsService
+  ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
@@ -100,15 +104,18 @@ export class DictionaryComponent implements OnInit, OnDestroy {
   onSearchSubmit(): void {
     const clean = this.query.trim();
     if (!clean) return;
+    this.achievements.trackEvent('know_it_all');
     void this.lookupWord(clean);
   }
 
   lookupRelated(word: string): void {
+    this.achievements.trackEvent('know_it_all');
     this.query = word;
     void this.lookupWord(word);
   }
 
   randomWord(): void {
+    this.achievements.trackEvent('know_it_all');
     const candidates = FEATURED_WORDS.filter((w) => w.toLowerCase() !== this.query.trim().toLowerCase());
     const pick = candidates[Math.floor(Math.random() * candidates.length)] ?? FEATURED_WORDS[0];
     this.query = pick;

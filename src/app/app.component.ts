@@ -4,6 +4,7 @@ import { DatePipe, Location } from '@angular/common';
 import { Subscription, filter } from 'rxjs';
 import { SearchItem, SearchService } from './services/search.service';
 import { MusicService } from './services/music.service';
+import { AchievementsService } from './services/achievements.service';
 
 @Component({
   selector: 'app-root',
@@ -27,13 +28,16 @@ export class AppComponent implements OnInit, OnDestroy {
     private location: Location,
     private router: Router,
     private searchService: SearchService,
-    public music: MusicService
+    public music: MusicService,
+    private achievements: AchievementsService
   ) { }
 
   ngOnInit(): void {
+    this.achievements.onRouteVisited(this.router.url);
     this.navSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .subscribe(() => {
+      .subscribe((e) => {
+        this.achievements.onRouteVisited(e.urlAfterRedirects);
         if (!this.initialNavDone) {
           this.initialNavDone = true;
           return;
@@ -59,7 +63,12 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   goBack(): void {
+    this.achievements.trackEvent('wait_a_second');
     this.location.back();
+  }
+
+  onHomeClick(): void {
+    this.achievements.trackEvent('home_sweet_home');
   }
 
   onSearchInput(event: Event): void {
@@ -68,6 +77,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   selectSuggestion(item: SearchItem): void {
+    this.achievements.trackEvent('curious_clicker');
     this.searchQuery = '';
     this.suggestions = [];
     this.router.navigateByUrl(item.route);
@@ -84,5 +94,13 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.suggestions.length > 0) {
       this.selectSuggestion(this.suggestions[0]);
     }
+  }
+
+  goToRandomPage(): void {
+    const current = this.router.url.split('?')[0].split('#')[0];
+    const item = this.searchService.getRandomItem(current);
+    this.searchQuery = '';
+    this.suggestions = [];
+    this.router.navigateByUrl(item.route);
   }
 }

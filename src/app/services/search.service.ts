@@ -128,8 +128,7 @@ export class SearchService {
     { title: 'Cleveland', route: '/photos/museums/cleveland', displayPath: 'home/photos/museums/cleveland' },
     { title: 'The Met', route: '/photos/museums/met', displayPath: 'home/photos/museums/met' },
     { title: 'Victoria Albert', route: '/photos/museums/vam', displayPath: 'home/photos/museums/vam' },
-    { title: 'Library', route: '/library', displayPath: 'home/library' },
-    { title: 'Open Library', route: '/library/open-library', displayPath: 'home/library/open-library' },
+    { title: 'Open Library', route: '/writing/open-library', displayPath: 'home/writing/open-library' },
     { title: 'News', route: '/news', displayPath: 'home/media/news' },
     { title: 'Hacker News', route: '/news/hacker-news', displayPath: 'home/media/news/hacker-news' },
     { title: 'On This Day', route: '/news/on-this-day', displayPath: 'home/media/news/on-this-day' },
@@ -176,5 +175,13 @@ export class SearchService {
     return this.items.filter(
       item => item.title.toLowerCase().includes(q) || item.displayPath.toLowerCase().includes(q)
     );
+  }
+
+  getRandomItem(excludeRoute?: string): SearchItem {
+    const pool = excludeRoute
+      ? this.items.filter((i) => i.route !== excludeRoute)
+      : this.items;
+    const list = pool.length > 0 ? pool : this.items;
+    return list[Math.floor(Math.random() * list.length)];
   }
 }

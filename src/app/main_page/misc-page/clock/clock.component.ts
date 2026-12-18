@@ -1,4 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
+import { AchievementsService } from '../../../services/achievements.service';
 
 export type ClockStyle = 'simple' | 'ocean' | 'nature' | 'cave' | 'noir' | 'fire' | 'gold' | 'silver';
 
@@ -107,7 +108,7 @@ export class ClockComponent implements OnDestroy {
   });
   private clockInterval: ReturnType<typeof setInterval>;
 
-  constructor() {
+  constructor(private achievements: AchievementsService) {
     this.loadDefaultTimeZone();
     this.clockInterval = setInterval(() => {
       this.now = new Date();
@@ -187,6 +188,7 @@ export class ClockComponent implements OnDestroy {
   }
 
   setClockStyle(style: ClockStyle): void {
+    this.achievements.trackEvent('tik_tok');
     this.clockStyle = style;
     if (style === 'ocean') {
       // Trigger a splash impulse when switching to Ocean
