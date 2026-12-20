@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 interface Ball {
   num: number; // 0 = cue, 1-7 = solid, 8 = eight, 9-15 = stripe
@@ -63,7 +64,8 @@ export class EightBallPoolComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('eightBallPool');
     this.gamesPlayed = this.userData.getStat('poolPlayed');
@@ -72,12 +74,14 @@ export class EightBallPoolComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
     this.resetGame();
     this.loop();
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 
@@ -275,6 +279,7 @@ export class EightBallPoolComponent implements AfterViewInit, OnDestroy {
       this.gamesPlayed = this.userData.incrementStat('poolPlayed');
       let winningPlayer: 1 | 2;
       if (scratched || remainingMine > 0) {
+        if (remainingMine > 0) this.achievements.trackEvent('whoops');
         const other: 1 | 2 = this.currentPlayer === 1 ? 2 : 1;
         winningPlayer = other;
         this.winner = `Player ${other} Wins! (8-ball foul)`;

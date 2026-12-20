@@ -11,6 +11,7 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -48,30 +49,56 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
     rect(bg, 256, 22, 16, 16, ['#fefae0', '#faedcd', '#fcf6bd']);
     rect(bg, 258, 20, 12, 20, ['#fefae0', '#faedcd']);
 
-    // 2. Distant snow-capped mountains
-    const drawMountain = (cx: number, peakY: number, halfW: number, baseY: number) => {
+    // 2. Two layers of distant snow-capped mountains
+    const drawMountain = (
+      cx: number,
+      peakY: number,
+      halfW: number,
+      baseY: number,
+      farLayer: boolean
+    ) => {
       for (let y = peakY; y < baseY; y += 2) {
         const t = (y - peakY) / (baseY - peakY);
         const hw = Math.floor(t * halfW);
-        const isCap = t < 0.28 + Math.sin(y * 0.2) * 0.04;
+        const isCap = t < (farLayer ? 0.34 : 0.28) + Math.sin(y * 0.2) * 0.04;
         for (let x = cx - hw; x < cx + hw; x += 2) {
           const leftSlope = x < cx;
           if (isCap) {
-            bg.fillStyle = leftSlope ? pick(['#f8fafc', '#e2e8f0']) : pick(['#cbd5e1', '#94a3b8']);
+            bg.fillStyle = farLayer
+              ? leftSlope
+                ? pick(['#cbd5e1', '#b8c4d4'])
+                : pick(['#94a3b8', '#7c8ca3'])
+              : leftSlope
+                ? pick(['#f8fafc', '#e2e8f0'])
+                : pick(['#cbd5e1', '#94a3b8']);
           } else {
-            bg.fillStyle = leftSlope ? pick(['#334155', '#3f4f66']) : pick(['#1e293b', '#273549']);
+            bg.fillStyle = farLayer
+              ? leftSlope
+                ? pick(['#273654', '#2e3f61'])
+                : pick(['#1a253d', '#202d4a'])
+              : leftSlope
+                ? pick(['#334155', '#3f4f66'])
+                : pick(['#1e293b', '#273549']);
           }
           bg.fillRect(x, y, 2, 2);
         }
       }
     };
-    drawMountain(20, 36, 75, 142);
-    drawMountain(120, 24, 92, 142);
-    drawMountain(222, 28, 86, 142);
-    drawMountain(305, 40, 72, 142);
-    drawMountain(75, 44, 85, 142);
-    drawMountain(175, 34, 95, 142);
-    drawMountain(265, 50, 80, 142);
+    // Far alpine ridge (higher, cooler twilight blue-slate)
+    drawMountain(45, 14, 96, 142, true);
+    drawMountain(155, 10, 110, 142, true);
+    drawMountain(275, 18, 98, 142, true);
+    drawMountain(105, 22, 90, 142, true);
+    drawMountain(220, 16, 94, 142, true);
+
+    // Mid-ground darker mountains
+    drawMountain(20, 38, 75, 142, false);
+    drawMountain(120, 28, 92, 142, false);
+    drawMountain(222, 32, 86, 142, false);
+    drawMountain(305, 42, 72, 142, false);
+    drawMountain(75, 46, 85, 142, false);
+    drawMountain(175, 36, 95, 142, false);
+    drawMountain(265, 50, 80, 142, false);
 
     // 3. Snowy ground with pixel variation
     rect(bg, 0, 140, W, 40, ['#cbd5e1', '#dce3ec', '#bfc9d6']);
@@ -218,6 +245,66 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
       pathY += 6 + Math.floor(Math.random() * 3);
     }
 
+    // 6b. Winter foliage: snow-dusted bushes, fallen branches, and thorny brambles
+    const drawSnowBush = (bx: number, by: number, w: number, hasBerries: boolean) => {
+      rect(bg, bx - w / 2, by - 6, w, 6, ['#143628', '#1b4332', '#235340']);
+      rect(bg, bx - w / 2 + 2, by - 8, w - 4, 3, ['#1b4332', '#235340']);
+      rect(bg, bx - w / 2 + 1, by - 8, w - 2, 2, ['#f8fafc', '#e2e8f0']); // snow cap
+      if (hasBerries) {
+        bg.fillStyle = '#ef4444';
+        bg.fillRect(bx - Math.floor(w * 0.25), by - 4, 2, 2);
+        bg.fillRect(bx + Math.floor(w * 0.15), by - 5, 2, 2);
+      }
+    };
+
+    const drawBramble = (bx: number, by: number, w: number) => {
+      for (let i = 0; i < w; i += 2) {
+        const arcY = by - Math.floor(Math.abs(Math.sin(i * 0.45)) * 5);
+        bg.fillStyle = i % 4 === 0 ? '#4a2e19' : '#2e1b10';
+        bg.fillRect(bx + i, arcY, 2, 2);
+        if (i % 6 === 0) {
+          bg.fillStyle = '#cbd5e1';
+          bg.fillRect(bx + i, arcY - 1, 2, 1);
+        }
+        if (i % 8 === 2) {
+          bg.fillStyle = '#9f1239';
+          bg.fillRect(bx + i, arcY - 1, 1, 1);
+        }
+      }
+    };
+
+    const drawBranch = (bx: number, by: number, len: number, dir: 1 | -1) => {
+      bg.fillStyle = '#4a2e19';
+      bg.fillRect(bx, by, len, 2);
+      bg.fillRect(bx + Math.floor(len * 0.4), by - 2, 2 * dir + 2, 1);
+      bg.fillRect(bx + Math.floor(len * 0.7), by + 2, 3, 1);
+      bg.fillStyle = '#e2e8f0';
+      bg.fillRect(bx + 1, by - 1, Math.max(2, len - 3), 1);
+    };
+
+    // Snow bushes along cabin, shed, tree line & foreground corners
+    drawSnowBush(14, 146, 16, true);
+    drawSnowBush(42, 144, 14, false);
+    drawSnowBush(68, 145, 12, true);
+    drawSnowBush(112, 144, 12, true);
+    drawSnowBush(208, 144, 14, true);
+    drawSnowBush(228, 147, 12, false);
+    drawSnowBush(296, 146, 18, true);
+    drawSnowBush(22, 174, 18, true);
+    drawSnowBush(298, 174, 16, true);
+
+    // Tangled winter brambles
+    drawBramble(4, 160, 26);
+    drawBramble(82, 152, 22);
+    drawBramble(212, 154, 24);
+    drawBramble(282, 162, 30);
+
+    // Fallen snow-dusted branches
+    drawBranch(48, 162, 12, 1);
+    drawBranch(116, 166, 10, -1);
+    drawBranch(202, 164, 14, 1);
+    drawBranch(246, 172, 11, -1);
+
     const shapes = ['dot', 'plus', 'star'] as const;
     const flakes = Array.from({ length: 500 }, (_, i) => ({
       x: Math.floor(Math.random() * W),
@@ -241,6 +328,8 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
       x: number;
       y: number;
       vx: number;
+      vy: number;
+      zigTimer: number;
       phase: number;
     }> = [];
     let nextAnimalTick = 60;
@@ -303,11 +392,15 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       tick++;
       ctx.drawImage(bgCanvas, 0, 0);
       const gust = Math.sin(tick * 0.03) * 1.4 + Math.cos(tick * 0.07) * 0.7;
 
-      // Occasional moose, fox, or beaver running across the snow
+      // Occasional moose, fox, or beaver zigzagging across the snow
       if (tick >= nextAnimalTick && snowAnimals.length < 1) {
         const kinds: SnowAnimalKind[] = ['moose', 'fox', 'beaver'];
         const kind = kinds[Math.floor(Math.random() * kinds.length)];
@@ -316,8 +409,10 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
         snowAnimals.push({
           kind,
           x: fromLeft ? -16 : W + 16,
-          y: 150 + Math.random() * 22,
+          y: 154 + Math.random() * 14,
           vx: fromLeft ? speed : -speed,
+          vy: (Math.random() < 0.5 ? 1 : -1) * (speed * 0.55),
+          zigTimer: 18 + Math.floor(Math.random() * 14),
           phase: 0
         });
         nextAnimalTick = tick + 180 + Math.floor(Math.random() * 240);
@@ -326,6 +421,13 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
       for (let i = snowAnimals.length - 1; i >= 0; i--) {
         const a = snowAnimals[i];
         a.x += a.vx;
+        a.y += a.vy;
+        a.zigTimer--;
+        if (a.zigTimer <= 0 || a.y < 148 || a.y > H - 4) {
+          a.y = Math.max(148, Math.min(H - 4, a.y));
+          a.vy = -a.vy;
+          a.zigTimer = 18 + Math.floor(Math.random() * 16);
+        }
         a.phase += 0.35;
         drawSnowAnimal(a);
         if (a.x < -24 || a.x > W + 24) {
@@ -378,6 +480,7 @@ export class SnowyCabinComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 }

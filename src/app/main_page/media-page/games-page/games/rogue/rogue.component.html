@@ -1,0 +1,629 @@
+<div class="rogue-shell">
+  @if (phase === 'create') {
+    <div class="creator-wrap">
+      <div class="creator-card">
+        @if (savedRunSummary; as saved) {
+          <div class="resume-banner">
+            <div class="resume-info">
+              <span class="resume-tag">💾 SAVED PROGRESS</span>
+              <strong>{{ saved.heroName }}</strong>
+              <span>Floor {{ saved.floor }}/3 • ❤️ {{ saved.hp }} HP ({{ saved.savedAt }})</span>
+            </div>
+            <button type="button" class="resume-btn" (click)="continueSavedRun()">
+              ▶️ Continue Run
+            </button>
+          </div>
+        }
+
+        <div class="creator-header">
+          <div>
+            <span class="eyebrow">VALLEY × CITADEL ROGUELIKE</span>
+            <h1>Create Your Adventurer</h1>
+          </div>
+          <button type="button" class="dice-btn" (click)="randomizeCharacter()">🎲 Randomize</button>
+        </div>
+
+        <div class="creator-body">
+          <!-- Live Animated Hero Preview -->
+          <div class="preview-column">
+            <div class="preview-frame">
+              <canvas #previewCanvas width="210" height="210"></canvas>
+            </div>
+            <div class="name-row">
+              <label for="heroName">Hero Name</label>
+              <input
+                id="heroName"
+                type="text"
+                maxlength="18"
+                [(ngModel)]="appearance.name"
+                (ngModelChange)="null"
+                placeholder="Enter name..."
+              />
+            </div>
+            <div class="controls-legend">
+              <span><b>WASD / Arrows</b> Move &nbsp;•&nbsp; <b>Space</b> Dash (2s) &nbsp;•&nbsp; <b>Click</b> Attack</span>
+              <span><b>M</b> Map &amp; Teleport &nbsp;•&nbsp; <b>I / B</b> Gear &nbsp;•&nbsp; <b>P / Esc</b> Pause</span>
+            </div>
+          </div>
+
+          <!-- Customization Controls -->
+          <div class="options-column">
+            <div class="opt-group">
+              <span class="opt-label">Skin Tone</span>
+              <div class="swatches">
+                @for (col of skinTones; track col) {
+                  <button
+                    type="button"
+                    class="swatch"
+                    [style.background]="col"
+                    [class.active]="appearance.skinColor === col"
+                    (click)="appearance.skinColor = col"
+                  ></button>
+                }
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">Hair Color</span>
+              <div class="swatches">
+                @for (col of hairColors; track col) {
+                  <button
+                    type="button"
+                    class="swatch"
+                    [style.background]="col"
+                    [class.active]="appearance.hairColor === col"
+                    (click)="appearance.hairColor = col"
+                  ></button>
+                }
+              </div>
+            </div>
+
+            <div class="opt-group two-col">
+              <div>
+                <span class="opt-label">Eye Color</span>
+                <div class="swatches">
+                  @for (col of eyeColors; track col) {
+                    <button
+                      type="button"
+                      class="swatch sm"
+                      [style.background]="col"
+                      [class.active]="appearance.eyeColor === col"
+                      (click)="appearance.eyeColor = col"
+                    ></button>
+                  }
+                </div>
+              </div>
+              <div>
+                <span class="opt-label">Tunic Color</span>
+                <div class="swatches">
+                  @for (col of tunicColors; track col) {
+                    <button
+                      type="button"
+                      class="swatch sm"
+                      [style.background]="col"
+                      [class.active]="appearance.tunicColor === col"
+                      (click)="appearance.tunicColor = col"
+                    ></button>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-group">
+              <span class="opt-label">Starting Class &amp; Weapon</span>
+              <div class="class-grid">
+                @for (cls of starterClasses; track cls.id) {
+                  <button
+                    type="button"
+                    class="class-card"
+                    [class.active]="appearance.starterClass === cls.id"
+                    (click)="appearance.starterClass = cls.id"
+                  >
+                    <span class="cls-name">{{ cls.label }}</span>
+                    <span class="cls-desc">{{ cls.desc }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="creator-footer">
+          <div class="run-meta">Runs: {{ totalRuns }} &nbsp;•&nbsp; Victories: {{ totalWins }}</div>
+          <button type="button" class="enter-btn" (click)="startAdventure()">
+            ⚔️ Enter Floor 1
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <!-- Full-Screen Dungeon Play Area -->
+    <div class="play-screen">
+      <canvas
+        #gameCanvas
+        class="fullscreen-canvas"
+        [width]="roomW"
+        [height]="roomH"
+        (pointermove)="onCanvasPointerMove($event)"
+        (pointerdown)="onCanvasPointerDown($event)"
+        (contextmenu)="onCanvasRightClick($event)"
+      ></canvas>
+
+      <!-- Floating Top-Left & Top-Right Overlay HUD -->
+      <div class="overlay-top">
+        <div class="hud-cluster">
+          <span class="hero-badge">{{ appearance.name }}</span>
+          <div class="hp-meter">
+            <div class="hp-fill" [style.width.%]="(hp / totalMaxHp) * 100"></div>
+            <span class="hp-text">❤️ {{ hp }} / {{ totalMaxHp }}</span>
+          </div>
+          <span class="floor-pill">
+            F{{ currentFloor }}/3 • Room {{ currentRoom.roomNumber }}/10 ({{ clearedRoomCount }}/10 Cleared)
+          </span>
+          <span class="stat-chip">⚔️ {{ totalAtk }}</span>
+          <span class="stat-chip">🛡️ {{ totalDef }}</span>
+          <span class="stat-chip">💀 {{ kills }}</span>
+          <span class="stat-chip gold-chip">💎 {{ gold }}</span>
+          <span class="stat-chip" [class.dash-ready]="dashCooldown <= 0">
+            💨 Space: {{ dashCooldown <= 0 ? 'READY' : dashCooldownSec + 's' }}
+          </span>
+          <span class="stat-chip" [class.dash-ready]="abilityReady">
+            🖱️ RMB {{ abilityLabel }}: {{ abilityStatusText }}
+          </span>
+        </div>
+
+        <div class="right-cluster">
+          <div class="hud-actions">
+            @if (currentRoom.shop && isOutOfCombat) {
+              <button type="button" class="hud-btn shop-hud-btn" (click)="openShopModal()">🏪 Shop</button>
+            }
+            <button type="button" class="hud-btn" [class.active]="mapExpanded" (click)="toggleMapModal()">
+              🗺️ Map
+            </button>
+            <button type="button" class="hud-btn" [class.active]="gearOpen" (click)="toggleGearDrawer()">
+              🎒 Gear ({{ backpack.length }})
+            </button>
+            <button type="button" class="hud-btn save" (click)="saveProgress(true)">
+              💾 Save
+            </button>
+            <button type="button" class="hud-btn" (click)="togglePause()">
+              {{ isPaused ? '▶️ Resume' : '⏸ Pause' }}
+            </button>
+          </div>
+
+          <!-- Compact Corner Minimap (click rooms to teleport when out of combat, or click header to enlarge) -->
+          <div class="corner-minimap-wrap" (pointerdown)="$event.stopPropagation()">
+            <div class="minimap-bar">
+              <span>{{ isOutOfCombat ? '✨ Click room to TP' : '⚔️ In Combat' }}</span>
+              <button type="button" class="enlarge-map-btn" title="Enlarge Map (M)" (click)="toggleMapModal()">
+                ⤢ Enlarge
+              </button>
+            </div>
+            <div class="corner-minimap">
+              @for (r of cachedMinimapRooms; track r.gx + ',' + r.gy) {
+                <button
+                  type="button"
+                  class="map-cell"
+                  [class.current]="currentRoom === r"
+                  [class.cleared]="r.cleared || r.enemies.length === 0"
+                  [class.unvisited]="!r.visited"
+                  [class.boss]="r.kind === 'boss'"
+                  [class.treasure]="r.kind === 'treasure'"
+                  [class.shop]="r.kind === 'shop'"
+                  [class.event]="r.kind === 'event'"
+                  [class.can-tp]="canTeleportTo(r)"
+                  [class.locked-tp]="isOutOfCombat && currentRoom !== r && !canTeleportTo(r)"
+                  [class.door-n]="r.doors.n"
+                  [class.door-s]="r.doors.s"
+                  [class.door-e]="r.doors.e"
+                  [class.door-w]="r.doors.w"
+                  [style.gridColumn]="r.gx + 5"
+                  [style.gridRow]="r.gy + 5"
+                  [title]="'Room ' + r.roomNumber + (r.kind === 'boss' ? ' (Boss)' : r.kind === 'shop' ? ' (Shop)' : r.kind === 'event' ? ' (Event)' : '')"
+                  (click)="teleportToRoom(r)"
+                >
+                  @if (currentRoom === r) {
+                    <span>●</span>
+                  } @else if (r.kind === 'boss') {
+                    <span>💀</span>
+                  } @else if (r.kind === 'treasure') {
+                    <span>🎁</span>
+                  } @else if (r.kind === 'shop') {
+                    <span>🏪</span>
+                  } @else if (r.kind === 'event') {
+                    <span>✨</span>
+                  } @else {
+                    <span>{{ r.roomNumber }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Boss Health Bar -->
+      @if (activeBoss; as boss) {
+        <div class="boss-hud">
+          <div class="boss-titles">
+            <span class="boss-name">
+              👑 {{ boss.name }}
+              @if (boss.isFinalBoss) {
+                <span>(PHASE {{ boss.bossPhase ?? 1 }}/3)</span>
+              }
+            </span>
+            <span class="boss-sub">{{ activeBossSubtitle }}</span>
+          </div>
+          <div class="boss-bar">
+            <div class="boss-fill" [style.width.%]="(boss.hp / boss.maxHp) * 100"></div>
+            <span class="boss-hp-txt">{{ boss.hp }} / {{ boss.maxHp }}</span>
+          </div>
+        </div>
+      }
+
+      @if (bannerTimer > 0) {
+        <div class="floor-banner">{{ bannerText }}</div>
+      }
+
+      <!-- Slide-Over Equipment & Backpack Drawer -->
+      @if (gearOpen) {
+        <aside class="gear-drawer" (pointerdown)="$event.stopPropagation()">
+          <div class="drawer-header">
+            <span>🎒 Equipment &amp; Bag</span>
+            <button type="button" class="close-drawer" (click)="gearOpen = false">✕</button>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-title">Equipped Gear</div>
+            <div class="equip-grid">
+              @for (sl of equipSlots; track sl.key) {
+                @let eq = equipped[sl.key];
+                <button
+                  type="button"
+                  class="equip-slot"
+                  [class.filled]="!!eq"
+                  [class.selected]="selectedItem && selectedItem.id === eq?.id"
+                  [style.borderColor]="eq ? rarityInfo[eq.rarity].color : '#6b4f35'"
+                  (click)="inspectItem(eq, true)"
+                >
+                  <span class="slot-icon">{{ sl.icon }}</span>
+                  <div class="slot-meta">
+                    <span class="slot-kind">{{ sl.label }}</span>
+                    <span class="slot-item-name" [style.color]="eq ? rarityInfo[eq.rarity].color : '#a8a29e'">
+                      {{ eq ? eq.name : 'Empty' }}
+                    </span>
+                  </div>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-title">
+              <span>Backpack ({{ backpack.length }}/{{ maxBackpack }})</span>
+            </div>
+            @if (backpack.length === 0) {
+              <p class="empty-bag">Slay foes or find rare chests for loot!</p>
+            } @else {
+              <div class="bag-grid">
+                @for (it of backpack; track it.id) {
+                  <button
+                    type="button"
+                    class="bag-cell"
+                    [class.selected]="selectedItem?.id === it.id"
+                    [style.borderColor]="rarityInfo[it.rarity].color"
+                    [style.background]="rarityInfo[it.rarity].bg"
+                    (click)="inspectItem(it, false)"
+                  >
+                    <span class="bag-icon">
+                      {{ it.slot === 'weapon' ? '⚔️' : it.slot === 'armor' ? '🛡️' : it.slot === 'hat' ? '🎩' : '💍' }}
+                    </span>
+                    <span class="bag-short" [style.color]="rarityInfo[it.rarity].color">{{ it.slot }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          @if (selectedItem; as sel) {
+            <div class="panel-box inspector-box" [style.borderColor]="rarityInfo[sel.rarity].color">
+              <div class="insp-head">
+                <span class="insp-name" [style.color]="rarityInfo[sel.rarity].color">{{ sel.name }}</span>
+                <span class="insp-rarity">{{ rarityInfo[sel.rarity].label }} {{ sel.slot | uppercase }}</span>
+              </div>
+              <div class="insp-stats">
+                @if (sel.atk) { <span>+{{ sel.atk }} ATK</span> }
+                @if (sel.def) { <span>+{{ sel.def }} DEF</span> }
+                @if (sel.maxHp) { <span>+{{ sel.maxHp }} Max HP</span> }
+                @if (sel.critPct) { <span>+{{ sel.critPct }}% Crit</span> }
+                @if (sel.atkSpeedPct) { <span>{{ sel.atkSpeedPct > 0 ? '+' : '' }}{{ sel.atkSpeedPct }}% Atk Spd</span> }
+                @if (sel.moveSpeedPct) { <span>+{{ sel.moveSpeedPct }}% Move Spd</span> }
+              </div>
+              @if (sel.effects.length > 0) {
+                <ul class="insp-effects">
+                  @for (ef of sel.effects; track ef.label) {
+                    <li>✦ {{ ef.label }}</li>
+                  }
+                </ul>
+              }
+              @if (getComparedEquipped(sel); as cur) {
+                <div class="compare-line">Replaces: {{ cur.name }}</div>
+              }
+              @if (!selectedFromEquipped) {
+                <div class="insp-actions">
+                  <button type="button" class="equip-btn" (click)="equipSelected()">Equip</button>
+                  <button type="button" class="salvage-btn" (click)="salvageSelected()">Salvage (+8 HP)</button>
+                </div>
+              }
+            </div>
+          }
+        </aside>
+      }
+
+      <!-- Enlarged Interactive Dungeon Map & Teleport Modal -->
+      @if (mapExpanded && phase === 'play') {
+        <div class="end-overlay" (pointerdown)="$event.stopPropagation()">
+          <div class="map-modal-card">
+            <div class="map-modal-header">
+              <div>
+                <h2>🗺️ Floor {{ currentFloor }} Map — {{ floorTheme.name }}</h2>
+                <p class="map-status" [class.ready]="isOutOfCombat">
+                  {{
+                    isOutOfCombat
+                      ? '✨ Out of Combat — Teleport to visited rooms or rooms next to them!'
+                      : '⚔️ In Combat — Defeat all enemies in Room ' + currentRoom.roomNumber + ' to teleport!'
+                  }}
+                </p>
+              </div>
+              <button type="button" class="close-drawer" (click)="toggleMapModal()">✕ Close</button>
+            </div>
+
+            <div class="large-map-grid">
+              @for (r of cachedMinimapRooms; track r.gx + ',' + r.gy) {
+                <button
+                  type="button"
+                  class="large-map-cell"
+                  [class.current]="currentRoom === r"
+                  [class.cleared]="r.cleared || r.enemies.length === 0"
+                  [class.unvisited]="!r.visited"
+                  [class.boss]="r.kind === 'boss'"
+                  [class.treasure]="r.kind === 'treasure'"
+                  [class.shop]="r.kind === 'shop'"
+                  [class.event]="r.kind === 'event'"
+                  [class.can-tp]="canTeleportTo(r)"
+                  [class.locked-tp]="isOutOfCombat && currentRoom !== r && !canTeleportTo(r)"
+                  [class.door-n]="r.doors.n"
+                  [class.door-s]="r.doors.s"
+                  [class.door-e]="r.doors.e"
+                  [class.door-w]="r.doors.w"
+                  [style.gridColumn]="r.gx + 5"
+                  [style.gridRow]="r.gy + 5"
+                  (click)="teleportToRoom(r)"
+                >
+                  <span class="rm-num">#{{ r.roomNumber }}</span>
+                  <span class="rm-icon">
+                    @if (currentRoom === r) {
+                      ●
+                    } @else if (r.kind === 'boss') {
+                      💀
+                    } @else if (r.kind === 'treasure') {
+                      🎁
+                    } @else if (r.kind === 'shop') {
+                      🏪
+                    } @else if (r.kind === 'event') {
+                      ✨
+                    } @else if (r.cleared || r.enemies.length === 0) {
+                      ✓
+                    } @else {
+                      ⚔️
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+
+            <div class="map-legend">
+              <span><i class="dot cur"></i> Current (Room {{ currentRoom.roomNumber }})</span>
+              <span><i class="dot clr"></i> Cleared ({{ clearedRoomCount }}/10)</span>
+              <span><i class="dot unk"></i> Uncleared</span>
+              <span><i class="dot bss"></i> Boss (Room #10)</span>
+              <span>🏪 Shop</span>
+              <span>✨ Event</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Floor Merchant Shop Modal -->
+      @if (shopOpen && currentShop; as shop) {
+        <div class="end-overlay" (pointerdown)="$event.stopPropagation()">
+          <div class="shop-card">
+            <div class="shop-head">
+              <div>
+                <span class="eyebrow">FLOOR {{ currentFloor }} MERCHANT</span>
+                <h2>🏪 Wandering Trader</h2>
+              </div>
+              <button type="button" class="close-drawer" (click)="closeShop()">✕ Leave</button>
+            </div>
+            <div class="shop-wallet">
+              <span class="wallet-gold">💎 {{ gold }} Gold</span>
+              <span class="wallet-hp">❤️ {{ hp }} / {{ totalMaxHp }}</span>
+            </div>
+
+            <div class="shop-offers">
+              <!-- Equipment offer -->
+              @let it = shop.item;
+              <div class="offer-card" [class.sold]="shop.itemPurchased" [style.borderColor]="rarityInfo[it.rarity].color">
+                <div class="offer-icon" [style.background]="rarityInfo[it.rarity].bg" [style.borderColor]="rarityInfo[it.rarity].color">
+                  {{ it.slot === 'weapon' ? '⚔️' : it.slot === 'armor' ? '🛡️' : it.slot === 'hat' ? '🎩' : '💍' }}
+                </div>
+                <div class="offer-name" [style.color]="rarityInfo[it.rarity].color">{{ it.name }}</div>
+                <div class="offer-sub">{{ rarityInfo[it.rarity].label }} {{ it.slot | uppercase }}</div>
+                <div class="insp-stats">
+                  @if (it.atk) { <span>+{{ it.atk }} ATK</span> }
+                  @if (it.def) { <span>+{{ it.def }} DEF</span> }
+                  @if (it.maxHp) { <span>+{{ it.maxHp }} Max HP</span> }
+                  @if (it.critPct) { <span>+{{ it.critPct }}% Crit</span> }
+                  @if (it.atkSpeedPct) { <span>{{ it.atkSpeedPct > 0 ? '+' : '' }}{{ it.atkSpeedPct }}% Atk Spd</span> }
+                  @if (it.moveSpeedPct) { <span>+{{ it.moveSpeedPct }}% Move Spd</span> }
+                </div>
+                @if (it.effects.length > 0) {
+                  <ul class="insp-effects">
+                    @for (ef of it.effects; track ef.label) {
+                      <li>✦ {{ ef.label }}</li>
+                    }
+                  </ul>
+                }
+                @if (equipped[it.slot]; as cur) {
+                  <div class="compare-line">Currently: {{ cur.name }}</div>
+                }
+                <button
+                  type="button"
+                  class="buy-btn"
+                  [disabled]="shop.itemPurchased || gold < shop.itemPrice"
+                  (click)="buyShopEquipment()"
+                >
+                  @if (shop.itemPurchased) {
+                    Sold Out
+                  } @else if (gold < shop.itemPrice) {
+                    💎 {{ shop.itemPrice }} • Need {{ shop.itemPrice - gold }} more
+                  } @else {
+                    Buy for 💎 {{ shop.itemPrice }}
+                  }
+                </button>
+              </div>
+
+              <!-- Heal offer -->
+              <div class="offer-card heal" [class.sold]="shop.healPurchased">
+                <div class="offer-icon potion">🧪</div>
+                <div class="offer-name">Ruby Heart Elixir</div>
+                <div class="offer-sub">CONSUMABLE • ONE PER FLOOR</div>
+                <p class="offer-desc">Instantly restores <b>+{{ shop.healAmount }} HP</b>. The only healing you'll find on this floor.</p>
+                <button
+                  type="button"
+                  class="buy-btn heal"
+                  [disabled]="shop.healPurchased || gold < shop.healPrice || hp >= totalMaxHp"
+                  (click)="buyShopHeal()"
+                >
+                  @if (shop.healPurchased) {
+                    Sold Out
+                  } @else if (hp >= totalMaxHp) {
+                    Full HP • 💎 {{ shop.healPrice }}
+                  } @else if (gold < shop.healPrice) {
+                    💎 {{ shop.healPrice }} • Need {{ shop.healPrice - gold }} more
+                  } @else {
+                    Heal +{{ shop.healAmount }} for 💎 {{ shop.healPrice }}
+                  }
+                </button>
+              </div>
+            </div>
+
+            @if (shopMsg) {
+              <div class="shop-msg">{{ shopMsg }}</div>
+            }
+            <p class="shop-tip">Slay foes to collect 💎 gold jewels. Press <b>Esc</b> to leave.</p>
+          </div>
+        </div>
+      }
+
+      <!-- Pause Overlay Modal -->
+      @if (isPaused && phase === 'play') {
+        <div class="end-overlay" (pointerdown)="$event.stopPropagation()">
+          <div class="end-card pause-card">
+            <h2>⏸ Game Paused</h2>
+            <p class="end-sub">
+              {{ appearance.name }} • Floor {{ currentFloor }}/3 ({{ floorTheme.name }})
+            </p>
+            @if (saveStatusMsg) {
+              <div class="save-toast">✓ {{ saveStatusMsg }}</div>
+            }
+            <div class="pause-menu-btns">
+              <button type="button" class="enter-btn" (click)="togglePause()">▶️ Resume Adventure</button>
+              <button type="button" class="dice-btn save-big" (click)="saveProgress(true)">💾 Save Progress</button>
+              <button type="button" class="dice-btn" (click)="isPaused = false; gearOpen = true">
+                🎒 Open Equipment &amp; Bag ({{ backpack.length }})
+              </button>
+              <button type="button" class="dice-btn" (click)="returnToCreator()">🧙 New Hero (Saves Run)</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Game Over / Victory Overlay -->
+      @if (phase === 'gameover' || phase === 'victory') {
+        <div class="end-overlay" (pointerdown)="$event.stopPropagation()">
+          <div class="end-card" [class.win]="phase === 'victory'">
+            <h2>{{ phase === 'victory' ? '🏆 Dungeon Conquered!' : '💀 Fallen in Battle' }}</h2>
+            <p class="end-sub">
+              {{
+                phase === 'victory'
+                  ? appearance.name + ' triumphed over all 3 floors!'
+                  : (deathReason ? deathReason + ' • ' : '') + appearance.name + ' fell on Floor ' + currentFloor + ' (' + floorTheme.name + ').'
+              }}
+            </p>
+            <div class="end-stats">
+              <div><span>Floor</span><strong>{{ currentFloor }} / 3</strong></div>
+              <div><span>Foes Slain</span><strong>{{ kills }}</strong></div>
+              <div><span>Bosses</span><strong>{{ bossesSlain }} / 3</strong></div>
+              <div><span>Total Wins</span><strong>{{ totalWins }}</strong></div>
+            </div>
+            <div class="end-actions">
+              <button type="button" class="enter-btn" (click)="startAdventure()">Play Again</button>
+              <button type="button" class="dice-btn" (click)="returnToCreator()">New Hero</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Mobile Touch Controls -->
+      <div class="mobile-controls" (pointerdown)="$event.stopPropagation()">
+        <div class="dpad">
+          <button
+            type="button"
+            class="d-btn up"
+            (touchstart)="$event.preventDefault(); pressVirtualKey('w', true)"
+            (touchend)="pressVirtualKey('w', false)"
+          >▲</button>
+          <button
+            type="button"
+            class="d-btn left"
+            (touchstart)="$event.preventDefault(); pressVirtualKey('a', true)"
+            (touchend)="pressVirtualKey('a', false)"
+          >◀</button>
+          <button
+            type="button"
+            class="d-btn right"
+            (touchstart)="$event.preventDefault(); pressVirtualKey('d', true)"
+            (touchend)="pressVirtualKey('d', false)"
+          >▶</button>
+          <button
+            type="button"
+            class="d-btn down"
+            (touchstart)="$event.preventDefault(); pressVirtualKey('s', true)"
+            (touchend)="pressVirtualKey('s', false)"
+          >▼</button>
+        </div>
+        <div class="mobile-act-btns">
+          <button
+            type="button"
+            class="atk-touch-btn dash-touch"
+            (touchstart)="$event.preventDefault(); tryDash()"
+            (click)="tryDash()"
+          >
+            💨 {{ dashCooldown <= 0 ? 'DASH' : dashCooldownSec + 's' }}
+          </button>
+          <button
+            type="button"
+            class="atk-touch-btn"
+            (touchstart)="$event.preventDefault(); triggerMobileAttack()"
+            (click)="triggerMobileAttack()"
+          >
+            ⚔️ ATTACK
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<app-mute-button />

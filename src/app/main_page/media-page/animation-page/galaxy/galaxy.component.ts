@@ -30,6 +30,7 @@ export class GalaxyComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -134,17 +135,131 @@ export class GalaxyComponent implements AfterViewInit, OnDestroy {
     let tick = 0;
 
     const drawPlanet = (x: number, y: number, r: number, color: string, ring?: string) => {
+      const pr = r * S;
       ctx.save();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x, y, r * S, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.translate(x, y);
+
       if (ring) {
+        // Back half of planetary ring
         ctx.strokeStyle = ring;
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.ellipse(x, y, r * S * 1.65, r * S * 0.4, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, pr * 1.7, pr * 0.42, -0.2, Math.PI, Math.PI * 2);
         ctx.stroke();
+      }
+
+      // Atmospheric glow + 3D spherical shading
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      const pGrad = ctx.createRadialGradient(-pr * 0.35, -pr * 0.35, pr * 0.1, 0, 0, pr);
+      pGrad.addColorStop(0, '#ffffff');
+      pGrad.addColorStop(0.28, color);
+      pGrad.addColorStop(0.85, color);
+      pGrad.addColorStop(1, '#090d1f');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, pr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Subtle atmospheric band
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, pr, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.fillRect(-pr, -pr * 0.22, pr * 2, pr * 0.18);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      ctx.fillRect(-pr, pr * 0.18, pr * 2, pr * 0.22);
+      ctx.restore();
+
+      if (ring) {
+        // Front half of planetary ring
+        ctx.strokeStyle = ring;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pr * 1.7, pr * 0.42, -0.2, 0, Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const drawRedGiantSun = (x: number, y: number, r: number, pulseOffset: number) => {
+      const pulse = 1 + Math.sin(tick * 0.025 + pulseOffset) * 0.04;
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Wide crimson-amber corona & stellar wind halo
+      const corona = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 3.1 * pulse);
+      corona.addColorStop(0, 'rgba(249, 115, 22, 0.55)');
+      corona.addColorStop(0.32, 'rgba(220, 38, 38, 0.26)');
+      corona.addColorStop(0.68, 'rgba(153, 27, 27, 0.1)');
+      corona.addColorStop(1, 'rgba(127, 29, 29, 0)');
+      ctx.fillStyle = corona;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 3.1 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle solar prominence flares
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.42)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const a = i * (Math.PI / 2) + tick * 0.004 + pulseOffset;
+        ctx.beginPath();
+        ctx.arc(
+          Math.cos(a) * r * 0.85,
+          Math.sin(a) * r * 0.85,
+          r * 0.26,
+          a - 0.9,
+          a + 0.9
+        );
+        ctx.stroke();
+      }
+
+      // Red giant photosphere with limb darkening
+      const sunGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r);
+      sunGrad.addColorStop(0, '#fef08a');
+      sunGrad.addColorStop(0.28, '#fb923c');
+      sunGrad.addColorStop(0.72, '#dc2626');
+      sunGrad.addColorStop(1, '#7f1d1d');
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    const drawAurora = () => {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const ribbons = [
+        { baseY: 82, amp: 24, freq: 0.008, speed: 0.018, cTop: 'rgba(52, 211, 153, 0)', cMid: 'rgba(52, 211, 153, 0.22)', cBot: 'rgba(34, 211, 238, 0.08)' },
+        { baseY: 108, amp: 30, freq: 0.006, speed: 0.014, cTop: 'rgba(34, 211, 238, 0)', cMid: 'rgba(34, 211, 238, 0.18)', cBot: 'rgba(192, 132, 252, 0.08)' },
+        { baseY: 66, amp: 20, freq: 0.01, speed: 0.022, cTop: 'rgba(192, 132, 252, 0)', cMid: 'rgba(168, 85, 247, 0.16)', cBot: 'rgba(52, 211, 153, 0.06)' },
+      ];
+
+      for (let r = 0; r < ribbons.length; r++) {
+        const rb = ribbons[r];
+        const curtainH = 88;
+        const step = 12;
+        for (let x = 0; x <= W; x += step) {
+          const wave =
+            Math.sin(x * rb.freq + tick * rb.speed + r * 1.7) * rb.amp +
+            Math.cos(x * rb.freq * 1.8 - tick * rb.speed * 0.7) * (rb.amp * 0.45);
+          const yTop = rb.baseY + wave - curtainH;
+          const yBot = rb.baseY + wave + 24;
+          const shimmer = 0.65 + 0.35 * Math.sin(x * 0.035 + tick * 0.04 + r);
+
+          const grad = ctx.createLinearGradient(x, yTop, x, yBot);
+          grad.addColorStop(0, rb.cTop);
+          grad.addColorStop(0.55, rb.cMid);
+          grad.addColorStop(1, rb.cBot);
+
+          ctx.globalAlpha = shimmer;
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, yTop, step + 1, yBot - yTop);
+        }
       }
       ctx.restore();
     };
@@ -340,9 +455,41 @@ export class GalaxyComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       tick++;
-      ctx.fillStyle = '#050510';
+      // Rich deep-space gradient backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#03030d');
+      bgGrad.addColorStop(0.5, '#09071d');
+      bgGrad.addColorStop(1, '#040614');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
+
+      // Soft ambient nebula clouds
+      const nebulae = [
+        { x: W * 0.25, y: H * 0.35, r: 220, color: 'rgba(139, 92, 246, 0.08)' },
+        { x: W * 0.72, y: H * 0.62, r: 240, color: 'rgba(14, 165, 233, 0.07)' },
+        { x: W * 0.5, y: H * 0.48, r: 260, color: 'rgba(236, 72, 153, 0.05)' },
+      ];
+      for (const n of nebulae) {
+        const ng = ctx.createRadialGradient(n.x, n.y, 10, n.x, n.y, n.r);
+        ng.addColorStop(0, n.color);
+        ng.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = ng;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2 distant Red Giant Suns
+      drawRedGiantSun(96, 86, 26, 0);
+      drawRedGiantSun(848, 218, 20, 2.4);
+
+      // Shimmering Aurora Borealis ribbons
+      drawAurora();
 
       // Milky Way spirals
       for (const m of milkyWay) {
@@ -403,8 +550,15 @@ export class GalaxyComponent implements AfterViewInit, OnDestroy {
       // Base spinning galaxy + black hole pull on nearby spiral stars
       const cx = W / 2;
       const cy = H / 2;
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(cx - 8, cy - 5, 16, 10);
+      const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 52);
+      coreGrad.addColorStop(0, '#ffffff');
+      coreGrad.addColorStop(0.22, 'rgba(254, 240, 138, 0.92)');
+      coreGrad.addColorStop(0.55, 'rgba(244, 114, 182, 0.35)');
+      coreGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+      ctx.fill();
 
       for (const s of stars) {
         s.angle += s.speed;
@@ -440,15 +594,33 @@ export class GalaxyComponent implements AfterViewInit, OnDestroy {
           m.y = -20;
         }
         if (m.isAsteroid) {
-          ctx.fillStyle = '#78716c';
-          ctx.fillRect(Math.floor(m.x), Math.floor(m.y), 10, 7);
+          ctx.fillStyle = '#57534e';
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 5.5, 0, Math.PI * 2);
+          ctx.fill();
           ctx.fillStyle = '#a8a29e';
-          ctx.fillRect(Math.floor(m.x), Math.floor(m.y), 5, 4);
+          ctx.beginPath();
+          ctx.arc(m.x - 1.5, m.y - 1.5, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#44403c';
+          ctx.fillRect(Math.floor(m.x + 1), Math.floor(m.y + 1), 2, 2);
         } else {
-          ctx.fillStyle = '#fde047';
-          ctx.fillRect(Math.floor(m.x), Math.floor(m.y), 5, 5);
-          ctx.fillStyle = 'rgba(251, 146, 60, 0.7)';
-          ctx.fillRect(Math.floor(m.x - 10), Math.floor(m.y - 4), 10, 2);
+          const tailGrad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 3.5, m.y - m.vy * 3.5);
+          tailGrad.addColorStop(0, '#fef08a');
+          tailGrad.addColorStop(0.4, 'rgba(251, 146, 60, 0.75)');
+          tailGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 3.5, m.y - m.vy * 3.5);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 
@@ -474,6 +646,7 @@ export class GalaxyComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 }

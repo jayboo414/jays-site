@@ -1,0 +1,90 @@
+<div
+  class="instagram-viewer"
+  [class.feed-mode]="viewMode === 'feed'"
+  (touchstart)="onTouchStart($event)"
+  (touchend)="onTouchEnd($event)"
+>
+  <div class="top-controls">
+    <a routerLink="/photos" class="control-pill">← Photos</a>
+
+    <div class="right-controls">
+      <span class="counter-pill">
+        @if (viewMode === 'fullscreen') {
+          {{ currentIndex + 1 }} / {{ posts.length }}
+        } @else {
+          {{ posts.length }} Posts
+        }
+      </span>
+      <button type="button" class="control-pill mode-btn" (click)="toggleViewMode()">
+        {{ viewMode === 'fullscreen' ? 'Zoomed Out Feed' : 'Full Screen' }}
+      </button>
+    </div>
+  </div>
+
+  @if (viewMode === 'fullscreen') {
+    <div #stageEl class="stage">
+      @for (activeIdx of [currentIndex]; track activeIdx) {
+        <div class="embed-slide" [innerHTML]="posts[activeIdx].embedHtml"></div>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="nav-arrow left"
+      aria-label="Previous post"
+      (click)="prev()"
+    >
+      ‹
+    </button>
+    <button
+      type="button"
+      class="nav-arrow right"
+      aria-label="Next post"
+      (click)="next()"
+    >
+      ›
+    </button>
+
+    <div class="thumbs-strip" aria-label="Post thumbnails">
+      @for (post of posts; track post.shortcode) {
+        <button
+          #thumbBtn
+          type="button"
+          class="thumb-item"
+          [class.active]="post.index === currentIndex"
+          (click)="selectPost(post.index)"
+          [title]="'Post #' + (post.index + 1)"
+        >
+          <img
+            [src]="post.thumbUrl"
+            [alt]="'Instagram post ' + (post.index + 1)"
+            loading="lazy"
+          />
+          <span class="thumb-num">{{ post.index + 1 }}</span>
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="feed-grid">
+      @for (post of posts; track post.shortcode) {
+        <div
+          class="feed-card"
+          [class.active]="post.index === currentIndex"
+          (click)="selectPost(post.index)"
+          role="button"
+          tabindex="0"
+          (keydown.enter)="selectPost(post.index)"
+          (keydown.space)="selectPost(post.index)"
+          [attr.aria-label]="'Open post ' + (post.index + 1)"
+        >
+          <img
+            [src]="post.thumbUrl"
+            [alt]="'Instagram post ' + (post.index + 1)"
+            loading="lazy"
+          />
+          <span class="feed-badge">#{{ post.index + 1 }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.carnival-wrapper {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - var(--header-offset));
+  overflow: hidden;
+  background: #0d0620;
+}
+
+.carnival-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+}

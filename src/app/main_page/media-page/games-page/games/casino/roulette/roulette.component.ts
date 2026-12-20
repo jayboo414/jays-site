@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 export type BetType =
   | { kind: 'number'; value: number; label: string }
@@ -57,7 +58,8 @@ export class RouletteComponent implements OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('roulette');
     this.bestChips = Math.max(1000, this.userData.getHighScore('roulette'));
@@ -163,6 +165,7 @@ export class RouletteComponent implements OnDestroy {
     this.gamesPlayed = this.userData.incrementStat('roulettePlayed');
     if (totalPayout > 0) {
       this.chips += totalPayout;
+      if (this.chips >= 1000000) this.achievements.trackEvent('millionaire');
       this.wins = this.userData.incrementStat('rouletteWins');
       this.message = `Landed on ${n} (${this.getColor(n).toUpperCase()})! Won $${totalPayout}!`;
       this.sfx.playWin();

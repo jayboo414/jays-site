@@ -1,5 +1,6 @@
 import { Component, HostListener } from '@angular/core';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
@@ -25,7 +26,8 @@ export class Game2048Component {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('game2048');
     this.bestScore = this.userData.getHighScore('game2048');
@@ -108,6 +110,7 @@ export class Game2048Component {
           }
           if (val === 2048) {
             this.won = true;
+            this.achievements.trackEvent('tile_2048');
           }
           i++;
         } else {

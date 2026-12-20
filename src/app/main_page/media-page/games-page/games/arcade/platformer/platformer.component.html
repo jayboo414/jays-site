@@ -1,0 +1,70 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="platformer"
+  title="Lava Tower"
+  instructions="Climb upward through random steel girders, moving shuttles, bounce pads, and stone tunnels before the fast-rising lava catches you! Watch out—the floors are slippery!"
+  [controls]="[
+    'A / D (or Left / Right): Slide & steer',
+    'W / Space (or Up): Jump',
+    'Reach the top flagpole to advance to the next random course!'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="plat-shell">
+  <div class="hud">
+    <span>Level: <strong>{{ level }}</strong></span>
+    <span>Score: <strong>{{ score }}</strong></span>
+    <span>Best: <strong>{{ bestScore }}</strong></span>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas #gameCanvas></canvas>
+
+    @if (!started || gameOver) {
+      <div class="overlay">
+        @if (gameOver) {
+          <h2>MELTED IN LAVA!</h2>
+          <p>Reached Level <strong>{{ level }}</strong> &middot; Score: <strong>{{ score }}</strong></p>
+        } @else {
+          <h2>LAVA TOWER</h2>
+          <p>Use <strong>WASD</strong> to move &amp; <strong>Space</strong> to jump. Outrun the rising lava!</p>
+        }
+        <button type="button" class="play-btn" (click)="startNewRun()">
+          {{ gameOver ? 'Try Again' : 'Start Climb' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="mobile-controls">
+    <div class="dpad">
+      <button
+        type="button"
+        (pointerdown)="setMobileControl('left', true)"
+        (pointerup)="setMobileControl('left', false)"
+        (pointerleave)="setMobileControl('left', false)"
+      >
+        ◀
+      </button>
+      <button
+        type="button"
+        (pointerdown)="setMobileControl('right', true)"
+        (pointerup)="setMobileControl('right', false)"
+        (pointerleave)="setMobileControl('right', false)"
+      >
+        ▶
+      </button>
+    </div>
+    <button
+      type="button"
+      class="jump-btn"
+      (pointerdown)="setMobileControl('jump', true)"
+      (pointerup)="setMobileControl('jump', false)"
+      (pointerleave)="setMobileControl('jump', false)"
+    >
+      JUMP
+    </button>
+  </div>
+</div>

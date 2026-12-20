@@ -811,6 +811,10 @@ export class VillageComponent implements AfterViewInit, OnDestroy {
   }
 
   private renderLoop = (nowMs: number): void => {
+    if (document.hidden) {
+      this.animFrameId = requestAnimationFrame(this.renderLoop);
+      return;
+    }
     const tSec = nowMs * 0.001;
 
     // 1. Animate Mediterranean Sea waves

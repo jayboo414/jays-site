@@ -1,11 +1,19 @@
-<div class="navigation-container">
-  @for (item of navItems; track $index) {
-    <app-nav-bar 
-      [title]="item.title" 
-      [link]="item.link" 
-      [bgImage]="item.bgImage!" 
-      [fontSize]="item.fontSize"
-    />
-  }
-  <div #scrollSentinel class="scroll-sentinel"></div>
-</div>
+<section aria-label="Browser Games">
+  <h1 class="sr-only">Free Browser Games — Arcade, Brain, Casino &amp; Multiplayer</h1>
+  <p class="sr-only">
+    Play over 40 free interactive browser games across Arcade, Brain, Casino, and Multiplayer
+    categories, including Aim Trainer, Lava Tower Platformer, Pixel Pizza Shop, Flamethrower,
+    Rogue, Chess, Sudoku, 2048, and Minesweeper.
+  </p>
+  <nav class="navigation-container" aria-label="Games directory">
+    @for (item of navItems; track $index) {
+      <app-nav-bar 
+        [title]="item.title" 
+        [link]="item.link" 
+        [bgImage]="item.bgImage!" 
+        [fontSize]="item.fontSize"
+      />
+    }
+    <div #scrollSentinel class="scroll-sentinel"></div>
+  </nav>
+</section>

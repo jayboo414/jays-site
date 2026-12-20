@@ -19,6 +19,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 export type GuesserMode = 'type' | 'click';
 
@@ -127,12 +128,14 @@ export class StateGuesserComponent implements OnInit, AfterViewInit, OnDestroy {
   private nextRoundTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly isBrowser: boolean;
   private readonly stateById = new Map<string, StateEntry>(US_STATES.map((s) => [s.id, s]));
+  private clickStreak = 0;
 
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private ngZone: NgZone,
     private soundEffects: SoundEffectsService,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -249,6 +252,7 @@ export class StateGuesserComponent implements OnInit, AfterViewInit, OnDestroy {
       this.setStateFill(this.currentState.id, COLOR_WRONG);
     } else {
       this.sessionClickWrong++;
+      this.clickStreak = 0;
       this.totalClickWrong = this.userData.incrementStat('stateGuesserClickWrong');
       this.setStateFill(this.currentState.id, COLOR_HIGHLIGHT);
     }
@@ -334,6 +338,8 @@ export class StateGuesserComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (clickedId === this.currentState.id) {
       this.sessionClickRight++;
+      this.clickStreak++;
+      if (this.clickStreak >= 50) this.achievements.trackEvent('traveler');
       this.totalClickRight = this.userData.incrementStat('stateGuesserClickRight');
       this.feedbackType = 'correct';
       this.feedbackMessage = `Correct! You found ${this.currentState.name}.`;
@@ -342,6 +348,7 @@ export class StateGuesserComponent implements OnInit, AfterViewInit, OnDestroy {
       this.scheduleNextRound(900);
     } else {
       this.sessionClickWrong++;
+      this.clickStreak = 0;
       this.totalClickWrong = this.userData.incrementStat('stateGuesserClickWrong');
       this.feedbackType = 'wrong';
       this.feedbackMessage = `Wrong! You clicked ${clickedState.name}. ${this.currentState.name} is highlighted in gold.`;

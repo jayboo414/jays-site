@@ -1,0 +1,111 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="pizza-shop"
+  title="Pixel Pizza Shop"
+  instructions="Manage 3 customer windows, 3 prep/cutting stations, and 3 brick ovens at once! Roll dough, add sauce/cheese/toppings to any of the 3 pies, bake, slice, box, and drag the box to the matching customer!"
+  [controls]="[
+    '3 Windows: Check all 3 customer tickets at the top',
+    '3 Stations: Roll, sauce, cheese, top, slice, and box 3 pies simultaneously',
+    '3 Ovens: Send prepped pies to ovens and click Take Out when Golden',
+    'Deliver: Drag a closed pizza box up to its customer window!'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="pizza-shell">
+  <div class="hud">
+    <div class="stats">
+      <span>Cash: <strong>${{ cash }}</strong></span>
+      <span>Served: <strong>{{ ordersServed }}</strong></span>
+      <span>Best: <strong>${{ bestCash }}</strong></span>
+    </div>
+    <div class="tickets-row">
+      @for (cust of customers; track $index) {
+        <div class="ticket">
+          <strong>#{{ $index + 1 }} {{ cust.customerName }}:</strong> {{ formatOrder(cust) }}
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="oven-hud">
+    @for (slot of ovenSlots; track slot.slotIndex) {
+      <div class="oven-slot-card" [class.occupied]="!!slot.pizza">
+        <span>Oven {{ slot.slotIndex + 1 }}</span>
+        @if (slot.pizza) {
+          <div class="oven-meter">
+            <div class="sweet-spot"></div>
+            <div class="oven-fill" [style.width.%]="slot.pizza.bakeProgress"></div>
+          </div>
+          <button type="button" class="pull-btn" (click)="takeOutOvenSlot(slot.slotIndex)">
+            Take Out
+          </button>
+        } @else {
+          <span class="empty-lbl">Empty</span>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="stage-area">
+    <canvas
+      #pizzaCanvas
+      [width]="gridW"
+      [height]="gridH"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp()"
+      (pointerleave)="onPointerUp()"
+    ></canvas>
+  </div>
+
+  <div class="toolbar">
+    <div class="tools">
+      <button type="button" [class.active]="selectedTool === 'sauce'" (click)="selectTool('sauce')">
+        Sauce
+      </button>
+      <button type="button" [class.active]="selectedTool === 'cheese'" (click)="selectTool('cheese')">
+        Cheese
+      </button>
+      <button type="button" [class.active]="selectedTool === 'pepperoni'" (click)="selectTool('pepperoni')">
+        Pepperoni
+      </button>
+      <button type="button" [class.active]="selectedTool === 'mushroom'" (click)="selectTool('mushroom')">
+        Mushroom
+      </button>
+      <button type="button" [class.active]="selectedTool === 'olive'" (click)="selectTool('olive')">
+        Olive
+      </button>
+      <button type="button" [class.active]="selectedTool === 'pepper'" (click)="selectTool('pepper')">
+        Pepper
+      </button>
+    </div>
+
+    <div class="station-actions">
+      @for (b of boards; track b.index) {
+        <div class="station-pill">
+          <span>Stn {{ b.index + 1 }}:</span>
+          @if (b.stage === 'roll') {
+            <span class="st-lbl">Roll ({{ roundDough(b) }}%)</span>
+          } @else if (b.stage === 'prep') {
+            <button type="button" class="action-btn" [disabled]="!hasEmptyOvenSlot" (click)="putInOvenFromBoard(b.index)">
+              Bake →
+            </button>
+          } @else if (b.stage === 'slice') {
+            <button type="button" class="action-btn" (click)="putInBox(b.index)">
+              Box ({{ b.pizza?.cuts?.length ?? 0 }}) →
+            </button>
+          } @else if (b.stage === 'box') {
+            <span class="st-lbl">Drag Box!</span>
+          } @else {
+            <button type="button" (click)="spawnDoughOnBoard(b.index)">+ Dough</button>
+          }
+        </div>
+      }
+      @if (feedbackMsg) {
+        <span class="feedback-pill">{{ feedbackMsg }}</span>
+      }
+    </div>
+  </div>
+</div>

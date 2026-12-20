@@ -1,0 +1,331 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: calc(100dvh - var(--header-offset));
+  background: radial-gradient(circle at 50% 15%, #1e293b 0%, #0b1120 75%);
+  color: #f8fafc;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.sand-sift-page {
+  display: flex;
+  justify-content: center;
+  padding: 1.25rem 1rem 2rem;
+  box-sizing: border-box;
+}
+
+.pixel-cabinet {
+  width: min(100%, 760px);
+  background: #111827;
+  border: 4px solid #38bdf8;
+  box-shadow:
+    0 0 0 4px #0f172a,
+    0 10px 0 0 #020617,
+    0 0 28px rgba(56, 189, 248, 0.25);
+  padding: 1rem 1.15rem 1.35rem;
+  box-sizing: border-box;
+}
+
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-bottom: 3px dashed #334155;
+}
+
+.title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  .pixel-tag {
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: #facc15;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    text-shadow: 3px 3px 0 #0284c7;
+  }
+}
+
+.stats-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  background: #0f172a;
+  border: 3px solid #334155;
+  padding: 0.3rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 78px;
+
+  &.highlight {
+    border-color: #facc15;
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    font-weight: 900;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+  }
+
+  .stat-value {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: #f8fafc;
+  }
+}
+
+.actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pixel-btn {
+  padding: 0.45rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 3px solid #94a3b8;
+  box-shadow: 0 3px 0 #020617;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #334155;
+    border-color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &.primary {
+    background: #facc15;
+    color: #0f172a;
+    border-color: #fef08a;
+
+    &:hover:not(:disabled) {
+      background: #fde047;
+    }
+  }
+}
+
+.win-banner {
+  background: linear-gradient(90deg, #14532d, #166534);
+  border: 3px solid #4ade80;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  .win-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #fef08a;
+    letter-spacing: 0.06em;
+  }
+
+  .win-meta {
+    font-size: 0.9rem;
+    color: #dcfce7;
+  }
+}
+
+.bottles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0.5rem 0;
+}
+
+.bottle-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.65rem 0.4rem 0.5rem;
+  background: #0b1220;
+  border: 3px solid #1e293b;
+  cursor: pointer;
+  transition: transform 0.14s steps(3), border-color 0.14s ease, box-shadow 0.14s ease;
+
+  &:hover {
+    border-color: #64748b;
+  }
+
+  &.can-receive:hover {
+    border-color: #38bdf8;
+    box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.28);
+  }
+
+  &.selected {
+    transform: translateY(-8px);
+    border-color: #facc15;
+    box-shadow: 0 8px 0 #020617, 0 0 16px rgba(250, 204, 21, 0.38);
+  }
+
+  &.complete {
+    border-color: #22c55e;
+    background: #071912;
+  }
+
+  &.pouring-target {
+    animation: pop 0.24s steps(3);
+  }
+
+  &.invalid {
+    animation: shake 0.24s steps(4);
+    border-color: #ef4444;
+  }
+}
+
+.soda-bottle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+}
+
+.bottle-lip {
+  width: 28px;
+  height: 7px;
+  background: #bae6fd;
+  border: 3px solid #e0f2fe;
+  border-bottom: 0;
+  box-sizing: border-box;
+}
+
+.bottle-neck {
+  width: 22px;
+  height: 12px;
+  background: rgba(186, 230, 253, 0.16);
+  border-left: 3px solid #93c5fd;
+  border-right: 3px solid #93c5fd;
+  box-sizing: border-box;
+}
+
+.bottle-body {
+  position: relative;
+  width: 66px;
+  height: 126px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 3px solid #93c5fd;
+  border-top: 3px solid #bae6fd;
+  padding: 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.glass-shine {
+  position: absolute;
+  top: 6px;
+  left: 5px;
+  bottom: 6px;
+  width: 5px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.08));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sand-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sand-empty {
+  flex: 1;
+}
+
+.sand-layer {
+  flex: 1;
+  background-color: var(--sand-hex);
+  border-top: 2px solid var(--sand-speck);
+  border-bottom: 3px solid var(--sand-shade);
+  background-image: radial-gradient(var(--sand-speck) 1px, transparent 1px),
+    radial-gradient(var(--sand-shade) 1px, transparent 1px);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+}
+
+.bottle-base {
+  width: 60px;
+  height: 6px;
+  background: #60a5fa;
+  border: 3px solid #93c5fd;
+  border-top: 0;
+  box-sizing: border-box;
+}
+
+.bottle-num {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 540px) {
+  .bottles-grid {
+    gap: 0.55rem;
+  }
+
+  .soda-bottle {
+    width: 58px;
+  }
+
+  .bottle-body {
+    width: 54px;
+    height: 104px;
+  }
+
+  .bottle-base {
+    width: 48px;
+  }
+}

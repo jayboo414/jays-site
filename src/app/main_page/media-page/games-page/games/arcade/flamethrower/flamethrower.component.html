@@ -1,0 +1,71 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="flamethrower"
+  title="Flamethrower"
+  instructions="Melt the falling snow before it reaches you! Move to the sides and burn down wooden barriers to unlock flamethrower upgrades."
+  [controls]="[
+    'A / D (or Left / Right): Move side to side',
+    'Space / W / Up: Blast flames upward',
+    'Break side wood barriers to collect upgrades!'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="flame-shell">
+  <div class="hud">
+    <span>Wave: <strong>{{ wave }}</strong></span>
+    <span>Score: <strong>{{ score }}</strong></span>
+    <span>Flame Lv: <strong>{{ flameLevel }}</strong> ({{ upgradeLabel }})</span>
+    <span>Best: <strong>{{ bestScore }}</strong></span>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas #flameCanvas [width]="W" [height]="H"></canvas>
+
+    @if (!started || frozen) {
+      <div class="overlay">
+        @if (frozen) {
+          <h2>FROZEN SOLID!</h2>
+          <p>Final Score: <strong>{{ score }}</strong> &middot; Flame Lv: <strong>{{ flameLevel }}</strong></p>
+        } @else {
+          <h2>FLAMETHROWER</h2>
+          <p>Blast falling snow with <strong>Space</strong> &amp; melt wood barriers for upgrades!</p>
+        }
+        <button type="button" class="play-btn" (click)="startGame()">
+          {{ frozen ? 'Thaw & Retry' : 'Ignite!' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="mobile-controls">
+    <div class="dpad">
+      <button
+        type="button"
+        (pointerdown)="setMobileControl('left', true)"
+        (pointerup)="setMobileControl('left', false)"
+        (pointerleave)="setMobileControl('left', false)"
+      >
+        ◀
+      </button>
+      <button
+        type="button"
+        (pointerdown)="setMobileControl('right', true)"
+        (pointerup)="setMobileControl('right', false)"
+        (pointerleave)="setMobileControl('right', false)"
+      >
+        ▶
+      </button>
+    </div>
+    <button
+      type="button"
+      class="fire-btn"
+      (pointerdown)="setMobileControl('fire', true)"
+      (pointerup)="setMobileControl('fire', false)"
+      (pointerleave)="setMobileControl('fire', false)"
+    >
+      FLAME
+    </button>
+  </div>
+</div>

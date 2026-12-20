@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { AchievementsService } from '../../../services/achievements.service';
 
 interface StickyNote {
@@ -22,9 +23,16 @@ export class NotepadComponent {
   private draggingId: number | null = null;
   private dragOffsetX = 0;
   private dragOffsetY = 0;
+  private readonly isBrowser: boolean;
 
-  constructor(private achievements: AchievementsService) {
-    this.loadNotes();
+  constructor(
+    private achievements: AchievementsService,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+    if (this.isBrowser) {
+      this.loadNotes();
+    }
   }
 
   addNote(): void {

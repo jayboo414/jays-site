@@ -14,6 +14,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 type RaceMode = '1v1' | 'solo';
 
@@ -103,7 +104,8 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private soundEffects: SoundEffectsService,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -457,6 +459,9 @@ export class RacingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private finishRace(winner: Car): void {
     this.isFinished = true;
+    if (this.elapsedMs < 25000) {
+      this.achievements.trackEvent('speed_racer');
+    }
     this.gamesPlayed = this.userData.incrementStat('racingPlayed');
     this.soundEffects.playWin();
     if (this.mode === 'solo') {

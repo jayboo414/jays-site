@@ -1,0 +1,91 @@
+@if (showInstructions) {
+  <app-game-instructions
+    gameKey="sandSift"
+    title="Sand Sift"
+    instructions="Sort all 9 sand colors so each soda bottle holds only one color! Click a bottle to pick up its top sand layer, then click another bottle with matching top sand (or an empty bottle) and enough room to pour."
+    [controls]="['Click a bottle to select it', 'Click a matching or empty bottle to pour', 'Sort all 9 bottles to set a best time']"
+    (start)="showInstructions = false"
+  />
+}
+
+<div class="sand-sift-page">
+  <div class="pixel-cabinet">
+    <header class="hud-bar">
+      <div class="title-block">
+        <span class="pixel-tag">BRAIN PUZZLE</span>
+        <h1>SAND SIFT</h1>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <span class="stat-label">TIME</span>
+          <span class="stat-value">{{ formatTime(elapsedMs) }}</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">MOVES</span>
+          <span class="stat-value">{{ moves }}</span>
+        </div>
+        <div class="stat-box highlight">
+          <span class="stat-label">BEST TIME</span>
+          <span class="stat-value">{{ bestTimeMs > 0 ? formatTime(bestTimeMs) : '--:--.-' }}</span>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="pixel-btn" [disabled]="!canUndo" (click)="undo()">UNDO</button>
+        <button type="button" class="pixel-btn primary" (click)="newGame()">NEW</button>
+        <app-mute-button></app-mute-button>
+      </div>
+    </header>
+
+    @if (won) {
+      <div class="win-banner">
+        <div class="win-title">ALL 9 BOTTLES SORTED!</div>
+        <div class="win-meta">
+          Time: <strong>{{ formatTime(elapsedMs) }}</strong> • Moves: <strong>{{ moves }}</strong> • Wins: <strong>{{ wins }}</strong>
+        </div>
+        <button type="button" class="pixel-btn primary" (click)="newGame()">PLAY AGAIN</button>
+      </div>
+    }
+
+    <div class="bottles-grid" role="grid" aria-label="3 by 3 soda bottles grid">
+      @for (bottle of bottles; track $index; let bIdx = $index) {
+        <button
+          type="button"
+          class="bottle-slot"
+          [class.selected]="selectedIndex === bIdx"
+          [class.pouring-target]="lastTargetIndex === bIdx"
+          [class.invalid]="invalidIndex === bIdx"
+          [class.complete]="isBottleComplete(bottle)"
+          [class.can-receive]="selectedIndex !== null && selectedIndex !== bIdx && canPour(selectedIndex, bIdx)"
+          (click)="onBottleClick(bIdx)"
+          [attr.aria-label]="'Soda bottle ' + (bIdx + 1) + ', ' + bottle.length + ' of ' + capacity + ' layers'"
+        >
+          <div class="soda-bottle">
+            <div class="bottle-lip"></div>
+            <div class="bottle-neck"></div>
+            <div class="bottle-body">
+              <div class="glass-shine"></div>
+              <div class="sand-stack">
+                @for (slot of slots; track slot) {
+                  @if (slot < bottle.length) {
+                    <div
+                      class="sand-layer"
+                      [style.--sand-hex]="getColor(bottle[slot]).hex"
+                      [style.--sand-shade]="getColor(bottle[slot]).shade"
+                      [style.--sand-speck]="getColor(bottle[slot]).speck"
+                    ></div>
+                  } @else {
+                    <div class="sand-empty"></div>
+                  }
+                }
+              </div>
+            </div>
+            <div class="bottle-base"></div>
+          </div>
+          <span class="bottle-num">#{{ bIdx + 1 }}</span>
+        </button>
+      }
+    </div>
+  </div>
+</div>

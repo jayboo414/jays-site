@@ -1,6 +1,14 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 
-type VehicleKind = 'supercar' | 'sedan' | 'suv' | 'semi' | 'motorcycle';
+type VehicleKind = 'lamborghini' | 'ferrari' | 'rolls_royce' | 'semi' | 'motorcycle';
+
+interface TrafficJam {
+  carriage: 0 | 1; // 0 = westbound (lanes 0..3), 1 = eastbound (lanes 4..7)
+  x: number;
+  radius: number;
+  timer: number;
+  maxTimer: number;
+}
 
 interface CarPaint {
   base: string;
@@ -26,17 +34,20 @@ interface Vehicle {
   laneCooldown: number;
   hasBoost: boolean;
   hasStripe: boolean;
+  honkTimer: number;
+  honkCooldown: number;
+  speechText: string;
 }
 
 const PAINTS: CarPaint[] = [
-  { base: '#e11d48', highlight: '#fb7185', shadow: '#881337', stripe: '#f8fafc', boost: '#38bdf8' }, // Hot Wheels Crimson
-  { base: '#2563eb', highlight: '#60a5fa', shadow: '#1e3a8a', stripe: '#fde047', boost: '#38bdf8' }, // Rocket Cobalt
-  { base: '#f97316', highlight: '#fdba74', shadow: '#9a3412', stripe: '#0f172a', boost: '#fb923c' }, // Nitro Orange
-  { base: '#10b981', highlight: '#6ee7b7', shadow: '#065f46', stripe: '#f8fafc', boost: '#2dd4bf' }, // Cyber Emerald
-  { base: '#eab308', highlight: '#fef08a', shadow: '#854d0e', stripe: '#18181b', boost: '#facc15' }, // Hyper Yellow
-  { base: '#9333ea', highlight: '#d8b4fe', shadow: '#581c87', stripe: '#38bdf8', boost: '#e879f9' }, // Plasma Violet
-  { base: '#f1f5f9', highlight: '#ffffff', shadow: '#94a3b8', stripe: '#ef4444', boost: '#38bdf8' }, // Pearl GT
-  { base: '#18181b', highlight: '#52525b', shadow: '#09090b', stripe: '#f97316', boost: '#fb7185' }  // Obsidian Carbon
+  { base: '#d4001c', highlight: '#ff4d5a', shadow: '#7f0011', stripe: '#facc15', boost: '#fb923c' }, // Ferrari Rosso Corsa
+  { base: '#eab308', highlight: '#fef08a', shadow: '#854d0e', stripe: '#18181b', boost: '#facc15' }, // Giallo Modena / Lambo Yellow
+  { base: '#f97316', highlight: '#fdba74', shadow: '#9a3412', stripe: '#0f172a', boost: '#fb923c' }, // Arancio Borealis
+  { base: '#22c55e', highlight: '#86efac', shadow: '#14532d', stripe: '#0f172a', boost: '#4ade80' }, // Verde Mantis Lambo
+  { base: '#1e293b', highlight: '#cbd5e1', shadow: '#090d16', stripe: '#e2e8f0', boost: '#38bdf8' }, // Rolls-Royce Obsidian & Silver
+  { base: '#1e3a8a', highlight: '#93c5fd', shadow: '#0f172a', stripe: '#f8fafc', boost: '#38bdf8' }, // Royal Blue Coachwork
+  { base: '#064e3b', highlight: '#6ee7b7', shadow: '#022c22', stripe: '#fde68a', boost: '#2dd4bf' }, // British Racing Emerald
+  { base: '#f8fafc', highlight: '#ffffff', shadow: '#94a3b8', stripe: '#d4001c', boost: '#38bdf8' }  // Bianco Fuji Pearl
 ];
 
 @Component({
@@ -51,6 +62,7 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
   private resizeHandler?: () => void;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -60,7 +72,8 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
     let H = 540;
     const updateSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth <= 768 ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       W = Math.max(360, Math.floor(rect.width));
       H = Math.max(300, Math.floor(rect.height));
       canvas.width = Math.floor(W * dpr);
@@ -117,48 +130,48 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
       const geo = getRoadGeometry();
       const roll = Math.random();
       const kind: VehicleKind =
-        roll < 0.24
-          ? 'supercar'
-          : roll < 0.42
-            ? 'motorcycle'
-            : roll < 0.68
-              ? 'sedan'
-              : roll < 0.88
-                ? 'suv'
+        roll < 0.28
+          ? 'lamborghini'
+          : roll < 0.56
+            ? 'ferrari'
+            : roll < 0.78
+              ? 'rolls_royce'
+              : roll < 0.90
+                ? 'motorcycle'
                 : 'semi';
 
       const wScale = Math.min(1.18, Math.max(0.7, geo.laneH / 52));
       const w =
         (kind === 'semi'
           ? 34
-          : kind === 'suv'
-            ? 30
+          : kind === 'rolls_royce'
+            ? 29
             : kind === 'motorcycle'
               ? 13
               : 27) * wScale;
       const l =
         (kind === 'semi'
           ? 122
-          : kind === 'suv'
-            ? 60
-            : kind === 'sedan'
-              ? 55
+          : kind === 'rolls_royce'
+            ? 66
+            : kind === 'lamborghini'
+              ? 56
               : kind === 'motorcycle'
                 ? 36
-                : 53) * wScale;
+                : 55) * wScale;
 
-      // Inner lanes (3 & 4) are passing/fast lanes
-      const fastLaneBonus = lane === 3 || lane === 4 ? 1.7 : lane === 2 || lane === 5 ? 0.9 : 0;
+      // Half-speed highway cruising (inner lanes 3 & 4 remain passing lanes)
+      const fastLaneBonus = lane === 3 || lane === 4 ? 0.85 : lane === 2 || lane === 5 ? 0.45 : 0;
       const baseSpeed =
         (kind === 'semi'
-          ? 3.3
+          ? 1.65
           : kind === 'motorcycle'
-            ? 6.2
-            : kind === 'supercar'
-              ? 5.9
-              : 4.5) +
+            ? 3.1
+            : kind === 'lamborghini' || kind === 'ferrari'
+              ? 2.95
+              : 2.25) +
         fastLaneBonus +
-        Math.random() * 1.0;
+        Math.random() * 0.5;
 
       return {
         lane,
@@ -174,19 +187,31 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
         braking: false,
         blinker: 0,
         laneCooldown: 55 + Math.floor(Math.random() * 130),
-        hasBoost: kind === 'supercar' || (kind === 'motorcycle' && Math.random() < 0.65),
-        hasStripe: kind === 'supercar' || kind === 'sedan' || Math.random() < 0.5
+        hasBoost: kind === 'lamborghini' || kind === 'ferrari' || (kind === 'motorcycle' && Math.random() < 0.6),
+        hasStripe: kind === 'lamborghini' || kind === 'ferrari',
+        honkTimer: 0,
+        honkCooldown: Math.floor(Math.random() * 160),
+        speechText: 'HONK!'
       };
     };
 
+    const HONK_PHRASES = ['HONK!', 'BEEP!', 'BEEP BEEP!', 'MOVE!', 'HEY!'];
+
     const vehicles: Vehicle[] = [];
     for (let lane = 0; lane < 8; lane++) {
-      const count = 4;
+      const count = 6;
+      const slotW = Math.max(150, (W + 160) / count);
       for (let i = 0; i < count; i++) {
-        const xPos = (W / count) * i + Math.random() * 110;
+        const xPos = -60 + slotW * i;
         vehicles.push(spawnVehicle(lane, xPos));
       }
     }
+
+    // Periodic traffic jam bottlenecks that slow down sections of the road
+    const jams: TrafficJam[] = [
+      { carriage: 0, x: W * 0.36, radius: 135, timer: 420, maxTimer: 520 },
+      { carriage: 1, x: W * 0.64, radius: 145, timer: 320, maxTimer: 540 }
+    ];
 
     this.resizeHandler = () => {
       updateSize();
@@ -389,11 +414,9 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
       ctx.fill();
       ctx.restore();
 
-      // 3. Exposed chunky Hot Wheels / Rocket League tires
+      // 3. Exposed chunky tires
       if (v.kind === 'semi') {
         drawWheels(hw, hl, 4.5, 10, [-hl * 0.76, -hl * 0.56, hl * 0.45, hl * 0.82]);
-      } else if (v.kind === 'suv') {
-        drawWheels(hw, hl, 4.8, 10.5, [-hl * 0.62, hl * 0.62]);
       } else {
         drawWheels(hw, hl, 4.2, 9.5, [-hl * 0.62, hl * 0.64]);
       }
@@ -457,90 +480,153 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
         ctx.beginPath();
         ctx.roundRect(-hw * 0.76, hl - v.l * 0.12, v.w * 0.76, v.l * 0.065, 2);
         ctx.fill();
-      } else {
-        // Aggressive front splitter & rear diffuser
+      } else if (v.kind === 'rolls_royce') {
+        // Rolls-Royce luxury coachwork: stately proportions, two-tone hood, Pantheon grille & Spirit of Ecstasy
         ctx.fillStyle = '#09090b';
         ctx.beginPath();
-        ctx.roundRect(-hw * 0.92, hl - 2.5, v.w * 0.92, 4, 2);
-        ctx.roundRect(-hw * 0.88, -hl - 1.5, v.w * 0.88, 3.5, 2);
+        ctx.roundRect(-hw * 0.9, -hl - 1, v.w * 0.9, 3, 1.5);
         ctx.fill();
 
         // Side mirrors
-        ctx.fillStyle = v.paint.shadow;
-        ctx.fillRect(-hw - 2.5, hl * 0.16, 3, 4.5);
-        ctx.fillRect(hw - 0.5, hl * 0.16, 3, 4.5);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-hw - 2.2, hl * 0.16, 2.8, 4.2);
+        ctx.fillRect(hw - 0.6, hl * 0.16, 2.8, 4.2);
 
-        // Main sculpted chassis
+        // Stately body shell
         ctx.fillStyle = bodyGrad;
         ctx.strokeStyle = '#09090b';
         ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.roundRect(-hw, -hl, v.w, v.l, v.kind === 'supercar' ? 8 : 6);
+        ctx.roundRect(-hw, -hl, v.w, v.l, 5);
         ctx.fill();
         ctx.stroke();
 
-        // Hot Wheels twin racing stripes
-        if (v.hasStripe) {
-          ctx.fillStyle = v.paint.stripe;
-          const sw = Math.max(2.2, v.w * 0.11);
-          ctx.fillRect(-sw - 1.2, -hl + 1.5, sw, v.l - 3);
-          ctx.fillRect(1.2, -hl + 1.5, sw, v.l - 3);
-        }
+        // Signature silver/brushed-metal two-tone hood & roof accent
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(-hw * 0.78, hl * 0.18, v.w * 0.78, hl * 0.78, 3);
+        ctx.fill();
 
-        // Hood scoop / intake vents
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-        if (v.kind === 'supercar') {
-          ctx.beginPath();
-          ctx.roundRect(-hw * 0.32, hl * 0.42, v.w * 0.32, hl * 0.24, 2);
-          ctx.fill();
-        } else if (v.kind === 'suv') {
-          // Off-road hood bulge
-          ctx.fillRect(-hw * 0.25, hl * 0.35, v.w * 0.25, hl * 0.28);
+        // Iconic chrome Pantheon vertical grille + Spirit of Ecstasy ornament
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-hw * 0.44, hl - 3.2, v.w * 0.44, 3.2);
+        ctx.fillStyle = '#64748b';
+        for (let gx = -hw * 0.36; gx <= hw * 0.36; gx += 2.2) {
+          ctx.fillRect(gx, hl - 3, 1, 2.8);
         }
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(-1, hl - 4.2, 2, 2);
 
-        // Panoramic glass cabin + windshield glint
+        // Panoramic tinted glass cabin & stately roof
         const glassGrad = ctx.createLinearGradient(-hw, -hl * 0.4, hw, hl * 0.4);
         glassGrad.addColorStop(0, '#090d16');
-        glassGrad.addColorStop(0.42, '#1e293b');
-        glassGrad.addColorStop(0.55, '#60a5fa'); // Crisp sky reflection glint
+        glassGrad.addColorStop(0.5, '#334155');
         glassGrad.addColorStop(1, '#0f172a');
         ctx.fillStyle = glassGrad;
-
         ctx.beginPath();
-        ctx.roundRect(-hw * 0.76, -hl * 0.5, v.w * 0.76, v.l * 0.48, 4);
+        ctx.roundRect(-hw * 0.78, -hl * 0.62, v.w * 0.78, v.l * 0.48, 3);
         ctx.fill();
 
-        // Roof panel (carbon fiber on supercar, roof rack on SUV)
-        ctx.fillStyle = v.kind === 'supercar' ? '#18181b' : v.paint.base;
+        ctx.fillStyle = v.paint.base;
         ctx.beginPath();
-        ctx.roundRect(-hw * 0.62, -hl * 0.30, v.w * 0.62, v.l * 0.22, 3);
+        ctx.roundRect(-hw * 0.66, -hl * 0.46, v.w * 0.66, v.l * 0.28, 2);
+        ctx.fill();
+      } else if (v.kind === 'lamborghini') {
+        // Lamborghini angular wedge supercar: hexagonal nose, side intakes, V12 louvers & carbon wing
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.roundRect(-hw * 0.94, hl - 2.5, v.w * 0.94, 4, 1);
+        ctx.roundRect(-hw * 0.92, -hl - 1.5, v.w * 0.92, 3.5, 1);
         ctx.fill();
 
-        if (v.kind === 'suv') {
-          // Roof rack rails & lightbar
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 1.4;
+        // Sharp angular wedge chassis
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.72, hl);
+        ctx.lineTo(hw * 0.72, hl);
+        ctx.lineTo(hw, hl * 0.42);
+        ctx.lineTo(hw, -hl * 0.78);
+        ctx.lineTo(hw * 0.86, -hl);
+        ctx.lineTo(-hw * 0.86, -hl);
+        ctx.lineTo(-hw, -hl * 0.78);
+        ctx.lineTo(-hw, hl * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Side intake scoops & center livery stripe
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-hw + 1, -hl * 0.25, 3, hl * 0.38);
+        ctx.fillRect(hw - 4, -hl * 0.25, 3, hl * 0.38);
+        ctx.fillStyle = v.paint.stripe;
+        ctx.fillRect(-1.5, -hl + 2, 3, v.l - 4);
+
+        // Angular stealth glass canopy + V12 rear engine louvers
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(-hw * 0.56, hl * 0.28);
+        ctx.lineTo(hw * 0.56, hl * 0.28);
+        ctx.lineTo(hw * 0.72, -hl * 0.22);
+        ctx.lineTo(hw * 0.52, -hl * 0.56);
+        ctx.lineTo(-hw * 0.52, -hl * 0.56);
+        ctx.lineTo(-hw * 0.72, -hl * 0.22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.2;
+        for (let ly = -hl * 0.64; ly >= -hl * 0.84; ly -= 3.5) {
           ctx.beginPath();
-          ctx.moveTo(-hw * 0.55, -hl * 0.42);
-          ctx.lineTo(-hw * 0.55, hl * 0.04);
-          ctx.moveTo(hw * 0.55, -hl * 0.42);
-          ctx.lineTo(hw * 0.55, hl * 0.04);
+          ctx.moveTo(-hw * 0.42, ly);
+          ctx.lineTo(hw * 0.42, ly);
           ctx.stroke();
         }
 
-        // Supercar wide carbon GT wing & glowing engine bay
-        if (v.kind === 'supercar') {
-          ctx.fillStyle = '#09090b';
-          ctx.strokeStyle = v.paint.highlight;
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.roundRect(-hw * 1.04, -hl - 1, v.w * 1.04, 4.5, 1.5);
-          ctx.fill();
-          ctx.stroke();
+        // Wide carbon GT wing
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(-hw * 1.04, -hl - 1, v.w * 1.04, 4);
+      } else {
+        // Ferrari: sculpted aerodynamic curves, side Scuderia intakes, glass engine bay & gold crest
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.roundRect(-hw * 0.9, hl - 2.5, v.w * 0.9, 3.8, 2);
+        ctx.roundRect(-hw * 0.86, -hl - 1.5, v.w * 0.86, 3.2, 2);
+        ctx.fill();
 
-          ctx.fillStyle = 'rgba(255, 180, 70, 0.32)';
-          ctx.fillRect(-hw * 0.36, -hl * 0.68, v.w * 0.36, hl * 0.14);
-        }
+        ctx.fillStyle = v.paint.shadow;
+        ctx.fillRect(-hw - 2.4, hl * 0.16, 2.8, 4.2);
+        ctx.fillRect(hw - 0.4, hl * 0.16, 2.8, 4.2);
+
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hl, v.w, v.l, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Twin racing stripe & gold Ferrari nose crest
+        ctx.fillStyle = v.paint.stripe;
+        ctx.fillRect(-2.6, -hl + 2, 1.8, v.l - 4);
+        ctx.fillRect(0.8, -hl + 2, 1.8, v.l - 4);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-1.2, hl - 5.5, 2.4, 2.6);
+
+        // Tear-drop panoramic cockpit + visible red-head V8 engine bay under rear glass
+        const glassGrad = ctx.createLinearGradient(-hw, -hl * 0.4, hw, hl * 0.4);
+        glassGrad.addColorStop(0, '#090d16');
+        glassGrad.addColorStop(0.5, '#3b82f6');
+        glassGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.roundRect(-hw * 0.72, -hl * 0.56, v.w * 0.72, v.l * 0.48, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-hw * 0.3, -hl * 0.74, hw * 0.22, hl * 0.16);
+        ctx.fillRect(hw * 0.08, -hl * 0.74, hw * 0.22, hl * 0.16);
       }
 
       // 5. Crisp LED Headlights & Taillights
@@ -549,8 +635,12 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(hw * 0.34, hl - 2.8, hw * 0.44, 2.2);
 
       ctx.fillStyle = v.braking ? '#ff2a3c' : '#e11d48';
-      if (v.kind === 'sedan' || v.kind === 'supercar') {
-        ctx.fillRect(-hw * 0.82, -hl + 0.6, v.w * 0.82, 2.4);
+      if (v.kind === 'ferrari') {
+        // Signature twin round Ferrari taillights
+        ctx.beginPath();
+        ctx.arc(-hw * 0.58, -hl + 2, 2.2, 0, Math.PI * 2);
+        ctx.arc(hw * 0.58, -hl + 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         ctx.fillRect(-hw * 0.82, -hl + 0.6, hw * 0.45, 2.4);
         ctx.fillRect(hw * 0.37, -hl + 0.6, hw * 0.45, 2.4);
@@ -568,6 +658,10 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       tick++;
       const geo = getRoadGeometry();
 
@@ -632,47 +726,85 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
         ctx.fillRect(x, H * 0.5 - 1.5, 5, 3);
       }
 
-      // 4. Update & draw vehicles (left-to-right traffic simulation)
+      // Update periodic traffic jams
+      for (const jam of jams) {
+        jam.timer--;
+        if (jam.timer <= 0) {
+          jam.x = W * (0.2 + Math.random() * 0.6);
+          jam.radius = 120 + Math.random() * 70;
+          jam.maxTimer = 420 + Math.floor(Math.random() * 240);
+          jam.timer = jam.maxTimer;
+        }
+      }
+
+      // 4. Update & draw vehicles (left-to-right traffic simulation, zero overlap)
       for (const v of vehicles) {
         // Lanes 0..3 move left (-1), Lanes 4..7 move right (+1)
         const dir: 1 | -1 = v.lane < 4 ? -1 : 1;
+        const carriage: 0 | 1 = v.lane < 4 ? 0 : 1;
         v.braking = false;
         if (v.laneCooldown > 0) v.laneCooldown--;
+        if (v.honkTimer > 0) v.honkTimer--;
+        if (v.honkCooldown > 0) v.honkCooldown--;
 
-        // Nearest vehicle ahead in current lane
+        // Check if vehicle is inside an active traffic jam bottleneck
+        const inJam = jams.some((j) => j.carriage === carriage && Math.abs(v.x - j.x) < j.radius);
+
+        // Nearest vehicle ahead in current or target lane
         let minGap = 9999;
+        let aheadVeh: Vehicle | null = null;
         for (const other of vehicles) {
-          if (other === v || other.lane !== v.lane) continue;
+          if (other === v) continue;
+          const samePath =
+            other.lane === v.lane ||
+            other.targetLane === v.lane ||
+            other.lane === v.targetLane;
+          if (!samePath) continue;
           const gap = dir === 1 ? other.x - v.x : v.x - other.x;
           if (gap > 0 && gap < minGap) {
             minGap = gap;
+            aheadVeh = other;
           }
         }
 
-        const safeDist = v.l + 52;
-        if (minGap < safeDist) {
-          v.speed = Math.max(2.2, v.speed * 0.94);
+        const minSafeCenterDist = aheadVeh ? (v.l + aheadVeh.l) * 0.5 + 14 : v.l + 14;
+        const brakeDist = minSafeCenterDist + 36;
+        if (inJam || minGap < brakeDist) {
+          const targetCrawl = inJam ? 0.38 : 0.65;
+          v.speed = Math.max(targetCrawl, v.speed * 0.91);
+          if (aheadVeh && minGap < minSafeCenterDist + 14) {
+            v.speed = Math.min(v.speed, aheadVeh.speed);
+          }
           v.braking = true;
 
-          // Attempt overtake into adjacent lane if clear
-          if (v.lane === v.targetLane && v.laneCooldown === 0) {
+          // Trigger pixel-art honk & speech bubble when stuck behind traffic
+          if (v.honkTimer === 0 && v.honkCooldown === 0 && Math.random() < 0.018) {
+            v.honkTimer = 72;
+            v.honkCooldown = 200 + Math.floor(Math.random() * 200);
+            v.speechText = HONK_PHRASES[Math.floor(Math.random() * HONK_PHRASES.length)];
+          }
+
+          // Attempt overtake into adjacent lane if completely clear
+          if (!inJam && v.lane === v.targetLane && v.laneCooldown === 0) {
             const minL = dir === -1 ? 0 : 4;
             const maxL = dir === -1 ? 3 : 7;
             const step = dir === -1 ? (v.lane < maxL ? 1 : -1) : (v.lane > minL ? -1 : 1);
             const candidate = v.lane + step;
             if (candidate >= minL && candidate <= maxL) {
               const clear = vehicles.every(
-                (o) => o.lane !== candidate || Math.abs(o.x - v.x) > v.l + 60
+                (o) =>
+                  (o.lane !== candidate && o.targetLane !== candidate) ||
+                  Math.abs(o.x - v.x) > (v.l + o.l) * 0.5 + 36
               );
               if (clear) {
                 v.targetLane = candidate;
                 v.blinker = candidate > v.lane ? 1 : -1;
-                v.laneCooldown = 110;
+                v.laneCooldown = 120;
               }
             }
           }
         } else {
-          v.speed += (v.baseSpeed - v.speed) * 0.04;
+          v.speed += (v.baseSpeed - v.speed) * 0.035;
         }
 
         // Smooth lateral lane transition along Y
@@ -688,14 +820,87 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
 
         v.x += dir * v.speed;
 
-        // Wrap around left/right edges of screen
+        // Hard non-overlap clamp against the vehicle ahead
+        if (aheadVeh) {
+          const requiredGap = (v.l + aheadVeh.l) * 0.5 + 10;
+          const actualGap = dir === 1 ? aheadVeh.x - v.x : v.x - aheadVeh.x;
+          if (actualGap < requiredGap) {
+            v.x = dir === 1 ? aheadVeh.x - requiredGap : aheadVeh.x + requiredGap;
+            v.speed = Math.min(v.speed, aheadVeh.speed);
+            v.braking = true;
+          }
+        }
+
+        // Wrap around left/right edges safely behind the trailing vehicle in that lane
         if (dir === 1 && v.x - v.l > W + 90) {
-          v.x = -v.l - 60 - Math.random() * 90;
+          let minX = -v.l - 60;
+          for (const o of vehicles) {
+            if (o !== v && (o.lane === v.lane || o.targetLane === v.lane)) {
+              minX = Math.min(minX, o.x - (v.l + o.l) * 0.5 - 32);
+            }
+          }
+          v.x = minX;
         } else if (dir === -1 && v.x + v.l < -90) {
-          v.x = W + v.l + 60 + Math.random() * 90;
+          let maxX = W + v.l + 60;
+          for (const o of vehicles) {
+            if (o !== v && (o.lane === v.lane || o.targetLane === v.lane)) {
+              maxX = Math.max(maxX, o.x + (v.l + o.l) * 0.5 + 32);
+            }
+          }
+          v.x = maxX;
         }
 
         drawVehicle(v, dir);
+      }
+
+      // 4b. Pixel-art honk waves & speech bubbles over vehicles
+      for (const v of vehicles) {
+        if (v.honkTimer <= 0) continue;
+        const dir: 1 | -1 = v.lane < 4 ? -1 : 1;
+        const frontX = Math.round(v.x + dir * (v.l * 0.5 + 4));
+        const pulse = Math.floor((72 - v.honkTimer) / 6) % 3;
+
+        // Pixel-art honk soundwaves radiating from the front bumper
+        ctx.save();
+        for (let wIdx = 0; wIdx <= pulse; wIdx++) {
+          const offset = 4 + wIdx * 5;
+          const arcH = 4 + wIdx * 3;
+          ctx.fillStyle = wIdx % 2 === 0 ? '#fde047' : '#fb923c';
+          const wx = Math.round(frontX + dir * offset);
+          const wy = Math.round(v.y);
+          ctx.fillRect(wx, wy - arcH, 2, 2);
+          ctx.fillRect(wx + dir * 2, wy - Math.floor(arcH * 0.4), 2, Math.max(2, Math.floor(arcH * 0.8)));
+          ctx.fillRect(wx, wy + arcH - 2, 2, 2);
+        }
+
+        // Pixel-art speech bubble above the car
+        ctx.font = 'bold 10px monospace';
+        const textW = Math.ceil(ctx.measureText(v.speechText).width);
+        const bw = Math.max(38, textW + 12);
+        const bh = 16;
+        const bx = Math.round(Math.max(6, Math.min(W - bw - 6, v.x - bw * 0.5)));
+        const by = Math.round(Math.max(6, v.y - v.w * 0.5 - bh - 10));
+
+        // Blocky pixel border + white fill
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(bx - 2, by, bw + 4, bh);
+        ctx.fillRect(bx, by - 2, bw, bh + 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx, by, bw, bh);
+
+        // Pixel speech pointer tail
+        const tx = Math.round(v.x);
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(tx - 2, by + bh, 6, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(tx, by + bh, 2, 2);
+
+        // Pixel text
+        ctx.fillStyle = '#dc2626';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(v.speechText, bx + bw * 0.5, by + bh * 0.5 + 1);
+        ctx.restore();
       }
 
       // 5. Overhead Steel Highway Gantries spanning vertically across the road
@@ -740,6 +945,7 @@ export class HighwayComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
     if (this.resizeHandler) {
       window.removeEventListener('resize', this.resizeHandler);

@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, PLATFORM_ID, ViewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface MarketIndexOption {
   id: 'spy' | 'qqq' | 'iwm' | 'vti' | 'vxus' | 'gld';
@@ -27,12 +28,19 @@ export class IndexesComponent implements AfterViewInit, OnDestroy {
   selectedIndex: MarketIndexOption = MARKET_INDEXES[0];
 
   @ViewChild('chartContainer', { static: true }) chartContainer!: ElementRef<HTMLDivElement>;
+  private readonly isBrowser: boolean;
+
+  constructor(@Inject(PLATFORM_ID) platformId: object) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngAfterViewInit(): void {
+    if (!this.isBrowser) return;
     this.mountWidget(this.selectedIndex.symbol);
   }
 
   ngOnDestroy(): void {
+    if (!this.isBrowser) return;
     this.chartContainer.nativeElement.innerHTML = '';
   }
 

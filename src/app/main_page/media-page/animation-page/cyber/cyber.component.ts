@@ -555,6 +555,10 @@ export class CyberComponent implements AfterViewInit, OnDestroy {
 
   private animate = (): void => {
     this.animId = requestAnimationFrame(this.animate);
+    if (document.hidden) {
+      this.clock.getDelta();
+      return;
+    }
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
 

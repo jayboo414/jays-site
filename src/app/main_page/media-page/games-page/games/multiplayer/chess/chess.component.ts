@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 type Color = 'w' | 'b';
 type PieceType = 'K' | 'Q' | 'R' | 'B' | 'N' | 'P';
@@ -42,7 +43,8 @@ export class ChessComponent {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('chess');
     this.gamesPlayed = this.userData.getStat('chessPlayed');
@@ -114,6 +116,7 @@ export class ChessComponent {
     ) {
       this.board[r1][c2] = null;
       captured = true;
+      this.achievements.trackEvent('forced');
     }
 
     // Castling rook move

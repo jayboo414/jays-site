@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 export type SlotSymbol = 'cherry' | 'lemon' | 'bell' | 'clover' | 'diamond' | 'seven';
 
@@ -31,7 +32,8 @@ export class SlotMachineComponent implements OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('slotMachine');
     this.bestChips = Math.max(1000, this.userData.getHighScore('slotMachine'));
@@ -100,6 +102,7 @@ export class SlotMachineComponent implements OnDestroy {
       this.message = 'No match — try again!';
       this.sfx.playGameOver();
     }
+    if (this.chips >= 1000000) this.achievements.trackEvent('millionaire');
     if (this.chips > this.bestChips) {
       this.bestChips = this.chips;
       this.userData.setHighScore('slotMachine', this.bestChips);

@@ -1,4 +1,5 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { getHolidaysForYear } from './holidays';
 import { AchievementsService } from '../../../services/achievements.service';
 
@@ -36,10 +37,17 @@ export class CalendarComponent {
   cells: CalendarDay[] = [];
 
   private readonly cookieName = 'jays_calendar_notes';
+  private readonly isBrowser: boolean;
 
-  constructor(private achievements: AchievementsService) {
+  constructor(
+    private achievements: AchievementsService,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
     this.holidays = getHolidaysForYear(this.currentYear);
-    this.loadNotesFromCookie();
+    if (this.isBrowser) {
+      this.loadNotesFromCookie();
+    }
     this.buildMonth(this.selectedMonth);
   }
 

@@ -5,6 +5,7 @@ import { Subscription, filter } from 'rxjs';
 import { SearchItem, SearchService } from './services/search.service';
 import { MusicService } from './services/music.service';
 import { AchievementsService } from './services/achievements.service';
+import { SeoService } from './services/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -29,14 +30,17 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private searchService: SearchService,
     public music: MusicService,
-    private achievements: AchievementsService
+    private achievements: AchievementsService,
+    public seo: SeoService
   ) { }
 
   ngOnInit(): void {
+    this.seo.updateForUrl(this.router.url);
     this.achievements.onRouteVisited(this.router.url);
     this.navSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
+        this.seo.updateForUrl(e.urlAfterRedirects);
         this.achievements.onRouteVisited(e.urlAfterRedirects);
         if (!this.initialNavDone) {
           this.initialNavDone = true;
@@ -97,6 +101,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   goToRandomPage(): void {
+    this.achievements.incrementCount('random_page');
     const current = this.router.url.split('?')[0].split('#')[0];
     const item = this.searchService.getRandomItem(current);
     this.searchQuery = '';

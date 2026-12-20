@@ -1,10 +1,17 @@
-<div class="navigation-container">
-  @for (item of navItems; track $index) {
-    <app-nav-bar
-      [title]="item.title"
-      [link]="item.link"
-      [bgImage]="item.bgImage!"
-    />
-  }
-  <div #scrollSentinel class="scroll-sentinel"></div>
-</div>
+<section aria-label="Interactive Animations">
+  <h1 class="sr-only">Interactive Canvas and 3D Animations</h1>
+  <p class="sr-only">
+    Explore interactive HTML5 Canvas and Three.js animations including Aquarium, Neon, Eyeball,
+    Savanna, Galaxy, Snowy Cabin, Circus, Fall, Flower, Rain, Kitten, Highway, and Marble Run.
+  </p>
+  <nav class="navigation-container" aria-label="Animation gallery">
+    @for (item of navItems; track $index) {
+      <app-nav-bar
+        [title]="item.title"
+        [link]="item.link"
+        [bgImage]="item.bgImage!"
+      />
+    }
+    <div #scrollSentinel class="scroll-sentinel"></div>
+  </nav>
+</section>

@@ -11,6 +11,7 @@ export class FireComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -258,6 +259,10 @@ export class FireComponent implements AfterViewInit, OnDestroy {
     let tick = 0;
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       tick++;
       ctx.drawImage(bgCanvas, 0, 0);
 
@@ -320,6 +325,7 @@ export class FireComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 }

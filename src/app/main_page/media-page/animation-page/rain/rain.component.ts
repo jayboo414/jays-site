@@ -11,6 +11,7 @@ export class RainComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -268,23 +269,23 @@ export class RainComponent implements AfterViewInit, OnDestroy {
     // Multi-type clouds drifting across the sky: Cirrus, Cirrocumulus, Altocumulus, Stratus, plus Storm clouds
     type CloudKind = 'cirrus' | 'cirrocumulus' | 'altocumulus' | 'stratus' | 'storm';
     const cloudKinds: CloudKind[] = ['cirrus', 'cirrocumulus', 'altocumulus', 'stratus', 'storm'];
-    const clouds = Array.from({ length: 32 }, (_, i) => {
+    const clouds = Array.from({ length: 80 }, (_, i) => {
       const kind = cloudKinds[i % cloudKinds.length];
       const y =
         kind === 'cirrus'
-          ? 14 + Math.random() * 55
+          ? 10 + Math.random() * 58
           : kind === 'cirrocumulus'
-            ? 28 + Math.random() * 65
+            ? 24 + Math.random() * 70
             : kind === 'altocumulus'
-              ? 65 + Math.random() * 85
+              ? 55 + Math.random() * 95
               : kind === 'stratus'
-                ? 95 + Math.random() * Math.max(40, H * 0.25)
-                : 24 + Math.random() * (H * 0.36);
+                ? 70 + Math.random() * Math.max(55, H * 0.3)
+                : 18 + Math.random() * (H * 0.4);
       return {
         kind,
         x: Math.random() * W,
         y,
-        r: kind === 'stratus' ? 60 + Math.random() * 65 : 28 + Math.random() * 40,
+        r: kind === 'stratus' ? 60 + Math.random() * 70 : 26 + Math.random() * 44,
         speed:
           kind === 'cirrus'
             ? 0.22 + Math.random() * 0.16
@@ -293,6 +294,17 @@ export class RainComponent implements AfterViewInit, OnDestroy {
               : 0.12 + Math.random() * 0.2
       };
     });
+
+    // Distant flying crows gliding through the rainy sky
+    const crows = Array.from({ length: 12 }, (_, i) => ({
+      x: Math.random() * W,
+      y: 28 + Math.random() * Math.max(40, lakeY - 56),
+      vx: (i % 3 === 0 ? -1 : 1) * (0.45 + Math.random() * 0.45),
+      vy: (Math.random() - 0.5) * 0.08,
+      scale: 0.55 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      flapSpeed: 0.14 + Math.random() * 0.08
+    }));
 
     // Glowing lightning bugs hovering around the shoreline & trees
     const fireflies = Array.from({ length: 28 }, () => ({
@@ -462,6 +474,54 @@ export class RainComponent implements AfterViewInit, OnDestroy {
         }
       }
 
+      // Distant flying crows in the stormy sky
+      ctx.save();
+      for (const cw of crows) {
+        cw.x += cw.vx;
+        cw.y += cw.vy + Math.sin(cw.phase * 0.5) * 0.08;
+        cw.phase += cw.flapSpeed;
+        if (cw.vx > 0 && cw.x > W + 24) cw.x = -24;
+        if (cw.vx < 0 && cw.x < -24) cw.x = W + 24;
+        if (cw.y < 20) cw.y = 20;
+        if (cw.y > lakeY - 22) cw.y = lakeY - 22;
+
+        const flap = Math.sin(cw.phase) * 5.5;
+        ctx.save();
+        ctx.translate(cw.x, cw.y);
+        ctx.scale((cw.vx >= 0 ? 1 : -1) * cw.scale, cw.scale);
+
+        // Dark crow body & head
+        ctx.fillStyle = '#090d14';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.5, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(4.2, -0.8, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pointed beak
+        ctx.beginPath();
+        ctx.moveTo(5.4, -1.2);
+        ctx.lineTo(7.5, -0.5);
+        ctx.lineTo(5.4, 0.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Flapping wings
+        ctx.strokeStyle = '#090d14';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-1, -0.5);
+        ctx.quadraticCurveTo(-5, -4 - flap, -10, -1 - flap * 1.15);
+        ctx.moveTo(1, -0.5);
+        ctx.quadraticCurveTo(4, -4 - flap, 8, -1.5 - flap * 1.1);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+      ctx.restore();
+
       // Rare lightning bolt
       if (lightningFlash <= 0 && Math.random() > 0.9965) {
         lightningFlash = 8;
@@ -499,6 +559,10 @@ export class RainComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       drawBackground();
 
       // Expanding elliptical ripples on lake surface
@@ -610,6 +674,7 @@ export class RainComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 }

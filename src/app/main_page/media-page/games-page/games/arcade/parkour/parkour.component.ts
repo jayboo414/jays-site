@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
@@ -95,7 +96,8 @@ export class ParkourComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('parkour');
     this.bestScore = this.userData.getHighScore('parkour');
@@ -103,6 +105,7 @@ export class ParkourComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const ctx = this.canvasRef.nativeElement.getContext('2d');
     if (!ctx) return;
     this.ctx = ctx;
@@ -111,6 +114,7 @@ export class ParkourComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 
@@ -528,6 +532,7 @@ export class ParkourComponent implements AfterViewInit, OnDestroy {
       this.recordedGameOver = true;
       this.userData.incrementStat('parkourTotal');
       this.totalGames = this.userData.getStat('parkourTotal');
+      if (this.score >= 1500) this.achievements.trackEvent('tuck_and_roll');
       if (this.score > this.bestScore) {
         this.userData.setHighScore('parkour', this.score);
         this.bestScore = this.score;

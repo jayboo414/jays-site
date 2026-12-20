@@ -106,16 +106,18 @@ export class ClockComponent implements OnDestroy {
       y: 150 + Math.sin(rad) * 102
     };
   });
-  private clockInterval: ReturnType<typeof setInterval>;
+  private clockInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(private achievements: AchievementsService) {
     this.loadDefaultTimeZone();
-    this.clockInterval = setInterval(() => {
-      this.now = new Date();
-      if (this.clockStyle === 'ocean') {
-        this.stepWaterPhysics();
-      }
-    }, 50);
+    if (typeof window !== 'undefined') {
+      this.clockInterval = setInterval(() => {
+        this.now = new Date();
+        if (this.clockStyle === 'ocean') {
+          this.stepWaterPhysics();
+        }
+      }, 50);
+    }
   }
 
   private loadDefaultTimeZone(): void {
@@ -353,7 +355,10 @@ export class ClockComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    clearInterval(this.clockInterval);
+    if (this.clockInterval) {
+      clearInterval(this.clockInterval);
+      this.clockInterval = null;
+    }
     this.timers.forEach((t) => this.pauseTimer(t));
   }
 }

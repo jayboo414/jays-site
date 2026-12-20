@@ -11,6 +11,14 @@ import {
 
 type GraphicStyle = 'cartoon' | 'realistic' | 'pixel' | 'cyber' | 'sketch';
 
+interface EyeVein {
+  angle: number;
+  lengthFrac: number;
+  curve: number;
+  branchOffset: number;
+  branchAngle: number;
+}
+
 interface WatcherEye {
   kind: 'eye';
   x: number;
@@ -20,11 +28,24 @@ interface WatcherEye {
   style: GraphicStyle;
   irisColor: string;
   irisSecondary: string;
+  innerIrisColor: string;
+  veins: EyeVein[];
   lookX: number;
   lookY: number;
   blink: number;      // 0 = open, 1 = closed
   blinkTimer: number;
   blinking: boolean;
+}
+
+interface MistWisp {
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  vx: number;
+  alpha: number;
+  hue: string;
+  phase: number;
 }
 
 interface SecurityCamera {
@@ -104,6 +125,7 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
   private pointerY = 350;
   private watchers: Watcher[] = [];
   private tentacles: Tentacle[] = [];
+  private mistWisps: MistWisp[] = [];
   private terminalLines: string[] = [];
   private terminalTick = 0;
 
@@ -118,14 +140,14 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     this.syncSize();
     this.populateWatchers();
     this.initTentacles();
+    this.initMist();
     this.initTerminal();
 
     this.resizeObserver = new ResizeObserver(() => {
       this.syncSize();
       this.populateWatchers();
-    this.initTentacles();
-    this.initTerminal();
       this.initTentacles();
+      this.initMist();
       this.initTerminal();
     });
     if (canvas.parentElement) {
@@ -152,6 +174,7 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     // Blink all eyes briefly & re-randomize layout on click
     this.populateWatchers();
     this.initTentacles();
+    this.initMist();
     this.initTerminal();
   }
 
@@ -206,6 +229,18 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
         });
       } else {
         const iris = IRIS_PALETTES[Math.floor(Math.random() * IRIS_PALETTES.length)];
+        const innerIris = IRIS_PALETTES[Math.floor(Math.random() * IRIS_PALETTES.length)];
+        const veinCount = 8 + Math.floor(Math.random() * 6);
+        const veins: EyeVein[] = Array.from({ length: veinCount }, (_, vi) => {
+          const baseA = (vi / veinCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+          return {
+            angle: baseA,
+            lengthFrac: 0.38 + Math.random() * 0.34,
+            curve: (Math.random() - 0.5) * 0.35,
+            branchOffset: 0.45 + Math.random() * 0.3,
+            branchAngle: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.35)
+          };
+        });
         this.watchers.push({
           kind: 'eye',
           x,
@@ -215,6 +250,8 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
           style,
           irisColor: iris[0],
           irisSecondary: iris[1],
+          innerIrisColor: innerIris[0],
+          veins,
           lookX: 0,
           lookY: 0,
           blink: 0,
@@ -226,6 +263,10 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
   }
 
   private loop = (): void => {
+    if (document.hidden) {
+      this.animId = requestAnimationFrame(this.loop);
+      return;
+    }
     this.time += 0.035;
     this.update();
     this.draw();
@@ -269,6 +310,7 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     }
 
     this.updateTentacles();
+    this.updateMist();
     this.updateTerminal();
   }
 
@@ -294,6 +336,7 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     }
 
     this.drawTerminalOverlay(ctx);
+    this.drawMist(ctx, 0.75);
 
     for (const w of this.watchers) {
       if (w.kind === 'eye') {
@@ -304,6 +347,7 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
     }
 
     this.drawTentacles(ctx);
+    this.drawMist(ctx, 0.45);
     this.drawRecursiveViewport(ctx);
   }
 
@@ -335,11 +379,49 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(-e.rx, -e.ry, e.rx * 2, e.ry * 2);
     }
 
+    // 1b. Branching sclera veins & capillaries
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const v of e.veins) {
+      const startX = Math.cos(v.angle) * e.rx * 1.02;
+      const startY = Math.sin(v.angle) * e.ry * openScaleY * 1.02;
+      const endX = Math.cos(v.angle + v.curve) * e.rx * (1 - v.lengthFrac);
+      const endY = Math.sin(v.angle + v.curve) * e.ry * openScaleY * (1 - v.lengthFrac);
+      const midX = (startX + endX) * 0.5 + Math.sin(v.angle) * 4;
+      const midY = (startY + endY) * 0.5 - Math.cos(v.angle) * 4;
+
+      ctx.strokeStyle =
+        e.style === 'cyber'
+          ? 'rgba(34, 211, 238, 0.4)'
+          : e.style === 'sketch'
+            ? 'rgba(120, 53, 15, 0.35)'
+            : 'rgba(220, 38, 38, 0.48)';
+      ctx.lineWidth = e.style === 'cartoon' ? 1.6 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo(midX, midY, endX, endY);
+      ctx.stroke();
+
+      // Secondary capillary fork
+      const bx = startX + (endX - startX) * v.branchOffset;
+      const by = startY + (endY - startY) * v.branchOffset;
+      const bLen = e.rx * v.lengthFrac * 0.45;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(
+        bx - Math.cos(v.angle + v.branchAngle) * bLen,
+        by - Math.sin(v.angle + v.branchAngle) * bLen * openScaleY
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // 2. Iris & Pupil shifted by (lookX, lookY)
     const ix = e.lookX;
     const iy = e.lookY * openScaleY;
     const irisR = Math.min(e.rx, e.ry) * 0.56;
-    const pupilR = irisR * 0.46;
+    const pupilR = irisR * 0.48;
 
     if (e.style === 'pixel') {
       const px = 6;
@@ -375,10 +457,10 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
 
       ctx.fillStyle = e.irisColor;
       ctx.beginPath();
-      ctx.arc(ix, iy, pupilR * 0.8, 0, Math.PI * 2);
+      ctx.arc(ix, iy, pupilR * 0.85, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Cartoon, Realistic, or Sketch iris
+      // Cartoon, Realistic, or Sketch iris with detailed radial fibers & limbal ring
       const irisGrad = ctx.createRadialGradient(ix, iy, pupilR * 0.4, ix, iy, irisR);
       irisGrad.addColorStop(0, e.irisSecondary);
       irisGrad.addColorStop(0.75, e.irisColor);
@@ -388,30 +470,73 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
       ctx.arc(ix, iy, irisR, 0, Math.PI * 2);
       ctx.fill();
 
-      if (e.style === 'realistic') {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 16; i++) {
-          const a = (i * Math.PI) / 8;
-          ctx.beginPath();
-          ctx.moveTo(ix + Math.cos(a) * pupilR, iy + Math.sin(a) * pupilR);
-          ctx.lineTo(ix + Math.cos(a) * irisR * 0.92, iy + Math.sin(a) * irisR * 0.92);
-          ctx.stroke();
-        }
+      // Detailed iris striations & collarette ring
+      ctx.strokeStyle = e.style === 'realistic' ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 20; i++) {
+        const a = (i * Math.PI) / 10;
+        ctx.beginPath();
+        ctx.moveTo(ix + Math.cos(a) * pupilR * 1.05, iy + Math.sin(a) * pupilR * 1.05);
+        ctx.lineTo(ix + Math.cos(a) * irisR * 0.92, iy + Math.sin(a) * irisR * 0.92);
+        ctx.stroke();
       }
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(ix, iy, irisR * 0.96, 0, Math.PI * 2);
+      ctx.stroke();
 
       // Pupil
       ctx.fillStyle = '#09090b';
       ctx.beginPath();
       ctx.arc(ix, iy, pupilR, 0, Math.PI * 2);
       ctx.fill();
+    }
 
-      // Glossy highlight
-      ctx.fillStyle = '#ffffff';
+    // 2b. Eyes inside eyes (nested miniature eye inside the pupil + tiny iris satellites)
+    const innerRx = pupilR * 0.88;
+    const innerRy = pupilR * 0.62 * openScaleY;
+    if (innerRx > 4) {
+      ctx.fillStyle = e.style === 'cyber' ? '#0f172a' : '#f8fafc';
       ctx.beginPath();
-      ctx.arc(ix - irisR * 0.28, iy - irisR * 0.28, irisR * 0.18, 0, Math.PI * 2);
+      ctx.ellipse(ix, iy, innerRx, innerRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const lookNormX = (e.lookX / Math.max(1, e.rx * 0.36)) * innerRx * 0.25;
+      const lookNormY = (e.lookY / Math.max(1, e.ry * 0.34)) * innerRy * 0.25;
+      const miniIrisR = Math.min(innerRx, innerRy) * 0.58;
+      ctx.fillStyle = e.innerIrisColor;
+      ctx.beginPath();
+      ctx.arc(ix + lookNormX, iy + lookNormY, miniIrisR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(ix + lookNormX, iy + lookNormY, miniIrisR * 0.48, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Glossy corneal highlights (primary + micro glint)
+    if (e.style !== 'pixel') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath();
+      ctx.arc(ix - irisR * 0.28, iy - irisR * 0.28, Math.max(1.5, irisR * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.arc(ix + irisR * 0.24, iy + irisR * 0.22, Math.max(1, irisR * 0.08), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle upper eyelid cast shadow across sclera
+    const lidShadow = ctx.createLinearGradient(0, -e.ry * openScaleY, 0, -e.ry * openScaleY * 0.15);
+    lidShadow.addColorStop(0, 'rgba(9, 9, 11, 0.38)');
+    lidShadow.addColorStop(1, 'rgba(9, 9, 11, 0)');
+    ctx.fillStyle = lidShadow;
+    ctx.fillRect(-e.rx, -e.ry * openScaleY, e.rx * 2, e.ry * openScaleY);
 
     ctx.restore(); // end clip
 
@@ -704,6 +829,47 @@ export class EyeballComponent implements AfterViewInit, OnDestroy {
       ctx.fill();
     }
 
+    ctx.restore();
+  }
+
+  private initMist(): void {
+    const hues = ['148, 163, 184', '139, 92, 246', '56, 189, 248'];
+    this.mistWisps = Array.from({ length: 14 }, (_, i) => ({
+      x: Math.random() * this.width,
+      y: Math.random() * this.height,
+      rx: 130 + Math.random() * 190,
+      ry: 45 + Math.random() * 65,
+      vx: (i % 2 === 0 ? 1 : -1) * (0.18 + Math.random() * 0.24),
+      alpha: 0.035 + Math.random() * 0.035,
+      hue: hues[i % hues.length],
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  private updateMist(): void {
+    for (const m of this.mistWisps) {
+      m.x += m.vx;
+      if (m.vx > 0 && m.x - m.rx > this.width) m.x = -m.rx;
+      if (m.vx < 0 && m.x + m.rx < 0) m.x = this.width + m.rx;
+    }
+  }
+
+  private drawMist(ctx: CanvasRenderingContext2D, intensity: number): void {
+    ctx.save();
+    for (const m of this.mistWisps) {
+      const my = m.y + Math.sin(this.time * 0.4 + m.phase) * 10;
+      const grad = ctx.createRadialGradient(m.x, my, 0, m.x, my, m.rx);
+      grad.addColorStop(0, `rgba(${m.hue}, ${(m.alpha * intensity).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${m.hue}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.save();
+      ctx.translate(m.x, my);
+      ctx.scale(1, m.ry / m.rx);
+      ctx.beginPath();
+      ctx.arc(0, 0, m.rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
 }

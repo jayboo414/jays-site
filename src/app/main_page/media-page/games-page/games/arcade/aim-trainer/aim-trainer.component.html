@@ -1,0 +1,101 @@
+@if (showInstructions) {
+<app-game-instructions
+  gameKey="aim-trainer"
+  title="Aim Trainer"
+  instructions="Choose Free Mouse or Locked Crosshair mode, then hit as many round targets as you can in 30 seconds!"
+  [controls]="[
+    'Free Mouse: Move your crosshair freely across the screen',
+    'Locked Crosshair: Crosshair stays centered — moving your mouse pans the world',
+    'Easy / Hard: Switch between large and small targets'
+  ]"
+  (start)="showInstructions = false"
+/>
+}
+
+<div class="aim-shell">
+  <div class="hud">
+    <div class="hud-stats">
+      <span>Hits: <strong>{{ hits }}</strong></span>
+      <span>Time: <strong>{{ timeLeft }}s</strong></span>
+      <span>Acc: <strong>{{ accuracy }}%</strong></span>
+      @if (avgReactionMs > 0) {
+        <span>Avg: <strong>{{ avgReactionMs }}ms</strong></span>
+      }
+      <span>Best: <strong>{{ bestScore }}</strong></span>
+    </div>
+
+    <div class="hud-controls">
+      <div class="toggle-group">
+        <button
+          type="button"
+          [class.active]="mode === 'free'"
+          (click)="setMode('free')"
+        >
+          Free Mouse
+        </button>
+        <button
+          type="button"
+          [class.active]="mode === 'locked'"
+          (click)="setMode('locked')"
+        >
+          Locked Crosshair
+        </button>
+      </div>
+
+      <div class="toggle-group">
+        <button
+          type="button"
+          [class.active]="difficulty === 'easy'"
+          (click)="setDifficulty('easy')"
+        >
+          Easy (Large)
+        </button>
+        <button
+          type="button"
+          [class.active]="difficulty === 'hard'"
+          (click)="setDifficulty('hard')"
+        >
+          Hard (Small)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas
+      #aimCanvas
+      (pointermove)="onPointerMove($event)"
+      (pointerleave)="onPointerLeave()"
+      (pointerdown)="onPointerDown($event)"
+    ></canvas>
+
+    @if (!started || roundOver) {
+      <div class="overlay">
+        @if (roundOver) {
+          <h2>ROUND COMPLETE</h2>
+          <p class="summary">
+            Hits: <strong>{{ hits }}</strong> &middot; Accuracy: <strong>{{ accuracy }}%</strong>
+            @if (avgReactionMs > 0) {
+              &middot; Avg Reaction: <strong>{{ avgReactionMs }}ms</strong>
+            }
+          </p>
+        } @else {
+          <h2>AIM TRAINER</h2>
+          <p class="summary">
+            @if (mode === 'locked') {
+              Crosshair is locked in the center — move your mouse to look around the world!
+            } @else {
+              Free Mouse mode — move your crosshair and click the round targets!
+            }
+          </p>
+        }
+
+        <div class="overlay-actions">
+          <button type="button" class="play-btn" (click)="startGame()">
+            {{ roundOver ? 'Play Again' : 'Start 30s Round' }}
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
@@ -167,13 +168,15 @@ export class InfectionComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('infection');
     this.totalGames = this.userData.getStat('infectionPlayed');
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const ctx = this.canvasRef.nativeElement.getContext('2d');
     if (!ctx) return;
     this.ctx = ctx;
@@ -183,6 +186,7 @@ export class InfectionComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 
@@ -780,8 +784,10 @@ export class InfectionComponent implements AfterViewInit, OnDestroy {
     this.gameState = outcome;
     this.mouseDown = false;
     this.totalGames = this.userData.incrementStat('infectionPlayed');
-    if (outcome === 'won') this.sfx.playWin();
-    else this.sfx.playGameOver();
+    if (outcome === 'won') {
+      this.sfx.playWin();
+      this.achievements.trackEvent('survivor');
+    } else this.sfx.playGameOver();
   }
 
   private draw(): void {

@@ -4,6 +4,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 type GameMode = 'timed' | 'zen';
 type Operator = '+' | '-' | '×' | '÷';
@@ -50,7 +51,8 @@ export class MathComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private soundEffects: SoundEffectsService,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
 
@@ -214,6 +216,8 @@ export class MathComponent implements OnInit, OnDestroy {
     if (val === this.question.answer) {
       this.soundEffects.playWin();
       this.score++;
+      if (this.score >= 30) this.achievements.trackEvent('adder');
+      if (this.score >= 60) this.achievements.trackEvent('albert');
 
       if (this.mode === 'timed' && this.score > this.highScore) {
         this.highScore = this.score;

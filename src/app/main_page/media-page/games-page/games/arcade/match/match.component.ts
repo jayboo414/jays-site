@@ -4,6 +4,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 export type MatchIcon = 'dollar' | 'mushroom' | 'cookie' | 'fish';
 type GameMode = 'timed' | 'zen';
@@ -54,7 +55,8 @@ export class MatchComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private soundEffects: SoundEffectsService,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -288,6 +290,7 @@ export class MatchComponent implements OnInit, OnDestroy {
 
     const removedCount = matched.size;
     this.score += removedCount * 10 * combo;
+    if (this.score > 20000) this.achievements.trackEvent('combo');
     this.soundEffects.playMerge(Math.min(1024, Math.pow(2, combo + 1)));
 
     if (this.mode === 'timed' && this.score > this.highScore) {

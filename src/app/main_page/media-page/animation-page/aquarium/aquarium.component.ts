@@ -18,7 +18,10 @@ type SeaCreatureKind =
   | 'penguin'
   | 'pufferfish'
   | 'crab'
-  | 'swordfish';
+  | 'swordfish'
+  | 'crocodile'
+  | 'goldfish'
+  | 'rainbow_fish';
 type EmoteKind = 'heart' | 'note' | 'alert' | 'question';
 
 interface SeaCreature {
@@ -45,6 +48,7 @@ interface Seaweed {
   phase: number;
   rustle: number;
   shade: number;
+  layer: 0 | 1 | 2;
 }
 
 interface Coral {
@@ -54,6 +58,15 @@ interface Coral {
   color: string;
   highlight: string;
   wobble: number;
+  layer: 0 | 1 | 2;
+}
+
+interface Buoy {
+  x: number;
+  color: string;
+  stripe: string;
+  phase: number;
+  bob: number;
 }
 
 interface Rock {
@@ -125,11 +138,13 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
   private gridW = 320;
   private gridH = 180;
   private sandTop = 154;
+  private readonly surfaceY = 16;
 
   private creatures: SeaCreature[] = [];
   private seaweeds: Seaweed[] = [];
   private corals: Coral[] = [];
   private rocks: Rock[] = [];
+  private buoys: Buoy[] = [];
   private bubbles: Bubble[] = [];
   private particles: WaterParticle[] = [];
   private sandDetails: SandDetail[] = [];
@@ -190,6 +205,7 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
     this.seaweeds = [];
     this.corals = [];
     this.rocks = [];
+    this.buoys = [];
     this.bubbles = [];
     this.particles = [];
     this.sandDetails = [];
@@ -209,33 +225,68 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // 2. Coral clusters along the bottom
+    // 2. Multi-layer coral clusters extending down across the entire bottom
     const coralKinds: Coral['kind'][] = ['staghorn', 'brain', 'tube', 'fan', 'anemone'];
-    const coralCount = Math.max(10, Math.floor(W / 26));
-    for (let i = 0; i < coralCount; i++) {
-      const pal = CORAL_PALETTES[i % CORAL_PALETTES.length];
-      this.corals.push({
-        x: 12 + Math.floor((i * (W - 24)) / Math.max(1, coralCount - 1)) + Math.floor((Math.random() - 0.5) * 10),
-        y: floorY + 1 + Math.floor(Math.random() * 6),
-        kind: coralKinds[i % coralKinds.length],
-        color: pal.color,
-        highlight: pal.highlight,
-        wobble: 0,
-      });
+    const coralLayers: { layer: 0 | 1 | 2; count: number; yMin: number; yMax: number }[] = [
+      { layer: 0, count: Math.max(10, Math.floor(W / 26)), yMin: floorY, yMax: floorY + 4 },
+      { layer: 1, count: Math.max(12, Math.floor(W / 24)), yMin: floorY + 6, yMax: Math.max(floorY + 10, H - 8) },
+      { layer: 2, count: Math.max(14, Math.floor(W / 20)), yMin: Math.max(floorY + 12, H - 6), yMax: H - 1 },
+    ];
+    for (const cfg of coralLayers) {
+      for (let i = 0; i < cfg.count; i++) {
+        const pal = CORAL_PALETTES[(i + cfg.layer * 2) % CORAL_PALETTES.length];
+        const ySpan = Math.max(1, cfg.yMax - cfg.yMin);
+        this.corals.push({
+          x: 10 + Math.floor((i * (W - 20)) / Math.max(1, cfg.count - 1)) + Math.floor((Math.random() - 0.5) * 10),
+          y: cfg.yMin + Math.floor(Math.random() * (ySpan + 1)),
+          kind: coralKinds[(i + cfg.layer) % coralKinds.length],
+          color: pal.color,
+          highlight: pal.highlight,
+          wobble: 0,
+          layer: cfg.layer,
+        });
+      }
     }
 
-    // 3. Thick seaweed clusters throughout the tank
-    const weedCount = Math.max(20, Math.floor(W / 14));
-    for (let i = 0; i < weedCount; i++) {
-      this.seaweeds.push({
-        x: 8 + Math.floor((i * (W - 16)) / Math.max(1, weedCount - 1)) + Math.floor((Math.random() - 0.5) * 6),
-        y: floorY + 2 + Math.floor(Math.random() * 6),
-        height: 28 + Math.floor(Math.random() * Math.max(28, floorY * 0.45)),
-        phase: Math.random() * Math.PI * 2,
-        rustle: 0,
-        shade: i % 2,
-      });
+    // 3. Multi-layer seaweed extending down onto the entire bottom
+    const weedLayers: { layer: 0 | 1 | 2; count: number; yMin: number; yMax: number; hScale: number }[] = [
+      { layer: 0, count: Math.max(18, Math.floor(W / 16)), yMin: floorY + 1, yMax: floorY + 5, hScale: 1.0 },
+      { layer: 1, count: Math.max(18, Math.floor(W / 16)), yMin: floorY + 6, yMax: Math.max(floorY + 11, H - 7), hScale: 0.85 },
+      { layer: 2, count: Math.max(16, Math.floor(W / 18)), yMin: Math.max(floorY + 12, H - 5), yMax: H - 1, hScale: 0.65 },
+    ];
+    for (const cfg of weedLayers) {
+      const ySpan = Math.max(1, cfg.yMax - cfg.yMin);
+      for (let i = 0; i < cfg.count; i++) {
+        const baseH = 22 + Math.floor(Math.random() * Math.max(24, floorY * 0.42));
+        this.seaweeds.push({
+          x: 6 + Math.floor((i * (W - 12)) / Math.max(1, cfg.count - 1)) + Math.floor((Math.random() - 0.5) * 8),
+          y: cfg.yMin + Math.floor(Math.random() * (ySpan + 1)),
+          height: Math.max(14, Math.round(baseH * cfg.hScale)),
+          phase: Math.random() * Math.PI * 2,
+          rustle: 0,
+          shade: (i + cfg.layer) % 2,
+          layer: cfg.layer,
+        });
+      }
     }
+
+    // 3b. Floating surface buoys
+    const buoyColors = [
+      { color: '#e63946', stripe: '#f8fafc' },
+      { color: '#f59e0b', stripe: '#1e293b' },
+      { color: '#e63946', stripe: '#f8fafc' },
+    ];
+    const buoyFractions = [0.2, 0.52, 0.82];
+    buoyFractions.forEach((frac, idx) => {
+      const pal = buoyColors[idx % buoyColors.length];
+      this.buoys.push({
+        x: Math.round(W * frac),
+        color: pal.color,
+        stripe: pal.stripe,
+        phase: idx * 1.9,
+        bob: 0,
+      });
+    });
 
     // 4. Sand details (shells, pebbles, starfish)
     for (let i = 0; i < Math.floor(W / 12); i++) {
@@ -279,15 +330,19 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       }
     };
 
-    addCreature('fish', Math.max(14, Math.floor(W / 18)), 11, 9, 16, floorY - 12, FISH_PALETTES.length);
-    addCreature('shark', Math.max(2, Math.floor(W / 140)), 15, 5, 22, Math.max(30, floorY * 0.65), 2);
-    addCreature('squid', Math.max(4, Math.floor(W / 75)), 7, 5, 24, floorY - 16, 3);
-    addCreature('eel', 3, 12, 5, Math.max(30, floorY * 0.45), floorY - 10, 2);
-    addCreature('whale', 2, 7, 3, 22, Math.max(34, floorY * 0.5), 2);
-    addCreature('penguin', 2, 16, 6, 14, Math.max(26, floorY * 0.55), 2);
-    addCreature('pufferfish', 3, 8, 4, 20, floorY - 14, 2);
+    const topMin = this.surfaceY + 8;
+    addCreature('fish', Math.max(12, Math.floor(W / 20)), 11, 9, topMin + 4, floorY - 12, FISH_PALETTES.length);
+    addCreature('goldfish', Math.max(4, Math.floor(W / 68)), 10, 7, topMin + 4, floorY - 14, 2);
+    addCreature('rainbow_fish', Math.max(4, Math.floor(W / 68)), 12, 8, topMin + 4, floorY - 14, 3);
+    addCreature('crocodile', 2, 9, 5, this.surfaceY + 5, Math.max(this.surfaceY + 16, floorY * 0.42), 2);
+    addCreature('shark', Math.max(2, Math.floor(W / 140)), 15, 5, topMin + 8, Math.max(36, floorY * 0.65), 2);
+    addCreature('squid', Math.max(4, Math.floor(W / 75)), 7, 5, topMin + 8, floorY - 16, 3);
+    addCreature('eel', 3, 12, 5, Math.max(36, floorY * 0.45), floorY - 10, 2);
+    addCreature('whale', 2, 7, 3, topMin + 10, Math.max(40, floorY * 0.52), 2);
+    addCreature('penguin', 2, 16, 6, this.surfaceY + 5, Math.max(32, floorY * 0.55), 2);
+    addCreature('pufferfish', 3, 8, 4, topMin + 6, floorY - 14, 2);
     addCreature('crab', 3, 6, 4, floorY + 2, floorY + 5, 2);
-    addCreature('swordfish', 2, 22, 8, 18, Math.max(30, floorY * 0.72), 2);
+    addCreature('swordfish', 2, 22, 8, topMin + 6, Math.max(36, floorY * 0.72), 2);
 
     // 8. Ambient rising bubbles
     for (let i = 0; i < 18; i++) {
@@ -405,7 +460,13 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // 3. Rustle seaweed
+    // 3. Rustle seaweed & bob buoys
+    for (const b of this.buoys) {
+      if (Math.hypot(b.x - cx, this.surfaceY - cy) < 18) {
+        b.bob = 1.0;
+        this.spawnBubbleBurst(b.x, this.surfaceY + 4, 4);
+      }
+    }
     for (const sw of this.seaweeds) {
       if (Math.hypot(sw.x - cx, sw.y - sw.height * 0.5 - cy) < 26) {
         sw.rustle = 1.3;
@@ -470,6 +531,11 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
   // ---------- Main Loop ----------
 
   private loop = (now: number): void => {
+    if (document.hidden) {
+      this.lastTime = now;
+      this.animFrameId = requestAnimationFrame(this.loop);
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
     const tSec = now / 1000;
@@ -521,8 +587,20 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       cr.x += cr.vx * dt;
       cr.y += cr.vy * dt;
 
-      const padX = cr.kind === 'whale' ? 22 : cr.kind === 'shark' || cr.kind === 'swordfish' ? 16 : 8;
-      const minY = cr.kind === 'crab' ? this.sandTop + 2 : cr.kind === 'whale' || cr.kind === 'shark' ? 14 : 10;
+      const padX =
+        cr.kind === 'whale'
+          ? 22
+          : cr.kind === 'shark' || cr.kind === 'swordfish' || cr.kind === 'crocodile'
+            ? 16
+            : 8;
+      const minY =
+        cr.kind === 'crab'
+          ? this.sandTop + 2
+          : cr.kind === 'crocodile' || cr.kind === 'penguin'
+            ? this.surfaceY + 5
+            : cr.kind === 'whale' || cr.kind === 'shark'
+              ? this.surfaceY + 11
+              : this.surfaceY + 7;
       const localMaxY = cr.kind === 'crab' ? this.sandTop + 6 : maxSwimY;
 
       if (cr.x < padX) {
@@ -554,12 +632,17 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       if (rk.shake > 0) rk.shake = Math.max(0, rk.shake - dt);
     }
 
+    // Buoys bobbing decay
+    for (const b of this.buoys) {
+      b.bob = Math.max(0, b.bob - dt * 1.8);
+    }
+
     // Bubbles
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
       const b = this.bubbles[i];
       b.y -= b.vy * dt;
       b.x += Math.sin(tSec * 4 + b.phase) * 4 * dt;
-      if (b.y < 4) {
+      if (b.y < this.getWaveY(b.x, tSec) + 1) {
         if (this.bubbles.length > 18) {
           this.bubbles.splice(i, 1);
         } else {
@@ -587,6 +670,14 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  private getWaveY(x: number, tSec: number): number {
+    return (
+      this.surfaceY +
+      Math.sin(x * 0.08 + tSec * 2.4) * 2.0 +
+      Math.cos(x * 0.045 - tSec * 1.5) * 1.2
+    );
+  }
+
   // ---------- Pixel-Art Rendering ----------
 
   private render(tSec: number): void {
@@ -595,25 +686,47 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
     const H = this.gridH;
     const floorY = this.sandTop;
 
-    // 1. Layered ocean depth bands (Stardew / Animal Crossing cozy water)
+    // 0. Open sky above the water surface
+    ctx.fillStyle = '#9dd9f3';
+    ctx.fillRect(0, 0, W, this.surfaceY + 4);
+    ctx.fillStyle = '#cbeeff';
+    ctx.fillRect(0, Math.floor(this.surfaceY * 0.55), W, this.surfaceY);
+
+    // Subtle drifting pixel clouds
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 4; i++) {
+      const cx = Math.floor(((i * 95 + tSec * 2.5) % (W + 40)) - 20);
+      const cy = 2 + (i % 2) * 3;
+      ctx.fillRect(cx, cy + 2, 16, 3);
+      ctx.fillRect(cx + 3, cy, 10, 2);
+    }
+
+    // 1. Layered ocean depth bands below the surface wave line
     const bands = ['#2e86b5', '#2774a0', '#20638c', '#1a5277'];
-    const bandH = Math.ceil(floorY / bands.length);
-    for (let i = 0; i < bands.length; i++) {
-      ctx.fillStyle = bands[i];
-      ctx.fillRect(0, i * bandH, W, bandH + 1);
+    const waterH = Math.max(1, floorY - this.surfaceY);
+    const bandH = Math.ceil(waterH / bands.length);
+    for (let x = 0; x < W; x++) {
+      const wy = Math.round(this.getWaveY(x, tSec));
+      for (let i = 0; i < bands.length; i++) {
+        const yStart = Math.max(wy, this.surfaceY + i * bandH);
+        const yEnd = Math.min(floorY + 2, this.surfaceY + (i + 1) * bandH + 1);
+        if (yEnd > yStart) {
+          ctx.fillStyle = bands[i];
+          ctx.fillRect(x, yStart, 1, yEnd - yStart);
+        }
+      }
+      // Crisp wave crest foam & bright surface highlight
+      ctx.fillStyle = '#e0f7ff';
+      ctx.fillRect(x, wy, 1, 1);
+      ctx.fillStyle = '#6fd3ff';
+      ctx.fillRect(x, wy + 1, 1, 1);
     }
 
-    // 2. Shimmering surface ripples & soft sunbeams
-    ctx.fillStyle = '#48a4d4';
-    for (let x = 0; x < W; x += 12) {
-      const rx = x + Math.round(Math.sin(tSec * 1.5 + x * 0.1) * 2);
-      ctx.fillRect(rx, 2, 6, 1);
-    }
-
+    // 2. Soft sunbeams starting below the wave line
     ctx.fillStyle = 'rgba(155, 226, 255, 0.08)';
     for (let i = 0; i < 4; i++) {
       const bx = Math.floor(((i + 0.4) * W) / 4 + Math.sin(tSec * 0.5 + i) * 6);
-      for (let y = 0; y < floorY; y += 4) {
+      for (let y = this.surfaceY + 4; y < floorY; y += 4) {
         ctx.fillRect(bx + Math.floor(y * 0.18), y, 12 + Math.floor(y * 0.08), 4);
       }
     }
@@ -641,14 +754,22 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // 4. Rocks, Coral, and Seaweed
+    // 4. Back layer (layer 0) coral & seaweed, rocks, then mid layer (layer 1)
+    for (const sw of this.seaweeds) if (sw.layer === 0) this.drawSeaweed(ctx, sw, tSec);
+    for (const c of this.corals) if (c.layer === 0) this.drawCoral(ctx, c);
     for (const rk of this.rocks) this.drawRock(ctx, rk);
-    for (const sw of this.seaweeds) this.drawSeaweed(ctx, sw, tSec);
-    for (const c of this.corals) this.drawCoral(ctx, c);
+    for (const sw of this.seaweeds) if (sw.layer === 1) this.drawSeaweed(ctx, sw, tSec);
+    for (const c of this.corals) if (c.layer === 1) this.drawCoral(ctx, c);
 
-    // 5. Sea Creatures (fish, sharks, squids)
+    // 4b. Floating surface buoys & anchor chains
+    for (const b of this.buoys) this.drawBuoy(ctx, b, tSec);
+
+    // 5. Sea Creatures
     for (const cr of this.creatures) {
       if (cr.kind === 'fish') this.drawFish(ctx, cr);
+      else if (cr.kind === 'goldfish') this.drawGoldfish(ctx, cr, tSec);
+      else if (cr.kind === 'rainbow_fish') this.drawRainbowFish(ctx, cr, tSec);
+      else if (cr.kind === 'crocodile') this.drawCrocodile(ctx, cr, tSec);
       else if (cr.kind === 'shark') this.drawShark(ctx, cr);
       else if (cr.kind === 'squid') this.drawSquid(ctx, cr);
       else if (cr.kind === 'eel') this.drawEel(ctx, cr);
@@ -672,6 +793,10 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
       ctx.fillStyle = p.color;
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
+
+    // 7. Foreground bottom layer (layer 2) coral & seaweed extending to the screen edge
+    for (const sw of this.seaweeds) if (sw.layer === 2) this.drawSeaweed(ctx, sw, tSec);
+    for (const c of this.corals) if (c.layer === 2) this.drawCoral(ctx, c);
   }
 
   private drawRock(ctx: CanvasRenderingContext2D, rk: Rock): void {
@@ -1085,6 +1210,179 @@ export class AquariumComponent implements AfterViewInit, OnDestroy {
     // Eye
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(4, -2, 1, 1);
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - 10, cr.emote);
+  }
+
+  private drawBuoy(ctx: CanvasRenderingContext2D, b: Buoy, tSec: number): void {
+    const waveY = this.getWaveY(b.x, tSec);
+    const bobOffset = b.bob > 0 ? Math.sin(b.bob * 24) * 2.5 : 0;
+    const x = Math.round(b.x);
+    const y = Math.round(waveY + bobOffset);
+
+    // Anchor chain down to the sandy floor
+    ctx.fillStyle = '#475569';
+    for (let cy = y + 4; cy < this.sandTop + 2; cy += 4) {
+      const sway = Math.round(Math.sin(tSec * 1.4 + cy * 0.08 + b.phase) * 0.8);
+      ctx.fillRect(x + sway, cy, 1, 2);
+    }
+
+    // Waterline shadow/foam ring
+    ctx.fillStyle = '#e0f7ff';
+    ctx.fillRect(x - 5, y, 10, 1);
+
+    // Buoy floating hull
+    ctx.fillStyle = b.color;
+    ctx.fillRect(x - 4, y - 3, 8, 4);
+    ctx.fillStyle = b.stripe;
+    ctx.fillRect(x - 3, y - 2, 6, 1);
+    ctx.fillStyle = b.color;
+    ctx.fillRect(x - 2, y - 5, 4, 2);
+
+    // Mast & blinking beacon light
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(x, y - 9, 1, 4);
+    const blinkOn = Math.sin(tSec * 3.5 + b.phase) > 0.2;
+    ctx.fillStyle = blinkOn ? '#fef08a' : '#f59e0b';
+    ctx.fillRect(x - 1, y - 11, 3, 2);
+    if (blinkOn) {
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+      ctx.fillRect(x - 2, y - 12, 5, 4);
+    }
+  }
+
+  private drawGoldfish(ctx: CanvasRenderingContext2D, cr: SeaCreature, tSec: number): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const wag = Math.round(Math.sin(tSec * 7 + cr.phase) * 1.2);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    // Flowing twin veil tail
+    ctx.fillStyle = '#fb923c';
+    ctx.fillRect(-8, -3 + wag, 4, 3);
+    ctx.fillRect(-9, 1 - wag, 5, 3);
+    ctx.fillStyle = '#fed7aa';
+    ctx.fillRect(-9, -2 + wag, 2, 2);
+    ctx.fillRect(-10, 2 - wag, 2, 2);
+
+    // Plump orange-gold body
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(-4, -3, 8, 6);
+    ctx.fillRect(4, -2, 2, 4);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(-2, 1, 5, 2);
+
+    // Dorsal & pectoral fins
+    ctx.fillStyle = '#fdba74';
+    ctx.fillRect(-2, -5, 4, 2);
+    ctx.fillRect(0, 2, 2, 2);
+
+    // Eye
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(3, -2, 2, 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(4, -2, 1, 1);
+
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - 9, cr.emote);
+  }
+
+  private drawRainbowFish(ctx: CanvasRenderingContext2D, cr: SeaCreature, tSec: number): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const wag = Math.round(Math.sin(tSec * 7 + cr.phase) * 1.1);
+    const rainbow = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'];
+    const shift = Math.floor(tSec * 4 + cr.variant) % rainbow.length;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    // Shimmering tail
+    ctx.fillStyle = rainbow[(shift + 3) % rainbow.length];
+    ctx.fillRect(-7, -2 + wag, 3, 4);
+    ctx.fillStyle = rainbow[(shift + 4) % rainbow.length];
+    ctx.fillRect(-8, -3 + wag, 2, 2);
+    ctx.fillRect(-8, 1 + wag, 2, 2);
+
+    // Multi-stripe iridescent body
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = rainbow[(shift + i) % rainbow.length];
+      ctx.fillRect(-4 + i * 2, -3, 2, 6);
+    }
+    ctx.fillStyle = rainbow[shift % rainbow.length];
+    ctx.fillRect(5, -2, 2, 4);
+
+    // Dorsal crest
+    ctx.fillStyle = rainbow[(shift + 1) % rainbow.length];
+    ctx.fillRect(-2, -5, 4, 2);
+
+    // Eye
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(3, -2, 2, 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(4, -2, 1, 1);
+
+    ctx.restore();
+    if (cr.emote) this.drawEmote(ctx, x, y - 9, cr.emote);
+  }
+
+  private drawCrocodile(ctx: CanvasRenderingContext2D, cr: SeaCreature, tSec: number): void {
+    const x = Math.round(cr.x);
+    const y = Math.round(cr.y);
+    const wag = Math.round(Math.sin(tSec * 5 + cr.phase) * 1.4);
+    const pad = Math.round(Math.sin(tSec * 5 + cr.phase));
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(cr.facing, 1);
+
+    // Swishing ridged tail
+    ctx.fillStyle = '#2d6a3e';
+    ctx.fillRect(-16, -1 + wag, 7, 3);
+    ctx.fillRect(-20, 0 + wag, 4, 2);
+    ctx.fillStyle = '#1b4332';
+    ctx.fillRect(-15, -2 + wag, 2, 1);
+    ctx.fillRect(-12, -2 + wag, 2, 1);
+
+    // Main scaly green body & pale belly
+    ctx.fillStyle = '#387d48';
+    ctx.fillRect(-9, -3, 15, 5);
+    ctx.fillStyle = '#95d5b2';
+    ctx.fillRect(-7, 1, 12, 2);
+
+    // Dorsal scutes
+    ctx.fillStyle = '#1b4332';
+    for (let sx = -8; sx <= 2; sx += 3) {
+      ctx.fillRect(sx, -4, 2, 1);
+    }
+
+    // Paddling legs
+    ctx.fillStyle = '#2d6a3e';
+    ctx.fillRect(-6, 2, 3, 2 + pad);
+    ctx.fillRect(2, 2, 3, 2 - pad);
+
+    // Long snout, jaw & white teeth
+    ctx.fillStyle = '#387d48';
+    ctx.fillRect(6, -3, 9, 4);
+    ctx.fillStyle = '#95d5b2';
+    ctx.fillRect(6, 1, 8, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(8, 1, 1, 1);
+    ctx.fillRect(11, 1, 1, 1);
+    ctx.fillRect(13, 1, 1, 1);
+
+    // Raised eye ridge
+    ctx.fillStyle = '#2d6a3e';
+    ctx.fillRect(6, -5, 3, 2);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(7, -4, 2, 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(8, -4, 1, 1);
+
     ctx.restore();
     if (cr.emote) this.drawEmote(ctx, x, y - 10, cr.emote);
   }

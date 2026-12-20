@@ -126,6 +126,7 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef.nativeElement;
     const context = canvas.getContext('2d');
     if (!context) return;
@@ -138,6 +139,7 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 

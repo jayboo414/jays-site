@@ -157,6 +157,10 @@ export class CircusComponent implements AfterViewInit, OnDestroy {
   }
 
   private loop = (): void => {
+    if (document.hidden) {
+      this.animId = requestAnimationFrame(this.loop);
+      return;
+    }
     this.time += 0.04;
     this.update();
     this.draw();
@@ -213,31 +217,63 @@ export class CircusComponent implements AfterViewInit, OnDestroy {
     const w = this.width;
     const h = this.height;
 
-    // 1. Red & cream striped Big-Top tent wall
+    // 1. Red & cream striped Big-Top tent wall with subtle vertical depth gradient
     const stripes = 16;
     const sw = w / stripes;
     for (let i = 0; i < stripes; i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#991b1b' : '#fef3c7';
+      const sGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+      if (i % 2 === 0) {
+        sGrad.addColorStop(0, '#7f1d1d');
+        sGrad.addColorStop(0.5, '#991b1b');
+        sGrad.addColorStop(1, '#450a0a');
+      } else {
+        sGrad.addColorStop(0, '#fef3c7');
+        sGrad.addColorStop(0.6, '#fde68a');
+        sGrad.addColorStop(1, '#d97706');
+      }
+      ctx.fillStyle = sGrad;
       ctx.fillRect(i * sw, 0, sw + 1, h);
     }
 
+    // Center Big-Top tent pole & golden decorative rings
+    const poleGrad = ctx.createLinearGradient(w * 0.5 - 10, 0, w * 0.5 + 10, 0);
+    poleGrad.addColorStop(0, '#78350f');
+    poleGrad.addColorStop(0.5, '#b45309');
+    poleGrad.addColorStop(1, '#451a03');
+    ctx.fillStyle = poleGrad;
+    ctx.fillRect(w * 0.5 - 9, 0, 18, h * 0.76);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(w * 0.5 - 11, h * 0.18, 22, 6);
+    ctx.fillRect(w * 0.5 - 11, h * 0.42, 22, 6);
+
     // Warm dark ambient overlay & sweeping spotlights
-    ctx.fillStyle = 'rgba(18, 8, 12, 0.36)';
+    ctx.fillStyle = 'rgba(18, 8, 12, 0.34)';
     ctx.fillRect(0, 0, w, h);
 
     this.drawSpotlights(ctx, w, h);
+    this.drawStringLights(ctx, w, h);
 
-    // 2. Sawdust arena floor & red-gold circus ring curb
+    // 2. Sawdust arena floor & red-gold circus ring curb with radial spotlight glow
     const floorY = h * 0.74;
-    ctx.fillStyle = '#d97706';
+    const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+    floorGrad.addColorStop(0, '#b45309');
+    floorGrad.addColorStop(1, '#78350f');
+    ctx.fillStyle = floorGrad;
     ctx.fillRect(0, floorY, w, h - floorY);
 
-    ctx.fillStyle = '#fde68a';
+    const ringGrad = ctx.createRadialGradient(w * 0.5, h * 0.84, 20, w * 0.5, h * 0.84, w * 0.35);
+    ringGrad.addColorStop(0, '#fef08a');
+    ringGrad.addColorStop(0.7, '#fde68a');
+    ringGrad.addColorStop(1, '#f59e0b');
+    ctx.fillStyle = ringGrad;
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.84, w * 0.34, h * 0.11, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#b91c1c';
-    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#991b1b';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
     // 2b. Floating glowing lanterns rising inside the Big Top
@@ -262,9 +298,17 @@ export class CircusComponent implements AfterViewInit, OnDestroy {
     // 6. Dancing Lion on Pedestal
     this.drawDancingLion(ctx, w * 0.44, h * 0.8);
 
-    // 7. Ballerinas
+    // 7. Ballerinas & Ribbon Dancers
+    this.drawBallerina(ctx, w * 0.38, h * 0.80, 0.4, '#38bdf8');
     this.drawBallerina(ctx, w * 0.54, h * 0.81, 0, '#f472b6');
     this.drawBallerina(ctx, w * 0.60, h * 0.79, 1.5, '#fb7185');
+    this.drawBallerina(ctx, w * 0.65, h * 0.82, 2.6, '#a855f7');
+    this.drawRibbonDancer(ctx, w * 0.48, h * 0.85, 0.2, '#facc15');
+    this.drawRibbonDancer(ctx, w * 0.57, h * 0.86, 2.1, '#22d3ee');
+
+    // 7b. Stage Magicians with wands, floating cards & levitating rabbits
+    this.drawMagician(ctx, w * 0.30, h * 0.83, 0, 1);
+    this.drawMagician(ctx, w * 0.71, h * 0.83, 1.9, -1);
 
     // 8. 5 Cheerleaders along the front ring
     this.drawCheerleaders(ctx, w, h);
@@ -369,6 +413,14 @@ export class CircusComponent implements AfterViewInit, OnDestroy {
     ctx.beginPath();
     ctx.arc(0, -18, 7.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
+
+    // Eyes & smile
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-3, -20, 2, 2);
+    ctx.fillRect(1, -20, 2, 2);
+    ctx.beginPath();
+    ctx.arc(0, -16, 2.5, 0.15, Math.PI - 0.15);
     ctx.stroke();
 
     // Vintage hat
@@ -970,5 +1022,235 @@ export class CircusComponent implements AfterViewInit, OnDestroy {
 
       ctx.restore();
     }
+  }
+
+  private drawStringLights(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const bulbColors = ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
+    const swags = [
+      { x1: 0, y1: h * 0.12, x2: w * 0.5, y2: h * 0.08, sag: 38 },
+      { x1: w * 0.5, y1: h * 0.08, x2: w, y2: h * 0.12, sag: 38 }
+    ];
+    for (const s of swags) {
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.quadraticCurveTo((s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2 + s.sag, s.x2, s.y2);
+      ctx.stroke();
+
+      for (let i = 1; i < 12; i++) {
+        const t = i / 12;
+        const bx = (1 - t) * (1 - t) * s.x1 + 2 * (1 - t) * t * ((s.x1 + s.x2) / 2) + t * t * s.x2;
+        const by =
+          (1 - t) * (1 - t) * s.y1 +
+          2 * (1 - t) * t * ((s.y1 + s.y2) / 2 + s.sag) +
+          t * t * s.y2;
+        const twinkle = 0.65 + 0.35 * Math.sin(this.time * 4 + i);
+        ctx.save();
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = bulbColors[i % bulbColors.length];
+        ctx.beginPath();
+        ctx.arc(bx, by + 3, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  private drawRibbonDancer(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    phase: number,
+    color: string
+  ): void {
+    const leap = Math.abs(Math.sin(this.time * 2.5 + phase)) * 16;
+    const sway = Math.sin(this.time * 2.2 + phase) * 8;
+
+    ctx.save();
+    ctx.translate(x + sway, y - leap);
+
+    // Flowing neon silk ribbon
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(14, -46);
+    for (let s = 1; s <= 10; s++) {
+      const rx = 14 + s * 4.2 + Math.sin(this.time * 4.5 + s * 0.6 + phase) * 10;
+      const ry = -46 + Math.cos(this.time * 3.8 + s * 0.5 + phase) * 18 - s * 2.2;
+      ctx.lineTo(rx, ry);
+    }
+    ctx.stroke();
+
+    // Dancer legs & flared dress
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -18);
+    ctx.lineTo(-7, 0);
+    ctx.moveTo(4, -18);
+    ctx.lineTo(7, -3);
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -42);
+    ctx.lineTo(6, -42);
+    ctx.lineTo(14, -16);
+    ctx.lineTo(-14, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Arms & head
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-6, -38);
+    ctx.lineTo(-15, -46);
+    ctx.moveTo(6, -38);
+    ctx.lineTo(14, -46);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde68a';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -50, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  private drawMagician(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    phase: number,
+    dir: 1 | -1
+  ): void {
+    const wandWave = Math.sin(this.time * 3.2 + phase) * 0.35;
+    const hover = Math.sin(this.time * 2.6 + phase) * 6;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 18, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flowing crimson-lined magician cape
+    ctx.fillStyle = '#991b1b';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-8, -48);
+    ctx.lineTo(-22, -4);
+    ctx.lineTo(6, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tuxedo legs & coat
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-7, -22, 6, 22);
+    ctx.fillRect(1, -22, 6, 22);
+    ctx.beginPath();
+    ctx.roundRect(-10, -50, 20, 30, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crisp white shirt V & red bowtie
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(-4, -50);
+    ctx.lineTo(4, -50);
+    ctx.lineTo(0, -34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-3, -50, 6, 3);
+
+    // Head, mustache & tall magician top hat
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(0, -58, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(-13, -67, 26, 3.5);
+    ctx.fillRect(-8, -82, 16, 15);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-8, -70, 16, 3);
+
+    // Arm & glowing magic wand
+    ctx.save();
+    ctx.translate(8, -44);
+    ctx.rotate(wandWave - 0.35);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(14, -8);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(14, -8, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wand shaft & white tip
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(14, -8);
+    ctx.lineTo(30, -18);
+    ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(30, -18, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Levitating magic hat & popping rabbit + floating playing cards!
+    const hatX = 34;
+    const hatY = -20 + hover;
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(hatX - 9, hatY, 18, 12);
+    ctx.strokeRect(hatX - 9, hatY, 18, 12);
+    ctx.fillRect(hatX - 13, hatY - 2, 26, 3);
+
+    // Cute white rabbit peeking out of the floating hat
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(hatX, hatY - 5, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(hatX - 2.5, hatY - 13, 2, 5, -0.15, 0, Math.PI * 2);
+    ctx.ellipse(hatX + 2.5, hatY - 13, 2, 5, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Orbiting magic sparkles & playing cards
+    for (let c = 0; c < 3; c++) {
+      const ca = this.time * 2.4 + c * 2.1 + phase;
+      const cx = hatX + Math.cos(ca) * 18;
+      const cy = hatY - 16 + Math.sin(ca) * 9;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 3, cy - 4, 6, 8);
+      ctx.fillStyle = c % 2 === 0 ? '#ef4444' : '#0f172a';
+      ctx.fillRect(cx - 1, cy - 1, 2, 2);
+    }
+
+    ctx.restore();
   }
 }

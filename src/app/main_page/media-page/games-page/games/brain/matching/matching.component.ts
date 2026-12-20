@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 interface MemoryTile {
   id: number;
@@ -43,7 +44,8 @@ export class MatchingComponent implements OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('matching');
     this.bestTimeMs = this.userData.getHighScore(BEST_TIME_KEY);
@@ -150,6 +152,10 @@ export class MatchingComponent implements OnDestroy {
     this.clearTimers();
     this.won = true;
     this.sfx.playWin();
+    this.achievements.incrementCount('matching_puzzles');
+    if (this.elapsedMs < 90000) {
+      this.achievements.trackEvent('matched');
+    }
 
     if (this.bestTimeMs === 0 || this.elapsedMs < this.bestTimeMs) {
       this.bestTimeMs = this.elapsedMs;

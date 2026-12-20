@@ -69,4 +69,18 @@
 <!-- Routed pages (Home, About, Photos, Writing, Games) render below -->
 <main class="content-container">
   <router-outlet></router-outlet>
+  @if (seo.currentSummary; as summary) {
+    <section class="sr-only-seo" aria-label="About this page">
+      <h1>{{ summary.heading || summary.title }}</h1>
+      <p>{{ summary.description }}</p>
+      @if (summary.highlights?.length) {
+        <h2>Features &amp; Controls</h2>
+        <ul>
+          @for (item of summary.highlights; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
 </main>

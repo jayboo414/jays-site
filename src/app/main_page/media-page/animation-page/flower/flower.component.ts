@@ -28,7 +28,11 @@ interface ColorPalette {
   center: [number, number, number];
 }
 
+type FlowerStyle = 'impasto' | 'ghibli' | 'ascii' | 'lifelike';
+
 interface MorphingFlower {
+  style: FlowerStyle;
+  randomHue: number;
   xFrac: number;
   yFrac: number;
   stemHeight: number;
@@ -193,36 +197,42 @@ export class FlowerComponent implements AfterViewInit, OnDestroy {
   }
 
   private initScene(): void {
-    // 10-flower Provençal garden (Van Gogh × Cézanne): Rose, Tulip, Sunflower, Daisy, Lily, Orchid, Lavender, Peony, Hydrangea, Marigold
-    const layout = [
-      { xFrac: 0.50, yFrac: 0.44, stemHeight: 0.44, scale: 1.36 },
-      { xFrac: 0.23, yFrac: 0.50, stemHeight: 0.37, scale: 1.04 },
-      { xFrac: 0.77, yFrac: 0.49, stemHeight: 0.38, scale: 1.06 },
-      { xFrac: 0.36, yFrac: 0.60, stemHeight: 0.30, scale: 0.88 },
-      { xFrac: 0.64, yFrac: 0.61, stemHeight: 0.29, scale: 0.90 },
-      { xFrac: 0.11, yFrac: 0.62, stemHeight: 0.28, scale: 0.76 },
-      { xFrac: 0.89, yFrac: 0.62, stemHeight: 0.28, scale: 0.78 },
-      { xFrac: 0.44, yFrac: 0.72, stemHeight: 0.20, scale: 0.72 },
-      { xFrac: 0.58, yFrac: 0.73, stemHeight: 0.19, scale: 0.72 },
-      { xFrac: 0.29, yFrac: 0.74, stemHeight: 0.18, scale: 0.68 }
-    ];
+    // 36-flower garden (3x density) mixing impasto, Studio Ghibli, ASCII art, and lifelike flowers with random colors
+    const styles: FlowerStyle[] = ['impasto', 'ghibli', 'ascii', 'lifelike'];
+    const layout: Array<{ style: FlowerStyle; xFrac: number; yFrac: number; stemHeight: number; scale: number }> = [];
+    for (let i = 0; i < 36; i++) {
+      const col = i % 9;
+      const row = Math.floor(i / 9);
+      const xFrac = 0.06 + (col / 8) * 0.88 + (Math.random() - 0.5) * 0.05;
+      const yFrac = 0.36 + (row / 3) * 0.44 + (Math.random() - 0.5) * 0.05;
+      const scale = Math.max(0.5, 1.24 - row * 0.17 + (Math.random() - 0.5) * 0.18);
+      const stemHeight = Math.max(0.14, 0.92 - yFrac);
+      layout.push({
+        style: styles[i % styles.length],
+        xFrac: Math.min(0.95, Math.max(0.05, xFrac)),
+        yFrac: Math.min(0.84, Math.max(0.32, yFrac)),
+        stemHeight,
+        scale
+      });
+    }
 
     this.flowers = layout.map((cfg, idx) => {
-      const fromShape = idx % FLOWER_SHAPES.length;
-      const toShape = (idx + 2) % FLOWER_SHAPES.length;
-      const fromColor = idx % PALETTES.length;
-      const toColor = (idx + 1) % PALETTES.length;
+      const fromShape = Math.floor(Math.random() * FLOWER_SHAPES.length);
+      const toShape = Math.floor(Math.random() * FLOWER_SHAPES.length);
+      const fromColor = Math.floor(Math.random() * PALETTES.length);
+      const toColor = Math.floor(Math.random() * PALETTES.length);
       return {
         ...cfg,
+        randomHue: Math.floor(Math.random() * 360),
         fromShape,
         toShape,
-        morphT: (idx * 0.17) % 1,
-        morphSpeed: 0.0022 + (idx % 3) * 0.0004,
+        morphT: Math.random(),
+        morphSpeed: 0.002 + (idx % 3) * 0.0004,
         fromColor,
         toColor,
-        colorT: (idx * 0.23) % 1,
-        colorSpeed: 0.003 + (idx % 2) * 0.0006,
-        rot: idx * 0.7,
+        colorT: Math.random(),
+        colorSpeed: 0.0028 + (idx % 2) * 0.0006,
+        rot: Math.random() * Math.PI * 2,
         rotSpeed: (idx % 2 === 0 ? 1 : -1) * (0.0025 + idx * 0.0003),
         swayPhase: idx * 1.1,
         pulsePhase: idx * 0.9,
@@ -247,6 +257,10 @@ export class FlowerComponent implements AfterViewInit, OnDestroy {
   }
 
   private loop = (): void => {
+    if (document.hidden) {
+      this.animId = requestAnimationFrame(this.loop);
+      return;
+    }
     this.time++;
     this.update();
     this.draw();
@@ -371,7 +385,15 @@ export class FlowerComponent implements AfterViewInit, OnDestroy {
     // 3. Draw back-to-front flowers
     const sorted = [...this.flowers].sort((a, b) => a.scale - b.scale);
     for (const f of sorted) {
-      this.drawMorphingFlower(ctx, f);
+      if (f.style === 'ghibli') {
+        this.drawGhibliFlower(ctx, f);
+      } else if (f.style === 'ascii') {
+        this.drawAsciiFlower(ctx, f);
+      } else if (f.style === 'lifelike') {
+        this.drawLifelikeFlower(ctx, f);
+      } else {
+        this.drawMorphingFlower(ctx, f);
+      }
     }
 
     // 4. Drifting pixel petals & anime sparkles
@@ -546,5 +568,239 @@ export class FlowerComponent implements AfterViewInit, OnDestroy {
 
   private easeInOutCubic(t: number): number {
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  private drawGhibliFlower(ctx: CanvasRenderingContext2D, f: MorphingFlower): void {
+    const w = this.gridW;
+    const h = this.gridH;
+    const sway = Math.sin(this.time * 0.03 + f.swayPhase) * 2.6 * f.scale;
+    const cx = Math.round(f.xFrac * w + sway);
+    const cy = Math.round(f.yFrac * h + Math.cos(this.time * 0.025 + f.pulsePhase) * 1.2);
+    const stemBaseX = Math.round(f.xFrac * w);
+    const stemBaseY = Math.min(h - 2, Math.round((f.yFrac + f.stemHeight) * h));
+    const r = Math.min(w, h) * 0.13 * f.scale;
+
+    ctx.save();
+    // Soft Ghibli watercolor stem & lush cel-shaded leaves
+    ctx.strokeStyle = '#3b8c52';
+    ctx.lineWidth = Math.max(1.5, 1.8 * f.scale);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(stemBaseX, stemBaseY);
+    ctx.quadraticCurveTo(stemBaseX + sway * 0.25, (stemBaseY + cy) * 0.55, cx, cy);
+    ctx.stroke();
+
+    const leafY = this.lerp(stemBaseY, cy, 0.45);
+    const leafX = this.lerp(stemBaseX, cx, 0.25);
+    for (const side of [-1, 1] as const) {
+      ctx.fillStyle = '#5fb865';
+      ctx.strokeStyle = '#265c36';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.ellipse(leafX + side * 4.5 * f.scale, leafY - side * 1.5, 4.5 * f.scale, 2.1 * f.scale, side * -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Soft glowing Ghibli bloom aura
+    const aura = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * 1.5);
+    aura.addColorStop(0, 'rgba(255, 244, 214, 0.32)');
+    aura.addColorStop(1, 'rgba(255, 224, 236, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5 plump Studio Ghibli cel-shaded pastel petals using each flower's randomHue
+    const h0 = f.randomHue;
+    const pal = {
+      base: `hsl(${h0}, 82%, 82%)`,
+      shade: `hsl(${h0}, 76%, 62%)`,
+      rim: `hsl(${h0}, 95%, 94%)`,
+      outline: `hsl(${h0}, 65%, 28%)`
+    };
+    const petalCount = 5;
+    for (let i = 0; i < petalCount; i++) {
+      const a = (i / petalCount) * Math.PI * 2 + Math.sin(this.time * 0.02 + f.swayPhase) * 0.08;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+
+      const pGrad = ctx.createRadialGradient(0, -r * 0.35, 1, 0, -r * 0.55, r * 0.65);
+      pGrad.addColorStop(0, pal.rim);
+      pGrad.addColorStop(0.55, pal.base);
+      pGrad.addColorStop(1, pal.shade);
+      ctx.fillStyle = pGrad;
+      ctx.strokeStyle = pal.outline;
+      ctx.lineWidth = 0.9;
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-r * 0.45, -r * 0.4, -r * 0.5, -r * 0.95, 0, -r);
+      ctx.bezierCurveTo(r * 0.5, -r * 0.95, r * 0.45, -r * 0.4, 0, 0);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sunlit anime rim highlight
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.arc(-r * 0.12, -r * 0.65, r * 0.18, Math.PI * 0.9, Math.PI * 1.6);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Warm golden Ghibli center & tiny floating pollen spirits
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = '#a16207';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(cx - r * 0.1), Math.round(cy - r * 0.1), 1, 1);
+    ctx.restore();
+  }
+
+  private drawAsciiFlower(ctx: CanvasRenderingContext2D, f: MorphingFlower): void {
+    const w = this.gridW;
+    const h = this.gridH;
+    const sway = Math.sin(this.time * 0.03 + f.swayPhase) * 2.2 * f.scale;
+    const cx = Math.round(f.xFrac * w + sway);
+    const cy = Math.round(f.yFrac * h);
+    const stemBaseX = Math.round(f.xFrac * w);
+    const stemBaseY = Math.min(h - 2, Math.round((f.yFrac + f.stemHeight) * h));
+
+    ctx.save();
+    ctx.font = `bold ${Math.max(4, Math.round(5 * f.scale))}px monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // ASCII stem (`|` and leaves `<` / `>`)
+    const steps = Math.max(4, Math.floor((stemBaseY - cy) / 5));
+    ctx.fillStyle = '#4ade80';
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const sx = Math.round(this.lerp(cx, stemBaseX, t));
+      const sy = Math.round(this.lerp(cy + 4, stemBaseY, t));
+      const ch = i === Math.floor(steps * 0.5) ? '<|>' : '|';
+      ctx.fillText(ch, sx, sy);
+    }
+
+    // ASCII bloom lines with random hue per flower
+    const c = `hsl(${f.randomHue}, 92%, 70%)`;
+    const pulse = Math.floor(this.time * 0.08 + f.pulsePhase) % 2 === 0;
+    const lines = pulse
+      ? ['  .@.  ', ' @(O)@ ', '  `@\'  ']
+      : ['  .*.  ', ' *(O)* ', '  `*\'  '];
+
+    ctx.fillStyle = c;
+    const lineH = Math.max(4, Math.round(4.6 * f.scale));
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, cx, cy + (idx - 1) * lineH);
+    });
+    ctx.restore();
+  }
+
+  private drawLifelikeFlower(ctx: CanvasRenderingContext2D, f: MorphingFlower): void {
+    const w = this.gridW;
+    const h = this.gridH;
+    const sway = Math.sin(this.time * 0.025 + f.swayPhase) * 2.0 * f.scale;
+    const cx = Math.round(f.xFrac * w + sway);
+    const cy = Math.round(f.yFrac * h + Math.cos(this.time * 0.02 + f.pulsePhase) * 1.0);
+    const stemBaseX = Math.round(f.xFrac * w);
+    const stemBaseY = Math.min(h - 2, Math.round((f.yFrac + f.stemHeight) * h));
+    const r = Math.min(w, h) * 0.135 * f.scale;
+
+    ctx.save();
+    // Fibrous botanical stem with shaded edge & veined leaves
+    ctx.strokeStyle = '#1e5631';
+    ctx.lineWidth = Math.max(1.4, 1.7 * f.scale);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(stemBaseX, stemBaseY);
+    ctx.quadraticCurveTo(stemBaseX + sway * 0.25, (stemBaseY + cy) * 0.55, cx, cy);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#4c9a2a';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(stemBaseX - 0.4, stemBaseY);
+    ctx.quadraticCurveTo(stemBaseX + sway * 0.25 - 0.4, (stemBaseY + cy) * 0.55, cx - 0.4, cy);
+    ctx.stroke();
+
+    const leafY = this.lerp(stemBaseY, cy, 0.48);
+    const leafX = this.lerp(stemBaseX, cx, 0.24);
+    for (const side of [-1, 1] as const) {
+      const lGrad = ctx.createLinearGradient(leafX, leafY, leafX + side * 8 * f.scale, leafY - 4);
+      lGrad.addColorStop(0, '#1e5631');
+      lGrad.addColorStop(1, '#68b644');
+      ctx.fillStyle = lGrad;
+      ctx.beginPath();
+      ctx.moveTo(leafX, leafY);
+      ctx.quadraticCurveTo(leafX + side * 4 * f.scale, leafY - 4 * f.scale, leafX + side * 8 * f.scale, leafY - 1.5 * f.scale);
+      ctx.quadraticCurveTo(leafX + side * 4 * f.scale, leafY + 2 * f.scale, leafX, leafY);
+      ctx.fill();
+    }
+
+    // Two layered rings of realistic veined petals with random hue per flower
+    const petalCount = 8;
+    const h0 = f.randomHue;
+    for (let ring = 0; ring < 2; ring++) {
+      const ringR = ring === 0 ? r * 1.04 : r * 0.82;
+      const rotOff = ring === 0 ? 0 : Math.PI / petalCount;
+      for (let i = 0; i < petalCount; i++) {
+        const a = (i / petalCount) * Math.PI * 2 + rotOff + Math.sin(this.time * 0.015 + f.swayPhase) * 0.05;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a);
+
+        const pGrad = ctx.createLinearGradient(0, 0, 0, -ringR);
+        pGrad.addColorStop(0, `hsl(${h0}, 78%, 20%)`);
+        pGrad.addColorStop(0.45, `hsl(${h0}, 82%, ${ring === 0 ? 44 : 54}%)`);
+        pGrad.addColorStop(1, `hsl(${h0}, 92%, 82%)`);
+
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-ringR * 0.36, -ringR * 0.35, -ringR * 0.32, -ringR * 0.92, 0, -ringR);
+        ctx.bezierCurveTo(ringR * 0.32, -ringR * 0.92, ringR * 0.36, -ringR * 0.35, 0, 0);
+        ctx.fill();
+
+        // Delicate botanical petal veins
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -ringR * 0.15);
+        ctx.lineTo(0, -ringR * 0.85);
+        ctx.moveTo(0, -ringR * 0.3);
+        ctx.lineTo(-ringR * 0.14, -ringR * 0.72);
+        ctx.moveTo(0, -ringR * 0.3);
+        ctx.lineTo(ringR * 0.14, -ringR * 0.72);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
+    // Textured botanical stamen & pollen anther cluster
+    const cGrad = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, r * 0.26);
+    cGrad.addColorStop(0, '#fef08a');
+    cGrad.addColorStop(0.6, '#b45309');
+    cGrad.addColorStop(1, '#451a03');
+    ctx.fillStyle = cGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fde047';
+    for (let s = 0; s < 6; s++) {
+      const sa = (s / 6) * Math.PI * 2;
+      ctx.fillRect(Math.round(cx + Math.cos(sa) * r * 0.16), Math.round(cy + Math.sin(sa) * r * 0.16), 1, 1);
+    }
+
+    ctx.restore();
   }
 }

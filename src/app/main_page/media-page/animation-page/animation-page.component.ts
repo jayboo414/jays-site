@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
 import { UserDataService } from '../../../services/user-data.service';
 
@@ -20,23 +20,24 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
   @ViewChild('scrollSentinel') scrollSentinel!: ElementRef<HTMLElement>;
   private observer?: IntersectionObserver;
   private lastScrollY = 0;
+  private readonly isBrowser: boolean;
 
   private availableImages: string[] = [
-    'images/flower_backgrounds/IMG_7433.JPG',
-    'images/flower_backgrounds/P1011785.JPG',
-    'images/flower_backgrounds/P1011843.JPG',
-    'images/flower_backgrounds/P1011855.JPG',
-    'images/flower_backgrounds/P1011909.JPG',
-    'images/flower_backgrounds/P1011929.JPG',
-    'images/flower_backgrounds/P1012178.JPG',
-    'images/flower_backgrounds/P1012216.JPG',
-    'images/flower_backgrounds/P1012312.JPG',
-    'images/flower_backgrounds/P1014435.JPG',
-    'images/flower_backgrounds/P1015074.JPG',
-    'images/flower_backgrounds/P1015075.JPG',
-    'images/flower_backgrounds/P1015079.JPG',
-    'images/flower_backgrounds/P1015111.JPG',
-    'images/flower_backgrounds/P1015112.JPG'
+    'images/flower_backgrounds/IMG_7433.webp',
+    'images/flower_backgrounds/P1011785.webp',
+    'images/flower_backgrounds/P1011843.webp',
+    'images/flower_backgrounds/P1011855.webp',
+    'images/flower_backgrounds/P1011909.webp',
+    'images/flower_backgrounds/P1011929.webp',
+    'images/flower_backgrounds/P1012178.webp',
+    'images/flower_backgrounds/P1012216.webp',
+    'images/flower_backgrounds/P1012312.webp',
+    'images/flower_backgrounds/P1014435.webp',
+    'images/flower_backgrounds/P1015074.webp',
+    'images/flower_backgrounds/P1015075.webp',
+    'images/flower_backgrounds/P1015079.webp',
+    'images/flower_backgrounds/P1015111.webp',
+    'images/flower_backgrounds/P1015112.webp'
   ];
 
   private baseNavItems: NavItem[] = [
@@ -45,6 +46,7 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
     { title: 'VILLAGE', link: '/animation/village' },
     { title: 'AQUARIUM', link: '/animation/aquarium' },
     { title: 'CIRCUS', link: '/animation/circus' },
+    { title: 'CARNIVAL', link: '/animation/carnival' },
     { title: 'FARM', link: '/animation/farm' },
     { title: 'FALL', link: '/animation/fall' },
     { title: 'FIRE', link: '/animation/fire' },
@@ -64,7 +66,12 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
 
   navItems: NavItem[] = [];
 
-  constructor(private userData: UserDataService) {}
+  constructor(
+    private userData: UserDataService,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngOnInit(): void {
     const shuffled = [...this.availableImages].sort(() => Math.random() - 0.5);
@@ -81,7 +88,7 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngAfterViewInit(): void {
-    if (this.userData.isInfiniteScrollDisabled()) {
+    if (!this.isBrowser || this.userData.isInfiniteScrollDisabled()) {
       return;
     }
     this.observer = new IntersectionObserver(
@@ -97,6 +104,9 @@ export class AnimationPageComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngOnDestroy(): void {
+    if (!this.isBrowser) {
+      return;
+    }
     this.observer?.disconnect();
     document.removeEventListener('scroll', this.onScroll, true);
   }

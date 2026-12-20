@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
 import { UserDataService } from '../../../services/user-data.service';
@@ -21,36 +22,42 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('scrollSentinel') scrollSentinel!: ElementRef<HTMLElement>;
   private observer?: IntersectionObserver;
   private lastScrollY = 0;
+  private readonly isBrowser: boolean;
 
   availableImages: string[] = [
-    'images/flower_backgrounds/IMG_7433.JPG',
-    'images/flower_backgrounds/P1011785.JPG',
-    'images/flower_backgrounds/P1011843.JPG',
-    'images/flower_backgrounds/P1011855.JPG',
-    'images/flower_backgrounds/P1011909.JPG',
-    'images/flower_backgrounds/P1011929.JPG',
-    'images/flower_backgrounds/P1012178.JPG',
-    'images/flower_backgrounds/P1012216.JPG',
-    'images/flower_backgrounds/P1012312.JPG',
-    'images/flower_backgrounds/P1014435.JPG',
-    'images/flower_backgrounds/P1015074.JPG',
-    'images/flower_backgrounds/P1015075.JPG',
-    'images/flower_backgrounds/P1015079.JPG',
-    'images/flower_backgrounds/P1015111.JPG',
-    'images/flower_backgrounds/P1015112.JPG'
+    'images/flower_backgrounds/IMG_7433.webp',
+    'images/flower_backgrounds/P1011785.webp',
+    'images/flower_backgrounds/P1011843.webp',
+    'images/flower_backgrounds/P1011855.webp',
+    'images/flower_backgrounds/P1011909.webp',
+    'images/flower_backgrounds/P1011929.webp',
+    'images/flower_backgrounds/P1012178.webp',
+    'images/flower_backgrounds/P1012216.webp',
+    'images/flower_backgrounds/P1012312.webp',
+    'images/flower_backgrounds/P1014435.webp',
+    'images/flower_backgrounds/P1015074.webp',
+    'images/flower_backgrounds/P1015075.webp',
+    'images/flower_backgrounds/P1015079.webp',
+    'images/flower_backgrounds/P1015111.webp',
+    'images/flower_backgrounds/P1015112.webp'
   ];
 
   private readonly categoryItems: Record<string, NavItem[]> = {
     arcade: [
       { title: 'ADVENTURE', link: '/games/adventure' },
+      { title: 'AIM TRAINER', link: '/games/aim-trainer' },
       { title: 'INFECTION', link: '/games/infection' },
       { title: 'SUSHI MAZE', link: '/games/sushi-maze' },
       { title: 'MATCH', link: '/games/match' },
       { title: 'PAINT', link: '/games/paint' },
       { title: 'PARKOUR', link: '/games/parkour' },
+      { title: 'PLATFORMER', link: '/games/platformer' },
+      { title: 'PIZZA SHOP', link: '/games/pizza-shop' },
+      { title: 'FLAMETHROWER', link: '/games/flamethrower' },
       { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
       { title: 'PENGUIN SLIDE', link: '/games/penguin-slide' },
       { title: 'POKEDEX', link: '/games/pokedex' },
+      { title: 'ROGUE', link: '/games/rogue' },
       { title: 'SNAKE', link: '/games/snake' },
       { title: 'TOWER DEFENSE', link: '/games/tower-defense' },
       { title: 'TRAFFIC', link: '/games/traffic' },
@@ -65,6 +72,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
       { title: 'MINESWEEPER', link: '/games/minesweeper' },
       { title: 'PUZZLE', link: '/games/puzzle' },
       { title: 'REACTION', link: '/games/reaction' },
+      { title: 'SAND SIFT', link: '/games/sand-sift' },
       { title: 'STATE GUESSER', link: '/games/state-guesser' },
       { title: 'SUDOKU', link: '/games/sudoku' },
       { title: 'TRIVIA', link: '/games/trivia' },
@@ -103,8 +111,11 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
-    private userData: UserDataService
-  ) {}
+    private userData: UserDataService,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngOnInit(): void {
     const category = this.route.snapshot.data['category'] as string | undefined;
@@ -129,7 +140,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (this.userData.isInfiniteScrollDisabled()) {
+    if (!this.isBrowser || this.userData.isInfiniteScrollDisabled()) {
       return;
     }
     this.observer = new IntersectionObserver(
@@ -145,6 +156,9 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (!this.isBrowser) {
+      return;
+    }
     this.observer?.disconnect();
     document.removeEventListener('scroll', this.onScroll, true);
   }

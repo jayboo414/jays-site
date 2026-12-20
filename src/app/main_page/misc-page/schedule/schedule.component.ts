@@ -4,12 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { AchievementsService } from '../../../services/achievements.service';
 
 export type Timeframe = 'daily' | 'weekly' | 'monthly';
+export type TaskPriority = 'low' | 'medium' | 'high';
 
 export interface ScheduleTask {
   id: string;
   title: string;
   done: boolean;
   recurring: boolean;
+  priority: TaskPriority;
   dueDate?: string;
 }
 
@@ -48,6 +50,13 @@ export class ScheduleComponent implements OnInit, OnDestroy {
   newTitle = '';
   newRecurring = false;
   newDueDate = '';
+  newPriority: TaskPriority = 'low';
+
+  private readonly priorityOrder: Record<TaskPriority, number> = {
+    high: 0,
+    medium: 1,
+    low: 2
+  };
 
   confirmDeleteTask: ScheduleTask | null = null;
 
@@ -80,11 +89,17 @@ export class ScheduleComponent implements OnInit, OnDestroy {
   }
 
   get todoTasks(): ScheduleTask[] {
-    return this.currentTasks.filter((t) => !t.done);
+    return this.sortByPriority(this.currentTasks.filter((t) => !t.done));
   }
 
   get doneTasks(): ScheduleTask[] {
-    return this.currentTasks.filter((t) => t.done);
+    return this.sortByPriority(this.currentTasks.filter((t) => t.done));
+  }
+
+  private sortByPriority(list: ScheduleTask[]): ScheduleTask[] {
+    return [...list].sort(
+      (a, b) => this.priorityOrder[a.priority] - this.priorityOrder[b.priority]
+    );
   }
 
   get isAtLimit(): boolean {
@@ -101,6 +116,7 @@ export class ScheduleComponent implements OnInit, OnDestroy {
     this.newTitle = '';
     this.newRecurring = false;
     this.newDueDate = '';
+    this.newPriority = 'low';
     this.showAddModal = true;
   }
 
@@ -129,6 +145,7 @@ export class ScheduleComponent implements OnInit, OnDestroy {
       title,
       done: false,
       recurring: this.newRecurring,
+      priority: this.newPriority,
       dueDate: !this.newRecurring && this.newDueDate ? this.newDueDate : undefined
     });
 
@@ -223,10 +240,18 @@ export class ScheduleComponent implements OnInit, OnDestroy {
     try {
       const parsed = JSON.parse(raw) as Partial<ScheduleStorage>;
       if (parsed.tasks) {
+        const normalize = (list: ScheduleTask[] = []): ScheduleTask[] =>
+          list.slice(0, MAX_ITEMS_PER_TIMEFRAME).map((t) => ({
+            ...t,
+            priority:
+              t.priority === 'high' || t.priority === 'medium' || t.priority === 'low'
+                ? t.priority
+                : 'low'
+          }));
         this.tasks = {
-          daily: (parsed.tasks.daily ?? []).slice(0, MAX_ITEMS_PER_TIMEFRAME),
-          weekly: (parsed.tasks.weekly ?? []).slice(0, MAX_ITEMS_PER_TIMEFRAME),
-          monthly: (parsed.tasks.monthly ?? []).slice(0, MAX_ITEMS_PER_TIMEFRAME)
+          daily: normalize(parsed.tasks.daily),
+          weekly: normalize(parsed.tasks.weekly),
+          monthly: normalize(parsed.tasks.monthly)
         };
       }
       if (parsed.periodKeys) {

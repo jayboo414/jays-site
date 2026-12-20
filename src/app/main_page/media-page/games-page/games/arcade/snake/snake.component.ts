@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
@@ -49,7 +50,8 @@ export class SnakeComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('snake');
     this.bestScore = this.userData.getHighScore('snake');
@@ -190,6 +192,7 @@ export class SnakeComponent implements AfterViewInit, OnDestroy {
     if (eatenIdx !== -1) {
       this.sfx.playCrunch();
       this.score += 10;
+      if (this.score >= 1000) this.achievements.trackEvent('ssss');
       if (this.score > this.bestScore) {
         this.bestScore = this.score;
         this.userData.setHighScore('snake', this.bestScore);

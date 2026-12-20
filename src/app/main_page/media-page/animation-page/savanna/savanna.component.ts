@@ -20,8 +20,13 @@ type SavannaAnimalKind =
   | 'jackal'
   | 'hyena'
   | 'warthog'
-  | 'meerkat';
+  | 'meerkat'
+  | 'vulture'
+  | 'kangaroo'
+  | 'hippo';
 type EmoteKind = 'heart' | 'note' | 'alert' | 'question';
+type GrassKind = 'elephant' | 'rhodes' | 'red_oats' | 'lemon' | 'bermuda' | 'kangaroo';
+type TreeKind = 'acacia' | 'baobab';
 
 interface SavannaAnimal {
   kind: SavannaAnimalKind;
@@ -41,7 +46,8 @@ interface SavannaAnimal {
   cooldown: number;
 }
 
-interface AcaciaTree {
+interface SavannaTree {
+  kind: TreeKind;
   x: number;
   y: number;
   scale: number;
@@ -56,6 +62,7 @@ interface Bush {
 }
 
 interface TallGrass {
+  kind: GrassKind;
   x: number;
   y: number;
   phase: number;
@@ -111,7 +118,7 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
   private gridH = 180;
 
   private animals: SavannaAnimal[] = [];
-  private trees: AcaciaTree[] = [];
+  private trees: SavannaTree[] = [];
   private bushes: Bush[] = [];
   private grasses: TallGrass[] = [];
   private puddles: Puddle[] = [];
@@ -175,22 +182,29 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
     this.particles = [];
     this.motes = [];
 
-    // 1. Watering puddles
+    // 1. Multiple watering pits across the savanna
     this.puddles.push(
-      { x: Math.floor(W * 0.34), y: Math.floor(H * 0.56), w: 34, h: 16, rippleTimer: 0 },
-      { x: Math.floor(W * 0.72), y: Math.floor(H * 0.36), w: 26, h: 12, rippleTimer: 0 }
+      { x: Math.floor(W * 0.34), y: Math.floor(H * 0.56), w: 38, h: 18, rippleTimer: 0 },
+      { x: Math.floor(W * 0.72), y: Math.floor(H * 0.36), w: 28, h: 14, rippleTimer: 0 },
+      { x: Math.floor(W * 0.14), y: Math.floor(H * 0.68), w: 26, h: 12, rippleTimer: 0 },
+      { x: Math.floor(W * 0.56), y: Math.floor(H * 0.76), w: 32, h: 15, rippleTimer: 0 },
+      { x: Math.floor(W * 0.86), y: Math.floor(H * 0.64), w: 24, h: 12, rippleTimer: 0 },
+      { x: Math.floor(W * 0.24), y: Math.floor(H * 0.34), w: 22, h: 11, rippleTimer: 0 }
     );
 
-    // 2. Acacia Trees
-    const treeSpots = [
-      { fx: 0.16, fy: 0.24, s: 1 },
-      { fx: 0.52, fy: 0.2, s: 1 },
-      { fx: 0.85, fy: 0.28, s: 1 },
-      { fx: 0.22, fy: 0.82, s: 1 },
-      { fx: 0.68, fy: 0.84, s: 1 },
+    // 2. Acacia & Baobab Trees
+    const treeSpots: Array<{ kind: TreeKind; fx: number; fy: number; s: number }> = [
+      { kind: 'acacia', fx: 0.16, fy: 0.24, s: 1 },
+      { kind: 'baobab', fx: 0.42, fy: 0.28, s: 1.05 },
+      { kind: 'acacia', fx: 0.56, fy: 0.2, s: 1 },
+      { kind: 'acacia', fx: 0.85, fy: 0.28, s: 1 },
+      { kind: 'baobab', fx: 0.12, fy: 0.84, s: 1.1 },
+      { kind: 'acacia', fx: 0.38, fy: 0.86, s: 1 },
+      { kind: 'baobab', fx: 0.72, fy: 0.84, s: 1 },
     ];
     for (const ts of treeSpots) {
       this.trees.push({
+        kind: ts.kind,
         x: Math.floor(W * ts.fx),
         y: Math.floor(H * ts.fy),
         scale: ts.s,
@@ -209,13 +223,22 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // 4. Tall Savanna Grass patches
-    const grassCount = Math.max(45, Math.floor((W * H) / 750));
+    // 4. Diverse Savanna Grasses (Elephant, Rhodes, Red Oats, Lemon, Bermuda, Kangaroo)
+    const grassKinds: GrassKind[] = [
+      'elephant',
+      'rhodes',
+      'red_oats',
+      'lemon',
+      'bermuda',
+      'kangaroo',
+    ];
+    const grassCount = Math.max(70, Math.floor((W * H) / 480));
     for (let i = 0; i < grassCount; i++) {
       const gx = 8 + Math.floor(Math.random() * (W - 16));
-      const gy = 14 + Math.floor(Math.random() * (H - 22));
-      if (this.isNearPuddle(gx, gy, 4)) continue;
+      const gy = 16 + Math.floor(Math.random() * (H - 22));
+      if (this.isNearPuddle(gx, gy, 3)) continue;
       this.grasses.push({
+        kind: grassKinds[i % grassKinds.length],
         x: gx,
         y: gy,
         phase: Math.random() * Math.PI * 2,
@@ -223,7 +246,7 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // 5. Animals: Elephants, Lions, Zebras, Giraffes, Ostriches, Rhinos, Antelopes, Jackals, Hyenas, Warthogs, Meerkats
+    // 5. Animals
     this.spawnAnimals('elephant', 3);
     this.spawnAnimals('lion', 3);
     this.spawnAnimals('zebra', 4);
@@ -235,6 +258,9 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
     this.spawnAnimals('hyena', 3);
     this.spawnAnimals('warthog', 3);
     this.spawnAnimals('meerkat', 4);
+    this.spawnAnimals('vulture', 4);
+    this.spawnAnimals('kangaroo', 4);
+    this.spawnAnimals('hippo', 3);
 
     // 6. Sunlit dust motes
     for (let i = 0; i < 14; i++) {
@@ -259,15 +285,24 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
 
   private spawnAnimals(kind: SavannaAnimalKind, count: number): void {
     for (let i = 0; i < count; i++) {
+      let ax = 24 + Math.random() * (this.gridW - 48);
+      let ay = 26 + Math.random() * (this.gridH - 44);
+      if (kind === 'hippo' && this.puddles.length > 0) {
+        const p = this.puddles[i % this.puddles.length];
+        ax = p.x + (Math.random() - 0.5) * (p.w * 0.7);
+        ay = p.y + (Math.random() - 0.5) * (p.h * 0.6);
+      } else if (kind === 'vulture') {
+        ay = 18 + Math.random() * Math.max(30, this.gridH * 0.45);
+      }
       this.animals.push({
         kind,
         variant: i % 2,
-        x: 24 + Math.random() * (this.gridW - 48),
-        y: 26 + Math.random() * (this.gridH - 44),
-        vx: 0,
+        x: ax,
+        y: ay,
+        vx: kind === 'vulture' ? (i % 2 === 0 ? 14 : -14) : 0,
         vy: 0,
         facing: Math.random() < 0.5 ? 1 : -1,
-        state: Math.random() < 0.5 ? 'idle' : 'graze',
+        state: kind === 'vulture' ? 'walk' : Math.random() < 0.5 ? 'idle' : 'graze',
         stateTimer: 1 + Math.random() * 2.5,
         animPhase: Math.random() * Math.PI * 2,
         hopY: 0,
@@ -449,6 +484,11 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
   // ---------- Main Loop ----------
 
   private loop = (now: number): void => {
+    if (document.hidden) {
+      this.lastTime = now;
+      this.animFrameId = requestAnimationFrame(this.loop);
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
     const tSec = now / 1000;
@@ -479,26 +519,48 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
 
       a.stateTimer -= dt;
       if (a.stateTimer <= 0) {
-        const roll = Math.random();
-        if (roll < 0.45) {
+        if (a.kind === 'vulture') {
           a.state = 'walk';
-          const angle = Math.random() * Math.PI * 2;
-          const spd = a.kind === 'ostrich' ? 15 : a.kind === 'zebra' ? 12 : 8;
-          a.vx = Math.cos(angle) * spd;
-          a.vy = Math.sin(angle) * spd * 0.65;
+          const angle = (Math.random() - 0.5) * 1.1;
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const spd = 15 + Math.random() * 6;
+          a.vx = dir * Math.cos(angle) * spd;
+          a.vy = Math.sin(angle) * spd * 0.45;
           a.facing = a.vx >= 0 ? 1 : -1;
-          a.stateTimer = 1.4 + Math.random() * 2.2;
-        } else if (roll < 0.75) {
-          a.state = 'graze';
-          a.vx = 0;
-          a.vy = 0;
-          a.stateTimer = 1.6 + Math.random() * 2.4;
+          a.stateTimer = 2.0 + Math.random() * 2.5;
         } else {
-          a.state = 'idle';
-          a.vx = 0;
-          a.vy = 0;
-          a.stateTimer = 1.2 + Math.random() * 2.0;
+          const roll = Math.random();
+          if (roll < 0.45) {
+            a.state = 'walk';
+            const angle = Math.random() * Math.PI * 2;
+            const spd =
+              a.kind === 'ostrich' || a.kind === 'kangaroo'
+                ? 15
+                : a.kind === 'zebra'
+                  ? 12
+                  : a.kind === 'hippo' || a.kind === 'elephant'
+                    ? 7
+                    : 9;
+            a.vx = Math.cos(angle) * spd;
+            a.vy = Math.sin(angle) * spd * 0.65;
+            a.facing = a.vx >= 0 ? 1 : -1;
+            a.stateTimer = 1.4 + Math.random() * 2.2;
+          } else if (roll < 0.75) {
+            a.state = 'graze';
+            a.vx = 0;
+            a.vy = 0;
+            a.stateTimer = 1.6 + Math.random() * 2.4;
+          } else {
+            a.state = 'idle';
+            a.vx = 0;
+            a.vy = 0;
+            a.stateTimer = 1.2 + Math.random() * 2.0;
+          }
         }
+      }
+
+      if (a.kind === 'kangaroo' && a.state === 'walk' && a.hopY === 0 && Math.sin(a.animPhase) > 0.75) {
+        a.hopVel = 22;
       }
 
       if (a.state === 'walk' || a.state === 'excited') {
@@ -616,10 +678,16 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
       drawList.push({ y: b.y, draw: () => this.drawBush(ctx, b) });
     }
     for (const a of this.animals) {
-      drawList.push({ y: a.y, draw: () => this.drawAnimal(ctx, a) });
+      drawList.push({
+        y: a.kind === 'vulture' ? H + 50 + a.y : a.y,
+        draw: () => this.drawAnimal(ctx, a, tSec),
+      });
     }
     for (const tr of this.trees) {
-      drawList.push({ y: tr.y, draw: () => this.drawAcaciaTree(ctx, tr) });
+      drawList.push({
+        y: tr.y,
+        draw: () => (tr.kind === 'baobab' ? this.drawBaobabTree(ctx, tr) : this.drawAcaciaTree(ctx, tr)),
+      });
     }
 
     drawList.sort((a, b) => a.y - b.y);
@@ -747,12 +815,74 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
     const sway = Math.round(Math.sin(tSec * 2.5 + g.phase) * (0.7 + g.rustle * 1.8));
     const x = Math.round(g.x);
     const y = Math.round(g.y);
-    ctx.fillStyle = '#9c8b32';
-    ctx.fillRect(x - 1, y - 2, 1, 2);
-    ctx.fillRect(x + 1, y - 2, 1, 2);
-    ctx.fillStyle = '#e5c85c';
-    ctx.fillRect(x - 1 + sway, y - 4, 1, 2);
-    ctx.fillRect(x + 1 + sway, y - 5, 1, 3);
+
+    if (g.kind === 'elephant') {
+      // Very tall bamboo-like green-gold stalks with broad arching blades
+      ctx.fillStyle = '#5c7c29';
+      ctx.fillRect(x - 2, y - 5, 1, 5);
+      ctx.fillRect(x, y - 6, 1, 6);
+      ctx.fillRect(x + 2, y - 5, 1, 5);
+      ctx.fillStyle = '#92b346';
+      ctx.fillRect(x - 2 + sway, y - 9, 1, 4);
+      ctx.fillRect(x + sway, y - 10, 1, 4);
+      ctx.fillRect(x + 2 + sway, y - 8, 1, 3);
+      ctx.fillStyle = '#d4d962';
+      ctx.fillRect(x + sway, y - 11, 1, 1);
+    } else if (g.kind === 'rhodes') {
+      // Olive-green tuft with radiating finger-like seed spikes at the tip
+      ctx.fillStyle = '#6f8734';
+      ctx.fillRect(x - 1, y - 3, 1, 3);
+      ctx.fillRect(x + 1, y - 4, 1, 4);
+      ctx.fillStyle = '#a3b852';
+      ctx.fillRect(x + sway, y - 6, 1, 3);
+      ctx.fillStyle = '#e5cf7b';
+      ctx.fillRect(x - 1 + sway, y - 7, 1, 1);
+      ctx.fillRect(x + sway, y - 8, 1, 1);
+      ctx.fillRect(x + 1 + sway, y - 7, 1, 1);
+    } else if (g.kind === 'red_oats') {
+      // Copper-red and golden-brown nodding oat spikelets
+      ctx.fillStyle = '#9c5a2b';
+      ctx.fillRect(x - 1, y - 3, 1, 3);
+      ctx.fillRect(x + 1, y - 3, 1, 3);
+      ctx.fillStyle = '#c84b31';
+      ctx.fillRect(x - 1 + sway, y - 6, 1, 3);
+      ctx.fillRect(x + 1 + sway, y - 5, 1, 2);
+      ctx.fillStyle = '#eab364';
+      ctx.fillRect(x - 2 + sway, y - 6, 1, 1);
+      ctx.fillRect(x + 2 + sway, y - 5, 1, 1);
+    } else if (g.kind === 'lemon') {
+      // Dense citrus-lime arching fountain blades from a pale bulb base
+      ctx.fillStyle = '#d9e39c';
+      ctx.fillRect(x - 1, y - 1, 3, 1);
+      ctx.fillStyle = '#84cc16';
+      ctx.fillRect(x - 2 + sway, y - 4, 1, 3);
+      ctx.fillRect(x + sway, y - 5, 1, 4);
+      ctx.fillRect(x + 2 + sway, y - 4, 1, 3);
+      ctx.fillStyle = '#bef264';
+      ctx.fillRect(x - 3 + sway, y - 5, 1, 1);
+      ctx.fillRect(x + 3 + sway, y - 5, 1, 1);
+    } else if (g.kind === 'bermuda') {
+      // Low creeping emerald turf runners
+      ctx.fillStyle = '#4d7c2b';
+      ctx.fillRect(x - 3, y - 1, 6, 1);
+      ctx.fillRect(x - 2, y - 2, 1, 1);
+      ctx.fillRect(x, y - 2, 1, 1);
+      ctx.fillRect(x + 2, y - 2, 1, 1);
+      ctx.fillStyle = '#7cb342';
+      ctx.fillRect(x - 1 + sway, y - 3, 1, 1);
+      ctx.fillRect(x + 1 + sway, y - 3, 1, 1);
+    } else {
+      // Kangaroo grass: golden-amber blades with dark-russet nodding seed heads
+      ctx.fillStyle = '#a37b2c';
+      ctx.fillRect(x - 1, y - 3, 1, 3);
+      ctx.fillRect(x + 1, y - 3, 1, 3);
+      ctx.fillStyle = '#e5b84b';
+      ctx.fillRect(x - 1 + sway, y - 6, 1, 3);
+      ctx.fillRect(x + 1 + sway, y - 6, 1, 3);
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(x - 1 + sway, y - 7, 1, 1);
+      ctx.fillRect(x + 2 + sway, y - 7, 1, 1);
+    }
   }
 
   private drawBush(ctx: CanvasRenderingContext2D, b: Bush): void {
@@ -777,135 +907,279 @@ export class SavannaComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private drawAcaciaTree(ctx: CanvasRenderingContext2D, tr: AcaciaTree): void {
+  private drawAcaciaTree(ctx: CanvasRenderingContext2D, tr: SavannaTree): void {
     const jx = tr.shakeTimer > 0 ? Math.round(Math.sin(tr.shakeTimer * 55) * 1.5) : 0;
     const x = Math.round(tr.x);
     const y = Math.round(tr.y);
 
     // Wide savanna shade shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.15)';
-    ctx.fillRect(x - 13, y - 1, 26, 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    ctx.fillRect(x - 14, y - 1, 28, 3);
 
-    // Tall forked acacia trunk
-    ctx.fillStyle = '#734829';
-    ctx.fillRect(x - 2, y - 16, 4, 16);
-    ctx.fillRect(x - 6, y - 18, 4, 3);
-    ctx.fillRect(x + 2, y - 18, 4, 3);
+    // Tall forked acacia trunk with bark highlight
+    ctx.fillStyle = '#6b4023';
+    ctx.fillRect(x - 2, y - 17, 4, 17);
+    ctx.fillStyle = '#8c5835';
+    ctx.fillRect(x - 1, y - 16, 1, 15);
+    ctx.fillStyle = '#6b4023';
+    ctx.fillRect(x - 7, y - 19, 5, 3);
+    ctx.fillRect(x + 2, y - 19, 5, 3);
 
-    // Flat-topped spreading acacia canopy
+    // Flat-topped spreading multi-tier acacia canopy
     const cx = x + jx;
-    ctx.fillStyle = '#3d7833';
-    ctx.fillRect(cx - 16, y - 22, 32, 5);
-    ctx.fillRect(cx - 12, y - 25, 24, 3);
+    ctx.fillStyle = '#366b2d';
+    ctx.fillRect(cx - 17, y - 23, 34, 5);
+    ctx.fillRect(cx - 13, y - 26, 26, 3);
 
     ctx.fillStyle = '#5c9e47';
-    ctx.fillRect(cx - 14, y - 23, 28, 4);
-    ctx.fillRect(cx - 10, y - 26, 20, 2);
+    ctx.fillRect(cx - 15, y - 24, 30, 4);
+    ctx.fillRect(cx - 11, y - 27, 22, 2);
 
-    ctx.fillStyle = '#7bbf5c';
-    ctx.fillRect(cx - 10, y - 25, 16, 2);
+    ctx.fillStyle = '#82c962';
+    ctx.fillRect(cx - 11, y - 26, 18, 2);
   }
 
-  private drawAnimal(ctx: CanvasRenderingContext2D, a: SavannaAnimal): void {
+  private drawBaobabTree(ctx: CanvasRenderingContext2D, tr: SavannaTree): void {
+    const jx = tr.shakeTimer > 0 ? Math.round(Math.sin(tr.shakeTimer * 55) * 1.3) : 0;
+    const x = Math.round(tr.x);
+    const y = Math.round(tr.y);
+
+    // Broad base shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(x - 14, y - 1, 28, 4);
+
+    // Massive bottle-shaped baobab trunk & root buttresses
+    ctx.fillStyle = '#7c4d34';
+    ctx.fillRect(x - 7, y - 4, 14, 4);
+    ctx.fillRect(x - 5, y - 18, 10, 15);
+    ctx.fillStyle = '#9c6648';
+    ctx.fillRect(x - 3, y - 17, 5, 14);
+    ctx.fillStyle = '#5e3824';
+    ctx.fillRect(x + 2, y - 16, 2, 13);
+
+    // Gnarled root-like upper branches
+    ctx.fillStyle = '#7c4d34';
+    ctx.fillRect(x - 9, y - 21, 5, 3);
+    ctx.fillRect(x - 2, y - 22, 4, 4);
+    ctx.fillRect(x + 4, y - 21, 5, 3);
+
+    // Clustered olive-green baobab leaf tufts
+    const cx = x + jx;
+    ctx.fillStyle = '#3f6212';
+    ctx.fillRect(cx - 14, y - 25, 10, 5);
+    ctx.fillRect(cx - 5, y - 28, 10, 6);
+    ctx.fillRect(cx + 4, y - 25, 10, 5);
+
+    ctx.fillStyle = '#65a30d';
+    ctx.fillRect(cx - 13, y - 26, 8, 3);
+    ctx.fillRect(cx - 4, y - 29, 8, 4);
+    ctx.fillRect(cx + 5, y - 26, 8, 3);
+
+    ctx.fillStyle = '#84cc16';
+    ctx.fillRect(cx - 3, y - 29, 5, 2);
+  }
+
+  private drawAnimal(ctx: CanvasRenderingContext2D, a: SavannaAnimal, tSec: number): void {
     const x = Math.round(a.x);
     const y = Math.round(a.y);
     const drawY = Math.round(y - a.hopY);
     const step = a.state === 'walk' || a.state === 'excited' ? (Math.sin(a.animPhase) > 0 ? 1 : 0) : 0;
     const headBob = a.state === 'graze' ? 1 : 0;
 
+    // Ground shadow (vultures cast shadow below flight altitude)
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    ctx.fillRect(x - 4, y, 8, 2);
+    if (a.kind === 'vulture') {
+      ctx.fillRect(x - 4, y + 16, 8, 2);
+    } else if (a.kind === 'elephant' || a.kind === 'rhino' || a.kind === 'hippo') {
+      ctx.fillRect(x - 6, y, 12, 2);
+    } else {
+      ctx.fillRect(x - 4, y, 8, 2);
+    }
 
     ctx.save();
     ctx.translate(x, drawY);
     ctx.scale(a.facing, 1);
 
     if (a.kind === 'elephant') {
-      // Legs
+      // Back & front legs with shading
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(-5, -3 + step, 2, 3);
+      ctx.fillRect(1, -3, 2, 3);
       ctx.fillStyle = '#7a8796';
-      ctx.fillRect(-5, -3, 2, 3);
-      ctx.fillRect(2, -3 - step, 2, 3);
-      // Heavy body
+      ctx.fillRect(-3, -3, 2, 3);
+      ctx.fillRect(3, -3 - step, 2, 3);
+      // Heavy body + highlight + tail
       ctx.fillStyle = '#8f9dad';
-      ctx.fillRect(-6, -10, 11, 7);
-      // Ear
+      ctx.fillRect(-6, -11, 11, 8);
+      ctx.fillStyle = '#a8b5c4';
+      ctx.fillRect(-5, -11, 8, 2);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(-7, -9, 1, 4);
+      // Large flapping ear
       ctx.fillStyle = '#6f7c8c';
-      ctx.fillRect(0, -10, 3, 5);
-      // Head & Trunk
+      ctx.fillRect(0, -11, 4, 6);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(1, -10, 2, 4);
+      // Head, Trunk & Ivory tusk
       ctx.fillStyle = '#8f9dad';
-      ctx.fillRect(4, -10 + headBob, 4, 5);
-      ctx.fillRect(7, -8 + headBob, 2, 5);
-      ctx.fillRect(8, -4 + headBob, 1, 1);
-      // Ivory tusk
+      ctx.fillRect(4, -11 + headBob, 4, 5);
+      ctx.fillRect(7, -9 + headBob, 2, 6);
+      ctx.fillRect(8, -4 + headBob, 2, 1);
       ctx.fillStyle = '#fff9e6';
-      ctx.fillRect(6, -6 + headBob, 2, 1);
-      // Eye
-      ctx.fillStyle = '#111111';
-      ctx.fillRect(6, -9 + headBob, 1, 1);
+      ctx.fillRect(6, -6 + headBob, 3, 1);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(6, -10 + headBob, 1, 1);
     } else if (a.kind === 'lion') {
       const coat = '#e5a943';
-      // Legs
+      const belly = '#fde68a';
+      // 4 legs
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(-4, -2 + step, 2, 2);
+      ctx.fillRect(1, -2, 2, 2);
       ctx.fillStyle = coat;
-      ctx.fillRect(-4, -2, 2, 2);
+      ctx.fillRect(-3, -2, 2, 2);
       ctx.fillRect(2, -2 - step, 2, 2);
-      // Body & tufted tail
-      ctx.fillRect(-5, -6, 8, 4);
-      ctx.fillRect(-6, -6, 1, 2);
-      ctx.fillStyle = '#8c4a27';
-      ctx.fillRect(-7, -7, 1, 1);
-      // Mane (male variant 0) or lioness (variant 1)
-      if (a.variant === 0) {
-        ctx.fillStyle = '#8c4a27';
-        ctx.fillRect(2, -9 + headBob, 5, 5);
-      }
-      // Face
+      // Muscular body + cream belly + tufted tail
       ctx.fillStyle = coat;
-      ctx.fillRect(3, -8 + headBob, 3, 3);
-      ctx.fillStyle = '#111111';
-      ctx.fillRect(5, -7 + headBob, 1, 1);
+      ctx.fillRect(-5, -7, 8, 5);
+      ctx.fillStyle = belly;
+      ctx.fillRect(-4, -3, 6, 1);
+      ctx.fillStyle = coat;
+      ctx.fillRect(-7, -7, 2, 1);
+      ctx.fillStyle = '#7c2d12';
+      ctx.fillRect(-8, -8, 1, 2);
+      // Full mane (male) or rounded ears (lioness)
+      if (a.variant === 0) {
+        ctx.fillStyle = '#7c2d12';
+        ctx.fillRect(1, -10 + headBob, 6, 6);
+        ctx.fillStyle = '#9a3412';
+        ctx.fillRect(2, -9 + headBob, 4, 4);
+      } else {
+        ctx.fillStyle = coat;
+        ctx.fillRect(2, -9 + headBob, 1, 1);
+      }
+      ctx.fillStyle = coat;
+      ctx.fillRect(3, -8 + headBob, 4, 3);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(6, -7 + headBob, 1, 1);
     } else if (a.kind === 'zebra') {
-      // Legs
-      ctx.fillStyle = '#f5f5f5';
-      ctx.fillRect(-4, -3, 1, 3);
+      // 4 legs + hooves
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-4, -3 + step, 1, 3);
+      ctx.fillRect(1, -3, 1, 3);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-3, -3, 1, 3);
       ctx.fillRect(2, -3 - step, 1, 3);
-      // White body + charcoal stripes
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(-4, -1, 1, 1);
+      ctx.fillRect(2, -1 - step, 1, 1);
+      // White body + crisp charcoal stripes + tail
+      ctx.fillStyle = '#f8fafc';
       ctx.fillRect(-5, -7, 8, 4);
-      ctx.fillStyle = '#222222';
-      ctx.fillRect(-3, -7, 1, 4);
-      ctx.fillRect(-1, -7, 1, 4);
-      ctx.fillRect(1, -7, 1, 4);
-      // Neck & head
-      ctx.fillStyle = '#f5f5f5';
-      ctx.fillRect(2, -10 + headBob, 3, 4);
-      ctx.fillRect(4, -10 + headBob, 2, 2);
-      // Mane
-      ctx.fillStyle = '#222222';
-      ctx.fillRect(1, -10 + headBob, 1, 3);
-      ctx.fillRect(5, -9 + headBob, 1, 1);
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(-4, -7, 1, 4);
+      ctx.fillRect(-2, -7, 1, 4);
+      ctx.fillRect(0, -7, 1, 4);
+      ctx.fillRect(2, -7, 1, 3);
+      ctx.fillRect(-6, -6, 1, 3);
+      // Neck, head, upright mane & muzzle
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(2, -11 + headBob, 3, 5);
+      ctx.fillRect(4, -11 + headBob, 3, 2);
+      ctx.fillStyle = '#18181b';
+      ctx.fillRect(1, -11 + headBob, 1, 4);
+      ctx.fillRect(6, -10 + headBob, 1, 1);
+      ctx.fillRect(4, -11 + headBob, 1, 1);
     } else if (a.kind === 'giraffe') {
       const body = '#f2c14e';
       const spot = '#9c5a25';
-      // Tall legs
+      // 4 tall legs
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-3, -5 + step, 1, 5);
+      ctx.fillRect(1, -5, 1, 5);
       ctx.fillStyle = body;
-      ctx.fillRect(-3, -5, 1, 5);
+      ctx.fillRect(-2, -5, 1, 5);
       ctx.fillRect(2, -5 - step, 1, 5);
       // Body & spots
       ctx.fillRect(-4, -9, 7, 4);
       ctx.fillStyle = spot;
-      ctx.fillRect(-2, -8, 2, 2);
-      ctx.fillRect(1, -8, 1, 2);
-      // Long neck
+      ctx.fillRect(-3, -8, 2, 2);
+      ctx.fillRect(0, -8, 2, 2);
+      ctx.fillRect(-5, -8, 1, 3); // tail
+      // Long neck & spots
       ctx.fillStyle = body;
-      ctx.fillRect(2, -17 + headBob, 2, 9);
+      ctx.fillRect(2, -18 + headBob, 2, 10);
       ctx.fillStyle = spot;
+      ctx.fillRect(2, -15 + headBob, 1, 2);
+      ctx.fillRect(3, -12 + headBob, 1, 2);
+      // Head, ossicones & eye
+      ctx.fillStyle = body;
+      ctx.fillRect(2, -19 + headBob, 4, 2);
+      ctx.fillStyle = spot;
+      ctx.fillRect(2, -20 + headBob, 1, 1);
+      ctx.fillRect(3, -20 + headBob, 1, 1);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(4, -19 + headBob, 1, 1);
+    } else if (a.kind === 'vulture') {
+      const flap = Math.round(Math.sin(tSec * 6 + a.animPhase) * 3);
+      // Outstretched dark-brown wings & pale primary tips
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(-7, -3 + flap, 6, 3);
+      ctx.fillRect(1, -3 - flap, 6, 3);
+      ctx.fillStyle = '#a8a29e';
+      ctx.fillRect(-8, -2 + flap, 2, 2);
+      ctx.fillRect(6, -2 - flap, 2, 2);
+      // Body, pale ruff & bald pink head + hooked beak
+      ctx.fillStyle = '#44403c';
+      ctx.fillRect(-3, -2, 6, 3);
+      ctx.fillStyle = '#e7e5e4';
+      ctx.fillRect(2, -2, 2, 2);
+      ctx.fillStyle = '#fb7185';
+      ctx.fillRect(4, -3, 2, 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(6, -2, 1, 1);
+    } else if (a.kind === 'kangaroo') {
+      // Long muscular tail & hind legs
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(-7, -2, 5, 2);
+      ctx.fillRect(-4, -3, 2, 3);
+      ctx.fillRect(-1, -3 - step, 2, 3);
+      // Upright tawny-reddish body & cream chest
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-2, -9, 4, 7);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(1, -8, 1, 5);
+      // Small forepaws
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(2, -7, 2, 1);
+      // Head, tall ears & eye
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, -12 + headBob, 4, 3);
+      ctx.fillRect(0, -14 + headBob, 1, 2);
       ctx.fillRect(2, -14 + headBob, 1, 2);
-      // Head & ossicones
-      ctx.fillStyle = body;
-      ctx.fillRect(2, -18 + headBob, 4, 2);
-      ctx.fillStyle = spot;
-      ctx.fillRect(2, -19 + headBob, 1, 1);
-      ctx.fillStyle = '#111111';
-      ctx.fillRect(4, -18 + headBob, 1, 1);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(2, -11 + headBob, 1, 1);
+    } else if (a.kind === 'hippo') {
+      // Stubby legs
+      ctx.fillStyle = '#4c3f54';
+      ctx.fillRect(-5, -3 + step, 2, 3);
+      ctx.fillRect(2, -3 - step, 2, 3);
+      // Heavy barrel body & rosy belly highlight
+      ctx.fillStyle = '#6b5b73';
+      ctx.fillRect(-6, -9, 11, 6);
+      ctx.fillStyle = '#8b7794';
+      ctx.fillRect(-5, -9, 8, 2);
+      ctx.fillStyle = '#d8b4fe';
+      ctx.fillRect(-4, -4, 7, 1);
+      // Broad snout, nostrils & tiny ears
+      ctx.fillStyle = '#6b5b73';
+      ctx.fillRect(4, -8 + headBob, 5, 5);
+      ctx.fillRect(4, -10 + headBob, 1, 2);
+      ctx.fillStyle = '#9d8aa6';
+      ctx.fillRect(6, -6 + headBob, 3, 3);
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(7, -6 + headBob, 1, 1);
+      ctx.fillRect(5, -7 + headBob, 1, 1);
     } else if (a.kind === 'ostrich') {
       // Long legs
       ctx.fillStyle = '#e89b72';

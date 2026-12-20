@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../../../services/user-data.service';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
 
@@ -54,11 +55,13 @@ export class RockPaperScissorsComponent implements AfterViewInit, OnDestroy {
   private shockwaveR = 0;
   private smashTriggered = false;
   private shakeFrames = 0;
+  private tieStreak = 0;
   private sparks: Spark[] = [];
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('rockPaperScissors');
     this.p1Wins = this.userData.getStat('rpsP1Wins');
@@ -67,6 +70,7 @@ export class RockPaperScissorsComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const ctx = this.canvasRef.nativeElement.getContext('2d');
     if (!ctx) return;
     this.ctx = ctx;
@@ -74,6 +78,7 @@ export class RockPaperScissorsComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 
@@ -165,17 +170,21 @@ export class RockPaperScissorsComponent implements AfterViewInit, OnDestroy {
       this.winner = 'draw';
       this.resultText = 'DRAW! Equal Force!';
       this.draws = this.userData.incrementStat('rpsDraws');
+      this.tieStreak++;
+      if (this.tieStreak >= 4) this.achievements.trackEvent('huh');
       this.sfx.playMove();
     } else if (
       (this.p1Choice === 'rock' && this.p2Choice === 'scissors') ||
       (this.p1Choice === 'paper' && this.p2Choice === 'rock') ||
       (this.p1Choice === 'scissors' && this.p2Choice === 'paper')
     ) {
+      this.tieStreak = 0;
       this.winner = 'p1';
       this.resultText = 'PLAYER 1 WINS!';
       this.p1Wins = this.userData.incrementStat('rpsP1Wins');
       this.sfx.playWin();
     } else {
+      this.tieStreak = 0;
       this.winner = 'p2';
       this.resultText = this.mode === 'cpu' ? 'COMPUTER WINS!' : 'PLAYER 2 WINS!';
       this.p2Wins = this.userData.incrementStat('rpsP2Wins');

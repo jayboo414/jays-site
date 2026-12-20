@@ -4,6 +4,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 type Difficulty = 'easy' | 'hard';
 
@@ -52,7 +53,8 @@ export class MinesweeperComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private soundEffects: SoundEffectsService,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -253,6 +255,7 @@ export class MinesweeperComponent implements OnInit, OnDestroy {
     if (this.difficulty === 'hard') {
       this.hardWins++;
       this.userData.setHighScore(HARD_WINS_KEY, this.hardWins);
+      if (this.elapsedSec < 300) this.achievements.trackEvent('site_secured');
     } else {
       this.easyWins++;
       this.userData.setHighScore(EASY_WINS_KEY, this.easyWins);

@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, Input, OnChanges, OnDestroy, PLATFORM_ID, ViewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { NavBarComponent } from '../nav-bar/nav-bar.component';
 import { UserDataService } from '../../services/user-data.service';
 
@@ -30,8 +31,14 @@ export class InfiniteNavListComponent implements OnChanges, AfterViewInit, OnDes
   private baseItems: InfiniteNavItem[] = [];
   private observer?: IntersectionObserver;
   private lastScrollY = 0;
+  private readonly isBrowser: boolean;
 
-  constructor(private userData: UserDataService) {}
+  constructor(
+    private userData: UserDataService,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngOnChanges(): void {
     this.baseItems = [...this.items].sort((a, b) => a.title.localeCompare(b.title));
@@ -48,7 +55,7 @@ export class InfiniteNavListComponent implements OnChanges, AfterViewInit, OnDes
   }
 
   ngAfterViewInit(): void {
-    if (this.userData.isInfiniteScrollDisabled()) {
+    if (!this.isBrowser || this.userData.isInfiniteScrollDisabled()) {
       return;
     }
     this.observer = new IntersectionObserver(
@@ -64,6 +71,9 @@ export class InfiniteNavListComponent implements OnChanges, AfterViewInit, OnDes
   }
 
   ngOnDestroy(): void {
+    if (!this.isBrowser) {
+      return;
+    }
     this.observer?.disconnect();
     document.removeEventListener('scroll', this.onScroll, true);
   }

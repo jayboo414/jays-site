@@ -11,6 +11,7 @@ export class ConwayComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -57,6 +58,10 @@ export class ConwayComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       tick++;
       if (tick % 9 === 0) {
         step();
@@ -80,6 +85,7 @@ export class ConwayComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 }

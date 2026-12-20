@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 
 interface CloudLayer {
+  kind: 'cumulus' | 'wispy' | 'anvil' | 'crest';
   x: number;
   y: number;
   w: number;
@@ -51,6 +52,7 @@ export class FallComponent implements AfterViewInit, OnDestroy {
   private resizeHandler?: () => void;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -60,7 +62,8 @@ export class FallComponent implements AfterViewInit, OnDestroy {
     let H = 540;
     const updateSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth <= 768 ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       W = Math.max(360, Math.floor(rect.width));
       H = Math.max(300, Math.floor(rect.height));
       canvas.width = Math.floor(W * dpr);
@@ -94,28 +97,56 @@ export class FallComponent implements AfterViewInit, OnDestroy {
       phase: Math.random() * Math.PI * 2
     }));
 
-    // Multi-layered volumetric clouds rushing upward
-    const clouds: CloudLayer[] = Array.from({ length: 18 }, (_, i) => {
-      const layer = i < 6 ? 0 : i < 13 ? 1 : 2;
-      const w = (layer === 0 ? 160 : layer === 1 ? 220 : 280) + Math.random() * 110;
-      const h = (layer === 0 ? 48 : layer === 1 ? 64 : 84) + Math.random() * 24;
-      const puffs = Array.from({ length: 5 }, (_, p) => ({
-        ox: (p - 2) * w * 0.16 + (Math.random() - 0.5) * w * 0.08,
-        oy: (Math.random() - 0.5) * h * 0.24,
-        rx: w * (0.2 + Math.random() * 0.14),
-        ry: h * (0.26 + Math.random() * 0.16)
+    // Multi-layered volumetric clouds with varied shapes & details rushing upward
+    const cloudKinds: CloudLayer['kind'][] = ['cumulus', 'wispy', 'anvil', 'crest'];
+    const clouds: CloudLayer[] = Array.from({ length: 30 }, (_, i) => {
+      const layer = i < 10 ? 0 : i < 21 ? 1 : 2;
+      const kind = cloudKinds[i % cloudKinds.length];
+      const w =
+        (kind === 'wispy'
+          ? 210
+          : kind === 'anvil'
+            ? 260
+            : layer === 0
+              ? 160
+              : layer === 1
+                ? 220
+                : 280) +
+        Math.random() * 110;
+      const h =
+        (kind === 'wispy' ? 24 : kind === 'anvil' ? 92 : layer === 0 ? 48 : layer === 1 ? 64 : 84) +
+        Math.random() * 24;
+      const puffCount = kind === 'wispy' ? 3 : kind === 'anvil' ? 7 : 5;
+      const puffs = Array.from({ length: puffCount }, (_, p) => ({
+        ox: (p - (puffCount - 1) / 2) * w * (kind === 'wispy' ? 0.28 : 0.15) + (Math.random() - 0.5) * w * 0.08,
+        oy:
+          kind === 'anvil' && p === Math.floor(puffCount / 2)
+            ? -h * 0.28
+            : (Math.random() - 0.5) * h * (kind === 'wispy' ? 0.14 : 0.26),
+        rx: w * (kind === 'wispy' ? 0.34 : 0.2 + Math.random() * 0.14),
+        ry: h * (kind === 'wispy' ? 0.28 : 0.26 + Math.random() * 0.16)
       }));
       return {
+        kind,
         x: Math.random() * W,
         y: Math.random() * H,
         w,
         h,
-        speed: layer === 0 ? 1.1 : layer === 1 ? 2.6 : 5.4,
+        speed: layer === 0 ? 1.05 : layer === 1 ? 2.55 : 5.2,
         layer,
         seed: Math.random() * 100,
         puffs
       };
     });
+
+    // Floating golden sky motes rising in the sunbeams
+    const skyMotes = Array.from({ length: 28 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vy: -(1.4 + Math.random() * 2.2),
+      r: 1.2 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2
+    }));
 
     // Shedding angelic feathers rushing upward
     const feathers: Feather[] = Array.from({ length: 34 }, () => ({
@@ -304,32 +335,91 @@ export class FallComponent implements AfterViewInit, OnDestroy {
     const drawCloud = (c: CloudLayer) => {
       ctx.save();
       ctx.translate(c.x, c.y);
-      const alpha = c.layer === 0 ? 0.36 : c.layer === 1 ? 0.62 : 0.78;
+      const alpha = c.layer === 0 ? 0.34 : c.layer === 1 ? 0.6 : 0.78;
 
-      for (const puff of c.puffs) {
-        const grad = ctx.createRadialGradient(
-          puff.ox,
-          puff.oy + puff.ry * 0.35,
-          puff.rx * 0.1,
-          puff.ox,
-          puff.oy,
-          puff.rx * 1.1
-        );
-        grad.addColorStop(0, `rgba(255, 214, 142, ${Math.min(0.92, alpha + 0.12)})`);
-        grad.addColorStop(0.55, `rgba(176, 88, 92, ${alpha})`);
-        grad.addColorStop(1, `rgba(58, 30, 68, ${(alpha * 0.75).toFixed(2)})`);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(puff.ox, puff.oy, puff.rx, puff.ry, 0, 0, Math.PI * 2);
-        ctx.fill();
+      if (c.kind === 'wispy') {
+        // High-altitude wind-sheared cirrus streaks
+        for (const puff of c.puffs) {
+          const grad = ctx.createLinearGradient(puff.ox - puff.rx, puff.oy, puff.ox + puff.rx, puff.oy);
+          grad.addColorStop(0, 'rgba(255, 224, 178, 0)');
+          grad.addColorStop(0.5, `rgba(255, 228, 186, ${(alpha * 0.68).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(216, 140, 146, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(puff.ox, puff.oy, puff.rx, puff.ry * 0.55, 0.05, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
       }
 
-      // Warm sunlit rim highlight along underside
+      if (c.kind === 'anvil') {
+        // Towering dramatic stormhead with deep violet crown & amber underside
+        for (const puff of c.puffs) {
+          const grad = ctx.createRadialGradient(
+            puff.ox,
+            puff.oy + puff.ry * 0.4,
+            puff.rx * 0.1,
+            puff.ox,
+            puff.oy,
+            puff.rx * 1.15
+          );
+          grad.addColorStop(0, `rgba(253, 186, 116, ${Math.min(0.88, alpha + 0.08)})`);
+          grad.addColorStop(0.45, `rgba(124, 58, 92, ${alpha})`);
+          grad.addColorStop(1, `rgba(30, 16, 48, ${(alpha * 0.85).toFixed(2)})`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(puff.ox, puff.oy, puff.rx, puff.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Subtle internal golden lightning/glow pulse
+        if (Math.sin(time * 0.11 + c.seed) > 0.85) {
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, c.w * 0.22, c.h * 0.18, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Cumulus & sunlit Crest clouds
+        for (const puff of c.puffs) {
+          const grad = ctx.createRadialGradient(
+            puff.ox,
+            puff.oy + puff.ry * 0.35,
+            puff.rx * 0.1,
+            puff.ox,
+            puff.oy,
+            puff.rx * 1.1
+          );
+          if (c.kind === 'crest') {
+            grad.addColorStop(0, `rgba(255, 246, 206, ${Math.min(0.95, alpha + 0.15)})`);
+            grad.addColorStop(0.55, `rgba(244, 152, 126, ${alpha})`);
+            grad.addColorStop(1, `rgba(88, 44, 86, ${(alpha * 0.7).toFixed(2)})`);
+          } else {
+            grad.addColorStop(0, `rgba(255, 214, 142, ${Math.min(0.92, alpha + 0.12)})`);
+            grad.addColorStop(0.55, `rgba(176, 88, 92, ${alpha})`);
+            grad.addColorStop(1, `rgba(58, 30, 68, ${(alpha * 0.75).toFixed(2)})`);
+          }
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(puff.ox, puff.oy, puff.rx, puff.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Warm sunlit rim highlight along underside (plus bright silver-gold crown for crest clouds)
       ctx.strokeStyle = `rgba(255, 236, 178, ${(alpha * 0.65).toFixed(2)})`;
       ctx.lineWidth = c.layer === 2 ? 2.2 : 1.3;
       ctx.beginPath();
       ctx.arc(0, c.h * 0.06, c.w * 0.34, 0.28, Math.PI - 0.28);
       ctx.stroke();
+
+      if (c.kind === 'crest') {
+        ctx.strokeStyle = `rgba(255, 250, 224, ${(alpha * 0.55).toFixed(2)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, -c.h * 0.08, c.w * 0.28, Math.PI + 0.35, -0.35);
+        ctx.stroke();
+      }
       ctx.restore();
     };
 
@@ -395,6 +485,16 @@ export class FallComponent implements AfterViewInit, OnDestroy {
       ctx.translate(cx, cy);
       ctx.rotate(flipAngle);
       ctx.scale(angelScale, angelScale);
+
+      // Soft celestial radial aura behind the falling angel
+      const aura = ctx.createRadialGradient(0, -10, 12, 0, -10, 140);
+      aura.addColorStop(0, 'rgba(255, 236, 178, 0.26)');
+      aura.addColorStop(0.5, 'rgba(255, 190, 110, 0.09)');
+      aura.addColorStop(1, 'rgba(255, 190, 110, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -10, 140, 0, Math.PI * 2);
+      ctx.fill();
 
       // 1. Gilded 3D metallic halo behind head
       ctx.save();
@@ -576,9 +676,39 @@ export class FallComponent implements AfterViewInit, OnDestroy {
       drawLeg(-1);
       drawLeg(1);
 
-      // 5. Classical draped tunic torso with deep folds & gold trim
+      // 5. Classical draped tunic & wind-billowing gown with flowing pleats
       const torsoW = 16 * (0.58 + 0.42 * Math.abs(turnCos));
-      const robeGrad = ctx.createLinearGradient(-torsoW, -20, torsoW, 32);
+      const windL = Math.sin(time * 0.22) * 8 + Math.cos(time * 0.35) * 4;
+      const windR = Math.sin(time * 0.22 + 1.4) * 8 + Math.cos(time * 0.31) * 4;
+      const hemWave1 = Math.sin(time * 0.28) * 6;
+      const hemWave2 = Math.cos(time * 0.24 + 1.1) * 6;
+
+      // Inner translucent billowing underskirt layer
+      ctx.fillStyle = 'rgba(255, 245, 230, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(-torsoW * 1.1, 4);
+      ctx.bezierCurveTo(
+        -torsoW * 2.1 + windL * 0.7,
+        18,
+        -torsoW * 2.35 + windL,
+        34,
+        -torsoW * 1.85 + windL,
+        42 + hemWave1
+      );
+      ctx.quadraticCurveTo(turnSin * 8, 28 + hemWave2, torsoW * 1.85 + windR, 42 - hemWave1);
+      ctx.bezierCurveTo(
+        torsoW * 2.35 + windR,
+        34,
+        torsoW * 2.1 + windR * 0.7,
+        18,
+        torsoW * 1.1,
+        4
+      );
+      ctx.closePath();
+      ctx.fill();
+
+      // Main outer gown billowing upward & outward in the rushing air
+      const robeGrad = ctx.createLinearGradient(-torsoW * 1.8, -20, torsoW * 1.8, 38);
       robeGrad.addColorStop(0, '#fffaf2');
       robeGrad.addColorStop(0.5, '#ecd2be');
       robeGrad.addColorStop(1, '#9d535c');
@@ -589,25 +719,55 @@ export class FallComponent implements AfterViewInit, OnDestroy {
       ctx.beginPath();
       ctx.moveTo(-torsoW, -20);
       ctx.lineTo(torsoW, -20);
-      ctx.quadraticCurveTo(torsoW * 1.48, 10, torsoW * 1.34, 32);
-      ctx.quadraticCurveTo(
-        turnSin * 6,
-        22 + Math.sin(time * 0.18) * 6,
-        -torsoW * 1.34,
-        32
+      ctx.bezierCurveTo(
+        torsoW * 1.3,
+        0,
+        torsoW * 2.05 + windR * 0.85,
+        16,
+        torsoW * 1.7 + windR,
+        35 + hemWave2 * 0.6
       );
-      ctx.quadraticCurveTo(-torsoW * 1.48, 10, -torsoW, -20);
+      // Scalloped rippling hem
+      ctx.quadraticCurveTo(
+        torsoW * 0.9 + windR * 0.4,
+        24 + hemWave1,
+        turnSin * 5,
+        32 + hemWave2
+      );
+      ctx.quadraticCurveTo(
+        -torsoW * 0.9 + windL * 0.4,
+        24 - hemWave1,
+        -torsoW * 1.7 + windL,
+        35 - hemWave2 * 0.6
+      );
+      ctx.bezierCurveTo(
+        -torsoW * 2.05 + windL * 0.85,
+        16,
+        -torsoW * 1.3,
+        0,
+        -torsoW,
+        -20
+      );
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Draped cloth fold shadows
+      // Golden hem embroidery & fluttering cloth fold shadows
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(torsoW * 1.65 + windR, 33 + hemWave2 * 0.6);
+      ctx.quadraticCurveTo(torsoW * 0.9 + windR * 0.4, 22 + hemWave1, turnSin * 5, 30 + hemWave2);
+      ctx.quadraticCurveTo(-torsoW * 0.9 + windL * 0.4, 22 - hemWave1, -torsoW * 1.65 + windL, 33 - hemWave2 * 0.6);
+      ctx.stroke();
+
       ctx.strokeStyle = 'rgba(72, 32, 42, 0.36)';
       ctx.lineWidth = 1.3;
       for (const f of [-0.5, -0.15, 0.2, 0.5]) {
+        const foldWind = f < 0 ? windL * 0.45 : windR * 0.45;
         ctx.beginPath();
         ctx.moveTo(torsoW * f, -14);
-        ctx.quadraticCurveTo(torsoW * f * 1.2 + turnSin * 2, 8, torsoW * f * 1.34, 28);
+        ctx.quadraticCurveTo(torsoW * f * 1.3 + foldWind, 8, torsoW * f * 1.65 + foldWind * 1.3, 29);
         ctx.stroke();
       }
 
@@ -801,6 +961,10 @@ export class FallComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       time++;
       ctx.clearRect(0, 0, W, H);
 
@@ -841,6 +1005,21 @@ export class FallComponent implements AfterViewInit, OnDestroy {
       }
 
       drawFallingAngel();
+
+      // Glowing golden sky motes rising in the sunbeams
+      for (const m of skyMotes) {
+        m.y += m.vy;
+        m.x += Math.sin(time * 0.04 + m.phase) * 0.4;
+        if (m.y < -10) {
+          m.y = H + 10;
+          m.x = Math.random() * W;
+        }
+        const ma = 0.25 + 0.35 * Math.sin(time * 0.08 + m.phase);
+        ctx.fillStyle = `rgba(255, 232, 160, ${ma.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Shedding feathers rushing upward
       for (const f of feathers) {
@@ -885,6 +1064,7 @@ export class FallComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
     if (this.resizeHandler) {
       window.removeEventListener('resize', this.resizeHandler);

@@ -12,6 +12,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
 
 type ObstacleKind = 'crack' | 'iceberg' | 'log' | 'pillar' | 'snowman';
@@ -125,7 +126,8 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
     this.showInstructions = !this.userData.shouldSkipInstructions('penguinSlide');
@@ -523,6 +525,7 @@ export class PenguinSlideComponent implements AfterViewInit, OnDestroy {
 
   private addScore(points: number): void {
     this.score += points;
+    if (this.score >= 4000) this.achievements.trackEvent('cold_as_ice');
     if (this.score > this.bestScore) {
       this.bestScore = this.score;
       this.userData.setHighScore('penguinSlide', this.bestScore);

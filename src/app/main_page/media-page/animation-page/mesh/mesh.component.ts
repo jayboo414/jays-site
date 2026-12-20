@@ -31,6 +31,7 @@ export class MeshComponent implements AfterViewInit, OnDestroy {
   private ripples: Ripple[] = [];
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -58,6 +59,10 @@ export class MeshComponent implements AfterViewInit, OnDestroy {
     grad.addColorStop(1, '#ae2206');
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       ctx.fillStyle = '#090612';
       ctx.fillRect(0, 0, W, H);
 
@@ -173,6 +178,7 @@ export class MeshComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 }

@@ -183,7 +183,7 @@ export class UserDataService {
   disableAllTutorials(): void {
     const allGames = [
       'ticTacToe', 'wordGuesser', 'penguinFly', 'coinFlip',
-      'game2048', 'reaction', 'sushiMaze', 'blockDrop', 'snake'
+      'game2048', 'sandSift', 'reaction', 'sushiMaze', 'blockDrop', 'snake'
     ];
     for (const key of allGames) {
       this.data.skipInstructions[key] = true;

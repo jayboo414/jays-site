@@ -34,7 +34,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       start: {
         id: 'start',
         text: 'You step into a warm wood cabin kitchen. A gas stove hums beside the hearth while gentle smoke curls up the stone chimney.',
-        imageUrl: 'images/adventure/kitchen/start.jpg',
+        imageUrl: 'images/adventure/kitchen/start.webp',
         sceneTheme: { skyTop: '#2b1d14', skyBottom: '#5c3a21', accent: '#f59e0b', motif: 'kitchen', caption: 'Wood Cabin Kitchen' },
         options: [
           { label: 'Grab the potato chips', nextId: 'chips_grab' },
@@ -45,7 +45,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       chips_grab: {
         id: 'chips_grab',
         text: 'You grab the crinkly bag of golden potato chips resting on the timber counter.',
-        imageUrl: 'images/adventure/kitchen/chips.jpg',
+        imageUrl: 'images/adventure/kitchen/chips.webp',
         sceneTheme: { skyTop: '#2b1d14', skyBottom: '#5c3a21', accent: '#f59e0b', motif: 'kitchen', caption: 'Potato Chips' },
         options: [
           { label: 'Eat the potato chips', nextId: 'chips_eat' }
@@ -54,7 +54,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       chips_eat: {
         id: 'chips_eat',
         text: 'Crunch! Salty, crispy perfection while the cabin chimney crackles softly in the background.',
-        imageUrl: 'images/adventure/kitchen/chips.jpg',
+        imageUrl: 'images/adventure/kitchen/chips.webp',
         sceneTheme: { skyTop: '#4c1d95', skyBottom: '#7e22ce', accent: '#facc15', motif: 'victory', caption: 'Crispy Snack Complete!' },
         options: [],
         isEnding: true
@@ -62,7 +62,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       fridge: {
         id: 'fridge',
         text: 'You swing open the refrigerator door. Cool light illuminates a carton of eggs, a pack of bacon, and a fresh red apple.',
-        imageUrl: 'images/adventure/kitchen/fridge.jpg',
+        imageUrl: 'images/adventure/kitchen/fridge.webp',
         sceneTheme: { skyTop: '#1e293b', skyBottom: '#475569', accent: '#38bdf8', motif: 'kitchen', caption: 'Inside the Refrigerator' },
         options: [
           { label: 'Take out the eggs', nextId: 'eggs_take' },
@@ -73,7 +73,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eggs_take: {
         id: 'eggs_take',
         text: 'You set the fresh eggs beside the gas stove. How would you like to cook them?',
-        imageUrl: 'images/adventure/kitchen/eggs.jpg',
+        imageUrl: 'images/adventure/kitchen/eggs.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#fde047', motif: 'kitchen', caption: 'Fresh Eggs' },
         options: [
           { label: 'Fry the eggs', nextId: 'eggs_fried' },
@@ -83,7 +83,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eggs_fried: {
         id: 'eggs_fried',
         text: 'Butter sizzles in the skillet as the eggs turn crisp around the edges with bright golden yolks.',
-        imageUrl: 'images/adventure/kitchen/eggs.jpg',
+        imageUrl: 'images/adventure/kitchen/eggs.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#fde047', motif: 'kitchen', caption: 'Fried Eggs Ready' },
         options: [
           { label: 'Eat the eggs', nextId: 'eat_eggs' },
@@ -93,7 +93,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eggs_boiled: {
         id: 'eggs_boiled',
         text: 'Water bubbles gently in the pot on the gas burner until the eggs are perfectly boiled.',
-        imageUrl: 'images/adventure/kitchen/eggs.jpg',
+        imageUrl: 'images/adventure/kitchen/eggs.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#fde047', motif: 'kitchen', caption: 'Boiled Eggs Ready' },
         options: [
           { label: 'Eat the eggs', nextId: 'eat_eggs' },
@@ -103,7 +103,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eat_eggs: {
         id: 'eat_eggs',
         text: 'Warm, rich, and comforting—a simple cabin egg breakfast by the sunlit window.',
-        imageUrl: 'images/adventure/kitchen/feast.jpg',
+        imageUrl: 'images/adventure/kitchen/feast.webp',
         sceneTheme: { skyTop: '#065f46', skyBottom: '#047857', accent: '#34d399', motif: 'victory', caption: 'Egg Breakfast Complete!' },
         options: [],
         isEnding: true
@@ -111,7 +111,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       bacon_after_eggs: {
         id: 'bacon_after_eggs',
         text: 'With the eggs ready, you grab the bacon from the fridge. How do you want to cook it?',
-        imageUrl: 'images/adventure/kitchen/bacon.jpg',
+        imageUrl: 'images/adventure/kitchen/bacon.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#f97316', motif: 'kitchen', caption: 'Cooking the Bacon' },
         options: [
           { label: 'Fry the bacon', nextId: 'bacon_fried_combo' },
@@ -121,7 +121,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       bacon_fried_combo: {
         id: 'bacon_fried_combo',
         text: 'The bacon crackles in the cast-iron skillet, filling the wood cabin with smoky aroma.',
-        imageUrl: 'images/adventure/kitchen/bacon.jpg',
+        imageUrl: 'images/adventure/kitchen/bacon.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#f97316', motif: 'kitchen', caption: 'Fried Bacon Ready' },
         options: [
           { label: 'Eat your eggs and bacon', nextId: 'eat_feast' }
@@ -130,7 +130,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       bacon_microwaved_combo: {
         id: 'bacon_microwaved_combo',
         text: 'Ding! The bacon is crisp and ready in under two minutes to pair with your eggs.',
-        imageUrl: 'images/adventure/kitchen/bacon.jpg',
+        imageUrl: 'images/adventure/kitchen/bacon.webp',
         sceneTheme: { skyTop: '#312e81', skyBottom: '#1e1b4b', accent: '#38bdf8', motif: 'kitchen', caption: 'Quick Bacon Ready' },
         options: [
           { label: 'Eat your eggs and bacon', nextId: 'eat_feast' }
@@ -139,7 +139,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       bacon_take: {
         id: 'bacon_take',
         text: 'You pull the pack of smoky cabin bacon onto the counter. How will you prepare it?',
-        imageUrl: 'images/adventure/kitchen/bacon.jpg',
+        imageUrl: 'images/adventure/kitchen/bacon.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#f97316', motif: 'kitchen', caption: 'Smoky Bacon' },
         options: [
           { label: 'Fry the bacon', nextId: 'bacon_fried' },
@@ -149,7 +149,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       bacon_fried: {
         id: 'bacon_fried',
         text: 'Thick strips of bacon sizzle in the hot skillet until crisp and golden brown.',
-        imageUrl: 'images/adventure/kitchen/bacon.jpg',
+        imageUrl: 'images/adventure/kitchen/bacon.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#f97316', motif: 'kitchen', caption: 'Fried Bacon Ready' },
         options: [
           { label: 'Eat the bacon', nextId: 'eat_bacon' },
@@ -159,7 +159,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       bacon_microwaved: {
         id: 'bacon_microwaved',
         text: 'The microwave hums and chimes—crispy bacon ready in a flash!',
-        imageUrl: 'images/adventure/kitchen/bacon.jpg',
+        imageUrl: 'images/adventure/kitchen/bacon.webp',
         sceneTheme: { skyTop: '#312e81', skyBottom: '#1e1b4b', accent: '#38bdf8', motif: 'kitchen', caption: 'Microwaved Bacon Ready' },
         options: [
           { label: 'Eat the bacon', nextId: 'eat_bacon' },
@@ -169,7 +169,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eat_bacon: {
         id: 'eat_bacon',
         text: 'Savory, smoky, and crisp—you polish off every last strip!',
-        imageUrl: 'images/adventure/kitchen/feast.jpg',
+        imageUrl: 'images/adventure/kitchen/feast.webp',
         sceneTheme: { skyTop: '#065f46', skyBottom: '#047857', accent: '#34d399', motif: 'victory', caption: 'Bacon Feast Complete!' },
         options: [],
         isEnding: true
@@ -177,7 +177,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eggs_after_bacon: {
         id: 'eggs_after_bacon',
         text: 'Now you grab the eggs to round out the meal. How do you want to cook them?',
-        imageUrl: 'images/adventure/kitchen/eggs.jpg',
+        imageUrl: 'images/adventure/kitchen/eggs.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#fde047', motif: 'kitchen', caption: 'Cooking the Eggs' },
         options: [
           { label: 'Fry the eggs', nextId: 'eggs_fried_combo' },
@@ -187,7 +187,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eggs_fried_combo: {
         id: 'eggs_fried_combo',
         text: 'The eggs fry right alongside the warm bacon pan—golden and delicious.',
-        imageUrl: 'images/adventure/kitchen/eggs.jpg',
+        imageUrl: 'images/adventure/kitchen/eggs.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#fde047', motif: 'kitchen', caption: 'Fried Eggs Ready' },
         options: [
           { label: 'Eat your bacon and eggs', nextId: 'eat_feast' }
@@ -196,7 +196,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eggs_boiled_combo: {
         id: 'eggs_boiled_combo',
         text: 'The eggs finish boiling just as the bacon cools on the plate.',
-        imageUrl: 'images/adventure/kitchen/eggs.jpg',
+        imageUrl: 'images/adventure/kitchen/eggs.webp',
         sceneTheme: { skyTop: '#7c2d12', skyBottom: '#c2410c', accent: '#fde047', motif: 'kitchen', caption: 'Boiled Eggs Ready' },
         options: [
           { label: 'Eat your bacon and eggs', nextId: 'eat_feast' }
@@ -205,7 +205,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       eat_feast: {
         id: 'eat_feast',
         text: 'A full cabin breakfast—eggs, crispy bacon, and warm morning sunlight streaming across the wooden table!',
-        imageUrl: 'images/adventure/kitchen/feast.jpg',
+        imageUrl: 'images/adventure/kitchen/feast.webp',
         sceneTheme: { skyTop: '#4c1d95', skyBottom: '#7e22ce', accent: '#facc15', motif: 'victory', caption: 'Full Cabin Breakfast!' },
         options: [],
         isEnding: true
@@ -213,7 +213,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       apple_take: {
         id: 'apple_take',
         text: 'You pick out a crisp, glossy red apple from the fridge drawer.',
-        imageUrl: 'images/adventure/kitchen/apple.jpg',
+        imageUrl: 'images/adventure/kitchen/apple.webp',
         sceneTheme: { skyTop: '#14532d', skyBottom: '#166534', accent: '#ef4444', motif: 'kitchen', caption: 'Fresh Red Apple' },
         options: [
           { label: 'Eat the apple', nextId: 'apple_eat' },
@@ -223,7 +223,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       apple_eat: {
         id: 'apple_eat',
         text: 'You take a big crisp bite—sweet, juicy, and refreshing!',
-        imageUrl: 'images/adventure/kitchen/apple.jpg',
+        imageUrl: 'images/adventure/kitchen/apple.webp',
         sceneTheme: { skyTop: '#065f46', skyBottom: '#047857', accent: '#34d399', motif: 'victory', caption: 'Crisp Apple Snack!' },
         options: [],
         isEnding: true
@@ -231,7 +231,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       apple_sliced: {
         id: 'apple_sliced',
         text: 'You neatly slice the apple on the wooden cutting board and enjoy every crisp wedge by the window.',
-        imageUrl: 'images/adventure/kitchen/apple.jpg',
+        imageUrl: 'images/adventure/kitchen/apple.webp',
         sceneTheme: { skyTop: '#065f46', skyBottom: '#047857', accent: '#34d399', motif: 'victory', caption: 'Sliced Apple Perfection!' },
         options: [],
         isEnding: true
@@ -239,7 +239,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       water_pour: {
         id: 'water_pour',
         text: 'You turn the brass faucet and fill a crystal-clear glass with cold mountain water.',
-        imageUrl: 'images/adventure/kitchen/water.jpg',
+        imageUrl: 'images/adventure/kitchen/water.webp',
         sceneTheme: { skyTop: '#0f172a', skyBottom: '#0369a1', accent: '#38bdf8', motif: 'kitchen', caption: 'Glass of Cold Water' },
         options: [
           { label: 'Drink the water', nextId: 'water_drink' }
@@ -248,7 +248,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       water_drink: {
         id: 'water_drink',
         text: 'Pure, ice-cold cabin spring water—instantly refreshing!',
-        imageUrl: 'images/adventure/kitchen/water.jpg',
+        imageUrl: 'images/adventure/kitchen/water.webp',
         sceneTheme: { skyTop: '#065f46', skyBottom: '#047857', accent: '#38bdf8', motif: 'victory', caption: 'Refreshed & Hydrated!' },
         options: [],
         isEnding: true
@@ -263,7 +263,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       start: {
         id: 'start',
         text: "It's closed off behind you again. It's so dark you can hardly see the vines along the wall.",
-        imageUrl: 'images/adventure/maze/01_start.jpg',
+        imageUrl: 'images/adventure/maze/01_start.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#dc2626', motif: 'maze', caption: 'Sealed Corridor' },
         options: [
           { label: 'Turn left', nextId: 'left_cold' },
@@ -273,7 +273,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       left_cold: {
         id: 'left_cold',
         text: 'The ringing starts again, and a different drum this time. The air keeps getting colder.',
-        imageUrl: 'images/adventure/maze/02_left_cold.jpg',
+        imageUrl: 'images/adventure/maze/02_left_cold.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#93c5fd', motif: 'maze', caption: 'Colder Air' },
         options: [
           { label: 'Turn left', nextId: 'snake' },
@@ -283,7 +283,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       snake: {
         id: 'snake',
         text: 'A silver snake slithering along the vines, blood red eyes staring right at you.',
-        imageUrl: 'images/adventure/maze/03_snake.jpg',
+        imageUrl: 'images/adventure/maze/03_snake.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#dc2626', motif: 'maze', caption: 'Silver Snake' },
         options: [
           { label: 'Grab the snake', nextId: 'snake_grabbed' },
@@ -293,7 +293,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       snake_grabbed: {
         id: 'snake_grabbed',
         text: 'You grab the silver snake—its cold scales coil tightly around your wrist while its red eyes burn.',
-        imageUrl: 'images/adventure/maze/04_snake_grabbed.jpg',
+        imageUrl: 'images/adventure/maze/04_snake_grabbed.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#dc2626', motif: 'maze', caption: 'Snake in Hand' },
         options: [
           { label: 'Slam it', nextId: 'snake_slam' },
@@ -319,7 +319,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       maze_exit_door: {
         id: 'maze_exit_door',
         text: 'You unlock the door with the long red key and step out into open light—you escaped the maze!',
-        imageUrl: 'images/adventure/maze/07_exit_door.jpg',
+        imageUrl: 'images/adventure/maze/07_exit_door.webp',
         sceneTheme: { skyTop: '#18181b', skyBottom: '#27272a', accent: '#facc15', motif: 'victory', caption: 'Escaped the Maze!' },
         options: [],
         isEnding: true
@@ -416,7 +416,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       start: {
         id: 'start',
         text: 'The trees behind you have grown shut—bark seamlessly fused where the trail used to be. Above, pale mist hangs motionless between black pines.',
-        imageUrl: 'images/adventure/forest/start.jpg',
+        imageUrl: 'images/adventure/forest/start.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#dc2626', motif: 'forest', caption: 'Sealed Pines' },
         options: [
           { label: 'Follow the red ribbon tied to a branch', nextId: 'ribbon_trail' },
@@ -427,7 +427,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       ribbon_trail: {
         id: 'ribbon_trail',
         text: 'Every fifty paces, another crimson ribbon hangs from a dead branch. Then you notice the knots are still warm.',
-        imageUrl: 'images/adventure/forest/ribbon_trail.jpg',
+        imageUrl: 'images/adventure/forest/ribbon_trail.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#dc2626', motif: 'forest', caption: 'Crimson Ribbons' },
         options: [
           { label: 'Untie the next ribbon', nextId: 'ribbon_untie' },
@@ -437,7 +437,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       ribbon_untie: {
         id: 'ribbon_untie',
         text: 'The moment the knot slips free, every ribbon snaps off its branch and whips upward into the canopy. The mist drops to your knees.',
-        imageUrl: 'images/adventure/forest/ribbon_untie.jpg',
+        imageUrl: 'images/adventure/forest/ribbon_untie.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#f87171', motif: 'forest', caption: 'Snapped Ribbons' },
         options: [
           { label: 'Run toward the distant blue light', nextId: 'lantern_clearing' },
@@ -447,7 +447,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       pine_sleep: {
         id: 'pine_sleep',
         text: 'The mist settles over your shoulders like heavy wool. When you finally sit up, the same fused pine wall stands right in front of you.',
-        imageUrl: 'images/adventure/forest/pine_sleep.jpg',
+        imageUrl: 'images/adventure/forest/pine_sleep.webp',
         sceneTheme: { skyTop: '#000000', skyBottom: '#18181b', accent: '#94a3b8', motif: 'danger', caption: 'Lost in the Mist' },
         options: [
           { label: 'Restart', nextId: 'start' }
@@ -456,7 +456,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       lantern_clearing: {
         id: 'lantern_clearing',
         text: 'A circle of white birch trees. In the center sits a wrought-iron lantern burning with a silent blue flame, and a rusted hatch beneath its base.',
-        imageUrl: 'images/adventure/forest/lantern_clearing.jpg',
+        imageUrl: 'images/adventure/forest/lantern_clearing.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#38bdf8', motif: 'forest', caption: 'Birch Clearing' },
         options: [
           { label: 'Open the iron hatch', nextId: 'root_cellar' },
@@ -466,7 +466,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       blue_ash: {
         id: 'blue_ash',
         text: 'The flame vanishes in a freeze of sparks. Every birch tree around you goes pitch black, and the clearing folds shut.',
-        imageUrl: 'images/adventure/forest/blue_ash.jpg',
+        imageUrl: 'images/adventure/forest/blue_ash.webp',
         sceneTheme: { skyTop: '#000000', skyBottom: '#18181b', accent: '#38bdf8', motif: 'danger', caption: 'Extinguished' },
         options: [
           { label: 'Restart', nextId: 'start' }
@@ -475,7 +475,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       root_cellar: {
         id: 'root_cellar',
         text: 'Stone steps wind down under tangled roots into a warm cellar smelling of cedar smoke and rain. A spiral stair at the far end rises toward daylight.',
-        imageUrl: 'images/adventure/forest/root_cellar.jpg',
+        imageUrl: 'images/adventure/forest/root_cellar.webp',
         sceneTheme: { skyTop: '#18181b', skyBottom: '#27272a', accent: '#facc15', motif: 'forest', caption: 'Root Cellar' },
         options: [
           { label: 'Climb up to the daylight', nextId: 'porch_escape' }
@@ -484,7 +484,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       porch_escape: {
         id: 'porch_escape',
         text: 'You emerge onto a quiet timber porch overlooking an open valley. Morning sun warms your face—you made it out of the forest!',
-        imageUrl: 'images/adventure/forest/porch_escape.jpg',
+        imageUrl: 'images/adventure/forest/porch_escape.webp',
         sceneTheme: { skyTop: '#18181b', skyBottom: '#27272a', accent: '#facc15', motif: 'victory', caption: 'Valley Sunrise!' },
         options: [],
         isEnding: true
@@ -492,7 +492,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       hollow_cedar: {
         id: 'hollow_cedar',
         text: 'The cedar trunk is wide enough to walk inside. Hundreds of tiny brass bells hang from the bark, completely silent despite the wind.',
-        imageUrl: 'images/adventure/forest/hollow_cedar.jpg',
+        imageUrl: 'images/adventure/forest/hollow_cedar.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#18181b', accent: '#fbbf24', motif: 'forest', caption: 'Hollow Cedar' },
         options: [
           { label: 'Ring one of the brass bells', nextId: 'bell_echo' },
@@ -510,7 +510,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       canopy_bridge: {
         id: 'canopy_bridge',
         text: 'High above the fog, a rope bridge sways between the tallest pines. Across the gap, a fire-watch tower glows amber against the sky.',
-        imageUrl: 'images/adventure/forest/canopy_bridge.jpg',
+        imageUrl: 'images/adventure/forest/canopy_bridge.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#f59e0b', motif: 'forest', caption: 'Canopy Bridge' },
         options: [
           { label: 'Cross the rope bridge', nextId: 'watchtower' },
@@ -520,7 +520,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       mist_vertigo: {
         id: 'mist_vertigo',
         text: 'The mist below parts like water, pulling your balance with it. A rope snaps—and you wake back on the forest floor.',
-        imageUrl: 'images/adventure/forest/mist_vertigo.jpg',
+        imageUrl: 'images/adventure/forest/mist_vertigo.webp',
         sceneTheme: { skyTop: '#000000', skyBottom: '#18181b', accent: '#f87171', motif: 'danger', caption: 'Fallen from the Canopy' },
         options: [
           { label: 'Restart', nextId: 'start' }
@@ -529,7 +529,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       watchtower: {
         id: 'watchtower',
         text: 'You step onto the fire-watch deck. Beyond the treeline, highway lights glitter in the clear air—and a steel stair leads straight down to the road!',
-        imageUrl: 'images/adventure/forest/watchtower.jpg',
+        imageUrl: 'images/adventure/forest/watchtower.webp',
         sceneTheme: { skyTop: '#18181b', skyBottom: '#27272a', accent: '#f59e0b', motif: 'victory', caption: 'Fire-Watch Tower!' },
         options: [],
         isEnding: true
@@ -537,7 +537,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       black_pond: {
         id: 'black_pond',
         text: 'A mirror-black pond ringed with white stones. Halfway across, an empty wooden rowboat floats with a flickering lantern at its bow.',
-        imageUrl: 'images/adventure/forest/black_pond.jpg',
+        imageUrl: 'images/adventure/forest/black_pond.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#0f172a', accent: '#e2e8f0', motif: 'forest', caption: 'Black Pond' },
         options: [
           { label: 'Wade in toward the rowboat', nextId: 'rowboat_wade' },
@@ -555,7 +555,7 @@ export const ADVENTURE_STORIES: Record<string, AdventureStory> = {
       stone_circle: {
         id: 'stone_circle',
         text: 'On the far shore, seven white stones stand like a gate. Beyond them, the pines thin—you smell salt air and hear waves breaking below.',
-        imageUrl: 'images/adventure/forest/stone_circle.jpg',
+        imageUrl: 'images/adventure/forest/stone_circle.webp',
         sceneTheme: { skyTop: '#09090b', skyBottom: '#1e293b', accent: '#f8fafc', motif: 'forest', caption: 'White Stone Gate' },
         options: [
           { label: 'Step between the white stones', nextId: 'cliff_escape' },

@@ -42,6 +42,9 @@
             </button>
             <div class="task-title">{{ task.title }}</div>
             <div class="task-meta">
+              <span class="badge priority" [class]=" 'badge priority ' + task.priority ">
+                {{ task.priority }}
+              </span>
               @if (task.recurring) {
                 <span class="badge recurring">Recurring</span>
               } @else if (task.dueDate) {
@@ -81,6 +84,9 @@
             </button>
             <div class="task-title">{{ task.title }}</div>
             <div class="task-meta">
+              <span class="badge priority" [class]=" 'badge priority ' + task.priority ">
+                {{ task.priority }}
+              </span>
               @if (task.recurring) {
                 <span class="badge recurring">Recurring</span>
               } @else if (task.dueDate) {
@@ -107,6 +113,36 @@
           maxlength="120"
           (keydown.enter)="addTask()"
         />
+
+        <div class="priority-row">
+          <span class="priority-label">Priority:</span>
+          <div class="priority-options">
+            <button
+              type="button"
+              class="priority-btn low"
+              [class.active]="newPriority === 'low'"
+              (click)="newPriority = 'low'"
+            >
+              Low
+            </button>
+            <button
+              type="button"
+              class="priority-btn medium"
+              [class.active]="newPriority === 'medium'"
+              (click)="newPriority = 'medium'"
+            >
+              Medium
+            </button>
+            <button
+              type="button"
+              class="priority-btn high"
+              [class.active]="newPriority === 'high'"
+              (click)="newPriority = 'high'"
+            >
+              High
+            </button>
+          </div>
+        </div>
 
         <label class="checkbox-row">
           <input type="checkbox" [(ngModel)]="newRecurring" (change)="onRecurringChange()" />

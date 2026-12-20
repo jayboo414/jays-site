@@ -19,6 +19,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 export type GlobeGuesserMode = 'type' | 'click';
 
@@ -134,12 +135,14 @@ export class CountryGuesserComponent implements OnInit, AfterViewInit, OnDestroy
   private allNamesById = new Map<string, string>();
   private nextRoundTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly isBrowser: boolean;
+  private clickStreak = 0;
 
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private ngZone: NgZone,
     private soundEffects: SoundEffectsService,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -270,6 +273,7 @@ export class CountryGuesserComponent implements OnInit, AfterViewInit, OnDestroy
       this.setCountryFill(this.currentCountry.id, COLOR_WRONG);
     } else {
       this.sessionClickWrong++;
+      this.clickStreak = 0;
       this.totalClickWrong = this.userData.incrementStat('countryGuesserClickWrong');
       this.setCountryFill(this.currentCountry.id, COLOR_HIGHLIGHT);
       this.rotateToCountry(this.currentCountry.id, true);
@@ -449,6 +453,8 @@ export class CountryGuesserComponent implements OnInit, AfterViewInit, OnDestroy
 
     if (clickedId === this.currentCountry.id) {
       this.sessionClickRight++;
+      this.clickStreak++;
+      if (this.clickStreak >= 100) this.achievements.trackEvent('geographer');
       this.totalClickRight = this.userData.incrementStat('countryGuesserClickRight');
       this.feedbackType = 'correct';
       this.feedbackMessage = `Correct! You found ${this.currentCountry.name}.`;
@@ -457,6 +463,7 @@ export class CountryGuesserComponent implements OnInit, AfterViewInit, OnDestroy
       this.scheduleNextRound(1000);
     } else {
       this.sessionClickWrong++;
+      this.clickStreak = 0;
       this.totalClickWrong = this.userData.incrementStat('countryGuesserClickWrong');
       this.feedbackType = 'wrong';
       this.feedbackMessage = `Wrong! You clicked ${clickedName}. Rotating to ${this.currentCountry.name} (gold).`;

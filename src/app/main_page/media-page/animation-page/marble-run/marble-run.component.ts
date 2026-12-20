@@ -38,12 +38,17 @@ interface FlyingEagle {
   group: THREE.Group;
   leftWing: THREE.Group;
   rightWing: THREE.Group;
-  orbitRadius: number;
-  speed: number;
-  phase: number;
-  tiltX: number;
-  tiltZ: number;
+  offsetX: number;
+  offsetY: number;
+  offsetZ: number;
+  flapPhase: number;
   flapSpeed: number;
+}
+
+interface JumpZone {
+  start: number;
+  end: number;
+  height: number;
 }
 
 const GRAVITY = 22.0; // m/s^2 scaled for the 100x100 platform
@@ -98,10 +103,13 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
   private seesawOmega = 0;
   private chimes: ChimeBar[] = [];
   private eagles: FlyingEagle[] = [];
+  private readonly jumpZones: JumpZone[] = [
+    { start: 0.42, end: 0.49, height: 5.2 },
+    { start: 0.72, end: 0.78, height: 4.5 }
+  ];
   private elapsedTotal = 0;
   private gongPivot?: THREE.Group;
   private gongRingMat?: THREE.MeshStandardMaterial;
-  private userInteracting = false;
 
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -158,19 +166,17 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
     this.envRT = envRT;
     scene.environment = envRT.texture;
 
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.5, 450);
-    camera.position.set(-10, 56, 48);
+    const camera = new THREE.PerspectiveCamera(50, width / height, 0.5, 450);
+    camera.position.set(0, 118, 18);
     this.camera = camera;
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
-    controls.target.set(-28, 36, -28);
-    controls.maxDistance = 160;
-    controls.minDistance = 16;
+    controls.target.set(0, 8, 0);
+    controls.maxDistance = 180;
+    controls.minDistance = 20;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.addEventListener('start', () => (this.userInteracting = true));
-    controls.addEventListener('end', () => (this.userInteracting = false));
     this.controls = controls;
 
     const composer = new EffectComposer(renderer);
@@ -279,12 +285,13 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
     tailGeo.rotateX(-Math.PI / 2);
     this.disposables.push(bodyMat, headMat, beakMat, bodyGeo, headGeo, beakGeo, wingGeo, tailGeo);
 
-    // 4 eagles circling the marble in all 3D orbital planes (tilted X & Z)
+    // 5 eagles flying in a classic V-formation over the platform
     const configs = [
-      { radius: 8.5, speed: 1.45, phase: 0, tiltX: 0.25, tiltZ: 0.15, flapSpeed: 6.5 },
-      { radius: 11.0, speed: -1.2, phase: 1.7, tiltX: -0.85, tiltZ: 0.65, flapSpeed: 5.8 },
-      { radius: 9.8, speed: 1.3, phase: 3.1, tiltX: 0.95, tiltZ: -0.75, flapSpeed: 6.2 },
-      { radius: 13.0, speed: -1.05, phase: 4.8, tiltX: 0.55, tiltZ: 0.95, flapSpeed: 5.4 }
+      { offsetX: 0, offsetY: 0, offsetZ: 0, flapPhase: 0, flapSpeed: 6.2 },
+      { offsetX: -3.4, offsetY: 0.4, offsetZ: -3.4, flapPhase: 0.5, flapSpeed: 6.0 },
+      { offsetX: 3.4, offsetY: 0.4, offsetZ: -3.4, flapPhase: 0.8, flapSpeed: 6.1 },
+      { offsetX: -6.8, offsetY: 0.8, offsetZ: -6.8, flapPhase: 1.2, flapSpeed: 5.8 },
+      { offsetX: 6.8, offsetY: 0.8, offsetZ: -6.8, flapPhase: 1.5, flapSpeed: 5.9 }
     ];
 
     for (const cfg of configs) {
@@ -328,11 +335,10 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
         group,
         leftWing,
         rightWing,
-        orbitRadius: cfg.radius,
-        speed: cfg.speed,
-        phase: cfg.phase,
-        tiltX: cfg.tiltX,
-        tiltZ: cfg.tiltZ,
+        offsetX: cfg.offsetX,
+        offsetY: cfg.offsetY,
+        offsetZ: cfg.offsetZ,
+        flapPhase: cfg.flapPhase,
         flapSpeed: cfg.flapSpeed
       });
     }
@@ -425,42 +431,80 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
     this.disposables.push(railMat, supportMat, glassMat);
 
     const railOffset = 0.56;
-    const leftPts: THREE.Vector3[] = [];
-    const rightPts: THREE.Vector3[] = [];
-    const samples = 240;
     const up = new THREE.Vector3(0, 1, 0);
+    const railSegments: Array<[number, number]> = [
+      [0, this.jumpZones[0].start],
+      [this.jumpZones[0].end, this.jumpZones[1].start],
+      [this.jumpZones[1].end, 1]
+    ];
 
-    for (let i = 0; i <= samples; i++) {
-      const t = i / samples;
-      const p = this.marbleCurve.getPointAt(t);
-      const tan = this.marbleCurve.getTangentAt(t).normalize();
-      const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-      leftPts.push(p.clone().addScaledVector(side, -railOffset).add(new THREE.Vector3(0, -0.45, 0)));
-      rightPts.push(p.clone().addScaledVector(side, railOffset).add(new THREE.Vector3(0, -0.45, 0)));
+    for (const [segStart, segEnd] of railSegments) {
+      const leftPts: THREE.Vector3[] = [];
+      const rightPts: THREE.Vector3[] = [];
+      const segSamples = Math.max(24, Math.round((segEnd - segStart) * 240));
+      for (let i = 0; i <= segSamples; i++) {
+        const t = segStart + ((segEnd - segStart) * i) / segSamples;
+        const p = this.marbleCurve.getPointAt(t);
+        const tan = this.marbleCurve.getTangentAt(t).normalize();
+        const side = new THREE.Vector3().crossVectors(tan, up).normalize();
+        leftPts.push(p.clone().addScaledVector(side, -railOffset).add(new THREE.Vector3(0, -0.45, 0)));
+        rightPts.push(p.clone().addScaledVector(side, railOffset).add(new THREE.Vector3(0, -0.45, 0)));
 
-      if (i % 16 === 0 && p.y > 2.2) {
-        const pillarH = p.y - 0.45;
-        const pillarGeo = new THREE.CylinderGeometry(0.24, 0.32, pillarH, 10);
-        this.disposables.push(pillarGeo);
-        const pillar = new THREE.Mesh(pillarGeo, supportMat);
-        pillar.position.set(p.x, pillarH / 2, p.z);
-        pillar.castShadow = true;
-        pillar.receiveShadow = true;
-        scene.add(pillar);
+        if (i % 16 === 0 && p.y > 2.2) {
+          const pillarH = p.y - 0.45;
+          const pillarGeo = new THREE.CylinderGeometry(0.24, 0.32, pillarH, 10);
+          this.disposables.push(pillarGeo);
+          const pillar = new THREE.Mesh(pillarGeo, supportMat);
+          pillar.position.set(p.x, pillarH / 2, p.z);
+          pillar.castShadow = true;
+          pillar.receiveShadow = true;
+          scene.add(pillar);
+        }
       }
+
+      const leftCurve = new THREE.CatmullRomCurve3(leftPts);
+      const rightCurve = new THREE.CatmullRomCurve3(rightPts);
+      const leftTube = new THREE.TubeGeometry(leftCurve, segSamples, 0.13, 8, false);
+      const rightTube = new THREE.TubeGeometry(rightCurve, segSamples, 0.13, 8, false);
+      this.disposables.push(leftTube, rightTube);
+
+      const leftMesh = new THREE.Mesh(leftTube, railMat);
+      const rightMesh = new THREE.Mesh(rightTube, railMat);
+      leftMesh.castShadow = true;
+      rightMesh.castShadow = true;
+      scene.add(leftMesh, rightMesh);
     }
 
-    const leftCurve = new THREE.CatmullRomCurve3(leftPts);
-    const rightCurve = new THREE.CatmullRomCurve3(rightPts);
-    const leftTube = new THREE.TubeGeometry(leftCurve, 260, 0.13, 8, false);
-    const rightTube = new THREE.TubeGeometry(rightCurve, 260, 0.13, 8, false);
-    this.disposables.push(leftTube, rightTube);
-
-    const leftMesh = new THREE.Mesh(leftTube, railMat);
-    const rightMesh = new THREE.Mesh(rightTube, railMat);
-    leftMesh.castShadow = true;
-    rightMesh.castShadow = true;
-    scene.add(leftMesh, rightMesh);
+    // Glowing takeoff & landing hoops marking the 2 marble jumps
+    const jumpRingGeo = new THREE.TorusGeometry(1.25, 0.14, 10, 24);
+    const jumpTakeoffMat = new THREE.MeshStandardMaterial({
+      color: 0xf97316,
+      emissive: 0xea580c,
+      emissiveIntensity: 1.5,
+      roughness: 0.2,
+      metalness: 0.8
+    });
+    const jumpLandMat = new THREE.MeshStandardMaterial({
+      color: 0x22d3ee,
+      emissive: 0x0891b2,
+      emissiveIntensity: 1.5,
+      roughness: 0.2,
+      metalness: 0.8
+    });
+    this.disposables.push(jumpRingGeo, jumpTakeoffMat, jumpLandMat);
+    for (const jz of this.jumpZones) {
+      for (const [tVal, mat] of [
+        [jz.start, jumpTakeoffMat],
+        [jz.end, jumpLandMat]
+      ] as const) {
+        const jp = this.marbleCurve.getPointAt(tVal);
+        const jTan = this.marbleCurve.getTangentAt(tVal).normalize();
+        const ring = new THREE.Mesh(jumpRingGeo, mat);
+        ring.position.copy(jp);
+        ring.lookAt(jp.clone().add(jTan));
+        scene.add(ring);
+      }
+    }
 
     // Top dispenser gate ring
     const gateGeo = new THREE.TorusGeometry(1.4, 0.2, 12, 28);
@@ -658,33 +702,42 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
 
   private animate = (): void => {
     this.animId = requestAnimationFrame(this.animate);
+    if (document.hidden) {
+      this.clock.getDelta();
+      return;
+    }
     const dt = Math.min(this.clock.getDelta(), 0.04);
     this.elapsedTotal += dt;
 
-    // Update flying eagles circling the marble in all 3D directions
-    const center = this.marble.position;
+    // Update eagles flying in V-formation over the platform
+    const leaderAngle = this.elapsedTotal * 0.42;
+    const nextAngle = leaderAngle + 0.04;
+    const leaderPos = new THREE.Vector3(
+      Math.cos(leaderAngle) * 32,
+      44 + Math.sin(this.elapsedTotal * 0.9) * 2.5,
+      Math.sin(leaderAngle) * 28
+    );
+    const leaderNext = new THREE.Vector3(
+      Math.cos(nextAngle) * 32,
+      44 + Math.sin((this.elapsedTotal + 0.08) * 0.9) * 2.5,
+      Math.sin(nextAngle) * 28
+    );
+    const forward = leaderNext.clone().sub(leaderPos).normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+    const upVec = new THREE.Vector3().crossVectors(right, forward).normalize();
+
     for (const e of this.eagles) {
-      const ang = this.elapsedTotal * e.speed + e.phase;
-      const localPos = new THREE.Vector3(
-        Math.cos(ang) * e.orbitRadius,
-        0,
-        Math.sin(ang) * e.orbitRadius
-      );
-      const localNext = new THREE.Vector3(
-        Math.cos(ang + Math.sign(e.speed) * 0.05) * e.orbitRadius,
-        0,
-        Math.sin(ang + Math.sign(e.speed) * 0.05) * e.orbitRadius
-      );
-      const euler = new THREE.Euler(e.tiltX, 0, e.tiltZ);
-      localPos.applyEuler(euler).add(center);
-      localNext.applyEuler(euler).add(center);
-      localPos.y = Math.max(3.5, localPos.y);
-      localNext.y = Math.max(3.5, localNext.y);
+      const pos = leaderPos
+        .clone()
+        .addScaledVector(right, e.offsetX)
+        .addScaledVector(upVec, e.offsetY)
+        .addScaledVector(forward, e.offsetZ);
+      const lookTarget = pos.clone().add(forward);
 
-      e.group.position.copy(localPos);
-      e.group.lookAt(localNext);
+      e.group.position.copy(pos);
+      e.group.lookAt(lookTarget);
 
-      const flap = Math.sin(this.elapsedTotal * e.flapSpeed + e.phase) * 0.55;
+      const flap = Math.sin(this.elapsedTotal * e.flapSpeed + e.flapPhase) * 0.52;
       e.leftWing.rotation.z = -flap;
       e.rightWing.rotation.z = flap;
     }
@@ -713,6 +766,13 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
 
       const mProg = this.marbleS / this.trackLength;
       const pos = this.marbleCurve.getPointAt(mProg);
+      for (const jz of this.jumpZones) {
+        if (mProg >= jz.start && mProg <= jz.end) {
+          const uJump = (mProg - jz.start) / (jz.end - jz.start);
+          pos.y += 4 * jz.height * uJump * (1 - uJump);
+          break;
+        }
+      }
       this.marble.position.copy(pos);
 
       // True no-slip rotation: dTheta = ds / R = (v * dt) / R
@@ -723,7 +783,7 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
 
       // Physical spring-damped see-saw tilt under marble weight
       if (this.seesawPivot) {
-        const targetTorque = mProg > 0.63 && mProg < 0.74 ? -2.8 : 0.9 * (0.14 - this.seesawAngle);
+        const targetTorque = mProg > 0.63 && mProg < 0.71 ? -2.8 : 0.9 * (0.14 - this.seesawAngle);
         this.seesawOmega += targetTorque * dt - 2.2 * this.seesawOmega * dt;
         this.seesawAngle = Math.max(-0.34, Math.min(0.2, this.seesawAngle + this.seesawOmega * dt));
         this.seesawPivot.rotation.z = this.seesawAngle;
@@ -736,13 +796,6 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
         }
         ch.flash = Math.max(0, ch.flash - dt * 1.8);
         ch.mat.emissiveIntensity = 0.25 + ch.flash * 2.2;
-      }
-
-      // Tracking camera follows marble smoothly across the full 100x100 platform
-      if (!this.userInteracting && this.controls) {
-        const camOffset = new THREE.Vector3(24, 16, 26);
-        this.camera.position.lerp(pos.clone().add(camOffset), 0.045);
-        this.controls.target.lerp(pos.clone(), 0.08);
       }
     } else if (this.phase === 'dominoes') {
       // Real rigid-body gravitational torque on each tipping domino: alpha = (3*g / (2*H)) * sin(angle)
@@ -795,12 +848,6 @@ export class MarbleRunComponent implements AfterViewInit, OnDestroy {
           this.phase = 'resetting';
           this.resetTimer = 0;
         }
-      }
-
-      // Pull back slightly to frame the platform-wide domino cascade
-      if (!this.userInteracting && this.controls) {
-        this.camera.position.lerp(new THREE.Vector3(2, 48, 68), 0.03);
-        this.controls.target.lerp(new THREE.Vector3(4, 2, 4), 0.04);
       }
     } else {
       // Smoothly stand dominoes back upright before dropping next marble

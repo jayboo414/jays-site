@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 
-type KittenState = 'waddle' | 'crouch' | 'jump' | 'roll' | 'nuzzle' | 'bat';
+type KittenState = 'waddle' | 'crouch' | 'jump' | 'roll' | 'nuzzle' | 'bat' | 'drink';
 
 interface KittenPalette {
   name: string;
@@ -101,6 +101,7 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
   private pointerHandler?: (e: PointerEvent) => void;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -110,7 +111,8 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
     let H = 540;
     const updateSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth <= 768 ? 1.5 : 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       W = Math.max(360, Math.floor(rect.width));
       H = Math.max(300, Math.floor(rect.height));
       canvas.width = Math.floor(W * dpr);
@@ -148,6 +150,11 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       poms[1].anchorY = pen.top - 58;
     };
     repositionPlayPen();
+
+    const getCoolerPos = () => ({
+      x: pen.right - 56,
+      y: pen.top + 38
+    });
 
     // Toys inside the play pen
     const toys: ToyBall[] = [
@@ -366,7 +373,79 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       if (winX > 110) {
         drawWallFrame(winX * 0.42 - 22, H * 0.12, 44, 54, 'cat');
         drawWallFrame(W - winX * 0.42 - 22, H * 0.12, 44, 54, 'leaf');
+
+        // Analog wall clock on the left wall
+        const clkX = winX * 0.74;
+        const clkY = H * 0.18;
+        ctx.fillStyle = '#6c4932';
+        ctx.beginPath();
+        ctx.arc(clkX, clkY, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath();
+        ctx.arc(clkX, clkY, 13.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#3d281c';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(clkX, clkY);
+        ctx.lineTo(clkX + Math.cos(tick * 0.008) * 7, clkY + Math.sin(tick * 0.008) * 7);
+        ctx.moveTo(clkX, clkY);
+        ctx.lineTo(clkX + Math.cos(tick * 0.04) * 10, clkY + Math.sin(tick * 0.04) * 10);
+        ctx.stroke();
+
+        // Cozy wooden bookshelf on right wall
+        const shX = W - winX * 0.76 - 28;
+        const shY = H * 0.24;
+        ctx.fillStyle = '#8b5e3c';
+        ctx.strokeStyle = '#4a3020';
+        ctx.lineWidth = 2;
+        ctx.fillRect(shX, shY, 56, 48);
+        ctx.strokeRect(shX, shY, 56, 48);
+        ctx.fillRect(shX, shY + 23, 56, 4);
+        const bookColors = ['#e76f51', '#2a9d8f', '#e9c46a', '#6d597a', '#457b9d'];
+        for (let b = 0; b < 5; b++) {
+          ctx.fillStyle = bookColors[b];
+          ctx.fillRect(shX + 6 + b * 8, shY + 6, 7, 17);
+        }
+        // Small potted succulent on lower shelf
+        ctx.fillStyle = '#c86d4b';
+        ctx.fillRect(shX + 34, shY + 36, 12, 9);
+        ctx.fillStyle = '#5b9454';
+        ctx.beginPath();
+        ctx.arc(shX + 40, shY + 34, 6, 0, Math.PI * 2);
+        ctx.fill();
       }
+
+      // Festive pastel bunting flags draped above the window
+      const flagColors = ['#f28482', '#f6bd60', '#84a59d', '#a78bfa', '#f5cac3'];
+      ctx.strokeStyle = '#8b5e46';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(winX - 36, winY - 10);
+      ctx.quadraticCurveTo(W * 0.5, winY + 12, winX + winW + 36, winY - 10);
+      ctx.stroke();
+      for (let f = 0; f < 9; f++) {
+        const ft = (f + 0.5) / 9;
+        const fx = (winX - 36) + ft * (winW + 72);
+        const fy = winY - 10 + Math.sin(ft * Math.PI) * 11;
+        ctx.fillStyle = flagColors[f % flagColors.length];
+        ctx.beginPath();
+        ctx.moveTo(fx - 6, fy);
+        ctx.lineTo(fx + 6, fy);
+        ctx.lineTo(fx, fy + 11);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Warm braided rug & floor lamp outside the pen
+      ctx.fillStyle = 'rgba(229, 184, 132, 0.55)';
+      ctx.strokeStyle = '#b98d5e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, H * 0.92, W * 0.24, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
       // 4. Cozy props outside the play pen (potted plant on left, yarn basket & books on right)
       if (pen.left > 44) {
@@ -871,6 +950,33 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.ellipse(headX + 12, headY + 3, 4, 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Cute collar & golden jingle bell
+      const collarColors = ['#e76f51', '#3b82f6', '#ec4899', '#10b981', '#8b5cf6'];
+      ctx.strokeStyle = collarColors[k.id % collarColors.length];
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(headX, headY + 4, 13, 0.45, Math.PI - 0.45);
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(headX + 1, headY + 17, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Delicate whiskers on both cheeks
+      ctx.strokeStyle = 'rgba(60, 40, 30, 0.65)';
+      ctx.lineWidth = 1.1;
+      for (const wy of [-1, 2, 5]) {
+        ctx.beginPath();
+        ctx.moveTo(headX - 11, headY + wy);
+        ctx.lineTo(headX - 22, headY + wy - 1.5);
+        ctx.moveTo(headX + 13, headY + wy);
+        ctx.lineTo(headX + 24, headY + wy - 1.5);
+        ctx.stroke();
+      }
+
       // Expressive eyes (squint when rolling/nuzzling or blinking)
       const isHappySquint = k.state === 'roll' || k.state === 'nuzzle' || k.blinkTimer < 8;
       ctx.strokeStyle = line;
@@ -886,17 +992,20 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       } else {
         for (const ex of [headX - 6, headX + 8]) {
           ctx.beginPath();
-          ctx.arc(ex, headY - 1, 3.2, 0, Math.PI * 2);
+          ctx.arc(ex, headY - 1, 3.3, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(ex - 1, headY - 2, 1.2, 0, Math.PI * 2);
+          ctx.arc(ex - 1, headY - 2.1, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(ex + 1, headY + 0.5, 0.6, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = '#2d211b';
         }
       }
 
-      // Tiny pink nose & ":3" Ghibli mouth
+      // Tiny pink nose, ":3" Ghibli mouth & lapping tongue when drinking
       ctx.fillStyle = '#f28ca6';
       ctx.beginPath();
       ctx.arc(headX + 1, headY + 2.5, 1.8, 0, Math.PI * 2);
@@ -908,7 +1017,15 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.arc(headX + 3, headY + 4.5, 2, 0, Math.PI);
       ctx.stroke();
 
-      // Tiny stubby paws
+      if (k.state === 'drink') {
+        const lap = Math.max(0, Math.sin(tick * 0.42 + k.id)) * 4;
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.ellipse(headX + 1, headY + 7 + lap * 0.4, 2.2, 2.6 + lap * 0.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Tiny stubby paws with pink toe-bean pads when rolling
       const step = k.state === 'waddle' ? Math.sin(k.walkPhase) * 3 : 0;
       const pawY = k.state === 'roll' ? 14 : 18;
       ctx.fillStyle = k.palette.belly;
@@ -921,6 +1038,75 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
       ctx.ellipse(12 - step, pawY, 5.5, 4, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      if (k.state === 'roll') {
+        ctx.fillStyle = '#f7a8b8';
+        ctx.beginPath();
+        ctx.arc(-10 + step, pawY, 1.8, 0, Math.PI * 2);
+        ctx.arc(12 - step, pawY, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    const drawWaterCooler = () => {
+      const c = getCoolerPos();
+      ctx.save();
+      ctx.translate(c.x, c.y);
+
+      // Floor shadow
+      ctx.fillStyle = 'rgba(72, 48, 30, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 22, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pastel mint-cream dispenser cabinet
+      ctx.fillStyle = '#e6f4ea';
+      ctx.strokeStyle = '#3e2d25';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-13, -34, 26, 40, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Water basin & spigot taps
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-10, -24, 20, 12);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-6, -26, 4, 4);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(2, -26, 4, 4);
+
+      // Sparkling water bowl at base for kittens to lap from
+      ctx.fillStyle = '#fffaf0';
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 15, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath();
+      ctx.ellipse(0, 5.5, 11, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Translucent blue water jug on top with rising bubbles
+      const jugGrad = ctx.createLinearGradient(-11, -66, 11, -34);
+      jugGrad.addColorStop(0, 'rgba(186, 230, 253, 0.85)');
+      jugGrad.addColorStop(1, 'rgba(56, 189, 248, 0.72)');
+      ctx.fillStyle = jugGrad;
+      ctx.beginPath();
+      ctx.roundRect(-11, -64, 22, 30, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rising bubbles inside jug
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      for (let b = 0; b < 3; b++) {
+        const by = -38 - ((tick * 0.4 + b * 9) % 22);
+        const bx = Math.sin(tick * 0.08 + b * 2) * 4;
+        ctx.beginPath();
+        ctx.arc(bx, by, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.restore();
     };
@@ -940,6 +1126,10 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       tick++;
       ctx.clearRect(0, 0, W, H);
       drawGhibliRoom();
@@ -979,32 +1169,51 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
         k.stateTimer--;
 
         if (k.state === 'waddle') {
-          const dx = k.targetX - k.x;
-          const dy = k.targetY - k.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 16 || k.stateTimer <= 0) {
-            pickTarget(k);
-            const roll = Math.random();
-            if (roll < 0.28) {
-              k.state = 'crouch';
-              k.stateTimer = 16;
-            } else if (roll < 0.56) {
-              k.state = 'roll';
-              k.stateTimer = 75 + Math.floor(Math.random() * 55);
-              k.rollDir = Math.random() < 0.5 ? 1 : -1;
-              k.vx = k.rollDir * (1.1 + Math.random() * 0.7);
-              k.vy = (Math.random() - 0.5) * 0.6;
-            } else {
-              k.stateTimer = 90 + Math.floor(Math.random() * 90);
-            }
+          const cooler = getCoolerPos();
+          const nearCooler = Math.hypot(k.x - cooler.x, k.y - (cooler.y + 10)) < 26;
+          if (nearCooler && Math.random() < 0.03) {
+            k.state = 'drink';
+            k.stateTimer = 85;
+            k.facing = cooler.x >= k.x ? 1 : -1;
           } else {
-            const speed = 1.05;
-            k.vx = (dx / dist) * speed;
-            k.vy = (dy / dist) * speed * 0.75;
-            k.x += k.vx;
-            k.y += k.vy;
-            if (Math.abs(k.vx) > 0.1) k.facing = k.vx >= 0 ? 1 : -1;
-            k.walkPhase += 0.18;
+            const dx = k.targetX - k.x;
+            const dy = k.targetY - k.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 16 || k.stateTimer <= 0) {
+              if (Math.random() < 0.22) {
+                k.targetX = cooler.x + (Math.random() < 0.5 ? -18 : 18);
+                k.targetY = cooler.y + 10;
+              } else {
+                pickTarget(k);
+              }
+              const roll = Math.random();
+              if (roll < 0.24) {
+                k.state = 'crouch';
+                k.stateTimer = 16;
+              } else if (roll < 0.48) {
+                k.state = 'roll';
+                k.stateTimer = 75 + Math.floor(Math.random() * 55);
+                k.rollDir = Math.random() < 0.5 ? 1 : -1;
+                k.vx = k.rollDir * (1.1 + Math.random() * 0.7);
+                k.vy = (Math.random() - 0.5) * 0.6;
+              } else {
+                k.stateTimer = 90 + Math.floor(Math.random() * 90);
+              }
+            } else {
+              const speed = 1.05;
+              k.vx = (dx / dist) * speed;
+              k.vy = (dy / dist) * speed * 0.75;
+              k.x += k.vx;
+              k.y += k.vy;
+              if (Math.abs(k.vx) > 0.1) k.facing = k.vx >= 0 ? 1 : -1;
+              k.walkPhase += 0.18;
+            }
+          }
+        } else if (k.state === 'drink') {
+          if (k.stateTimer <= 0) {
+            k.state = 'waddle';
+            k.stateTimer = 90;
+            pickTarget(k);
           }
         } else if (k.state === 'crouch') {
           if (k.stateTimer <= 0) {
@@ -1111,8 +1320,10 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
         }
       }
 
-      // Depth-sort toys and kittens by y-coordinate
+      // Depth-sort toys, water cooler, and kittens by y-coordinate
+      const cooler = getCoolerPos();
       const renderQueue: { y: number; draw: () => void }[] = [
+        { y: cooler.y, draw: drawWaterCooler },
         ...toys.map((t) => ({ y: t.y, draw: () => drawToy(t) })),
         ...kittens.map((k) => ({ y: k.y, draw: () => drawChubbyKitten(k) }))
       ];
@@ -1187,6 +1398,7 @@ export class KittenComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
     if (this.resizeHandler) {
       window.removeEventListener('resize', this.resizeHandler);

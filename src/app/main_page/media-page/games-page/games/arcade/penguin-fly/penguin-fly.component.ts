@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
@@ -60,7 +61,8 @@ export class PenguinFlyComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('penguinFly');
     this.bestScore = this.userData.getHighScore('penguinFly');
@@ -89,12 +91,14 @@ export class PenguinFlyComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef.nativeElement;
     this.ctx = canvas.getContext('2d')!;
     this.draw();
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 
@@ -167,6 +171,7 @@ export class PenguinFlyComponent implements AfterViewInit, OnDestroy {
       if (!berg.passed && berg.x + this.icebergWidth < this.penguinX) {
         berg.passed = true;
         this.score++;
+        if (this.score >= 20) this.achievements.trackEvent('flappy');
         if (this.score > this.bestScore) {
           this.bestScore = this.score;
           this.userData.setHighScore('penguinFly', this.bestScore);

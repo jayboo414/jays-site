@@ -82,6 +82,7 @@ export class CryptoChartsComponent implements OnInit, OnDestroy {
   private refreshTimer: ReturnType<typeof setInterval> | null = null;
 
   ngOnInit(): void {
+    if (typeof window === 'undefined') return;
     void this.refreshAll();
     this.refreshTimer = setInterval(() => {
       void this.loadSummaries();

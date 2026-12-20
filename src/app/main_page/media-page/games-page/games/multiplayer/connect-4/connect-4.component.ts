@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 @Component({
   selector: 'app-connect-4',
@@ -29,7 +30,8 @@ export class Connect4Component {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('connect4');
     this.wins = this.userData.getStat('c4Wins');
@@ -165,7 +167,14 @@ export class Connect4Component {
               break;
             }
           }
-          if (count === 4) return true;
+          if (count === 4) {
+            const nr5 = r + dr * 4;
+            const nc5 = c + dc * 4;
+            if (nr5 >= 0 && nr5 < this.rows && nc5 >= 0 && nc5 < this.cols && this.board[nr5][nc5] === player) {
+              this.achievements.trackEvent('high_five');
+            }
+            return true;
+          }
         }
       }
     }

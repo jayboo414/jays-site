@@ -17,6 +17,8 @@
 }
 
 .cell {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -28,6 +30,36 @@
   border-radius: 8px;
   padding: 4px;
   box-sizing: border-box;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--c1) 34%, transparent) 0%,
+      color-mix(in srgb, var(--c2) 28%, transparent) 100%
+    );
+    clip-path: polygon(0 0, 0 0, 0 0);
+    animation: diagFill calc(var(--dur) * 2.8) ease-in-out var(--fill-delay, 0s) infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes diagFill {
+  0% {
+    clip-path: polygon(0 0, 0 0, 0 0);
+    opacity: 0.9;
+  }
+  55%, 72% {
+    clip-path: polygon(0 0, 220% 0, 0 220%);
+    opacity: 0.95;
+  }
+  100% {
+    clip-path: polygon(100% 100%, 220% 0, 0 220%);
+    opacity: 0;
+  }
 }
 
 /* ---------- Loading Bars ---------- */
@@ -43,6 +75,7 @@
     0 0 10px color-mix(in srgb, var(--c1) 28%, transparent);
   overflow: hidden;
   position: relative;
+  z-index: 1;
 }
 
 .bar-fill {
@@ -86,6 +119,8 @@
 /* ---------- 3D Depth Spinners ---------- */
 
 .spinner-stage {
+  position: relative;
+  z-index: 1;
   perspective: 160px;
   display: flex;
   align-items: center;

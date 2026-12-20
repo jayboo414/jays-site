@@ -24,6 +24,7 @@ export class LoadingComponent {
       c1: this.randomColor(),
       c2: this.randomColor(),
       dur: (0.65 + ((i * 7) % 13) * 0.12).toFixed(2) + 's',
+      fillDelay: ((row + col) * 0.09).toFixed(2) + 's',
       dir: i % 2 === 0 ? 'normal' : 'reverse'
     };
   });

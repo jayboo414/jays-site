@@ -4,6 +4,7 @@ import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-but
 import { CasinoCardComponent } from '../casino-card/casino-card.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 interface Card {
   rank: string;
@@ -55,7 +56,8 @@ export class BlackjackComponent {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('blackjack');
     this.bestChips = Math.max(1000, this.userData.getHighScore('blackjack'));
@@ -198,6 +200,7 @@ export class BlackjackComponent {
     });
 
     this.chips += totalWon;
+    if (this.chips >= 1000000) this.achievements.trackEvent('millionaire');
     if (this.chips > this.bestChips) {
       this.bestChips = this.chips;
       this.userData.setHighScore('blackjack', this.bestChips);

@@ -19,6 +19,7 @@ export interface AchievementView extends AchievementDef {
 
 interface StoredAchievementState {
   events: Record<string, boolean>;
+  counts?: Record<string, number>;
   songs: Record<number, boolean>;
   sportLeagues: Record<string, boolean>;
   unlocked: Record<string, boolean>;
@@ -28,14 +29,19 @@ const STORAGE_KEY = 'jays_site_achievements';
 
 export const ARCADE_ROUTES = [
   '/games/adventure',
+  '/games/aim-trainer',
   '/games/block-drop',
   '/games/infection',
   '/games/match',
   '/games/paint',
   '/games/parkour',
+  '/games/platformer',
+  '/games/pizza-shop',
+  '/games/flamethrower',
   '/games/penguin-fly',
   '/games/penguin-slide',
   '/games/pokedex',
+  '/games/rogue',
   '/games/snake',
   '/games/sushi-maze',
   '/games/tower-defense',
@@ -63,6 +69,7 @@ export const BRAIN_ROUTES = [
   '/games/minesweeper',
   '/games/puzzle',
   '/games/reaction',
+  '/games/sand-sift',
   '/games/state-guesser',
   '/games/sudoku',
   '/games/trivia',
@@ -81,6 +88,7 @@ export const CASINO_ROUTES = [
 
 export const ANIMATION_ROUTES = [
   '/animation/aquarium',
+  '/animation/carnival',
   '/animation/circus',
   '/animation/conway',
   '/animation/cyber',
@@ -124,6 +132,7 @@ export const PHOTO_ALBUM_ROUTES = [
   '/photos/art',
   '/photos/buildings',
   '/photos/flowers',
+  '/photos/instagram',
   '/photos/museums/cleveland',
   '/photos/museums/met',
   '/photos/museums/vam'
@@ -214,13 +223,44 @@ export const ACHIEVEMENTS_LIST: AchievementDef[] = [
   { id: 'im_walking_here', number: 37, title: "I'm walking here!", description: 'View the subway map', color: '#facc15' },
   { id: 'circumnavigator', number: 38, title: 'Circumnavigator', description: 'Visit every map page', color: '#14b8a6' },
   { id: 'my_style', number: 39, title: 'My style', description: 'Change the theme in settings', color: '#ec4899' },
-  { id: 'journalist', number: 40, title: 'Journalist', description: 'View a news page', color: '#64748b' }
+  { id: 'journalist', number: 40, title: 'Journalist', description: 'View a news page', color: '#64748b' },
+  { id: 'millionaire', number: 41, title: 'Millionaire', description: 'Reach $1,000,000 in blackjack, lottery, roulette, or slot machine', color: '#22c55e' },
+  { id: 'snake_eyes', number: 42, title: 'Snake eyes', description: 'Roll double ones in dice game', color: '#ef4444' },
+  { id: 'high_roller', number: 43, title: 'High roller', description: 'Roll over 27 in dice game', color: '#f59e0b' },
+  { id: 'forced', number: 44, title: 'Forced', description: 'Capture a pawn en passant in chess', color: '#a855f7' },
+  { id: 'whoops', number: 45, title: 'Whoops', description: 'Pocket the 8 ball before your other ones in pool', color: '#64748b' },
+  { id: 'high_five', number: 46, title: 'High five', description: 'Get five in a row in connect 4', color: '#ef4444' },
+  { id: 'speed_racer', number: 47, title: 'Speed racer', description: 'Finish under 25 seconds in racing', color: '#f97316' },
+  { id: 'three_musketeers', number: 48, title: '3 musketeers', description: 'Summon one of every minion at once in summoner', color: '#3b82f6' },
+  { id: 'huh', number: 49, title: 'Huh?', description: 'Tie 4 times in a row in rock paper scissors', color: '#eab308' },
+  { id: 'matched', number: 50, title: 'Matched', description: 'Complete matching in under 90 seconds', color: '#06b6d4' },
+  { id: 'albert', number: 51, title: 'Albert', description: 'Score 60 in math', color: '#6366f1' },
+  { id: 'adder', number: 52, title: 'Adder', description: 'Score 30 in math', color: '#14b8a6' },
+  { id: 'psychic', number: 53, title: 'Psychic', description: 'Guess word guesser in 1', color: '#d946ef' },
+  { id: 'its_a_match', number: 54, title: "It's a match", description: 'Complete 20 matching puzzles', color: '#ec4899' },
+  { id: 'flash', number: 55, title: 'Flash', description: 'React under 300 ms in reaction', color: '#facc15' },
+  { id: 'traveler', number: 56, title: 'Traveler', description: 'Click all 50 states in a row in state guesser', color: '#38bdf8' },
+  { id: 'geographer', number: 57, title: 'Geographer', description: 'Click all 100 countries in a row in country guesser', color: '#10b981' },
+  { id: 'site_secured', number: 58, title: 'Site secured', description: 'Beat minesweeper hard in less than 300 seconds', color: '#ef4444' },
+  { id: 'wiz', number: 59, title: 'Wiz', description: 'Complete sudoku hard', color: '#8b5cf6' },
+  { id: 'tile_2048', number: 60, title: '2048', description: 'Get 2048 in 2048', color: '#f59e0b' },
+  { id: 'combo', number: 61, title: 'Combo', description: 'Score over 20,000 in match', color: '#f43f5e' },
+  { id: 'rug', number: 62, title: 'Rug', description: 'Beat rogue', color: '#d97706' },
+  { id: 'survivor', number: 63, title: 'Survivor', description: 'Beat infection', color: '#22c55e' },
+  { id: 'vroom', number: 64, title: 'Vroom', description: 'Clear 20 traffic boards', color: '#ef4444' },
+  { id: 'flappy', number: 65, title: 'Flappy', description: 'Score 20 in penguin fly', color: '#38bdf8' },
+  { id: 'cold_as_ice', number: 66, title: 'Cold as ice', description: 'Score 4,000 in penguin slide', color: '#06b6d4' },
+  { id: 'clear', number: 67, title: 'Clear', description: 'Score 50,000 in tetris', color: '#a855f7' },
+  { id: 'ssss', number: 68, title: 'ssss', description: 'Score 1,000 in snake', color: '#4ade80' },
+  { id: 'tuck_and_roll', number: 69, title: 'Tuck and roll', description: 'Run 1,500 m in parkour', color: '#f97316' },
+  { id: 'take_a_chance', number: 70, title: 'Take a chance', description: 'Visit a random page 20 times', color: '#fbbf24' }
 ];
 
 @Injectable({ providedIn: 'root' })
 export class AchievementsService {
   private state: StoredAchievementState = {
     events: {},
+    counts: {},
     songs: {},
     sportLeagues: {},
     unlocked: {}
@@ -237,6 +277,7 @@ export class AchievementsService {
         const parsed = JSON.parse(raw) as Partial<StoredAchievementState>;
         this.state = {
           events: parsed.events ?? {},
+          counts: parsed.counts ?? {},
           songs: parsed.songs ?? {},
           sportLeagues: parsed.sportLeagues ?? {},
           unlocked: parsed.unlocked ?? {}
@@ -256,7 +297,7 @@ export class AchievementsService {
   }
 
   resetAll(): void {
-    this.state = { events: {}, songs: {}, sportLeagues: {}, unlocked: {} };
+    this.state = { events: {}, counts: {}, songs: {}, sportLeagues: {}, unlocked: {} };
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -269,6 +310,13 @@ export class AchievementsService {
       this.state.events[id] = true;
       this.save();
     }
+  }
+
+  incrementCount(id: string): number {
+    if (!this.state.counts) this.state.counts = {};
+    this.state.counts[id] = (this.state.counts[id] ?? 0) + 1;
+    this.save();
+    return this.state.counts[id];
   }
 
   trackSong(songId: number): void {
@@ -380,7 +428,41 @@ export class AchievementsService {
       im_walking_here: this.userData.isNavVisited('/map/nyc-subway'),
       circumnavigator: this.allVisited(MAP_ROUTES),
       my_style: !!this.state.events['my_style'],
-      journalist: this.countVisited(NEWS_ROUTES) >= 1
+      journalist: this.countVisited(NEWS_ROUTES) >= 1,
+      millionaire: !!this.state.events['millionaire'],
+      snake_eyes: !!this.state.events['snake_eyes'],
+      high_roller: !!this.state.events['high_roller'],
+      forced: !!this.state.events['forced'],
+      whoops: !!this.state.events['whoops'],
+      high_five: !!this.state.events['high_five'],
+      speed_racer: !!this.state.events['speed_racer'],
+      three_musketeers: !!this.state.events['three_musketeers'],
+      huh: !!this.state.events['huh'],
+      matched: !!this.state.events['matched'],
+      albert: !!this.state.events['albert'] || this.userData.getHighScore('math') >= 60,
+      adder: !!this.state.events['adder'] || this.userData.getHighScore('math') >= 30,
+      psychic: !!this.state.events['psychic'],
+      its_a_match: (this.state.counts?.['matching_puzzles'] ?? 0) >= 20,
+      flash:
+        !!this.state.events['flash'] ||
+        (this.userData.getBestReactionTime('color') ?? 9999) < 300 ||
+        (this.userData.getBestReactionTime('sound') ?? 9999) < 300 ||
+        (this.userData.getBestReactionTime('random') ?? 9999) < 300,
+      traveler: !!this.state.events['traveler'],
+      geographer: !!this.state.events['geographer'],
+      site_secured: !!this.state.events['site_secured'],
+      wiz: !!this.state.events['wiz'],
+      tile_2048: !!this.state.events['tile_2048'],
+      combo: !!this.state.events['combo'],
+      rug: !!this.state.events['rug'] || this.userData.getStat('rogueWins') >= 1,
+      survivor: !!this.state.events['survivor'],
+      vroom: !!this.state.events['vroom'] || this.userData.getStat('trafficCleared') >= 20,
+      flappy: !!this.state.events['flappy'],
+      cold_as_ice: !!this.state.events['cold_as_ice'],
+      clear: !!this.state.events['clear'],
+      ssss: !!this.state.events['ssss'],
+      tuck_and_roll: !!this.state.events['tuck_and_roll'],
+      take_a_chance: (this.state.counts?.['random_page'] ?? 0) >= 20
     };
 
     let changed = false;

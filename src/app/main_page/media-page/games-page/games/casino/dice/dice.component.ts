@@ -23,6 +23,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 interface DieBody {
   group: THREE.Group;
@@ -82,7 +83,8 @@ export class DiceComponent implements OnInit, AfterViewInit, OnDestroy {
     @Inject(PLATFORM_ID) platformId: Object,
     private ngZone: NgZone,
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -470,6 +472,13 @@ export class DiceComponent implements OnInit, AfterViewInit, OnDestroy {
     this.totalDiceRolled = this.userData.addStat('diceTotalRolled', this.results.length);
     this.allTimeSum = this.userData.addStat('diceSumAllTime', this.rollSum);
     this.totalSessions = this.userData.incrementStat('diceGamesPlayed');
+
+    if (this.results.length === 2 && this.results[0] === 1 && this.results[1] === 1) {
+      this.achievements.trackEvent('snake_eyes');
+    }
+    if (this.rollSum > 27) {
+      this.achievements.trackEvent('high_roller');
+    }
 
     this.sfx.playScore();
   }

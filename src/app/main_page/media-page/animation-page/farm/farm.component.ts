@@ -129,6 +129,29 @@ interface SpecialtyFlower {
   phase: number;
 }
 
+interface Horse {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  variant: 0 | 1;
+  state: 'idle' | 'walk' | 'trot' | 'graze';
+  stateTimer: number;
+  animPhase: number;
+  hopY: number;
+  hopVel: number;
+  emote: EmoteKind | null;
+  emoteTimer: number;
+  cooldown: number;
+}
+
+interface OakTree {
+  x: number;
+  y: number;
+  shakeTimer: number;
+}
+
 const PIXEL_SCALE = 4;
 
 @Component({
@@ -160,6 +183,9 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
   private wildRabbits: WildRabbit[] = [];
   private songbirds: Songbird[] = [];
   private specialtyFlowers: SpecialtyFlower[] = [];
+  private horses: Horse[] = [];
+  private oakTrees: OakTree[] = [];
+  private grassPatches: Array<{ x: number; y: number; w: number; h: number; c: string }> = [];
   private rabbitSpawnTimer = 5;
 
   private mouseX = -999;
@@ -224,6 +250,9 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
     this.wildRabbits = [];
     this.songbirds = [];
     this.specialtyFlowers = [];
+    this.horses = [];
+    this.oakTrees = [];
+    this.grassPatches = [];
     this.rabbitSpawnTimer = 4 + Math.random() * 5;
 
     // Left ~60% of the farm holds 4 cozy fenced pens in a 2x2 grid
@@ -293,9 +322,9 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // Scattered meadow wildflowers & grass tufts
-    const detailCount = Math.floor((W * H) / 170);
-    const types: GrassDetail['type'][] = ['tuft', 'tuft', 'tuft', 'flowerW', 'flowerY', 'clover'];
+    // Scattered meadow & pen wildflowers, clovers & grass tufts
+    const detailCount = Math.floor((W * H) / 68);
+    const types: GrassDetail['type'][] = ['tuft', 'tuft', 'tuft', 'tuft', 'flowerW', 'flowerY', 'clover'];
     for (let i = 0; i < detailCount; i++) {
       const gx = Math.floor(Math.random() * (W - 8)) + 4;
       const gy = Math.floor(Math.random() * (H - 8)) + 4;
@@ -305,6 +334,22 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
         x: gx,
         y: gy,
         type: types[i % types.length],
+      });
+    }
+
+    // Textured grass patches across both meadow & pens
+    const patchColors = ['#65b242', '#7ecc54', '#5ca43a', '#85d45d'];
+    const patchCount = Math.floor((W * H) / 210);
+    for (let i = 0; i < patchCount; i++) {
+      const px = Math.floor(Math.random() * (W - 14)) + 4;
+      const py = Math.floor(Math.random() * (H - 12)) + 4;
+      if (px >= rightStart - 2 && py >= fieldTop - 6 && py <= fieldBot + 4) continue;
+      this.grassPatches.push({
+        x: px,
+        y: py,
+        w: 4 + (i % 5) * 2,
+        h: 2 + (i % 3),
+        c: patchColors[i % patchColors.length],
       });
     }
 
@@ -363,18 +408,55 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // Wavy tall grass clumps across the meadow
-    const tallCount = Math.floor((W * H) / 480);
+    // Wavy tall grass clumps across the meadow AND inside pens
+    const tallCount = Math.floor((W * H) / 195);
     for (let i = 0; i < tallCount; i++) {
       const gx = Math.floor(Math.random() * (W - 12)) + 6;
       const gy = Math.floor(Math.random() * (H - 12)) + 8;
-      if (isInsidePenOrCrop(gx, gy, 3)) continue;
+      if (gx >= rightStart - 2 && gy >= fieldTop - 8 && gy <= fieldBot + 6) continue;
       this.tallGrass.push({
         x: gx,
         y: gy,
         phase: gx * 0.09 + gy * 0.06,
         rustle: 0,
         height: 4 + (i % 3),
+      });
+    }
+
+    // Extra large oak trees framing the meadow & orchard edges
+    const oakCandidates = [
+      { x: Math.max(20, Math.floor(farmAreaW * 0.5)), y: Math.max(28, Math.floor(H * 0.16)) },
+      { x: Math.max(22, W - 26), y: Math.max(30, Math.floor(H * 0.22)) },
+      { x: Math.max(22, rightStart + Math.floor(rightW * 0.52)), y: Math.min(H - 10, Math.floor(H * 0.93)) },
+      { x: 18, y: Math.min(H - 10, Math.floor(H * 0.94)) },
+    ];
+    for (const oc of oakCandidates) {
+      if (isInsidePenOrCrop(oc.x, oc.y, 4)) continue;
+      this.oakTrees.push({ x: oc.x, y: oc.y, shakeTimer: 0 });
+    }
+    if (this.oakTrees.length === 0) {
+      this.oakTrees.push({ x: W - 24, y: Math.floor(H * 0.2), shakeTimer: 0 });
+    }
+
+    // 2 horses that roam the whole farm scene
+    for (let i = 0; i < 2; i++) {
+      const hx = i === 0 ? Math.floor(W * 0.35) : Math.floor(W * 0.72);
+      const hy = i === 0 ? Math.floor(H * 0.5) : Math.floor(H * 0.25);
+      this.horses.push({
+        x: hx,
+        y: hy,
+        vx: (i === 0 ? 1 : -1) * 14,
+        vy: 3,
+        facing: i === 0 ? 1 : -1,
+        variant: i as 0 | 1,
+        state: 'walk',
+        stateTimer: 2 + Math.random() * 2,
+        animPhase: i * 1.7,
+        hopY: 0,
+        hopVel: 0,
+        emote: null,
+        emoteTimer: 0,
+        cooldown: 0,
       });
     }
 
@@ -535,6 +617,46 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
       }
     }
 
+    // 1b. React roaming horses near click
+    for (const h of this.horses) {
+      const d = Math.hypot(h.x - cx, h.y - cy);
+      if (d < 44) {
+        h.state = 'trot';
+        h.stateTimer = 1.6;
+        h.hopVel = 38;
+        h.emote = d < 22 ? 'heart' : 'note';
+        h.emoteTimer = 1.5;
+        const dx = h.x - cx;
+        const dy = h.y - cy;
+        const len = Math.hypot(dx, dy) || 1;
+        h.vx = (dx / len) * 26;
+        h.vy = (dy / len) * 18;
+        h.facing = h.vx >= 0 ? 1 : -1;
+      }
+    }
+
+    // 2. Shake oak trees near click & drop acorns + leaves
+    for (const ok of this.oakTrees) {
+      if (Math.hypot(ok.x - cx, ok.y - 20 - cy) < 28) {
+        ok.shakeTimer = 0.65;
+        for (let i = 0; i < 6; i++) {
+          this.particles.push({
+            x: ok.x + (Math.random() - 0.5) * 22,
+            y: ok.y - 22 + (Math.random() - 0.5) * 10,
+            z: 10,
+            vx: (Math.random() - 0.5) * 20,
+            vy: (Math.random() - 0.5) * 10,
+            vz: 14,
+            color: i === 0 ? '#92400e' : i % 2 === 0 ? '#3f9142' : '#74c658',
+            size: i === 0 ? 2 : 1,
+            life: 1.1,
+            maxLife: 1.1,
+            gravity: 35,
+          });
+        }
+      }
+    }
+
     // 2. Shake apple trees near click & drop pixel apple + leaves
     for (const t of this.trees) {
       const d = Math.hypot(t.x - cx, t.y - 14 - cy);
@@ -646,6 +768,11 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
   // ---------- Main Loop ----------
 
   private loop = (now: number): void => {
+    if (document.hidden) {
+      this.lastTime = now;
+      this.animFrameId = requestAnimationFrame(this.loop);
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
     const tSec = now / 1000;
@@ -814,8 +941,73 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
     for (const tr of this.trees) {
       if (tr.shakeTimer > 0) tr.shakeTimer = Math.max(0, tr.shakeTimer - dt);
     }
+    for (const ok of this.oakTrees) {
+      if (ok.shakeTimer > 0) ok.shakeTimer = Math.max(0, ok.shakeTimer - dt);
+    }
     for (const b of this.blueberryBushes) {
       if (b.shakeTimer > 0) b.shakeTimer = Math.max(0, b.shakeTimer - dt);
+    }
+
+    // Update 2 roaming horses across the whole scene
+    for (const h of this.horses) {
+      h.animPhase += dt * (h.state === 'trot' ? 14 : h.state === 'walk' ? 9 : 3);
+      if (h.cooldown > 0) h.cooldown -= dt;
+      if (h.emoteTimer > 0) {
+        h.emoteTimer -= dt;
+        if (h.emoteTimer <= 0) h.emote = null;
+      }
+      if (h.hopY > 0 || h.hopVel !== 0) {
+        h.hopY += h.hopVel * dt;
+        h.hopVel -= 140 * dt;
+        if (h.hopY <= 0) {
+          h.hopY = 0;
+          h.hopVel = 0;
+        }
+      }
+      if (this.mouseActive && h.cooldown <= 0 && Math.hypot(h.x - this.mouseX, h.y - this.mouseY) < 16) {
+        h.state = 'trot';
+        h.stateTimer = 1.1;
+        h.emote = 'alert';
+        h.emoteTimer = 0.9;
+        h.cooldown = 1.2;
+        const dx = h.x - this.mouseX;
+        const dy = h.y - this.mouseY;
+        const len = Math.hypot(dx, dy) || 1;
+        h.vx = (dx / len) * 26;
+        h.vy = (dy / len) * 18;
+        h.facing = h.vx >= 0 ? 1 : -1;
+      }
+      h.stateTimer -= dt;
+      if (h.stateTimer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.65) {
+          h.state = roll < 0.2 ? 'trot' : 'walk';
+          const ang = Math.random() * Math.PI * 2;
+          const spd = h.state === 'trot' ? 24 : 13;
+          h.vx = Math.cos(ang) * spd;
+          h.vy = Math.sin(ang) * spd * 0.72;
+          h.facing = h.vx >= 0 ? 1 : -1;
+          h.stateTimer = 2.0 + Math.random() * 2.8;
+        } else if (roll < 0.85) {
+          h.state = 'graze';
+          h.vx = 0;
+          h.vy = 0;
+          h.stateTimer = 1.8 + Math.random() * 2.2;
+        } else {
+          h.state = 'idle';
+          h.vx = 0;
+          h.vy = 0;
+          h.stateTimer = 1.2 + Math.random() * 1.8;
+        }
+      }
+      if (h.state === 'walk' || h.state === 'trot') {
+        h.x += h.vx * dt;
+        h.y += h.vy * dt;
+      }
+      if (h.x < 10) { h.x = 10; h.vx = Math.abs(h.vx); h.facing = 1; }
+      else if (h.x > this.gridW - 10) { h.x = this.gridW - 10; h.vx = -Math.abs(h.vx); h.facing = -1; }
+      if (h.y < 14) { h.y = 14; h.vy = Math.abs(h.vy); }
+      else if (h.y > this.gridH - 8) { h.y = this.gridH - 8; h.vy = -Math.abs(h.vy); }
     }
 
     // Rare wild rabbits hopping across the screen
@@ -948,12 +1140,23 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
     // 2. Cozy golden-tan dirt paths around the pens & crop rows
     this.drawPaths(ctx);
 
-    // 3. Grass tufts & wildflowers
+    // 3. Pen interiors (soil, mud puddle, hay bales, troughs, top fence)
+    for (const pen of this.pens) {
+      this.drawPenBackground(ctx, pen);
+    }
+
+    // 3b. Mottled grass patches & dense tufts/wildflowers in AND out of pens
+    for (const gp of this.grassPatches) {
+      ctx.fillStyle = gp.c;
+      ctx.fillRect(gp.x, gp.y, gp.w, gp.h);
+    }
     for (const g of this.grassDetails) {
       if (g.type === 'tuft') {
-        ctx.fillStyle = '#5a9e39';
+        ctx.fillStyle = '#4e9132';
         ctx.fillRect(g.x, g.y, 1, 2);
         ctx.fillRect(g.x + 2, g.y + 1, 1, 1);
+        ctx.fillStyle = '#8ad362';
+        ctx.fillRect(g.x + 1, g.y - 1, 1, 1);
       } else if (g.type === 'clover') {
         ctx.fillStyle = '#8ad362';
         ctx.fillRect(g.x, g.y, 2, 1);
@@ -966,9 +1169,7 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // 4. Pen interiors (soil, mud puddle, hay bales, troughs, top fence)
     for (const pen of this.pens) {
-      this.drawPenBackground(ctx, pen);
       this.drawFenceTop(ctx, pen);
     }
 
@@ -1000,8 +1201,14 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
     for (const a of this.animals) {
       drawList.push({ y: a.y, draw: () => this.drawAnimal(ctx, a) });
     }
+    for (const h of this.horses) {
+      drawList.push({ y: h.y, draw: () => this.drawHorse(ctx, h) });
+    }
     for (const tr of this.trees) {
       drawList.push({ y: tr.y, draw: () => this.drawAppleTree(ctx, tr) });
+    }
+    for (const ok of this.oakTrees) {
+      drawList.push({ y: ok.y, draw: () => this.drawOakTree(ctx, ok) });
     }
 
     drawList.sort((a, b) => a.y - b.y);
@@ -1272,85 +1479,131 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
 
     if (a.kind === 'chicken') {
       const body = a.variant === 0 ? '#ffffff' : a.variant === 1 ? '#e8b878' : '#ffe36e';
-      // Legs
+      const shade = a.variant === 0 ? '#cbd5e1' : a.variant === 1 ? '#b87f3e' : '#e0b32b';
+      const wing = a.variant === 0 ? '#e2e8f0' : a.variant === 1 ? '#c99352' : '#f2c94c';
+      // Legs & toes
       ctx.fillStyle = '#e8932c';
-      ctx.fillRect(-1, -1, 1, 1);
+      ctx.fillRect(-2, -1, 1, 1);
       ctx.fillRect(1, -1 - step, 1, 1);
-      // Body
+      // Tail feathers
+      ctx.fillStyle = shade;
+      ctx.fillRect(-4, -5, 1, 2);
+      ctx.fillRect(-5, -6, 1, 1);
+      // Body + belly shading
       ctx.fillStyle = body;
       ctx.fillRect(-3, -5, 5, 4);
       ctx.fillRect(-2, -6 + headBob, 4, 2);
-      // Wing detail
-      ctx.fillStyle = a.variant === 0 ? '#e6e6e6' : '#c99352';
-      ctx.fillRect(-2, -4, 2, 2);
-      // Comb & Beak
+      ctx.fillStyle = shade;
+      ctx.fillRect(-3, -2, 4, 1);
+      // Wing & feather highlight
+      ctx.fillStyle = wing;
+      ctx.fillRect(-2, -4, 3, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-1, -4, 1, 1);
+      // Comb, Wattle & Beak
       ctx.fillStyle = '#e03b3b';
       ctx.fillRect(0, -7 + headBob, 2, 1);
+      ctx.fillRect(1, -4 + headBob, 1, 1);
       ctx.fillStyle = '#f2a93b';
-      ctx.fillRect(2, -5 + headBob, 1, 1);
+      ctx.fillRect(2, -5 + headBob, 2, 1);
       // Eye
-      ctx.fillStyle = '#222222';
+      ctx.fillStyle = '#1e1e1e';
       ctx.fillRect(1, -6 + headBob, 1, 1);
     } else if (a.kind === 'cow') {
       const coat = a.variant === 2 ? '#b37447' : '#ffffff';
-      const spot = a.variant === 2 ? '#784826' : '#2c2c2c';
-      // Legs
+      const shade = a.variant === 2 ? '#8f5933' : '#e2e8f0';
+      const spot = a.variant === 2 ? '#61381b' : '#2c2c2c';
+      // Swishing tail
+      ctx.fillStyle = spot;
+      ctx.fillRect(-6, -6 + step, 1, 3);
+      // Legs & hooves
       ctx.fillStyle = coat;
       ctx.fillRect(-4, -2, 2, 2);
       ctx.fillRect(2, -2 - step, 2, 2);
-      // Body
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(-4, -1, 2, 1);
+      ctx.fillRect(2, -1 - step, 2, 1);
+      // Body + belly shadow
       ctx.fillStyle = coat;
       ctx.fillRect(-5, -7, 9, 5);
-      // Spots
+      ctx.fillStyle = shade;
+      ctx.fillRect(-5, -3, 8, 1);
+      // Detailed spots & saddle patch
       ctx.fillStyle = spot;
-      ctx.fillRect(-3, -6, 3, 2);
-      ctx.fillRect(1, -5, 2, 2);
-      // Head
+      ctx.fillRect(-4, -7, 3, 2);
+      ctx.fillRect(-1, -5, 2, 2);
+      ctx.fillRect(2, -6, 2, 2);
+      // Udder detail
+      ctx.fillStyle = '#f9a8d4';
+      ctx.fillRect(-1, -2, 2, 1);
+      // Head, ear, snout & horns
       ctx.fillStyle = coat;
       ctx.fillRect(3, -9 + headBob, 4, 4);
-      // Snout & Horns
+      ctx.fillStyle = spot;
+      ctx.fillRect(2, -9 + headBob, 1, 1); // ear
       ctx.fillStyle = '#f4b6c2';
-      ctx.fillRect(5, -6 + headBob, 2, 2);
+      ctx.fillRect(5, -6 + headBob, 3, 2);
+      ctx.fillStyle = '#be185d';
+      ctx.fillRect(7, -6 + headBob, 1, 1); // nostril
       ctx.fillStyle = '#d4c392';
       ctx.fillRect(3, -10 + headBob, 1, 1);
       ctx.fillRect(5, -10 + headBob, 1, 1);
       // Eye
-      ctx.fillStyle = '#222222';
+      ctx.fillStyle = '#1e1e1e';
       ctx.fillRect(5, -8 + headBob, 1, 1);
     } else if (a.kind === 'pig') {
       const skin = a.variant === 1 ? '#f59ab0' : '#ffb3c6';
-      const shade = '#e07a94';
-      // Legs
+      const shade = '#d96b88';
+      const rim = '#ffd1dc';
+      // Legs & hooves
       ctx.fillStyle = shade;
       ctx.fillRect(-3, -2, 1, 2);
       ctx.fillRect(2, -2 - step, 1, 2);
-      // Body
+      ctx.fillStyle = '#4a2c2a';
+      ctx.fillRect(-3, -1, 1, 1);
+      ctx.fillRect(2, -1 - step, 1, 1);
+      // Body + top rim + belly shade
       ctx.fillStyle = skin;
       ctx.fillRect(-4, -6, 8, 4);
+      ctx.fillStyle = rim;
+      ctx.fillRect(-3, -6, 6, 1);
+      ctx.fillStyle = shade;
+      ctx.fillRect(-4, -3, 7, 1);
       // Curly tail
       ctx.fillStyle = shade;
       ctx.fillRect(-5, -5, 1, 1);
-      // Head & Snout
+      ctx.fillRect(-6, -6, 1, 1);
+      // Head, floppy ear & snout
       ctx.fillStyle = skin;
-      ctx.fillRect(2, -7 + headBob, 4, 4);
+      ctx.fillRect(2, -8 + headBob, 4, 5);
       ctx.fillStyle = shade;
-      ctx.fillRect(5, -5 + headBob, 2, 2);
+      ctx.fillRect(2, -8 + headBob, 2, 1); // ear
+      ctx.fillRect(5, -5 + headBob, 2, 2); // snout
+      ctx.fillStyle = '#9d174d';
+      ctx.fillRect(6, -5 + headBob, 1, 1); // nostril
       // Eye
-      ctx.fillStyle = '#222222';
-      ctx.fillRect(4, -6 + headBob, 1, 1);
+      ctx.fillStyle = '#1e1e1e';
+      ctx.fillRect(4, -7 + headBob, 1, 1);
     } else if (a.kind === 'sheep') {
       const wool = a.variant === 2 ? '#e6dec8' : '#fffdf5';
+      const woolShade = a.variant === 2 ? '#c7bda3' : '#e2dcc8';
       // Legs
       ctx.fillStyle = '#333333';
       ctx.fillRect(-3, -2, 1, 2);
       ctx.fillRect(2, -2 - step, 1, 2);
-      // Fluffy wool body
+      // Fluffy layered wool body
       ctx.fillStyle = wool;
       ctx.fillRect(-4, -7, 8, 5);
       ctx.fillRect(-3, -8, 6, 1);
-      // Dark face
-      ctx.fillStyle = '#383838';
+      ctx.fillRect(-5, -6, 1, 3);
+      ctx.fillStyle = woolShade;
+      ctx.fillRect(-4, -3, 7, 1);
+      ctx.fillRect(-2, -6, 2, 1);
+      ctx.fillRect(1, -5, 2, 1);
+      // Dark face & ear
+      ctx.fillStyle = '#2e2e2e';
       ctx.fillRect(3, -6 + headBob, 3, 3);
+      ctx.fillRect(2, -6 + headBob, 1, 1);
       // Wool tuft on head
       ctx.fillStyle = wool;
       ctx.fillRect(3, -7 + headBob, 2, 1);
@@ -1587,5 +1840,130 @@ export class FarmComponent implements AfterViewInit, OnDestroy {
         ctx.fillRect(x - 1, flapUp ? by - 5 : by - 1, 2, 2);
       }
     }
+  }
+
+  private drawHorse(ctx: CanvasRenderingContext2D, h: Horse): void {
+    const x = Math.round(h.x);
+    const y = Math.round(h.y);
+    const drawY = Math.round(y - h.hopY);
+    const moving = h.state === 'walk' || h.state === 'trot';
+    const stepA = moving ? (Math.sin(h.animPhase) > 0 ? 1 : 0) : 0;
+    const stepB = moving ? (Math.cos(h.animPhase) > 0 ? 1 : 0) : 0;
+    const headBob = h.state === 'graze' ? 3 : 0;
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.fillRect(x - 6, y, 12, 2);
+
+    ctx.save();
+    ctx.translate(x, drawY);
+    ctx.scale(h.facing, 1);
+
+    const coat = h.variant === 0 ? '#9a5428' : '#e6c280';
+    const coatShade = h.variant === 0 ? '#733b18' : '#c49b52';
+    const coatHi = h.variant === 0 ? '#b86c39' : '#f5dca8';
+    const mane = h.variant === 0 ? '#29170b' : '#fffbeb';
+
+    // Flowing tail
+    ctx.fillStyle = mane;
+    ctx.fillRect(-8, -9 + stepA, 2, 5);
+    ctx.fillRect(-9, -7 + stepA, 1, 4);
+
+    // 4 animated legs + dark hooves
+    ctx.fillStyle = coatShade;
+    ctx.fillRect(-5, -5, 2, 4 - stepB);
+    ctx.fillRect(2, -5, 2, 4 - stepA);
+    ctx.fillStyle = coat;
+    ctx.fillRect(-3, -5, 2, 4 - stepA);
+    ctx.fillRect(4, -5, 2, 4 - stepB);
+    ctx.fillStyle = '#1c1917';
+    ctx.fillRect(-5, -2 - stepB, 2, 1);
+    ctx.fillRect(-3, -2 - stepA, 2, 1);
+    ctx.fillRect(2, -2 - stepA, 2, 1);
+    ctx.fillRect(4, -2 - stepB, 2, 1);
+
+    // Muscular barrel body + saddle/blanket detail
+    ctx.fillStyle = coat;
+    ctx.fillRect(-6, -10, 12, 6);
+    ctx.fillStyle = coatHi;
+    ctx.fillRect(-5, -10, 10, 1);
+    ctx.fillStyle = coatShade;
+    ctx.fillRect(-6, -5, 11, 1);
+    // Cozy farm saddle blanket
+    ctx.fillStyle = h.variant === 0 ? '#dc2626' : '#2563eb';
+    ctx.fillRect(-2, -10, 5, 3);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(-2, -8, 5, 1);
+
+    // Neck & head
+    ctx.fillStyle = coat;
+    ctx.fillRect(4, -14 + headBob, 3, 5);
+    ctx.fillRect(5, -15 + headBob, 5, 4);
+    // Snout & white blaze
+    ctx.fillStyle = coatShade;
+    ctx.fillRect(9, -13 + headBob, 2, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(8, -14 + headBob, 1, 2);
+    // Flowing mane & ears
+    ctx.fillStyle = mane;
+    ctx.fillRect(3, -15 + headBob, 2, 5);
+    ctx.fillStyle = coat;
+    ctx.fillRect(5, -17 + headBob, 1, 2);
+    ctx.fillRect(7, -16 + headBob, 1, 1);
+    // Eye
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(7, -14 + headBob, 1, 1);
+
+    ctx.restore();
+
+    if (h.emote) {
+      this.drawEmote(ctx, x, drawY - 19, h.emote);
+    }
+  }
+
+  private drawOakTree(ctx: CanvasRenderingContext2D, ok: OakTree): void {
+    const jiggle = ok.shakeTimer > 0 ? Math.round(Math.sin(ok.shakeTimer * 55) * 1.6) : 0;
+    const x = Math.round(ok.x);
+    const y = Math.round(ok.y);
+
+    // Wide soft ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.fillRect(x - 16, y - 2, 32, 5);
+    ctx.fillRect(x - 12, y - 3, 24, 7);
+
+    // Thick gnarled oak trunk + roots
+    ctx.fillStyle = '#5c371d';
+    ctx.fillRect(x - 4, y - 16, 8, 16);
+    ctx.fillRect(x - 7, y - 3, 14, 3);
+    ctx.fillStyle = '#7c4d2b';
+    ctx.fillRect(x - 3, y - 16, 3, 15);
+    ctx.fillStyle = '#422512';
+    ctx.fillRect(x + 1, y - 15, 2, 14);
+    ctx.fillRect(x - 1, y - 9, 2, 2); // bark knot
+
+    // Extra large multi-tiered lush oak canopy
+    const cx = x + jiggle;
+    ctx.fillStyle = '#255e2a';
+    ctx.fillRect(cx - 18, y - 32, 36, 17);
+    ctx.fillRect(cx - 15, y - 37, 30, 24);
+    ctx.fillRect(cx - 10, y - 40, 20, 6);
+
+    ctx.fillStyle = '#38853c';
+    ctx.fillRect(cx - 16, y - 34, 32, 15);
+    ctx.fillRect(cx - 12, y - 38, 24, 18);
+
+    ctx.fillStyle = '#56ad4c';
+    ctx.fillRect(cx - 13, y - 35, 16, 8);
+    ctx.fillRect(cx - 7, y - 39, 14, 6);
+    ctx.fillRect(cx + 3, y - 31, 10, 6);
+
+    // Sunlit leaf dapple highlights & acorns
+    ctx.fillStyle = '#7cd162';
+    ctx.fillRect(cx - 10, y - 36, 6, 3);
+    ctx.fillRect(cx - 2, y - 38, 5, 3);
+    ctx.fillRect(cx + 6, y - 30, 4, 2);
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(cx - 9, y - 24, 2, 2);
+    ctx.fillRect(cx + 7, y - 26, 2, 2);
   }
 }

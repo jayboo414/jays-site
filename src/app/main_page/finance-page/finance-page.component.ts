@@ -16,21 +16,21 @@ interface NavItem {
 })
 export class FinancePageComponent implements OnInit {
   availableImages: string[] = [
-    'images/flower_backgrounds/IMG_7433.JPG',
-    'images/flower_backgrounds/P1011785.JPG',
-    'images/flower_backgrounds/P1011843.JPG',
-    'images/flower_backgrounds/P1011855.JPG',
-    'images/flower_backgrounds/P1011909.JPG',
-    'images/flower_backgrounds/P1011929.JPG',
-    'images/flower_backgrounds/P1012178.JPG',
-    'images/flower_backgrounds/P1012216.JPG',
-    'images/flower_backgrounds/P1012312.JPG',
-    'images/flower_backgrounds/P1014435.JPG',
-    'images/flower_backgrounds/P1015074.JPG',
-    'images/flower_backgrounds/P1015075.JPG',
-    'images/flower_backgrounds/P1015079.JPG',
-    'images/flower_backgrounds/P1015111.JPG',
-    'images/flower_backgrounds/P1015112.JPG'
+    'images/flower_backgrounds/IMG_7433.webp',
+    'images/flower_backgrounds/P1011785.webp',
+    'images/flower_backgrounds/P1011843.webp',
+    'images/flower_backgrounds/P1011855.webp',
+    'images/flower_backgrounds/P1011909.webp',
+    'images/flower_backgrounds/P1011929.webp',
+    'images/flower_backgrounds/P1012178.webp',
+    'images/flower_backgrounds/P1012216.webp',
+    'images/flower_backgrounds/P1012312.webp',
+    'images/flower_backgrounds/P1014435.webp',
+    'images/flower_backgrounds/P1015074.webp',
+    'images/flower_backgrounds/P1015075.webp',
+    'images/flower_backgrounds/P1015079.webp',
+    'images/flower_backgrounds/P1015111.webp',
+    'images/flower_backgrounds/P1015112.webp'
   ];
 
   navItems: NavItem[] = [

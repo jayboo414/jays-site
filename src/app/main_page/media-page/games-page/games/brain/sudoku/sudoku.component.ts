@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 @Component({
   selector: 'app-sudoku',
@@ -30,7 +31,8 @@ export class SudokuComponent {
 
   constructor(
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.showInstructions = !this.userData.shouldSkipInstructions('sudoku');
     this.gamesPlayed = this.userData.getStat('sudokuPlayed');
@@ -186,6 +188,7 @@ export class SudokuComponent {
       this.easyWins = this.userData.incrementStat('sudokuEasyWins');
     } else {
       this.hardWins = this.userData.incrementStat('sudokuHardWins');
+      this.achievements.trackEvent('wiz');
     }
     this.sfx.playWin();
   }

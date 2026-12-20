@@ -11,6 +11,7 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
   private animId = 0;
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -120,6 +121,52 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
       vy: (i % 3 === 0 ? 1 : -1) * (1.1 + Math.random() * 0.8),
       rot: Math.random() * Math.PI * 2
     }));
+
+    // Flashing background news stories
+    const newsHeadlines = [
+      'BREAKING: GIANT CHICKEN SPOTTED ON NEON GRID',
+      'ALERT: 9 RAINBOW KITTIES EXCEED SPEED LIMIT',
+      'TRAFFIC: STOP SIGNS SPINNING OUT OF CONTROL',
+      'WEATHER: FRACTAL LIGHTNING & AUTUMN LEAVES',
+      'LIVE: SALSA DANCERS UNDEFEATED ON HORIZON',
+      'TECH: TERMINAL CODE OVERFLOW IN SECTOR 7G',
+      'SPORTS: PIXEL BATTER HITS 400TH HOME RUN',
+      'SKY WATCH: FLOATING LANTERNS LIGHT THE NIGHT'
+    ];
+    const newsFlashes = Array.from({ length: 3 }, (_, i) => ({
+      text: newsHeadlines[(i * 3) % newsHeadlines.length],
+      x: 30 + (i % 2) * Math.max(60, W * 0.36),
+      y: 36 + i * Math.max(65, H * 0.16),
+      timer: 50 + i * 45,
+      idx: i * 3,
+      color: ['#f72585', '#00f5d4', '#ffbe0b'][i % 3]
+    }));
+
+    // Floating sky lanterns
+    const lanternPalettes = [
+      { body: '#ff7b00', glow: '#ff9e00', rim: '#ffd166' },
+      { body: '#ff4d6d', glow: '#ff758f', rim: '#ffb3c1' },
+      { body: '#f59e0b', glow: '#fbbf24', rim: '#fef08a' },
+      { body: '#fb7185', glow: '#fda4af', rim: '#ffe4e6' }
+    ];
+    const lanterns = Array.from({ length: 16 }, (_, i) => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vy: 0.45 + Math.random() * 0.55,
+      swayAmp: 10 + Math.random() * 14,
+      phase: Math.random() * Math.PI * 2,
+      scale: 0.75 + Math.random() * 0.55,
+      pal: lanternPalettes[i % lanternPalettes.length]
+    }));
+
+    // Giant neon chicken
+    const giantChicken = {
+      x: W * 0.72,
+      y: Math.max(150, H * 0.68),
+      vx: -1.45,
+      walkPhase: 0,
+      cluckTimer: 0
+    };
 
     const drawBird = (b: (typeof birds)[number]) => {
       const flap = Math.sin(b.phase) * 14;
@@ -424,6 +471,10 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
     };
 
     const loop = () => {
+      if (document.hidden) {
+        this.animId = requestAnimationFrame(loop);
+        return;
+      }
       tick += S;
       ctx.fillStyle = 'rgba(5, 3, 12, 0.28)';
       ctx.fillRect(0, 0, W, H);
@@ -439,6 +490,50 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
           drops[i] = 0;
         }
       }
+
+      // 1b. Flashing news stories in the background
+      ctx.save();
+      for (const nf of newsFlashes) {
+        nf.timer -= S;
+        if (nf.timer <= 0) {
+          nf.idx = (nf.idx + 1) % newsHeadlines.length;
+          nf.text = newsHeadlines[nf.idx];
+          nf.x = 24 + Math.random() * Math.max(40, W - 460);
+          nf.y = 32 + Math.random() * Math.max(60, H * 0.45);
+          nf.timer = 110 + Math.floor(Math.random() * 80);
+        }
+        const blink = Math.sin(tick * 0.35 + nf.idx) > -0.35;
+        if (!blink) continue;
+
+        ctx.font = 'bold 13px monospace';
+        const textW = ctx.measureText(nf.text).width;
+        const boxW = Math.min(W - 32, textW + 106);
+        const boxH = 26;
+
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(nf.x, nf.y, boxW, boxH);
+
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = nf.color;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(nf.x, nf.y, boxW, boxH);
+
+        // Flashing "NEWS" tag
+        ctx.fillStyle = nf.color;
+        ctx.fillRect(nf.x + 4, nf.y + 4, 48, 18);
+        ctx.fillStyle = '#09090b';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('NEWS', nf.x + 28, nf.y + 13);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(nf.text, nf.x + 60, nf.y + 13, Math.max(40, boxW - 68));
+      }
+      ctx.restore();
 
       // 2. Moving neon grid on the bottom
       const horizon = H * 0.54;
@@ -753,12 +848,193 @@ export class NeonComponent implements AfterViewInit, OnDestroy {
         ctx.restore();
       }
 
+      // 16. Floating sky lanterns
+      for (const lan of lanterns) {
+        lan.y -= lan.vy * S;
+        lan.phase += 0.025 * S;
+        if (lan.y < -45) {
+          lan.y = H + 35;
+          lan.x = Math.random() * W;
+        }
+        const lx = lan.x + Math.sin(lan.phase) * lan.swayAmp;
+        const sc = lan.scale;
+
+        ctx.save();
+        ctx.translate(lx, lan.y);
+        ctx.scale(sc, sc);
+        ctx.shadowColor = lan.pal.glow;
+        ctx.shadowBlur = 18;
+
+        // Warm paper lantern body (tapered trapezoid/oval)
+        const lGrad = ctx.createLinearGradient(0, -18, 0, 14);
+        lGrad.addColorStop(0, lan.pal.body);
+        lGrad.addColorStop(0.65, lan.pal.glow);
+        lGrad.addColorStop(1, lan.pal.rim);
+        ctx.fillStyle = lGrad;
+        ctx.beginPath();
+        ctx.moveTo(-9, -14);
+        ctx.quadraticCurveTo(0, -21, 9, -14);
+        ctx.lineTo(12, 6);
+        ctx.lineTo(7, 13);
+        ctx.lineTo(-7, 13);
+        ctx.lineTo(-12, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lantern ribs & bottom rim
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(124, 45, 18, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-4, -17);
+        ctx.lineTo(-4, 13);
+        ctx.moveTo(4, -17);
+        ctx.lineTo(4, 13);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-7, 13);
+        ctx.lineTo(7, 13);
+        ctx.stroke();
+
+        // Flickering inner flame
+        const flicker = 2 + Math.sin(tick * 0.45 + lan.phase) * 0.8;
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.arc(0, 10, flicker, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 17. Giant neon chicken strutting across the scene
+      giantChicken.x += giantChicken.vx * S;
+      giantChicken.walkPhase += 0.14 * S;
+      giantChicken.cluckTimer += S;
+      if (giantChicken.x < 95) {
+        giantChicken.x = 95;
+        giantChicken.vx = Math.abs(giantChicken.vx);
+      } else if (giantChicken.x > W - 95) {
+        giantChicken.x = W - 95;
+        giantChicken.vx = -Math.abs(giantChicken.vx);
+      }
+
+      {
+        const bob = Math.abs(Math.sin(giantChicken.walkPhase)) * 6;
+        const stride = Math.sin(giantChicken.walkPhase) * 14;
+        const dir = giantChicken.vx >= 0 ? 1 : -1;
+
+        ctx.save();
+        ctx.translate(giantChicken.x, giantChicken.y - bob);
+        ctx.scale(dir, 1);
+
+        // Legs & claws
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-12, 34);
+        ctx.lineTo(-12 + stride, 62);
+        ctx.lineTo(-4 + stride, 64);
+        ctx.moveTo(10, 34);
+        ctx.lineTo(10 - stride, 62);
+        ctx.lineTo(18 - stride, 64);
+        ctx.stroke();
+
+        // Giant feathered tail
+        ctx.shadowColor = '#00f5d4';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(-36, -6);
+        ctx.quadraticCurveTo(-74, -44, -64, -12);
+        ctx.quadraticCurveTo(-80, -18, -56, 8);
+        ctx.quadraticCurveTo(-70, 18, -36, 18);
+        ctx.closePath();
+        ctx.fill();
+
+        // Plump giant chicken body
+        ctx.beginPath();
+        ctx.ellipse(-4, 10, 44, 32, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Neck & head
+        ctx.beginPath();
+        ctx.ellipse(32, -26, 20, 22, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(22, -10, 18, 22, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Neon red comb on head
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(24, -48, 8, 0, Math.PI * 2);
+        ctx.arc(34, -50, 9, 0, Math.PI * 2);
+        ctx.arc(44, -45, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Red wattle under beak
+        ctx.beginPath();
+        ctx.ellipse(44, -10, 6, 9, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Big orange beak
+        ctx.shadowColor = '#fb923c';
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(49, -28);
+        ctx.lineTo(68, -22);
+        ctx.lineTo(49, -16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Flapping wing
+        const wingFlap = Math.sin(giantChicken.walkPhase * 1.4) * 5;
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(-8, 10 + wingFlap, 24, 15, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Expressive eye
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(40, -30, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(41.5, -31.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Periodic neon "BOK!" speech bubble
+        if (Math.floor(giantChicken.cluckTimer / 90) % 2 === 0 && giantChicken.cluckTimer % 90 < 40) {
+          ctx.save();
+          ctx.font = 'bold 16px monospace';
+          ctx.fillStyle = '#ffbe0b';
+          ctx.shadowColor = '#ffbe0b';
+          ctx.shadowBlur = 10;
+          ctx.textAlign = 'center';
+          ctx.fillText('BOK!!', giantChicken.x + dir * 48, giantChicken.y - bob - 64);
+          ctx.restore();
+        }
+      }
+
       this.animId = requestAnimationFrame(loop);
     };
     this.animId = requestAnimationFrame(loop);
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 }

@@ -93,11 +93,13 @@ export class SushiMazeComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    if (typeof window === 'undefined') return;
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
     this.resetGame();
   }
 
   ngOnDestroy(): void {
+    if (typeof window === 'undefined') return;
     cancelAnimationFrame(this.animId);
   }
 

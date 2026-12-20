@@ -28,7 +28,7 @@ interface PositionedNode {
 export class AboutSiteComponent implements AfterViewInit {
   @ViewChild('sitemapContainer') sitemapContainer?: ElementRef<HTMLDivElement>;
   activeTab: 'sitemap' | 'achievements' | 'info' | 'patch-notes' | 'settings' = 'sitemap';
-  patchNotes = 'Initial Launch: Added games(Multiplayer, Arcade, Brain, Casino), animation, articles, poems, short stories, weather, calculator, calender, dictionary, conversions, clock, notepad, settings, faith, site info, about me, map \n Version 1.1: Added finance-> crypto, economy, exchange rates, indexes, stocks. Library. Museum art. Pokedex. Added, updated animations and games.';
+  patchNotes = 'Initial Launch: Added games(Multiplayer, Arcade, Brain, Casino), animation, articles, poems, short stories, weather, calculator, calender, dictionary, conversions, clock, notepad, settings, faith, site info, about me, map \n Version 1.1: Added finance-> crypto, economy, exchange rates, indexes, stocks. Library. Museum art. Pokedex. Added/updated animations and games. Added ui settings. \n Version 1.2: Added achievements. Added sports standings. Added instagram feed. Added photo albums. Added/updated animations and games. Added wikipedia. Added news feed. Updated site map. Added quotes. Added random button';
   cookieMessage = 'This site stores data like game highscores, visited pages, notes, and calender entries in your cookies. No data is collected. Disable cookies on this site to opt out.';
   cookiesCleared = false;
   showResetConfirm = false;
@@ -65,6 +65,7 @@ export class AboutSiteComponent implements AfterViewInit {
             route: '/animation',
             children: [
               { label: 'Aquarium', route: '/animation/aquarium' },
+              { label: 'Carnival', route: '/animation/carnival' },
               { label: 'Circus', route: '/animation/circus' },
               { label: 'Conway', route: '/animation/conway' },
               { label: 'Cyber', route: '/animation/cyber' },
@@ -116,13 +117,18 @@ export class AboutSiteComponent implements AfterViewInit {
                       { label: 'Maze', route: '/games/adventure/maze' }
                     ]
                   },
+                  { label: 'Aim Trainer', route: '/games/aim-trainer' },
                   { label: 'Block Drop', route: '/games/block-drop' },
                   { label: 'Infection', route: '/games/infection' },
                   { label: 'Pokedex', route: '/games/pokedex' },
                   { label: 'Match', route: '/games/match' },
                   { label: 'Paint', route: '/games/paint' },
                   { label: 'Parkour', route: '/games/parkour' },
+                  { label: 'Platformer', route: '/games/platformer' },
+                  { label: 'Pizza Shop', route: '/games/pizza-shop' },
+                  { label: 'Flamethrower', route: '/games/flamethrower' },
                   { label: 'Penguin Fly', route: '/games/penguin-fly' },
+                  { label: 'Rogue', route: '/games/rogue' },
                   { label: 'Snake', route: '/games/snake' },
                   { label: 'Sushi Maze', route: '/games/sushi-maze' },
                   { label: 'Penguin Slide', route: '/games/penguin-slide' },
@@ -142,6 +148,7 @@ export class AboutSiteComponent implements AfterViewInit {
                   { label: 'Minesweeper', route: '/games/minesweeper' },
                   { label: 'Puzzle', route: '/games/puzzle' },
                   { label: 'Reaction', route: '/games/reaction' },
+                  { label: 'Sand Sift', route: '/games/sand-sift' },
                   { label: 'State Guesser', route: '/games/state-guesser' },
                   { label: 'Sudoku', route: '/games/sudoku' },
                   { label: 'Trivia', route: '/games/trivia' },
@@ -196,6 +203,7 @@ export class AboutSiteComponent implements AfterViewInit {
               { label: 'Art', route: '/photos/art' },
               { label: 'Buildings', route: '/photos/buildings' },
               { label: 'Flowers', route: '/photos/flowers' },
+              { label: 'Instagram', route: '/photos/instagram' },
               {
                 label: 'Museums',
                 route: '/photos/museums',
@@ -507,6 +515,41 @@ export class AboutSiteComponent implements AfterViewInit {
           const childX = x + ux * forward + tx * lateral;
           const childY = y + uy * forward + ty * lateral;
           placeSubtree(children[i], depth + 1, idx, childX, childY, outAngle, 0.3, Math.hypot(forward, lateral));
+        }
+        return;
+      }
+
+      // If a branch node has many leaf children (like Arcade), pack its leaves cleanly in a grid
+      // and fan out its sub-branches separately so leaves never pile up on top of each other.
+      const branchChildren = children.filter((c) => !!c.children?.length);
+      const leafChildren = children.filter((c) => !c.children?.length);
+      if (depth > 0 && leafChildren.length >= 4 && branchChildren.length > 0) {
+        const perRow = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(leafChildren.length))));
+        const step = 330;
+        const rowStep = 205;
+        const leafAngle = outAngle - 0.22;
+        const ux = Math.cos(leafAngle);
+        const uy = Math.sin(leafAngle);
+        const tx = -uy;
+        const ty = ux;
+
+        for (let i = 0; i < leafChildren.length; i++) {
+          const row = Math.floor(i / perRow);
+          const col = i % perRow;
+          const colsInRow = Math.min(perRow, leafChildren.length - row * perRow);
+          const lateral = (col - (colsInRow - 1) / 2) * step;
+          const forward = 340 + row * rowStep;
+          const childX = x + ux * forward + tx * lateral;
+          const childY = y + uy * forward + ty * lateral;
+          placeSubtree(leafChildren[i], depth + 1, idx, childX, childY, leafAngle, 0.3, Math.hypot(forward, lateral));
+        }
+
+        const brAngle = outAngle + 0.58;
+        for (let i = 0; i < branchChildren.length; i++) {
+          const b = branchChildren[i];
+          const a = brAngle + (i - (branchChildren.length - 1) / 2) * 0.45;
+          const dist = 560;
+          placeSubtree(b, depth + 1, idx, x + Math.cos(a) * dist, y + Math.sin(a) * dist, a, 0.65, dist);
         }
         return;
       }

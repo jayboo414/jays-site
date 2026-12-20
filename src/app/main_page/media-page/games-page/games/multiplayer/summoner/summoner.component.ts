@@ -14,6 +14,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { AchievementsService } from '../../../../../../services/achievements.service';
 
 type MinionKind = 'warrior' | 'medic' | 'witch';
 
@@ -110,7 +111,8 @@ export class SummonerComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) platformId: Object,
     private userData: UserDataService,
-    private sfx: SoundEffectsService
+    private sfx: SoundEffectsService,
+    private achievements: AchievementsService
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
   }
@@ -207,6 +209,15 @@ export class SummonerComponent implements OnInit, AfterViewInit, OnDestroy {
       maxCooldown: spec.cd,
       walkPhase: Math.random() * 6
     });
+
+    const teamAlive = this.minions.filter((m) => m.team === team && m.hp > 0);
+    if (
+      teamAlive.some((m) => m.kind === 'warrior') &&
+      teamAlive.some((m) => m.kind === 'medic') &&
+      teamAlive.some((m) => m.kind === 'witch')
+    ) {
+      this.achievements.trackEvent('three_musketeers');
+    }
 
     this.spawnBurst(spawnX, GROUND_Y - 18, team === 1 ? '#a855f7' : '#ef4444', 8);
     this.sfx.playMove();
