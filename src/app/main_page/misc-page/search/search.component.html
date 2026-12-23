@@ -1,0 +1,52 @@
+<section class="search-page" aria-label="Google Programmable Search">
+  <header class="search-header">
+    <h1>SEARCH</h1>
+    <p class="subtitle">Powered by Google Programmable Search Engine</p>
+  </header>
+
+  @if (!engineId) {
+    <div class="setup-card">
+      <h2>Engine ID (`cx`) needed</h2>
+      <p>
+        Create an engine at
+        <a
+          href="https://programmablesearchengine.google.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          programmablesearchengine.google.com
+        </a>,
+        then paste your <code>cx</code> ID below (or set <code>DEFAULT_CSE_ENGINE_ID</code> in
+        <code>search.component.ts</code> so it loads automatically for everyone).
+      </p>
+
+      <div class="id-form">
+        <input
+          type="text"
+          class="id-input"
+          [value]="draftEngineId"
+          (input)="onEngineIdInput($event)"
+          (keydown.enter)="applyEngineId()"
+          placeholder="e.g. 0123456789abcdef0"
+          aria-label="Google Programmable Search Engine ID"
+        />
+        <button type="button" class="apply-btn" (click)="applyEngineId()">Load Search</button>
+      </div>
+    </div>
+  }
+
+  <div class="cse-shell">
+    @if (!embedAllowed && engineId) {
+      <div class="setup-card" style="margin-bottom: 0; border-width: 2px;">
+        <h2>Load Google Programmable Search?</h2>
+        <p>
+          Loading this search widget connects your browser to Google (<code>cse.google.com</code>),
+          which receives your IP address and may set third-party cookies or display ads. See our
+          <a routerLink="/privacy">Privacy Policy</a>.
+        </p>
+        <button type="button" class="apply-btn" (click)="allowEmbed()">Load Google Search</button>
+      </div>
+    }
+    <div #cseHost class="cse-host"></div>
+  </div>
+</section>

@@ -23,3 +23,32 @@
   margin: 0 0 0.5rem 0;
   line-height: 1.2;
 }
+
+.external-work-card {
+  margin: 2rem auto 0;
+  padding: 1.5rem;
+  border: 3px solid #000000;
+  background: #f9fafb;
+  max-width: 680px;
+
+  p {
+    margin: 0 0 1.25rem;
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+}
+
+.external-work-link {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  border: 3px solid #000000;
+  background: #ffd54f;
+  color: #000000;
+  font-weight: 900;
+  text-decoration: none;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}

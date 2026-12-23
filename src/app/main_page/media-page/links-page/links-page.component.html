@@ -1,0 +1,40 @@
+<div class="list-container">
+  @if (!activeFolder) {
+    <div class="list-header folders-header">
+      <span>Folder</span>
+      <span class="col-count">Links</span>
+    </div>
+    @for (folder of folders; track folder.id) {
+      <button type="button" class="folder-row" (click)="openFolder(folder)">
+        <span class="folder-title">📁 {{ folder.name }}</span>
+        <span class="col-count">{{ folder.links.length }} ›</span>
+      </button>
+    }
+  } @else {
+    <div class="folder-back-bar">
+      <button type="button" class="folder-back-btn" (click)="closeFolder()">
+        ← Back to Links
+      </button>
+      <span class="folder-heading">{{ activeFolder.name }}</span>
+    </div>
+
+    <div class="list-header links-header">
+      <span>URL</span>
+      <span>Description</span>
+    </div>
+
+    @for (item of activeFolder.links; track item.url) {
+      <div class="link-row">
+        <a
+          class="link-url"
+          [href]="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ item.url }} ↗
+        </a>
+        <span class="link-desc">{{ item.description }}</span>
+      </div>
+    }
+  }
+</div>

@@ -15,6 +15,19 @@
   </div>
 
   <div class="chart-stage">
-    <div #chartContainer class="tradingview-widget-container tv-host"></div>
+    @if (!embedAllowed) {
+      <div class="tv-consent-gate" style="margin:auto;max-width:520px;padding:1.75rem;background:#111827;color:#fff;border:3px solid #fff;text-align:center;">
+        <h2 style="margin:0 0 0.65rem;font-size:1.3rem;font-weight:900;">Load TradingView Charts?</h2>
+        <p style="margin:0 0 1.2rem;line-height:1.5;color:#d1d5db;">
+          Loading interactive index charts connects your browser to TradingView (<code>tradingview.com</code>),
+          which receives your IP address and may set third-party cookies. See our
+          <a routerLink="/privacy" style="color:#ffd54f;font-weight:700;">Privacy Policy</a>.
+        </p>
+        <button type="button" (click)="allowEmbed()" style="padding:0.65rem 1.3rem;border:2px solid #fff;background:#ffd54f;color:#000;font-weight:900;cursor:pointer;">
+          Load TradingView Charts
+        </button>
+      </div>
+    }
+    <div #chartContainer class="tradingview-widget-container tv-host" [style.display]="embedAllowed ? 'block' : 'none'"></div>
   </div>
 </div>

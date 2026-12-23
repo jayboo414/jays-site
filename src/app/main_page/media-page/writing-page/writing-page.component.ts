@@ -35,6 +35,7 @@ export class WritingPageComponent implements OnInit {
 
   navItems: NavItem[] = [
     { title: 'ARTICLES', link: '/writing/articles' },
+    { title: 'BOOKS', link: '/writing/books' },
     { title: 'OPEN LIBRARY', link: '/writing/open-library' },
     { title: 'POEMS', link: '/writing/poems' },
     { title: 'QUOTES', link: '/writing/quotes' },

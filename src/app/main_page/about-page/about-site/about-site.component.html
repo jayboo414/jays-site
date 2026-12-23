@@ -338,6 +338,9 @@
         <a href="https://github.com/jayboo414/jays-site" target="_blank"
           rel="noopener noreferrer">github.com/jayboo414/jays-site</a>
       </p>
+      <p>
+        <a routerLink="/privacy">Privacy Policy</a> · <a routerLink="/terms">Terms of Use</a>
+      </p>
       <hr />
       <pre class="license-text">MIT License
 
@@ -372,8 +375,8 @@ SOFTWARE.</pre>
   <div class="cookies-panel">
     <div class="cookies-card">
       <div class="theme-settings">
-        <p class="theme-heading">Change theme for site navigation</p>
-        <p class="theme-indicator">Current mode: <strong>{{ navThemeLabel }}</strong></p>
+        <h3 class="theme-heading">Navigation Bars</h3>
+        <p class="theme-indicator">Current theme: <strong>{{ navThemeLabel }}</strong></p>
         <div class="theme-buttons">
           <button type="button" class="toggle-btn" [class.active]="navTheme === 'light'" (click)="setNavTheme('light')">
             Light Mode
@@ -385,20 +388,236 @@ SOFTWARE.</pre>
             (click)="setNavTheme('default')">
             Default
           </button>
+          <button type="button" class="toggle-btn" [class.active]="navTheme === 'custom'"
+            (click)="setNavTheme('custom')">
+            Custom
+          </button>
+        </div>
+        <div class="settings-grid">
+        <div class="setting-row">
+          <span class="setting-label">Custom Background Color</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button type="button" class="toggle-btn" (click)="confirmCustomNavBgColor()">Confirm</button>
+            <app-color-picker [value]="customNavBgColor" (colorChange)="setDraftNavBgColor($event)"
+              ariaLabel="Custom nav bar background color" />
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Custom Text Color</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button type="button" class="toggle-btn" (click)="confirmCustomNavTextColor()">Confirm</button>
+            <app-color-picker [value]="customNavTextColor" (colorChange)="setDraftNavTextColor($event)"
+              ariaLabel="Custom nav bar text color" />
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Infinite Scroll on Nav Bars</span>
+          <button type="button" class="toggle-btn" [class.active]="!infiniteScrollDisabled"
+            (click)="toggleInfiniteScroll()">
+            {{ infiniteScrollDisabled ? 'Off' : 'On' }}
+          </button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Disable Nav Bar Hover</span>
+          <button type="button" class="toggle-btn" [class.active]="navHoverDisabled"
+            (click)="toggleNavHover()">
+            {{ navHoverDisabled ? 'On' : 'Off' }}
+          </button>
+        </div>
+        </div>
+        <div class="setting-row" style="margin-top: 0.75rem;">
+          <span class="setting-label">Hover Arrow</span>
+          <div class="theme-buttons" style="margin-top: 0;">
+            <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'default'"
+              (click)="setNavArrowStyle('default')">
+              Default
+            </button>
+            <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'black'"
+              (click)="setNavArrowStyle('black')">
+              Black
+            </button>
+            <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'white'"
+              (click)="setNavArrowStyle('white')">
+              White
+            </button>
+            <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'custom'"
+              (click)="setNavArrowStyle('custom')">
+              Custom
+            </button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Custom Hover Arrow Color</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button type="button" class="toggle-btn" (click)="confirmCustomNavArrowColor()">Confirm</button>
+            <app-color-picker [value]="customNavArrowColor" (colorChange)="setDraftNavArrowColor($event)"
+              ariaLabel="Custom hover arrow color" />
+          </div>
+        </div>
+        <div style="margin-top:0.85rem;width:100%;box-sizing:border-box;border:3px solid #000;overflow:hidden;">
+          <app-nav-bar
+            title="SAMPLE"
+            link="/about/site"
+            bgImage="images/flower_backgrounds/IMG_7433.webp"
+          />
         </div>
       </div>
       <hr class="settings-divider" />
-      <div class="setting-row">
-        <span class="setting-label">Infinite Scroll on Nav Bars</span>
-        <button type="button" class="toggle-btn" [class.active]="!infiniteScrollDisabled"
-          (click)="toggleInfiniteScroll()">
-          {{ infiniteScrollDisabled ? 'Off' : 'On' }}
-        </button>
+      <div class="theme-settings">
+        <h3 class="theme-heading">Background</h3>
+        <div class="theme-buttons">
+          <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'default'"
+            (click)="setSiteBgTheme('default')">
+            Default
+          </button>
+          <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'white'"
+            (click)="setSiteBgTheme('white')">
+            White
+          </button>
+          <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'black'"
+            (click)="setSiteBgTheme('black')">
+            Black
+          </button>
+          <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'custom'"
+            (click)="setSiteBgTheme('custom')">
+            Custom
+          </button>
+        </div>
+        <div class="setting-row" style="margin-top: 0.75rem;">
+          <span class="setting-label">Custom Site Background</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button type="button" class="toggle-btn" (click)="confirmCustomSiteBgColor()">Confirm</button>
+            <app-color-picker [value]="customSiteBgColor" (colorChange)="setDraftSiteBgColor($event)"
+              ariaLabel="Custom site background color" />
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Custom Header Text Color</span>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button type="button" class="toggle-btn" (click)="confirmCustomSiteHeaderTextColor()">Confirm</button>
+            <app-color-picker [value]="customSiteHeaderTextColor" (colorChange)="setDraftSiteHeaderTextColor($event)"
+              ariaLabel="Custom persistent header text color" />
+          </div>
+        </div>
+      </div>
+      <hr class="settings-divider" />
+      <div class="theme-settings">
+        <h3 class="theme-heading">Loading Rocket</h3>
+        <div class="setting-row">
+          <span class="setting-label">Disable Loading Rocket</span>
+          <button type="button" class="toggle-btn" [class.active]="loadingRocketDisabled"
+            (click)="toggleLoadingRocket()">
+            {{ loadingRocketDisabled ? 'On' : 'Off' }}
+          </button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Use Old Loading Rocket</span>
+          <button type="button" class="toggle-btn" [class.active]="oldLoadingRocketEnabled"
+            (click)="toggleOldLoadingRocket()">
+            {{ oldLoadingRocketEnabled ? 'On' : 'Off' }}
+          </button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Loading Bar Background</span>
+          <div class="theme-buttons">
+            <button type="button" class="toggle-btn" [class.active]="loadingBarStyle === 'space'"
+              (click)="setLoadingBarStyle('space')">
+              Space
+            </button>
+            <button type="button" class="toggle-btn" [class.active]="loadingBarStyle === 'gradient'"
+              (click)="setLoadingBarStyle('gradient')">
+              Gradient
+            </button>
+          </div>
+        </div>
+        <div style="margin-top:0.85rem;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:0.5rem;">
+          <div style="position:relative;width:100%;box-sizing:border-box;height:0.5in;border:3px solid #000;background:#fff;overflow:hidden;">
+            @if (sampleRocketLaunching) {
+              <div class="rocket-trail" [class.space-trail]="loadingBarStyle === 'space'">
+                @if (oldLoadingRocketEnabled) {
+                  <div class="pixel-rocket"></div>
+                } @else {
+                  <div class="rocket-assembly">
+                    <div class="rocket-flame" aria-hidden="true">
+                      <span class="flame-outer"></span>
+                      <span class="flame-mid"></span>
+                      <span class="flame-core"></span>
+                    </div>
+                    <img
+                      class="pixel-rocket-img"
+                      src="images/ui/pixel-rocket.webp"
+                      alt="Sample rocket"
+                      aria-hidden="true"
+                    />
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <button type="button" class="toggle-btn" (click)="launchSampleRocket()">
+            🚀 Launch Sample Rocket
+          </button>
+        </div>
+      </div>
+      <hr class="settings-divider" />
+      <div class="theme-settings pets-settings-section">
+        <h3 class="theme-heading">Path Bar Pets (Computer Only)</h3>
+        <div class="settings-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:center;">
+            <button type="button" class="toggle-btn" [class.active]="enabledPets.penguin"
+              (click)="togglePet('penguin')">
+              🐧 Penguin: {{ enabledPets.penguin ? 'On' : 'Off' }}
+            </button>
+            <div class="theme-buttons" style="margin-top:0;">
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.penguin === 0" (click)="setPetColor('penguin', 0)">Classic</button>
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.penguin === 1" (click)="setPetColor('penguin', 1)">Royal</button>
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.penguin === 2" (click)="setPetColor('penguin', 2)">Frost</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:center;">
+            <button type="button" class="toggle-btn" [class.active]="enabledPets.dog"
+              (click)="togglePet('dog')">
+              🐶 Dog: {{ enabledPets.dog ? 'On' : 'Off' }}
+            </button>
+            <div class="theme-buttons" style="margin-top:0;">
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.dog === 0" (click)="setPetColor('dog', 0)">Golden</button>
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.dog === 1" (click)="setPetColor('dog', 1)">Choco</button>
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.dog === 2" (click)="setPetColor('dog', 2)">Husky</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:center;">
+            <button type="button" class="toggle-btn" [class.active]="enabledPets.cat"
+              (click)="togglePet('cat')">
+              🐱 Cat: {{ enabledPets.cat ? 'On' : 'Off' }}
+            </button>
+            <div class="theme-buttons" style="margin-top:0;">
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.cat === 0" (click)="setPetColor('cat', 0)">Orange</button>
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.cat === 1" (click)="setPetColor('cat', 1)">Midnight</button>
+              <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
+                [class.active]="petColors.cat === 2" (click)="setPetColor('cat', 2)">Lilac</button>
+            </div>
+          </div>
+        </div>
+        <div class="sample-path-bar" aria-label="Sample path bar with enabled pets">
+          <app-path-bar-pets />
+          <span class="sample-path-text">Home / About / Site</span>
+        </div>
       </div>
       <hr class="settings-divider" />
       <p>{{ cookieMessage }}</p>
+      <p>
+        <a routerLink="/privacy">Privacy Policy</a> · <a routerLink="/terms">Terms of Use</a>
+      </p>
       <button class="reset-cookies-btn" (click)="showResetConfirm = true">
-        {{ cookiesCleared ? 'Cookies Reset!' : 'Reset Cookies' }}
+        {{ cookiesCleared ? 'Site Data Reset!' : 'Reset Site Data' }}
       </button>
     </div>
   </div>

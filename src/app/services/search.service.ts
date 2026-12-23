@@ -3,6 +3,7 @@ import { ARTICLES } from '../main_page/media-page/writing-page/articles-page/art
 import { POEMS } from '../main_page/media-page/writing-page/poems-page/poems-page.component';
 import { QUOTES } from '../main_page/media-page/writing-page/quotes-page/quotes-page.component';
 import { SHORT_STORIES } from '../main_page/media-page/writing-page/short-stories-page/short-stories-page.component';
+import { BOOKS } from '../main_page/media-page/writing-page/books-page/books.data';
 
 export interface SearchItem {
   title: string;
@@ -16,9 +17,12 @@ export class SearchService {
     // Main nav-bar pages
     { title: 'Home', route: '/', displayPath: 'home' },
     { title: 'Media', route: '/media', displayPath: 'home/media' },
+    { title: 'Links', route: '/links', displayPath: 'home/media/links' },
     { title: 'About', route: '/about', displayPath: 'home/about' },
     { title: 'About Jay', route: '/about/jay', displayPath: 'home/about/jay' },
     { title: 'About The Site', route: '/about/site', displayPath: 'home/about/site' },
+    { title: 'Privacy Policy', route: '/privacy', displayPath: 'home/privacy' },
+    { title: 'Terms of Use', route: '/terms', displayPath: 'home/terms' },
     { title: 'Animation', route: '/animation', displayPath: 'home/animation' },
     { title: 'Carnival', route: '/animation/carnival', displayPath: 'home/animation/carnival' },
     { title: 'Circus', route: '/animation/circus', displayPath: 'home/animation/circus' },
@@ -93,6 +97,7 @@ export class SearchService {
     { title: 'Solitaire', route: '/games/solitaire', displayPath: 'home/games/solitaire' },
     { title: 'Word Guesser', route: '/games/word-guesser', displayPath: 'home/games/word-guesser' },
     { title: 'Map', route: '/map', displayPath: 'home/misc/map' },
+    { title: 'Search', route: '/misc/search', displayPath: 'home/misc/search' },
     { title: 'LeafletJS Map', route: '/map/leafletjs', displayPath: 'home/misc/map/leafletjs' },
     { title: 'NYC Subway', route: '/map/nyc-subway', displayPath: 'home/misc/map/nyc-subway' },
     { title: 'USA AmCharts', route: '/map/amcharts', displayPath: 'home/misc/map/amcharts' },
@@ -151,6 +156,7 @@ export class SearchService {
     { title: 'Shop', route: '/shop', displayPath: 'home/shop' },
     { title: 'Writing', route: '/writing', displayPath: 'home/writing' },
     { title: 'Articles', route: '/writing/articles', displayPath: 'home/writing/articles' },
+    { title: 'Books', route: '/writing/books', displayPath: 'home/writing/books' },
     { title: 'Poems', route: '/writing/poems', displayPath: 'home/writing/poems' },
     { title: 'Quotes', route: '/writing/quotes', displayPath: 'home/writing/quotes' },
     { title: 'Short Stories', route: '/writing/short-stories', displayPath: 'home/writing/short-stories' },
@@ -174,6 +180,11 @@ export class SearchService {
       title: s.title,
       route: `/writing/short-stories/${idx}`,
       displayPath: `home/writing/short-stories/${s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+    })),
+    ...BOOKS.map((b, idx) => ({
+      title: b.title,
+      route: `/writing/books/${idx}`,
+      displayPath: `home/writing/books/${b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
     }))
   ];
 

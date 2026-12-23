@@ -1,0 +1,118 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: calc(100dvh - var(--header-offset));
+  background: #f5f5f5;
+  color: #111827;
+}
+
+.search-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.search-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0 0 0.35rem;
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 1rem;
+    color: #4b5563;
+    font-weight: 600;
+  }
+}
+
+.setup-card {
+  background: #ffffff;
+  border: 4px solid #000000;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 900;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    line-height: 1.5;
+  }
+
+  code {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.9rem;
+  }
+
+  a {
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+}
+
+.id-form {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.id-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 0.6rem 0.85rem;
+  border: 3px solid #000000;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.apply-btn {
+  padding: 0.6rem 1.25rem;
+  border: 3px solid #000000;
+  background: #ffd54f;
+  color: #000000;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+
+  &:hover {
+    background: #000000;
+    color: #ffffff;
+  }
+}
+
+.cse-shell {
+  background: #ffffff;
+  border: 4px solid #000000;
+  padding: 1rem;
+  min-height: 120px;
+}
+
+.cse-host {
+  width: 100%;
+}
+
+/* Override deeply nested Google CSE styles cleanly */
+::ng-deep .gsc-control-cse {
+  font-family: inherit !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0.25rem 0 !important;
+}
+
+::ng-deep .gsc-search-button-v2 {
+  border-radius: 0 !important;
+  padding: 8px 18px !important;
+  border: 2px solid #000000 !important;
+  background: #ffd54f !important;
+}

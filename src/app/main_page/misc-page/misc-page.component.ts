@@ -42,6 +42,7 @@ export class MiscPageComponent implements OnInit {
     { title: 'CONVERSIONS', link: '/misc/conversions' },
     { title: 'DICTIONARY', link: '/misc/dictionary' },
     { title: 'SCHEDULE', link: '/misc/schedule' },
+    { title: 'SEARCH', link: '/misc/search' },
     { title: 'MAP', link: '/map' }
   ];
 

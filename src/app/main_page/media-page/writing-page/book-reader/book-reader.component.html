@@ -1,0 +1,199 @@
+<div class="reader-shell" [class]="'reader-shell theme-' + theme">
+  @if (!book) {
+    <div class="not-found-card">
+      <h1>Book Not Found</h1>
+      <a routerLink="/writing/books" class="back-link">← Back to Books</a>
+    </div>
+  } @else {
+    <header class="reader-toolbar">
+      <div class="toolbar-left">
+        <a routerLink="/writing/books" class="toolbar-btn back-btn">← Books</a>
+        <div class="book-meta">
+          <h1 class="book-title">{{ book.title }}</h1>
+          <span class="book-author">{{ book.author }} · {{ book.date }}</span>
+        </div>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="mode-group" role="group" aria-label="Bookmark controls">
+          <button
+            type="button"
+            class="toolbar-btn"
+            (click)="setBookmark()"
+            title="Save current page as bookmark"
+          >
+            🔖 Set Bookmark
+          </button>
+          <button
+            type="button"
+            class="toolbar-btn"
+            [disabled]="!bookmarkedPage"
+            (click)="jumpToBookmark()"
+            [title]="bookmarkedPage ? 'Jump to bookmarked page ' + bookmarkedPage : 'No bookmark saved yet'"
+          >
+            {{ bookmarkedPage ? 'Go to p.' + bookmarkedPage : 'Jump to Bookmark' }}
+          </button>
+        </div>
+
+        <div class="mode-group" role="group" aria-label="Reading layout mode">
+          <button
+            type="button"
+            class="toolbar-btn"
+            [class.active]="mode === 'continuous'"
+            (click)="setMode('continuous')"
+          >
+            Continuous Scroll
+          </button>
+          <button
+            type="button"
+            class="toolbar-btn"
+            [class.active]="mode === 'single'"
+            (click)="setMode('single')"
+          >
+            Single Page
+          </button>
+          <button
+            type="button"
+            class="toolbar-btn"
+            [class.active]="mode === 'double'"
+            (click)="setMode('double')"
+          >
+            Double Page
+          </button>
+        </div>
+
+        <form class="jump-form" (submit)="$event.preventDefault(); jumpToPage()">
+          <label class="jump-label" for="book-jump-input">Page</label>
+          <input
+            id="book-jump-input"
+            type="number"
+            min="1"
+            [max]="totalPages"
+            class="jump-input"
+            [value]="jumpInput"
+            (input)="onJumpInput($event)"
+            aria-label="Jump to page number"
+          />
+          <span class="jump-total">/ {{ totalPages }}</span>
+          <button type="submit" class="toolbar-btn go-btn">Go</button>
+        </form>
+
+        <div class="style-group" role="group" aria-label="Typography and theme">
+          <button type="button" class="toolbar-btn" (click)="adjustFont(-0.1)" aria-label="Decrease font size">
+            A−
+          </button>
+          <button type="button" class="toolbar-btn" (click)="adjustFont(0.1)" aria-label="Increase font size">
+            A+
+          </button>
+          <button
+            type="button"
+            class="toolbar-btn"
+            [class.active]="theme === 'paper'"
+            (click)="setTheme('paper')"
+          >
+            Paper
+          </button>
+          <button
+            type="button"
+            class="toolbar-btn"
+            [class.active]="theme === 'light'"
+            (click)="setTheme('light')"
+          >
+            Light
+          </button>
+          <button
+            type="button"
+            class="toolbar-btn"
+            [class.active]="theme === 'dark'"
+            (click)="setTheme('dark')"
+          >
+            Dark
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="reader-stage" [style.--font-scale]="fontScale">
+      @if (loading) {
+        <div class="not-found-card">
+          <h2>Loading {{ book.title }}...</h2>
+        </div>
+      } @else if (loadError) {
+        <div class="not-found-card">
+          <h2>{{ loadError }}</h2>
+        </div>
+      } @else if (mode === 'continuous') {
+        <div class="continuous-container">
+          @for (page of pages; track page.pageNumber) {
+            <section
+              class="continuous-page"
+              [id]="'book-page-' + page.pageNumber"
+            >
+              <div class="continuous-page-marker">Page {{ page.pageNumber }}</div>
+              @for (block of page.blocks; track $index) {
+                @if (block.type === 'chapter') {
+                  <h2 class="chapter-heading">{{ block.text }}</h2>
+                } @else {
+                  <p class="book-paragraph">{{ block.text }}</p>
+                }
+              }
+            </section>
+          }
+        </div>
+      } @else {
+        <div
+          class="spread-container"
+          [class.double-spread]="mode === 'double'"
+          [class.single-spread]="mode === 'single'"
+        >
+          @for (page of visiblePages; track page.pageNumber; let i = $index) {
+            <article
+              class="book-sheet"
+              [class.left-sheet]="mode === 'double' && i === 0"
+              [class.right-sheet]="mode === 'double' && i === 1"
+            >
+              <div class="sheet-header">
+                <span>{{ book.title }}</span>
+                <span>{{ page.chapterTitle }}</span>
+              </div>
+
+              <div class="sheet-body">
+                @for (block of page.blocks; track $index) {
+                  @if (block.type === 'chapter') {
+                    <h2 class="chapter-heading">{{ block.text }}</h2>
+                  } @else {
+                    <p class="book-paragraph">{{ block.text }}</p>
+                  }
+                }
+              </div>
+
+              <footer class="sheet-footer">
+                <span>{{ page.pageNumber }}</span>
+              </footer>
+            </article>
+          }
+        </div>
+
+        <nav class="pager-bar" aria-label="Book page navigation">
+          <button
+            type="button"
+            class="pager-btn"
+            [disabled]="!canGoPrev"
+            (click)="prevPage()"
+          >
+            ← Previous
+          </button>
+          <span class="pager-status">{{ pageRangeLabel }}</span>
+          <button
+            type="button"
+            class="pager-btn"
+            [disabled]="!canGoNext"
+            (click)="nextPage()"
+          >
+            Next →
+          </button>
+        </nav>
+      }
+    </main>
+  }
+</div>

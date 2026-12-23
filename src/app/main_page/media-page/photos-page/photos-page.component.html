@@ -1,23 +1,111 @@
 @if (category) {
-<div class="gallery-viewer" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
-  @if (loading) {
-  <div class="status-card">
-    <h1>{{ category.toUpperCase() }}</h1>
-    <p>Loading photos...</p>
-  </div>
-  } @else if (photos.length === 0) {
-  <div class="status-card">
-    <h1>{{ category.toUpperCase() }}</h1>
-  </div>
-  } @else {
-  <img class="full-photo" [src]="currentPhotoUrl" [alt]="category + ' photo ' + (currentIndex + 1)" />
+  <div
+    class="gallery-viewer"
+    [class.feed-mode]="viewMode === 'feed'"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
+    <div class="top-controls">
+      <a routerLink="/photos" class="control-pill">← Photos</a>
 
-  <div class="counter-pill">{{ currentIndex + 1 }} / {{ photos.length }}</div>
+      <div class="right-controls">
+        @if (!loading && photos.length > 0) {
+          <span class="counter-pill">
+            @if (viewMode === 'fullscreen') {
+              {{ currentIndex + 1 }} / {{ photos.length }}
+            } @else {
+              {{ photos.length }} Photos
+            }
+          </span>
+          <button type="button" class="control-pill mode-btn" (click)="toggleViewMode()">
+            {{ viewMode === 'fullscreen' ? 'Zoomed Out Feed' : 'Full Screen' }}
+          </button>
+        }
+      </div>
+    </div>
 
-  <button type="button" class="nav-zone left" aria-label="Previous photo" (click)="prev()"></button>
-  <button type="button" class="nav-zone right" aria-label="Next photo" (click)="next()"></button>
-  }
-</div>
+    @if (loading) {
+      <div class="center-state">
+        <div class="status-card">
+          <h1>{{ category.toUpperCase() }}</h1>
+          <p>Loading photos...</p>
+        </div>
+      </div>
+    } @else if (photos.length === 0) {
+      <div class="center-state">
+        <div class="status-card">
+          <h1>{{ category.toUpperCase() }}</h1>
+        </div>
+      </div>
+    } @else if (viewMode === 'fullscreen') {
+      <div #stageEl class="stage">
+        <img
+          class="full-photo"
+          [src]="currentPhotoUrl"
+          [alt]="category + ' photo ' + (currentIndex + 1)"
+        />
+      </div>
+
+      <button
+        type="button"
+        class="nav-arrow left"
+        aria-label="Previous photo"
+        (click)="prev()"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        class="nav-arrow right"
+        aria-label="Next photo"
+        (click)="next()"
+      >
+        ›
+      </button>
+
+      <div class="thumbs-strip" aria-label="Photo thumbnails">
+        @for (photo of photos; track photo.index) {
+          <button
+            #thumbBtn
+            type="button"
+            class="thumb-item"
+            [class.active]="photo.index === currentIndex"
+            (click)="selectPhoto(photo.index)"
+            [title]="category + ' #' + (photo.index + 1)"
+          >
+            <img
+              [src]="photo.thumbUrl"
+              [alt]="category + ' thumbnail ' + (photo.index + 1)"
+              loading="lazy"
+            />
+            <span class="thumb-num">{{ photo.index + 1 }}</span>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="feed-grid">
+        @for (photo of photos; track photo.index) {
+          <div
+            class="feed-card"
+            [class.active]="photo.index === currentIndex"
+            (click)="selectPhoto(photo.index)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="selectPhoto(photo.index)"
+            (keydown.space)="selectPhoto(photo.index)"
+            [attr.aria-label]="'Open ' + category + ' photo ' + (photo.index + 1)"
+          >
+            <img
+              [src]="photo.thumbUrl"
+              [alt]="category + ' photo ' + (photo.index + 1)"
+              loading="lazy"
+            />
+            <span class="feed-badge">#{{ photo.index + 1 }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
 } @else {
-<app-infinite-nav-list [items]="navItems" />
+  <app-infinite-nav-list [items]="navItems" />
 }

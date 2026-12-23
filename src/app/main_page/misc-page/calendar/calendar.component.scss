@@ -17,7 +17,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 1rem;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   border-bottom: 4px solid #000000;
   flex-shrink: 0;
 }

@@ -12,7 +12,7 @@
   justify-content: center;
   padding: 1.5rem;
   box-sizing: border-box;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   color: #111111;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }

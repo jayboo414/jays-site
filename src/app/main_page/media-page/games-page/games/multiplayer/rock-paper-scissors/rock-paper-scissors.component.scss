@@ -54,7 +54,7 @@
   transition: background 0.15s ease, color 0.15s ease;
 
   &.active {
-    background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+    background: var(--site-bg);
     color: #ffffff;
   }
 }
@@ -121,7 +121,7 @@
   padding: 0.4rem 1rem;
   border: 2px solid #ffffff;
   border-radius: 999px;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   color: #ffffff;
   font-weight: 800;
   cursor: pointer;

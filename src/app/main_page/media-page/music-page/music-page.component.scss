@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   padding: 1.25rem;
   box-sizing: border-box;
 }

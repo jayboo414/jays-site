@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
 }
 
 .tab-bar {
@@ -232,17 +232,21 @@
 
 .cookies-panel {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 1.5rem;
 }
 
 .cookies-card {
+  margin: auto 0;
   background: #ffffff;
   border: 6px solid #000000;
   padding: 2rem;
-  max-width: 540px;
+  width: 100%;
+  box-sizing: border-box;
   text-align: center;
   font-weight: bold;
   font-size: 1.1rem;
@@ -285,9 +289,54 @@
 .setting-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.85rem;
   text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 2rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  box-sizing: border-box;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sample-path-bar {
+  position: relative;
+  width: 100%;
+  height: 0.5in;
+  margin-top: 0.65rem;
+  border: 3px solid #000000;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.sample-path-text {
+  position: relative;
+  z-index: 3;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #000000;
+  letter-spacing: 0.02em;
+}
+
+.pets-settings-section {
+  @media (max-width: 768px) {
+    display: none;
+  }
 }
 
 .toggle-btn {
@@ -581,4 +630,216 @@
   font-weight: 600;
   line-height: 1.3;
   color: inherit;
+}
+
+.rocket-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  animation: sampleRocketShoot 4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+  &.space-trail {
+    background-color: #02030a;
+    background-image:
+      radial-gradient(1.5px 1.5px at 8% 28%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 16% 72%, #bae6fd 100%, transparent),
+      radial-gradient(2px 2px at 24% 38%, #fef08a 100%, transparent),
+      radial-gradient(1px 1px at 31% 62%, #ffffff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 42% 22%, #e0f2fe 100%, transparent),
+      radial-gradient(1px 1px at 51% 78%, #ffffff 100%, transparent),
+      radial-gradient(2px 2px at 60% 42%, #fde047 100%, transparent),
+      radial-gradient(1px 1px at 69% 25%, #ffffff 100%, transparent),
+      radial-gradient(1.5px 1.5px at 78% 68%, #7dd3fc 100%, transparent),
+      radial-gradient(1px 1px at 86% 32%, #ffffff 100%, transparent),
+      radial-gradient(2px 2px at 93% 60%, #fef9c3 100%, transparent);
+    background-size: 260px 100%;
+    animation:
+      sampleRocketShoot 4s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      starTwinkle 0.65s steps(2, end) infinite;
+  }
+
+  &.space-trail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.2px 1.2px at 5% 65%, #ffffff 100%, transparent),
+      radial-gradient(1.8px 1.8px at 20% 18%, #7dd3fc 100%, transparent),
+      radial-gradient(1.2px 1.2px at 36% 80%, #fef08a 100%, transparent),
+      radial-gradient(1.5px 1.5px at 47% 35%, #ffffff 100%, transparent),
+      radial-gradient(1px 1px at 63% 70%, #e0f2fe 100%, transparent),
+      radial-gradient(1.8px 1.8px at 74% 20%, #fde68a 100%, transparent),
+      radial-gradient(1.2px 1.2px at 89% 76%, #ffffff 100%, transparent);
+    background-size: 210px 100%;
+    animation: starTwinkleAlt 0.45s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    filter: brightness(0.85);
+  }
+  50% {
+    filter: brightness(1.45);
+  }
+}
+
+@keyframes starTwinkleAlt {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pixel-rocket {
+  width: 4px;
+  height: 4px;
+  margin-right: 12px;
+  transform: scale(2);
+  transform-origin: right center;
+  background: #ffffff;
+  box-shadow:
+    4px 0 0 #ffffff,
+    8px 0 0 #ffffff,
+    12px 0 0 #ef4444,
+    0 -4px 0 #ffffff,
+    4px -4px 0 #ffffff,
+    8px -4px 0 #38bdf8,
+    0 4px 0 #ffffff,
+    4px 4px 0 #ffffff,
+    8px 4px 0 #38bdf8,
+    -4px -4px 0 #ef4444,
+    -4px 4px 0 #ef4444,
+    -8px 0 0 #ffbe0b;
+}
+
+.rocket-assembly {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+  flex-shrink: 0;
+  animation: rocketVibe 0.11s linear infinite alternate;
+}
+
+.pixel-rocket-img {
+  position: relative;
+  z-index: 2;
+  height: 36px;
+  width: auto;
+  image-rendering: pixelated;
+  display: block;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+}
+
+.rocket-flame {
+  position: relative;
+  z-index: 1;
+  width: 64px;
+  height: 22px;
+  margin-right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.flame-outer,
+.flame-mid,
+.flame-core {
+  position: absolute;
+  right: 0;
+  border-radius: 50% 2px 2px 50%;
+  transform-origin: right center;
+}
+
+.flame-outer {
+  width: 64px;
+  height: 20px;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0) 0%, #dc2626 35%, #f97316 80%, #fde047 100%);
+  filter: blur(1px);
+  animation: flameFlickerOuter 0.1s ease-in-out infinite alternate;
+}
+
+.flame-mid {
+  width: 44px;
+  height: 13px;
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0) 0%, #fb923c 40%, #facc15 88%, #fef9c3 100%);
+  animation: flameFlickerMid 0.08s ease-in-out infinite alternate;
+}
+
+.flame-core {
+  width: 24px;
+  height: 7px;
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0) 0%, #fef08a 45%, #ffffff 100%);
+  box-shadow: 0 0 8px rgba(254, 240, 138, 0.9);
+  animation: flameFlickerCore 0.06s ease-in-out infinite alternate;
+}
+
+@keyframes rocketVibe {
+  from {
+    transform: translateY(-0.6px);
+  }
+  to {
+    transform: translateY(0.6px);
+  }
+}
+
+@keyframes flameFlickerOuter {
+  from {
+    transform: scaleX(0.78) scaleY(0.88);
+    opacity: 0.85;
+  }
+  to {
+    transform: scaleX(1.22) scaleY(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes flameFlickerMid {
+  from {
+    transform: scaleX(0.82) scaleY(0.9);
+  }
+  to {
+    transform: scaleX(1.18) scaleY(1.08);
+  }
+}
+
+@keyframes flameFlickerCore {
+  from {
+    transform: scaleX(0.75) scaleY(0.85);
+  }
+  to {
+    transform: scaleX(1.15) scaleY(1.15);
+  }
+}
+
+@keyframes sampleRocketShoot {
+  0% {
+    width: 24px;
+    opacity: 1;
+  }
+
+  85% {
+    width: 100%;
+    opacity: 1;
+  }
+
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
 }

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
 
-export type NavTheme = 'default' | 'light' | 'dark';
+export type NavTheme = 'default' | 'light' | 'dark' | 'custom';
 
 export interface UserData {
   highScores: Record<string, number>;
@@ -12,9 +12,23 @@ export interface UserData {
   disableNavFlowers?: boolean;
   navTheme?: NavTheme;
   disableInfiniteScroll?: boolean;
+  disableNavHover?: boolean;
+  disableLoadingRocket?: boolean;
+  useOldLoadingRocket?: boolean;
+  loadingBarStyle?: 'space' | 'gradient';
+  customNavBgColor?: string;
+  customNavTextColor?: string;
+  navArrowStyle?: 'default' | 'black' | 'white' | 'custom';
+  customNavArrowColor?: string;
+  enabledPets?: { penguin: boolean; dog: boolean; cat: boolean };
+  petColors?: { penguin: number; dog: number; cat: number };
+  siteBgTheme?: 'default' | 'white' | 'black' | 'custom';
+  customSiteBgColor?: string;
+  customSiteHeaderTextColor?: string;
 }
 
 const COOKIE_KEY = 'jays_site_data';
+const STORAGE_KEY = 'jays_site_data';
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +41,20 @@ export class UserDataService {
     stats: {},
     skipInstructions: {},
     disableNavFlowers: false,
-    disableInfiniteScroll: false
+    disableInfiniteScroll: false,
+    disableNavHover: false,
+    disableLoadingRocket: false,
+    useOldLoadingRocket: false,
+    loadingBarStyle: 'space',
+    customNavBgColor: '#1f2937',
+    customNavTextColor: '#ffffff',
+    navArrowStyle: 'default',
+    customNavArrowColor: '#8e1c98',
+    enabledPets: { penguin: false, dog: false, cat: false },
+    petColors: { penguin: 0, dog: 0, cat: 0 },
+    siteBgTheme: 'default',
+    customSiteBgColor: '#1e293b',
+    customSiteHeaderTextColor: '#ffffff'
   };
 
   constructor(private cookieService: CookieService) {
@@ -35,7 +62,17 @@ export class UserDataService {
   }
 
   private load(): void {
-    const raw = this.cookieService.get(COOKIE_KEY);
+    let raw: string | null = null;
+    if (typeof localStorage !== 'undefined') {
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch {
+        raw = null;
+      }
+    }
+    if (!raw) {
+      raw = this.cookieService.get(COOKIE_KEY) || null;
+    }
     if (!raw) {
       this.save();
       return;
@@ -50,15 +87,46 @@ export class UserDataService {
         skipInstructions: parsed.skipInstructions ?? {},
         disableNavFlowers: parsed.disableNavFlowers ?? false,
         navTheme: parsed.navTheme,
-        disableInfiniteScroll: parsed.disableInfiniteScroll ?? false
+        disableInfiniteScroll: parsed.disableInfiniteScroll ?? false,
+        disableNavHover: parsed.disableNavHover ?? false,
+        disableLoadingRocket: parsed.disableLoadingRocket ?? false,
+        useOldLoadingRocket: parsed.useOldLoadingRocket ?? false,
+        loadingBarStyle: parsed.loadingBarStyle === 'gradient' ? 'gradient' : 'space',
+        customNavBgColor: parsed.customNavBgColor || '#1f2937',
+        customNavTextColor: parsed.customNavTextColor || '#ffffff',
+        navArrowStyle: parsed.navArrowStyle ?? 'default',
+        customNavArrowColor: parsed.customNavArrowColor || '#8e1c98',
+        enabledPets: {
+          penguin: !!parsed.enabledPets?.penguin,
+          dog: !!parsed.enabledPets?.dog,
+          cat: !!parsed.enabledPets?.cat
+        },
+        petColors: {
+          penguin: parsed.petColors?.penguin ?? 0,
+          dog: parsed.petColors?.dog ?? 0,
+          cat: parsed.petColors?.cat ?? 0
+        },
+        siteBgTheme: parsed.siteBgTheme ?? 'default',
+        customSiteBgColor: parsed.customSiteBgColor || '#1e293b',
+        customSiteHeaderTextColor: parsed.customSiteHeaderTextColor || '#ffffff'
       };
+      this.save();
     } catch {
       this.save();
     }
   }
 
   private save(): void {
-    this.cookieService.set(COOKIE_KEY, JSON.stringify(this.data), 365, '/');
+    const serialized = JSON.stringify(this.data);
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        return;
+      } catch {
+        // Fallback to cookie if localStorage is unavailable
+      }
+    }
+    this.cookieService.set(COOKIE_KEY, serialized, 365, '/');
   }
 
   getHighScore(game: string): number {
@@ -130,7 +198,16 @@ export class UserDataService {
       stats: {},
       skipInstructions: {},
       disableNavFlowers: false,
-      disableInfiniteScroll: false
+      disableInfiniteScroll: false,
+      disableNavHover: false,
+      disableLoadingRocket: false,
+      useOldLoadingRocket: false,
+      loadingBarStyle: 'space',
+      customNavBgColor: '#1f2937',
+      customNavTextColor: '#ffffff',
+      siteBgTheme: 'default',
+      customSiteBgColor: '#1e293b',
+      customSiteHeaderTextColor: '#ffffff'
     };
     this.save();
   }
@@ -141,6 +218,140 @@ export class UserDataService {
 
   setInfiniteScrollDisabled(disabled: boolean): void {
     this.data.disableInfiniteScroll = disabled;
+    this.save();
+  }
+
+  isNavHoverDisabled(): boolean {
+    return !!this.data.disableNavHover;
+  }
+
+  setNavHoverDisabled(disabled: boolean): void {
+    this.data.disableNavHover = disabled;
+    this.save();
+  }
+
+  isLoadingRocketDisabled(): boolean {
+    return !!this.data.disableLoadingRocket;
+  }
+
+  setLoadingRocketDisabled(disabled: boolean): void {
+    this.data.disableLoadingRocket = disabled;
+    this.save();
+  }
+
+  isOldLoadingRocketEnabled(): boolean {
+    return !!this.data.useOldLoadingRocket;
+  }
+
+  setOldLoadingRocketEnabled(enabled: boolean): void {
+    this.data.useOldLoadingRocket = enabled;
+    this.save();
+  }
+
+  getLoadingBarStyle(): 'space' | 'gradient' {
+    return this.data.loadingBarStyle === 'gradient' ? 'gradient' : 'space';
+  }
+
+  setLoadingBarStyle(style: 'space' | 'gradient'): void {
+    this.data.loadingBarStyle = style;
+    this.save();
+  }
+
+  getCustomNavBgColor(): string {
+    return this.data.customNavBgColor || '#1f2937';
+  }
+
+  setCustomNavBgColor(color: string): void {
+    this.data.customNavBgColor = color;
+    this.data.navTheme = 'custom';
+    this.save();
+  }
+
+  getCustomNavTextColor(): string {
+    return this.data.customNavTextColor || '#ffffff';
+  }
+
+  setCustomNavTextColor(color: string): void {
+    this.data.customNavTextColor = color;
+    this.data.navTheme = 'custom';
+    this.save();
+  }
+
+  getNavArrowStyle(): 'default' | 'black' | 'white' | 'custom' {
+    return this.data.navArrowStyle ?? 'default';
+  }
+
+  setNavArrowStyle(style: 'default' | 'black' | 'white' | 'custom'): void {
+    this.data.navArrowStyle = style;
+    this.save();
+  }
+
+  getCustomNavArrowColor(): string {
+    return this.data.customNavArrowColor || '#8e1c98';
+  }
+
+  setCustomNavArrowColor(color: string): void {
+    this.data.customNavArrowColor = color;
+    this.data.navArrowStyle = 'custom';
+    this.save();
+  }
+
+  getEnabledPets(): { penguin: boolean; dog: boolean; cat: boolean } {
+    return {
+      penguin: !!this.data.enabledPets?.penguin,
+      dog: !!this.data.enabledPets?.dog,
+      cat: !!this.data.enabledPets?.cat
+    };
+  }
+
+  setPetEnabled(pet: 'penguin' | 'dog' | 'cat', enabled: boolean): void {
+    const current = this.getEnabledPets();
+    current[pet] = enabled;
+    this.data.enabledPets = current;
+    this.save();
+  }
+
+  getPetColors(): { penguin: number; dog: number; cat: number } {
+    return {
+      penguin: this.data.petColors?.penguin ?? 0,
+      dog: this.data.petColors?.dog ?? 0,
+      cat: this.data.petColors?.cat ?? 0
+    };
+  }
+
+  setPetColor(pet: 'penguin' | 'dog' | 'cat', scheme: number): void {
+    const current = this.getPetColors();
+    current[pet] = scheme;
+    this.data.petColors = current;
+    this.save();
+  }
+
+  getSiteBgTheme(): 'default' | 'white' | 'black' | 'custom' {
+    return this.data.siteBgTheme ?? 'default';
+  }
+
+  setSiteBgTheme(theme: 'default' | 'white' | 'black' | 'custom'): void {
+    this.data.siteBgTheme = theme;
+    this.save();
+  }
+
+  getCustomSiteBgColor(): string {
+    return this.data.customSiteBgColor || '#1e293b';
+  }
+
+  setCustomSiteBgColor(color: string): void {
+    this.data.customSiteBgColor = color;
+    this.data.siteBgTheme = 'custom';
+    this.save();
+  }
+
+  getCustomSiteHeaderTextColor(): string {
+    return this.data.customSiteHeaderTextColor || '#ffffff';
+  }
+
+  setCustomSiteHeaderTextColor(color: string): void {
+    this.data.customSiteHeaderTextColor = color;
+    this.data.siteBgTheme = 'custom';
     this.save();
   }
 

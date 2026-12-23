@@ -9,7 +9,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   box-sizing: border-box;
   user-select: none;
 }
@@ -302,7 +302,7 @@
 
   .paint-container.mobile-menu-open {
     overflow-y: auto;
-    background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+    background: var(--site-bg);
 
     .top-bar {
       display: flex;

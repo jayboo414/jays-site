@@ -362,7 +362,7 @@
         } @else if (statsError) {
           <div class="status-box error">
             <p>{{ statsError }}</p>
-            <button type="button" class="retry-btn" (click)="loadMlbStats()">Retry</button>
+            <button type="button" class="retry-btn" (click)="loadActiveMlbTab()">Retry</button>
           </div>
         } @else {
           <div class="stat-cat-bar">
@@ -433,4 +433,13 @@
       </div>
     </div>
   }
+  <footer
+    class="non-affiliation-notice"
+    style="margin-top:1.25rem;padding:0.6rem 0.9rem;font-size:0.8rem;line-height:1.4;color:#94a3b8;text-align:center;"
+  >
+    Non-Affiliation Notice: This is an independent, non-commercial site and is not affiliated with,
+    endorsed, or sponsored by ESPN, the NFL, NBA, WNBA, MLB, NHL, NCAA, FIFA, UEFA, ATP, WTA, or
+    any sports league or team. All team names, logos, and trademarks belong to their respective
+    owners.
+  </footer>
 </div>

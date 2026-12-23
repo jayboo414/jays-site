@@ -14,7 +14,7 @@
   width: 100%;
   padding: 0;
   box-sizing: border-box;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   user-select: none;
 }
 
@@ -107,7 +107,7 @@ canvas {
   font-size: 2.2rem;
   font-weight: 900;
   letter-spacing: 2px;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -127,7 +127,7 @@ canvas {
 
   &:hover {
     transform: translateY(-2px);
-    background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+    background: var(--site-bg);
   }
 }
 
@@ -156,7 +156,7 @@ canvas {
   touch-action: manipulation;
 
   &:active {
-    background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+    background: var(--site-bg);
     transform: scale(0.97);
   }
 }

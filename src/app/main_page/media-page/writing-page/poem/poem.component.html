@@ -1,9 +1,30 @@
 <article class="poem-container">
   <h1 class="poem-title">{{ title }}</h1>
   <p class="poem-meta">{{ author }} — {{ date }}</p>
-  <div class="poem-body">
-    @for (line of lines; track $index) {
-      <p class="poem-line">{{ line }}</p>
-    }
-  </div>
+  @if (externalUrl) {
+    <div class="external-work-card">
+      <p>
+        This poem or translation is still under copyright and is not hosted directly on this site.
+        You can read it at the external source below:
+      </p>
+      <a
+        class="external-work-link"
+        [href]="externalUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Read on {{ externalSource || 'External Source' }} ↗
+      </a>
+    </div>
+  } @else if (loading) {
+    <p class="poem-meta">Loading poem...</p>
+  } @else if (loadError) {
+    <p class="poem-meta">{{ loadError }}</p>
+  } @else {
+    <div class="poem-body">
+      @for (line of lines; track $index) {
+        <p class="poem-line">{{ line }}</p>
+      }
+    </div>
+  }
 </article>

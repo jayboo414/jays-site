@@ -23,8 +23,22 @@
 
   @if (viewMode === 'fullscreen') {
     <div #stageEl class="stage">
-      @for (activeIdx of [currentIndex]; track activeIdx) {
-        <div class="embed-slide" [innerHTML]="posts[activeIdx].embedHtml"></div>
+      @if (embedAllowed) {
+        @for (activeIdx of [currentIndex]; track activeIdx) {
+          <div class="embed-slide" [innerHTML]="posts[activeIdx].embedHtml"></div>
+        }
+      } @else {
+        <div class="consent-gate">
+          <h2>Load Instagram Embeds?</h2>
+          <p>
+            Loading live Instagram posts connects your browser to Meta (<code>instagram.com</code>),
+            which receives your IP address and may set third-party cookies. See our
+            <a routerLink="/privacy">Privacy Policy</a>.
+          </p>
+          <button type="button" class="consent-btn" (click)="allowEmbeds()">
+            Load Instagram Embeds
+          </button>
+        </div>
       }
     </div>
 

@@ -1,5 +1,8 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
+import { ColorPickerComponent } from '../../../misc/color-picker/color-picker.component';
+import { PathBarPetsComponent } from '../../../misc/path-bar-pets/path-bar-pets.component';
 import { NavTheme, UserDataService } from '../../../services/user-data.service';
 import { AchievementsService, AchievementView } from '../../../services/achievements.service';
 
@@ -22,14 +25,15 @@ interface PositionedNode {
 @Component({
   selector: 'app-about-site',
   standalone: true,
+  imports: [RouterLink, NavBarComponent, ColorPickerComponent, PathBarPetsComponent],
   templateUrl: './about-site.component.html',
   styleUrl: './about-site.component.scss'
 })
 export class AboutSiteComponent implements AfterViewInit {
   @ViewChild('sitemapContainer') sitemapContainer?: ElementRef<HTMLDivElement>;
   activeTab: 'sitemap' | 'achievements' | 'info' | 'patch-notes' | 'settings' = 'sitemap';
-  patchNotes = 'Initial Launch: Added games(Multiplayer, Arcade, Brain, Casino), animation, articles, poems, short stories, weather, calculator, calender, dictionary, conversions, clock, notepad, settings, faith, site info, about me, map \n Version 1.1: Added finance-> crypto, economy, exchange rates, indexes, stocks. Library. Museum art. Pokedex. Added/updated animations and games. Added ui settings. \n Version 1.2: Added achievements. Added sports standings. Added instagram feed. Added photo albums. Added/updated animations and games. Added wikipedia. Added news feed. Updated site map. Added quotes. Added random button';
-  cookieMessage = 'This site stores data like game highscores, visited pages, notes, and calender entries in your cookies. No data is collected. Disable cookies on this site to opt out.';
+  patchNotes = 'Initial Launch: Added games(Multiplayer, Arcade, Brain, Casino), animation, articles, poems, short stories, weather, calculator, calender, dictionary, conversions, clock, notepad, settings, faith, site info, about me, map \n Version 1.1: Added finance-> crypto, economy, exchange rates, indexes, stocks. Library. Museum art. Pokedex. Added/updated animations and games. Added ui settings. \n Version 1.2: Added achievements. Added sports standings. Added instagram feed. Added photo albums. Added/updated animations and games. Added wikipedia. Added news feed. Updated site map. Added quotes. Added random button \n Version 1.3: Added Terms of Use and Privacy Policy. Added disclaimers for third party data and apis. Improved settings. Added books';
+  cookieMessage = 'This site stores your preferences, game high scores, visited pages, notes, calendar entries, book bookmarks, and embed/disclaimer choices in browser localStorage (with legacy cookie migration only). Some pages also load third-party APIs or consent-gated embeds (Instagram, Google Programmable Search, TradingView) that receive your IP address and may set third-party cookies. Because clearing only browser cookies does not erase localStorage, use "Reset Site Data" below or clear site data in your browser settings to wipe everything.';
   cookiesCleared = false;
   showResetConfirm = false;
 
@@ -42,7 +46,9 @@ export class AboutSiteComponent implements AfterViewInit {
         route: '/about',
         children: [
           { label: 'About Jay', route: '/about/jay' },
-          { label: 'About The Site', route: '/about/site' }
+          { label: 'About The Site', route: '/about/site' },
+          { label: 'Privacy Policy', route: '/privacy' },
+          { label: 'Terms of Use', route: '/terms' }
         ]
       },
       {
@@ -221,12 +227,14 @@ export class AboutSiteComponent implements AfterViewInit {
             children: [
               { label: 'Articles', route: '/writing/articles' },
               { label: 'Open Library', route: '/writing/open-library' },
+              { label: 'Books', route: '/writing/books' },
               { label: 'Poems', route: '/writing/poems' },
               { label: 'Quotes', route: '/writing/quotes' },
               { label: 'Short Stories', route: '/writing/short-stories' }
             ]
           },
           { label: 'Wikipedia', route: '/wikipedia' },
+          { label: 'Links', route: '/links' },
           {
             label: 'Sports',
             route: '/sports',
@@ -273,6 +281,7 @@ export class AboutSiteComponent implements AfterViewInit {
           },
           { label: 'Note Pad', route: '/misc/notepad' },
           { label: 'Schedule', route: '/misc/schedule' },
+          { label: 'Search', route: '/misc/search' },
           { label: 'Weather', route: '/misc/weather' }
         ]
       },
@@ -295,10 +304,15 @@ export class AboutSiteComponent implements AfterViewInit {
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private userData: UserDataService,
     private achievements: AchievementsService
   ) {
     this.allSiteRoutes = this.collectAllRoutes(this.siteTree);
+    const tab = this.route.snapshot.queryParamMap.get('tab');
+    if (tab === 'settings' || tab === 'sitemap' || tab === 'achievements' || tab === 'info' || tab === 'patch-notes') {
+      this.activeTab = tab;
+    }
     this.layoutTree();
   }
 
@@ -691,6 +705,7 @@ export class AboutSiteComponent implements AfterViewInit {
   get navThemeLabel(): string {
     if (this.navTheme === 'light') return 'Light Mode';
     if (this.navTheme === 'dark') return 'Dark Mode';
+    if (this.navTheme === 'custom') return 'Custom';
     return 'Default';
   }
 
@@ -705,6 +720,206 @@ export class AboutSiteComponent implements AfterViewInit {
 
   toggleInfiniteScroll(): void {
     this.userData.setInfiniteScrollDisabled(!this.infiniteScrollDisabled);
+  }
+
+  get navHoverDisabled(): boolean {
+    return this.userData.isNavHoverDisabled();
+  }
+
+  toggleNavHover(): void {
+    this.userData.setNavHoverDisabled(!this.navHoverDisabled);
+  }
+
+  get loadingRocketDisabled(): boolean {
+    return this.userData.isLoadingRocketDisabled();
+  }
+
+  toggleLoadingRocket(): void {
+    this.userData.setLoadingRocketDisabled(!this.loadingRocketDisabled);
+  }
+
+  get oldLoadingRocketEnabled(): boolean {
+    return this.userData.isOldLoadingRocketEnabled();
+  }
+
+  toggleOldLoadingRocket(): void {
+    this.userData.setOldLoadingRocketEnabled(!this.oldLoadingRocketEnabled);
+  }
+
+  get loadingBarStyle(): 'space' | 'gradient' {
+    return this.userData.getLoadingBarStyle();
+  }
+
+  setLoadingBarStyle(style: 'space' | 'gradient'): void {
+    this.userData.setLoadingBarStyle(style);
+  }
+
+  get customNavBgColor(): string {
+    return this.draftNavBgColor ?? this.userData.getCustomNavBgColor();
+  }
+
+  get customNavTextColor(): string {
+    return this.draftNavTextColor ?? this.userData.getCustomNavTextColor();
+  }
+
+  private draftNavBgColor: string | null = null;
+  private draftNavTextColor: string | null = null;
+  private draftNavArrowColor: string | null = null;
+  private draftSiteBgColor: string | null = null;
+  private draftSiteHeaderTextColor: string | null = null;
+  sampleRocketLaunching = false;
+  private sampleRocketTimer?: ReturnType<typeof setTimeout>;
+
+  get siteBgTheme(): 'default' | 'white' | 'black' | 'custom' {
+    return this.userData.getSiteBgTheme();
+  }
+
+  setSiteBgTheme(theme: 'default' | 'white' | 'black' | 'custom'): void {
+    this.userData.setSiteBgTheme(theme);
+  }
+
+  get customSiteBgColor(): string {
+    return this.draftSiteBgColor ?? this.userData.getCustomSiteBgColor();
+  }
+
+  get customSiteHeaderTextColor(): string {
+    return this.draftSiteHeaderTextColor ?? this.userData.getCustomSiteHeaderTextColor();
+  }
+
+  onCustomSiteBgChange(event: Event): void {
+    const val = (event.target as HTMLInputElement | null)?.value;
+    if (val) {
+      this.draftSiteBgColor = val;
+    }
+  }
+
+  setDraftSiteBgColor(val: string): void {
+    this.draftSiteBgColor = val;
+  }
+
+  setDraftSiteHeaderTextColor(val: string): void {
+    this.draftSiteHeaderTextColor = val;
+  }
+
+  setDraftNavBgColor(val: string): void {
+    this.draftNavBgColor = val;
+  }
+
+  setDraftNavTextColor(val: string): void {
+    this.draftNavTextColor = val;
+  }
+
+  setDraftNavArrowColor(val: string): void {
+    this.draftNavArrowColor = val;
+  }
+
+  onCustomSiteHeaderTextChange(event: Event): void {
+    const val = (event.target as HTMLInputElement | null)?.value;
+    if (val) {
+      this.draftSiteHeaderTextColor = val;
+    }
+  }
+
+  confirmCustomSiteBgColor(): void {
+    this.userData.setCustomSiteBgColor(this.customSiteBgColor);
+    this.draftSiteBgColor = null;
+  }
+
+  confirmCustomSiteHeaderTextColor(): void {
+    this.userData.setCustomSiteHeaderTextColor(this.customSiteHeaderTextColor);
+    this.draftSiteHeaderTextColor = null;
+  }
+
+  launchSampleRocket(): void {
+    this.sampleRocketLaunching = false;
+    if (this.sampleRocketTimer) clearTimeout(this.sampleRocketTimer);
+    setTimeout(() => {
+      this.sampleRocketLaunching = true;
+      this.sampleRocketTimer = setTimeout(() => {
+        this.sampleRocketLaunching = false;
+      }, 2800);
+    }, 20);
+  }
+
+  get sampleNavBg(): string {
+    if (this.navTheme === 'light') return '#ffffff';
+    if (this.navTheme === 'dark') return '#000000';
+    if (this.navTheme === 'custom') return this.userData.getCustomNavBgColor();
+    return 'linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%)';
+  }
+
+  get sampleNavText(): string {
+    if (this.navTheme === 'light') return '#000000';
+    if (this.navTheme === 'dark') return '#ffffff';
+    if (this.navTheme === 'custom') return this.userData.getCustomNavTextColor();
+    return '#ffffff';
+  }
+
+  onCustomNavBgChange(event: Event): void {
+    const val = (event.target as HTMLInputElement | null)?.value;
+    if (val) {
+      this.draftNavBgColor = val;
+    }
+  }
+
+  onCustomNavTextChange(event: Event): void {
+    const val = (event.target as HTMLInputElement | null)?.value;
+    if (val) {
+      this.draftNavTextColor = val;
+    }
+  }
+
+  confirmCustomNavBgColor(): void {
+    const val = this.customNavBgColor;
+    this.userData.setCustomNavBgColor(val);
+    this.draftNavBgColor = null;
+  }
+
+  confirmCustomNavTextColor(): void {
+    const val = this.customNavTextColor;
+    this.userData.setCustomNavTextColor(val);
+    this.draftNavTextColor = null;
+  }
+
+  get navArrowStyle(): 'default' | 'black' | 'white' | 'custom' {
+    return this.userData.getNavArrowStyle();
+  }
+
+  setNavArrowStyle(style: 'default' | 'black' | 'white' | 'custom'): void {
+    this.userData.setNavArrowStyle(style);
+  }
+
+  get customNavArrowColor(): string {
+    return this.draftNavArrowColor ?? this.userData.getCustomNavArrowColor();
+  }
+
+  onCustomNavArrowColorChange(event: Event): void {
+    const val = (event.target as HTMLInputElement | null)?.value;
+    if (val) {
+      this.draftNavArrowColor = val;
+    }
+  }
+
+  confirmCustomNavArrowColor(): void {
+    this.userData.setCustomNavArrowColor(this.customNavArrowColor);
+    this.draftNavArrowColor = null;
+  }
+
+  get enabledPets(): { penguin: boolean; dog: boolean; cat: boolean } {
+    return this.userData.getEnabledPets();
+  }
+
+  togglePet(pet: 'penguin' | 'dog' | 'cat'): void {
+    const current = this.userData.getEnabledPets();
+    this.userData.setPetEnabled(pet, !current[pet]);
+  }
+
+  get petColors(): { penguin: number; dog: number; cat: number } {
+    return this.userData.getPetColors();
+  }
+
+  setPetColor(pet: 'penguin' | 'dog' | 'cat', scheme: number): void {
+    this.userData.setPetColor(pet, scheme);
   }
 
   confirmResetCookies(): void {

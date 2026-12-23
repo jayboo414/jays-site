@@ -6,7 +6,7 @@
 .minesweeper-container {
   width: 100%;
   height: calc(100dvh - var(--header-offset));
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   color: #ffffff;
   display: flex;
   flex-direction: column;

@@ -32,6 +32,60 @@
   user-select: none;
 }
 
+.folder-back-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 2rem;
+  background: #1f2937;
+  color: #ffffff;
+  border-bottom: 2px solid #000000;
+}
+
+.folder-back-btn {
+  padding: 0.35rem 0.85rem;
+  border: 2px solid #ffffff;
+  background: #ffd54f;
+  color: #000000;
+  font-weight: 900;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffffff;
+  }
+}
+
+.folder-heading {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.folder-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 80px;
+  align-items: center;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.75rem 2rem;
+  box-sizing: border-box;
+  border: none;
+  border-bottom: 2px solid #000000;
+  background: #f3f4f6;
+  color: #000000;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffd54f;
+  }
+}
+
+.folder-title {
+  font-weight: 900;
+}
+
 @media (max-width: 768px) {
   .list-header {
     top: var(--header-offset);

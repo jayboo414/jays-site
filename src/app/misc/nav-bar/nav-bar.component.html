@@ -2,11 +2,17 @@
   [routerLink]="[link]" 
   class="nav-section" 
   [class.unvisited]="!isVisited"
+  [class.no-hover]="navHoverDisabled"
   [class.theme-light]="navTheme === 'light'"
   [class.theme-dark]="navTheme === 'dark'"
+  [class.theme-custom]="navTheme === 'custom'"
+  [attr.data-arrow-style]="navArrowStyle"
+  [style.--nav-arrow-color]="customNavArrowColor"
   [style.background-image]="resolvedBgImage"
+  [style.background-color]="customBgColor"
+  [style.color]="customTextColor"
   (click)="onNavigate()"
 >
-  <span class="nav-title" [style.font-size]="resolvedFontSize" [style.white-space]="fontSize ? 'nowrap' : null">{{ title }}</span>
+  <span class="nav-title" [style.color]="customTextColor" [style.-webkit-text-fill-color]="customTextColor" [style.font-size]="resolvedFontSize" [style.white-space]="fontSize ? 'nowrap' : null">{{ title }}</span>
   <span class="nav-arrow"></span>
 </a>

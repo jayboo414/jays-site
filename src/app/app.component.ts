@@ -6,11 +6,15 @@ import { SearchItem, SearchService } from './services/search.service';
 import { MusicService } from './services/music.service';
 import { AchievementsService } from './services/achievements.service';
 import { SeoService } from './services/seo.service';
+import { UserDataService } from './services/user-data.service';
+import { BreadcrumbItem, BreadcrumbService } from './services/breadcrumb.service';
+import { ExternalDataDisclaimerComponent } from './misc/external-data-disclaimer/external-data-disclaimer.component';
+import { PathBarPetsComponent } from './misc/path-bar-pets/path-bar-pets.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, DatePipe],
+  imports: [RouterOutlet, RouterLink, DatePipe, ExternalDataDisclaimerComponent, PathBarPetsComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -21,6 +25,7 @@ export class AppComponent implements OnInit, OnDestroy {
   searchQuery = '';
   suggestions: SearchItem[] = [];
   isLaunching = false;
+  currentUrl = '/';
   private navSub?: Subscription;
   private launchTimer?: ReturnType<typeof setTimeout>;
   private initialNavDone = false;
@@ -31,15 +36,28 @@ export class AppComponent implements OnInit, OnDestroy {
     private searchService: SearchService,
     public music: MusicService,
     private achievements: AchievementsService,
-    public seo: SeoService
+    public seo: SeoService,
+    public breadcrumbService: BreadcrumbService,
+    public userData: UserDataService
   ) { }
 
+  get breadcrumbs(): BreadcrumbItem[] {
+    return this.breadcrumbService.buildTrail(this.currentUrl);
+  }
+
   ngOnInit(): void {
+    this.currentUrl = this.router.url;
     this.seo.updateForUrl(this.router.url);
     this.achievements.onRouteVisited(this.router.url);
     this.navSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
+        const cleanUrl = e.urlAfterRedirects.split('?')[0].split('#')[0];
+        if (!cleanUrl.startsWith('/writing/books') && typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('jays_books_active_folder');
+        }
+        this.currentUrl = e.urlAfterRedirects;
+        this.breadcrumbService.clearSubPath();
         this.seo.updateForUrl(e.urlAfterRedirects);
         this.achievements.onRouteVisited(e.urlAfterRedirects);
         if (!this.initialNavDone) {
@@ -56,6 +74,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private triggerRocketLaunch(): void {
+    if (this.userData.isLoadingRocketDisabled()) {
+      this.isLaunching = false;
+      return;
+    }
     this.isLaunching = false;
     if (this.launchTimer) clearTimeout(this.launchTimer);
     requestAnimationFrame(() => {
@@ -69,6 +91,33 @@ export class AppComponent implements OnInit, OnDestroy {
   goBack(): void {
     this.achievements.trackEvent('wait_a_second');
     this.location.back();
+  }
+
+  goToSettings(): void {
+    this.router.navigate(['/about/site'], { queryParams: { tab: 'settings' } });
+  }
+
+  get siteBackgroundStyle(): string | null {
+    const theme = this.userData.getSiteBgTheme();
+    const value =
+      theme === 'white'
+        ? '#ffffff'
+        : theme === 'black'
+          ? '#000000'
+          : theme === 'custom'
+            ? this.userData.getCustomSiteBgColor()
+            : 'linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%)';
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--site-bg', value);
+    }
+    return value;
+  }
+
+  get headerTextColor(): string | null {
+    const theme = this.userData.getSiteBgTheme();
+    if (theme === 'black') return '#ffffff';
+    if (theme === 'custom') return this.userData.getCustomSiteHeaderTextColor();
+    return null;
   }
 
   onHomeClick(): void {

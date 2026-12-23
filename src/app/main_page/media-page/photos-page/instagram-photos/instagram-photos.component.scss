@@ -95,6 +95,47 @@
   }
 }
 
+.consent-gate {
+  margin: auto;
+  max-width: 520px;
+  padding: 1.75rem;
+  background: #141418;
+  color: #ffffff;
+  border: 3px solid #ffffff;
+  text-align: center;
+
+  h2 {
+    margin: 0 0 0.65rem;
+    font-size: 1.35rem;
+    font-weight: 900;
+  }
+
+  p {
+    margin: 0 0 1.25rem;
+    line-height: 1.55;
+    color: #d1d5db;
+  }
+
+  a {
+    color: #ffd54f;
+    font-weight: 700;
+  }
+}
+
+.consent-btn {
+  padding: 0.65rem 1.35rem;
+  border: 2px solid #ffffff;
+  background: #ffd54f;
+  color: #000000;
+  font-size: 0.98rem;
+  font-weight: 900;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffffff;
+  }
+}
+
 .nav-arrow {
   position: fixed;
   top: calc(var(--header-offset) + (100dvh - var(--header-offset)) * 0.45);

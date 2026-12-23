@@ -14,6 +14,8 @@ export class ShortStoryComponent implements OnInit {
   @Input() author: string = '';
   @Input() date: string = '';
   @Input() paragraphs: string[] = [];
+  @Input() externalUrl?: string;
+  @Input() externalSource?: string;
 
   constructor(private route: ActivatedRoute) {}
 
@@ -26,6 +28,8 @@ export class ShortStoryComponent implements OnInit {
         this.author = story.author;
         this.date = story.date;
         this.paragraphs = story.paragraphs;
+        this.externalUrl = story.externalUrl;
+        this.externalSource = story.externalSource;
       }
     }
   }

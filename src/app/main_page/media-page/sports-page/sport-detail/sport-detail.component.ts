@@ -1073,9 +1073,15 @@ export class SportDetailComponent implements OnInit {
     this.statsError = '';
 
     try {
-      const res = await fetch(
+      let res = await fetch(
         `https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders?season=${this.activeYear}&limit=25`
       );
+      if (!res.ok) {
+        // Fallback to the latest active NBA season if the specific year returns 500/404
+        res = await fetch(
+          `https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders?limit=25`
+        );
+      }
       if (!res.ok) {
         throw new Error(`ESPN NBA leaders error (${res.status}).`);
       }

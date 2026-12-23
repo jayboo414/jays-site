@@ -46,7 +46,7 @@
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 
   &.active {
-    background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+    background: var(--site-bg);
     border-color: #ffffff;
     color: #ffffff;
     transform: translateY(-1px);
@@ -77,7 +77,7 @@
   cursor: pointer;
 
   &:hover {
-    background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+    background: var(--site-bg);
   }
 }
 

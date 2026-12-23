@@ -25,6 +25,26 @@ export class NavBarComponent {
     return this.userData.getNavTheme();
   }
 
+  get navHoverDisabled(): boolean {
+    return this.userData.isNavHoverDisabled();
+  }
+
+  get customBgColor(): string | null {
+    return this.navTheme === 'custom' ? this.userData.getCustomNavBgColor() : null;
+  }
+
+  get customTextColor(): string | null {
+    return this.navTheme === 'custom' ? this.userData.getCustomNavTextColor() : null;
+  }
+
+  get navArrowStyle(): 'default' | 'black' | 'white' | 'custom' {
+    return this.userData.getNavArrowStyle();
+  }
+
+  get customNavArrowColor(): string | null {
+    return this.navArrowStyle === 'custom' ? this.userData.getCustomNavArrowColor() : null;
+  }
+
   get resolvedBgImage(): string {
     if (this.navTheme !== 'default' || !this.bgImage) return 'none';
     const src = this.bgImage.replace('images/flower_backgrounds/', 'images/flower_backgrounds_mobile/');

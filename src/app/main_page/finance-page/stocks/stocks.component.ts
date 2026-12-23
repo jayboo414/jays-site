@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, PLATFORM_ID, ViewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { EmbedConsentService } from '../../../services/embed-consent.service';
 
 export interface StockOption {
   id: string;
@@ -22,7 +24,7 @@ export const STOCK_OPTIONS: StockOption[] = [
 @Component({
   selector: 'app-stocks',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './stocks.component.html',
   styleUrl: './stocks.component.scss'
 })
@@ -31,15 +33,28 @@ export class StocksComponent implements AfterViewInit, OnDestroy {
   selectedStock: StockOption = STOCK_OPTIONS[0];
 
   @ViewChild('chartContainer', { static: true }) chartContainer!: ElementRef<HTMLDivElement>;
+  embedAllowed = false;
   private readonly isBrowser: boolean;
 
-  constructor(@Inject(PLATFORM_ID) platformId: object) {
+  constructor(
+    private consent: EmbedConsentService,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
     this.isBrowser = isPlatformBrowser(platformId);
+    this.embedAllowed = this.isBrowser && this.consent.hasConsent('tradingview');
   }
 
   ngAfterViewInit(): void {
-    if (!this.isBrowser) return;
+    if (!this.isBrowser || !this.embedAllowed) return;
     this.mountWidget(this.selectedStock.symbol);
+  }
+
+  allowEmbed(): void {
+    this.consent.grantConsent('tradingview');
+    this.embedAllowed = true;
+    if (this.isBrowser) {
+      this.mountWidget(this.selectedStock.symbol);
+    }
   }
 
   ngOnDestroy(): void {
@@ -50,7 +65,9 @@ export class StocksComponent implements AfterViewInit, OnDestroy {
   selectStock(option: StockOption): void {
     if (this.selectedStock.id === option.id) return;
     this.selectedStock = option;
-    this.mountWidget(option.symbol);
+    if (this.embedAllowed) {
+      this.mountWidget(option.symbol);
+    }
   }
 
   private mountWidget(symbol: string): void {

@@ -37,6 +37,7 @@ export class MediaPageComponent implements OnInit {
     { title: 'ANIMATION', link: '/animation' },
     { title: 'FAITH', link: '/faith' },
     { title: 'GAMES', link: '/games' },
+    { title: 'LINKS', link: '/links' },
     { title: 'MUSIC', link: '/music' },
     { title: 'NEWS', link: '/news' },
     { title: 'PHOTOS', link: '/photos' },

@@ -12,6 +12,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { EmbedConsentService } from '../../../../services/embed-consent.service';
 
 declare global {
   interface Window {
@@ -154,15 +155,18 @@ export class InstagramPhotosComponent implements AfterViewInit {
   readonly posts: InstagramPost[];
   currentIndex = 0;
   viewMode: 'fullscreen' | 'feed' = 'fullscreen';
+  embedAllowed = false;
 
   private touchStartX = 0;
   private readonly isBrowser: boolean;
 
   constructor(
     sanitizer: DomSanitizer,
+    private consent: EmbedConsentService,
     @Inject(PLATFORM_ID) platformId: Object
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
+    this.embedAllowed = this.isBrowser && this.consent.hasConsent('instagram');
     this.posts = INSTAGRAM_PERMALINKS.map((permalink, index) => {
       const shortcode = extractShortcode(permalink);
       return {
@@ -180,8 +184,14 @@ export class InstagramPhotosComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    if (!this.isBrowser) return;
+    if (!this.isBrowser || !this.embedAllowed) return;
     this.processActiveEmbed();
+  }
+
+  allowEmbeds(): void {
+    this.consent.grantConsent('instagram');
+    this.embedAllowed = true;
+    this.scheduleEmbedProcess();
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -256,6 +266,7 @@ export class InstagramPhotosComponent implements AfterViewInit {
   }
 
   private processActiveEmbed(): void {
+    if (!this.embedAllowed) return;
     const target = this.stageEl?.nativeElement;
     if (!target) return;
 

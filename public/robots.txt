@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jays-site.com/sitemap.xml
+Sitemap: https://www.jayboogaert.com/sitemap.xml

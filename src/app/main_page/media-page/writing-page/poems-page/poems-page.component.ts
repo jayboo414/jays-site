@@ -1,8 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { ContentRowComponent } from '../../../../misc/content-row/content-row.component';
 import { UserDataService } from '../../../../services/user-data.service';
+import { BreadcrumbService } from '../../../../services/breadcrumb.service';
+import { SHAKESPEARE_POEMS } from './shakespeare-poems.data';
 
-export const POEMS = [
+export interface PoemEntry {
+  title: string;
+  author: string;
+  date: string;
+  lines: string[];
+  externalUrl?: string;
+  externalSource?: string;
+  dataUrl?: string;
+}
+
+export const POEMS: PoemEntry[] = [
   {
     title: 'Find Me Again',
     author: 'Jay van Adrichem Boogaert',
@@ -123,14 +135,9 @@ export const POEMS = [
     title: 'Magdalene: The Addict',
     author: 'Marie Howe',
     date: '2017',
-    lines: [
-      'I liked Hell,',
-      'I liked to go there alone',
-      'relieved to lie in the wreckage, ruined, physically undone.',
-      'The worst had happened. What else could hurt me then?',
-      'I thought it was the worst, thought nothing worse could come.',
-      'Then nothing did, and no one'
-    ] as string[]
+    lines: [],
+    externalUrl: 'https://voetica.com/poem/9032',
+    externalSource: 'Voetica'
   },
   {
     title: 'The Road Not Taken',
@@ -205,148 +212,43 @@ export const POEMS = [
   },
   {
     title: 'The Odyssey: Book 1: lines 1–10',
-    author: 'Homer',
+    author: 'Homer (trans. Samuel Butler)',
     date: '~700 BCE',
     lines: [
-      'Sing in me, Muse, and through me tell the story',
-      'of that man skilled in all ways of contending,',
-      'the wanderer, harried for years on end,',
-      'after he plundered the stronghold',
-      'on the proud height of Troy.',
-      'He saw the townlands',
-      'and learned the minds of many distant men,',
-      'and weathered many bitter nights and days',
-      'in his deep heart at sea, while he fought only',
-      'to save his life, to bring his comrades home.'
-    ] as string[]
+      'Tell me, O muse, of that ingenious hero who travelled far and wide after he had sacked the famous town of Troy. Many cities did he visit, and many were the nations with whose manners and customs he was acquainted; moreover he suffered much by sea while trying to save his own life and bring his men safely home; but do what he might he could not save his men, for they perished through their own sheer folly in eating the cattle of the Sun-god Hyperion; so the god prevented them from ever reaching home. Tell me, too, about all these things, O daughter of Jove, from whatsoever source you may know them.'
+    ]
   },
   {
     title: '31',
-    author: 'Sappho',
+    author: 'Sappho (trans. Henry Thornton Wharton)',
     date: '~600 BCE',
     lines: [
-      'He seems to me equal to gods that man',
-      'whoever he is who opposite you',
-      'sits and listens close',
-      'to your sweet speaking',
-      '',
-      'and lovely laughing—oh it',
-      'puts the heart in my chest on wings',
-      'for when I look at you, even a moment, no speaking',
-      'is left in me',
-      '',
-      'no: tongue breaks and thin',
-      'fire is racing under skin',
-      'and in eyes no sight and drumming',
-      'fills ears',
-      '',
-      'and cold sweat holds me and shaking',
-      'grips me all, greener than grass',
-      'I am and dead—or almost',
-      'I seem to me.',
-      '',
-      'But all is to be dared, because even a person of poverty'
-    ] as string[]
+      'That man seems to me peer of gods, who sits in thy presence, and hears close to him thy sweet speech and lovely laughter; that indeed makes my heart flutter in my bosom. For when I see thee but a little, I have no utterance left, my tongue is broken down, and straightway a subtle fire has run under my skin, with my eyes I have no sight, my ears ring, sweat pours down, and a trembling seizes all my body; I am paler than grass, and seem in my madness little better than one dead. But I must dare all, since one so poor ...'
+    ]
   },
   {
     title: 'The Guest House',
     author: 'Jalaluddin Rumi',
     date: '~1230',
-    lines: [
-      'This being human is a guest house.',
-      'Every morning a new arrival.',
-      '',
-      'A joy, a depression, a meanness,',
-      'some momentary awareness comes',
-      'as an unexpected visitor.',
-      '',
-      'Welcome and entertain them all!',
-      'Even if they’re a crowd of sorrows,',
-      'who violently sweep your house',
-      'empty of its furniture,',
-      'still, treat each guest honorably.',
-      'He may be clearing you out',
-      'for some new delight.',
-      '',
-      'The dark thought, the shame, the malice,',
-      'meet them at the door laughing,',
-      'and invite them in.',
-      '',
-      'Be grateful for whoever comes,',
-      'because each has been sent',
-      'as a guide from beyond.'
-    ] as string[]
+    lines: [],
+    externalUrl: 'https://www.scottishpoetrylibrary.org.uk/poem/guest-house/',
+    externalSource: 'Scottish Poetry Library'
   },
   {
     title: 'Harlem /// A Dream Deferred',
     author: 'Langston Hughes',
     date: '1951',
-    lines: [
-      'What happens to a dream deferred?',
-      '',
-      'Does it dry up',
-      'like a raisin in the sun?',
-      'Or fester like a sore—',
-      'And then run?',
-      'Does it stink like rotten meat?',
-      'Or crust and sugar over—',
-      'like a syrupy sweet?',
-      '',
-      'Maybe it just sags',
-      'like a heavy load.',
-      '',
-      'Or does it explode?'
-    ] as string[]
+    lines: [],
+    externalUrl: 'https://www.poetryfoundation.org/poems/46548/harlem',
+    externalSource: 'Poetry Foundation'
   },
   {
     title: 'I Know Why The Caged Bird Sings',
     author: 'Maya Angelou',
     date: '1969',
-    lines: [
-      'The free bird leaps',
-      'on the back of the wind',
-      'and floats downstream',
-      'till the current ends',
-      'and dips his wings',
-      'in the orange sun rays',
-      'and dares to claim the sky.',
-      '',
-      'But a bird that stalks',
-      'down his narrow cage',
-      'can seldom see through',
-      'his bars of rage',
-      'his wings are clipped and',
-      'his feet are tied',
-      'so he opens his throat to sing.',
-      '',
-      'The caged bird sings',
-      'with fearful trill',
-      'of the things unknown',
-      'but longed for still',
-      'and his tune is heard',
-      'on the distant hill',
-      'for the caged bird',
-      'sings of freedom',
-      '',
-      'The free bird thinks of another breeze',
-      'and the trade winds soft through the sighing trees',
-      'and the fat worms waiting on a dawn-bright lawn',
-      'and he names the sky his own.',
-      '',
-      'But a caged bird stands on the grave of dreams',
-      'his shadow shouts on a nightmare scream',
-      'his wings are clipped and his feet are tied',
-      'so he opens his throat to sing',
-      '',
-      'The caged bird sings',
-      'with a fearful trill',
-      'of things unknown',
-      'but longed for still',
-      'and his tune is heard',
-      'on the distant hill',
-      'for the caged bird',
-      'sings of freedom.'
-    ] as string[]
+    lines: [],
+    externalUrl: 'https://www.poetryfoundation.org/poems/48989/caged-bird',
+    externalSource: 'Poetry Foundation'
   },
   {
     title: 'Because I could not stop for Death',
@@ -388,20 +290,22 @@ export const POEMS = [
     title: 'I Burn For You',
     author: 'Kamryn Tanner',
     date: '2024',
-    lines: [
-      "I was burning while you came blaming me for the smell of ashes,",
-      "blind to see you were holding the box of matches,",
-      "I was burning when you first laid your hands on me, tears filling my eyes,",
-      "as yours are unrecognizable,",
-      "I am struggling to break apart from you.",
-      "My heart is aching,",
-      "i hear you breaking all my things,",
-      "the person I fell in love with is fading",
-      "i’m too scared to lose you.",
-      "I join you, I am nothing."
-    ] as string[]
+    lines: [],
+    externalUrl: 'https://www.google.com/search?q=%22I+Burn+For+You%22+%22Kamryn+Tanner%22',
+    externalSource: 'External Search'
   },
 ];
+
+export interface PoemListRow {
+  isFolder: boolean;
+  title: string;
+  author: string;
+  date: string;
+  count?: number;
+  item?: PoemEntry;
+}
+
+const POEM_FOLDER_AUTHORS = new Set(['William Shakespeare']);
 
 @Component({
   selector: 'app-poems-page',
@@ -410,29 +314,88 @@ export const POEMS = [
   templateUrl: './poems-page.component.html',
   styleUrl: './poems-page.component.scss'
 })
-export class PoemsPageComponent {
+export class PoemsPageComponent implements OnDestroy {
   sortKey: 'title' | 'author' | 'date' | 'read' = 'title';
   sortAsc: boolean = true;
+  activeFolderAuthor: string | null = null;
 
-  constructor(private userData: UserDataService) { }
+  constructor(
+    private userData: UserDataService,
+    private breadcrumbs: BreadcrumbService
+  ) { }
 
-  get sortedItems() {
-    return [...POEMS].sort((a, b) => {
-      let cmp = 0;
-      if (this.sortKey === 'read') {
-        const aRead = this.userData.isWritingRead('/writing/poems/' + this.getPoemIndex(a)) ? 1 : 0;
-        const bRead = this.userData.isWritingRead('/writing/poems/' + this.getPoemIndex(b)) ? 1 : 0;
-        cmp = aRead - bRead;
-        if (cmp === 0) {
-          return this.parseYear(b.date) - this.parseYear(a.date);
-        }
-      } else if (this.sortKey === 'date') {
-        cmp = this.parseYear(a.date) - this.parseYear(b.date);
+  ngOnDestroy(): void {
+    this.breadcrumbs.clearSubPath();
+  }
+
+  openFolder(author: string): void {
+    this.activeFolderAuthor = author;
+    this.breadcrumbs.setSubPath([{ label: author, link: '/writing/poems' }]);
+  }
+
+  closeFolder(): void {
+    this.activeFolderAuthor = null;
+    this.breadcrumbs.clearSubPath();
+  }
+
+  get displayRows(): PoemListRow[] {
+    const allPoems = [...POEMS, ...SHAKESPEARE_POEMS];
+    if (this.activeFolderAuthor) {
+      return allPoems
+        .filter((p) => p.author === this.activeFolderAuthor)
+        .map((item) => ({
+          isFolder: false,
+          title: item.title,
+          author: item.author,
+          date: item.date,
+          item
+        }))
+        .sort((a, b) => this.compareRows(a, b));
+    }
+
+    const rows: PoemListRow[] = [];
+    const grouped = new Map<string, PoemEntry[]>();
+    for (const poem of allPoems) {
+      if (POEM_FOLDER_AUTHORS.has(poem.author)) {
+        const list = grouped.get(poem.author) ?? [];
+        list.push(poem);
+        grouped.set(poem.author, list);
       } else {
-        cmp = a[this.sortKey].localeCompare(b[this.sortKey]);
+        rows.push({
+          isFolder: false,
+          title: poem.title,
+          author: poem.author,
+          date: poem.date,
+          item: poem
+        });
       }
-      return this.sortAsc ? cmp : -cmp;
-    });
+    }
+
+    for (const [author, items] of grouped.entries()) {
+      rows.push({
+        isFolder: true,
+        title: 'Multiple Works',
+        author,
+        date: `${items.length} works`,
+        count: items.length
+      });
+    }
+
+    return rows.sort((a, b) => this.compareRows(a, b));
+  }
+
+  private compareRows(a: PoemListRow, b: PoemListRow): number {
+    let cmp = 0;
+    if (this.sortKey === 'read') {
+      const aRead = a.item && this.userData.isWritingRead('/writing/poems/' + this.getPoemIndex(a.item)) ? 1 : 0;
+      const bRead = b.item && this.userData.isWritingRead('/writing/poems/' + this.getPoemIndex(b.item)) ? 1 : 0;
+      cmp = aRead - bRead;
+    } else if (this.sortKey === 'date') {
+      cmp = this.parseYear(a.date) - this.parseYear(b.date);
+    } else {
+      cmp = a[this.sortKey].localeCompare(b[this.sortKey]);
+    }
+    return this.sortAsc ? cmp : -cmp;
   }
 
   sortBy(key: 'title' | 'author' | 'date' | 'read'): void {
@@ -444,8 +407,8 @@ export class PoemsPageComponent {
     }
   }
 
-  getPoemIndex(item: (typeof POEMS)[number]): number {
-    return POEMS.indexOf(item);
+  getPoemIndex(item: PoemEntry): number {
+    return [...POEMS, ...SHAKESPEARE_POEMS].indexOf(item);
   }
 
   private parseYear(date: string): number {

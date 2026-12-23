@@ -11,7 +11,7 @@
   gap: 1.5rem;
   height: calc(100dvh - var(--header-offset));
   overflow: hidden;
-  background: linear-gradient(90deg, #871fc3 0%, #8e1c98 50%, #ae2206 100%);
+  background: var(--site-bg);
   padding: 0.75rem;
   box-sizing: border-box;
 }

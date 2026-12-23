@@ -1,0 +1,41 @@
+<div class="list-container">
+  @if (activeFolderAuthor) {
+    <div class="folder-back-bar">
+      <button type="button" class="folder-back-btn" (click)="closeFolder()">
+        ← Back to Books
+      </button>
+      <span class="folder-heading">{{ activeFolderAuthor }} — Multiple Works</span>
+    </div>
+  }
+  <div class="list-header">
+    <span class="sortable" (click)="sortBy('title')">
+      Title @if (sortKey === 'title') { <span>{{ sortAsc ? '▲' : '▼' }}</span> }
+    </span>
+    <span class="col-author sortable" (click)="sortBy('author')">
+      Author @if (sortKey === 'author') { <span>{{ sortAsc ? '▲' : '▼' }}</span> }
+    </span>
+    <span class="col-date sortable" (click)="sortBy('date')">
+      Date @if (sortKey === 'date') { <span>{{ sortAsc ? '▲' : '▼' }}</span> }
+    </span>
+    <span class="col-read sortable" (click)="sortBy('read')">
+      Read @if (sortKey === 'read') { <span>{{ sortAsc ? '▲' : '▼' }}</span> }
+    </span>
+  </div>
+  @for (row of displayRows; track row.isFolder ? 'folder:' + row.author : row.item!.id) {
+    @if (row.isFolder) {
+      <button type="button" class="folder-row" (click)="openFolder(row.author)">
+        <span class="folder-title">📁 {{ row.title }}</span>
+        <span class="col-author">{{ row.author }}</span>
+        <span class="col-date">{{ row.date }}</span>
+        <span class="col-read">›</span>
+      </button>
+    } @else {
+      <app-content-row
+        [title]="row.title"
+        [author]="row.author"
+        [date]="row.date"
+        [link]="'/writing/books/' + getBookIndex(row.item!)"
+      />
+    }
+  }
+</div>

@@ -87,6 +87,11 @@ export class CalendarComponent {
     this.notes = {};
     this.editingKey = null;
     this.showResetConfirm = false;
+    try {
+      localStorage.removeItem(this.cookieName);
+    } catch {
+      // ignore storage errors
+    }
     document.cookie = `${this.cookieName}=; path=/; max-age=0; SameSite=Lax`;
   }
 
@@ -129,6 +134,7 @@ export class CalendarComponent {
     try {
       const raw = decodeURIComponent(match.split('=').slice(1).join('='));
       this.notes = JSON.parse(raw) ?? {};
+      this.saveNotesToCookie();
     } catch {
       this.notes = {};
     }
@@ -136,7 +142,10 @@ export class CalendarComponent {
 
   private saveNotesToCookie(): void {
     const json = JSON.stringify(this.notes);
-    localStorage.setItem(this.cookieName, json);
-    document.cookie = `${this.cookieName}=${encodeURIComponent(json)}; path=/; max-age=31536000; SameSite=Lax`;
+    try {
+      localStorage.setItem(this.cookieName, json);
+    } catch {
+      document.cookie = `${this.cookieName}=${encodeURIComponent(json)}; path=/; max-age=31536000; SameSite=Lax`;
+    }
   }
 }

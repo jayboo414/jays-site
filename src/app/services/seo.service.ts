@@ -11,7 +11,7 @@ export interface RouteSeoData {
 }
 
 const SITE_NAME = "Jay's Site";
-const BASE_URL = 'https://jays-site.com';
+const BASE_URL = 'https://www.jayboogaert.com';
 const DEFAULT_OG_IMAGE = `${BASE_URL}/icons/icon-512x512.png`;
 
 const ROUTE_SEO: Record<string, RouteSeoData> = {
@@ -32,9 +32,21 @@ const ROUTE_SEO: Record<string, RouteSeoData> = {
     title: 'About the Site, Site Map & Achievements',
     description: 'Interactive site map, page visit progress, and 70 unlockable achievements across Jay\'s Site.'
   },
+  '/privacy': {
+    title: 'Privacy Policy',
+    description: 'First-party cookies, localStorage usage, and third-party APIs and embeds on Jay\'s Site.'
+  },
+  '/terms': {
+    title: 'Terms of Use',
+    description: 'Terms of Use, limitation of liability, governing law, and DMCA contact for Jay\'s Site.'
+  },
   '/media': {
     title: 'Media Hub',
     description: 'Browse animations, games, music, photos, news, sports, and writing.'
+  },
+  '/links': {
+    title: 'Links Directory',
+    description: 'Curated directory of external links organized by Coding, Social Media, News, and Games.'
   },
   '/games': {
     title: 'Browser Games — Arcade, Brain, Casino & Multiplayer',
@@ -324,8 +336,12 @@ const ROUTE_SEO: Record<string, RouteSeoData> = {
     description: 'Browse BBC, NPR, NYT, Hacker News, Reddit, and On This Day historical events.'
   },
   '/writing': {
-    title: 'Writing — Articles, Stories, Poems, Quotes & Open Library',
-    description: 'Read original essays, short stories, poems, curated quotes, and search Open Library books.'
+    title: 'Writing — Articles, Books, Stories, Poems, Quotes & Open Library',
+    description: 'Read original essays, public-domain books in the custom reader, short stories, poems, curated quotes, and search Open Library.'
+  },
+  '/writing/books': {
+    title: 'Books — Custom Book Reader',
+    description: 'Read books with continuous scroll, single-page, double-page spread, and instant page jump controls.'
   },
   '/finance': {
     title: 'Finance — Stocks, Crypto, Indexes & Exchange Rates',
@@ -341,7 +357,11 @@ const ROUTE_SEO: Record<string, RouteSeoData> = {
   },
   '/misc': {
     title: 'Utilities — Calculator, Weather, Clock, Calendar & More',
-    description: 'Use the scientific calculator, notepad, weather app, world clock, calendar, unit converter, dictionary, and schedule.'
+    description: 'Use the scientific calculator, notepad, weather app, world clock, calendar, unit converter, dictionary, schedule, and web search.'
+  },
+  '/misc/search': {
+    title: 'Search — Google Programmable Search Engine',
+    description: 'Search using the embedded Google Programmable Search Engine.'
   },
   '/shop': {
     title: 'Shop',
