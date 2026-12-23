@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type OnThisDayCategory = 'selected' | 'events' | 'births' | 'deaths' | 'holidays';
 
@@ -26,7 +27,7 @@ const MONTHS = [
 @Component({
   selector: 'app-on-this-day',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './on-this-day.component.html',
   styleUrl: './on-this-day.component.scss'
 })

@@ -7,14 +7,16 @@ import { MusicService } from './services/music.service';
 import { AchievementsService } from './services/achievements.service';
 import { SeoService } from './services/seo.service';
 import { UserDataService } from './services/user-data.service';
+import { LanguageService } from './services/language.service';
 import { BreadcrumbItem, BreadcrumbService } from './services/breadcrumb.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ExternalDataDisclaimerComponent } from './misc/external-data-disclaimer/external-data-disclaimer.component';
 import { PathBarPetsComponent } from './misc/path-bar-pets/path-bar-pets.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, DatePipe, ExternalDataDisclaimerComponent, PathBarPetsComponent],
+  imports: [RouterOutlet, RouterLink, DatePipe, TranslatePipe, ExternalDataDisclaimerComponent, PathBarPetsComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -38,11 +40,20 @@ export class AppComponent implements OnInit, OnDestroy {
     private achievements: AchievementsService,
     public seo: SeoService,
     public breadcrumbService: BreadcrumbService,
-    public userData: UserDataService
+    public userData: UserDataService,
+    public langService: LanguageService,
+    private translate: TranslateService
   ) { }
 
   get breadcrumbs(): BreadcrumbItem[] {
-    return this.breadcrumbService.buildTrail(this.currentUrl);
+    return this.breadcrumbService.buildTrail(this.currentUrl).map((crumb) => {
+      const key = `NAV.${crumb.label.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+      const translated = this.translate.instant(key);
+      return {
+        ...crumb,
+        label: translated && translated !== key ? translated : crumb.label
+      };
+    });
   }
 
   ngOnInit(): void {

@@ -1,4 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AchievementsService } from '../../../services/achievements.service';
 
 export type ClockStyle = 'simple' | 'ocean' | 'nature' | 'cave' | 'noir' | 'fire' | 'gold' | 'silver';
@@ -23,7 +24,7 @@ const DEFAULT_TZ_STORAGE_KEY = 'jays_site_clock_default_tz';
 @Component({
   selector: 'app-clock',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './clock.component.html',
   styleUrl: './clock.component.scss'
 })

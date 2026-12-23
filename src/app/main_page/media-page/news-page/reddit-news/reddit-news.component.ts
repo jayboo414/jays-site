@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type RedditSort = 'hot' | 'top' | 'new';
 
@@ -42,7 +43,7 @@ interface SubredditOption {
 @Component({
   selector: 'app-reddit-news',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './reddit-news.component.html',
   styleUrl: './reddit-news.component.scss'
 })

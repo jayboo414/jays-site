@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ContentRowComponent } from '../../../../misc/content-row/content-row.component';
 import { UserDataService } from '../../../../services/user-data.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export const ARTICLES = [
   {
@@ -473,7 +474,7 @@ export const ARTICLES = [
 @Component({
   selector: 'app-articles-page',
   standalone: true,
-  imports: [ContentRowComponent],
+  imports: [ContentRowComponent, TranslatePipe],
   templateUrl: './articles-page.component.html',
   styleUrl: './articles-page.component.scss'
 })

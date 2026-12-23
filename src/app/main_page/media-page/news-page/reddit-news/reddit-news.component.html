@@ -7,12 +7,12 @@
 
     <div class="controls">
       <div class="sort-tabs">
-        <button [class.active]="sort === 'hot'" (click)="selectSort('hot')">Hot</button>
-        <button [class.active]="sort === 'top'" (click)="selectSort('top')">Top Today</button>
-        <button [class.active]="sort === 'new'" (click)="selectSort('new')">New</button>
+        <button [class.active]="sort === 'hot'" (click)="selectSort('hot')">{{ 'NEWS_UI.HOT' | translate }}</button>
+        <button [class.active]="sort === 'top'" (click)="selectSort('top')">{{ 'NEWS_UI.TOP_TODAY' | translate }}</button>
+        <button [class.active]="sort === 'new'" (click)="selectSort('new')">{{ 'NEWS_UI.NEW' | translate }}</button>
       </div>
       <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
-        {{ loading ? 'Loading...' : 'Refresh' }}
+        {{ (loading ? 'NEWS_UI.LOADING' : 'NEWS_UI.REFRESH') | translate }}
       </button>
     </div>
   </div>
@@ -35,11 +35,11 @@
   } @else if (errorMessage) {
     <div class="status-card">
       <p class="error-text">{{ errorMessage }}</p>
-      <button class="refresh-btn" (click)="refresh()">Retry</button>
+      <button class="refresh-btn" (click)="refresh()">{{ 'NEWS_UI.RETRY' | translate }}</button>
     </div>
   } @else if (posts.length === 0) {
     <div class="status-card">
-      <p>No articles found.</p>
+      <p>{{ 'NEWS_UI.NO_ARTICLES' | translate }}</p>
     </div>
   } @else {
     <ol class="post-list">

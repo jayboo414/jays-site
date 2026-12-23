@@ -6,7 +6,7 @@
 >
   <div class="np-toolbar">
     <button (click)="addNote()" [disabled]="notes.length >= 8">
-      + Add Sticky Note ({{ notes.length }}/8)
+      {{ 'MISC_UI.ADD_STICKY' | translate }} ({{ notes.length }}/8)
     </button>
   </div>
 
@@ -25,7 +25,7 @@
       <textarea
         [value]="note.text"
         (input)="onTextInput(note, $event)"
-        placeholder="Write note..."
+        [placeholder]="'MISC_UI.WRITE_NOTE' | translate"
       ></textarea>
     </div>
   }

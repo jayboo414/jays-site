@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { AfterViewInit, Component, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BOOKS, BookChapter, BookEntry } from '../books-page/books.data';
 import { SHAKESPEARE_PLAYS } from '../books-page/shakespeare-plays.data';
 import { GUTENBERG_TOP100 } from '../books-page/gutenberg-top100.data';
@@ -26,7 +27,7 @@ const TARGET_CHARS_PER_PAGE = 1150;
 @Component({
   selector: 'app-book-reader',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './book-reader.component.html',
   styleUrl: './book-reader.component.scss'
 })

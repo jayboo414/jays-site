@@ -3,11 +3,12 @@ import { ActivatedRoute } from '@angular/router';
 import { ADVENTURE_STORIES, AdventureNode, AdventureOption, AdventureStory } from './adventure-stories.data';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-adventure-story',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './adventure-story.component.html',
   styleUrl: './adventure-story.component.scss'
 })
@@ -19,8 +20,30 @@ export class AdventureStoryComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private sfx: SoundEffectsService,
-    private userData: UserDataService
+    private userData: UserDataService,
+    private translate: TranslateService
   ) {}
+
+  private tr(key: string, fallback: string): string {
+    const t = this.translate.instant(key);
+    return t && t !== key ? t : fallback;
+  }
+
+  get storyTitle(): string {
+    return this.tr(`ADVENTURE.${this.story.id}.TITLE`, this.story.title);
+  }
+
+  get nodeText(): string {
+    return this.tr(`ADVENTURE.${this.story.id}.NODES.${this.currentNode.id}.TEXT`, this.currentNode.text);
+  }
+
+  get nodeCaption(): string {
+    return this.tr(`ADVENTURE.${this.story.id}.NODES.${this.currentNode.id}.CAPTION`, this.currentNode.sceneTheme.caption);
+  }
+
+  optionLabel(opt: AdventureOption, idx: number): string {
+    return this.tr(`ADVENTURE.${this.story.id}.NODES.${this.currentNode.id}.O${idx}`, opt.label);
+  }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {

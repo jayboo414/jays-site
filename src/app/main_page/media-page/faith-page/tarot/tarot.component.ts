@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   AfterViewInit,
   Component,
@@ -25,7 +26,7 @@ interface Sparkle {
 @Component({
   selector: 'app-tarot',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './tarot.component.html',
   styleUrl: './tarot.component.scss'
 })
@@ -57,8 +58,37 @@ export class TarotComponent implements OnInit, AfterViewInit, OnDestroy {
     phase: i * 0.9
   }));
 
-  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    private translate: TranslateService
+  ) {
     this.isBrowser = isPlatformBrowser(platformId);
+  }
+
+  private trCard(field: string, fallback: string): string {
+    const key = `TAROT_CARDS.${this.currentCard.id}.${field}`;
+    const t = this.translate.instant(key);
+    return t && t !== key ? t : fallback;
+  }
+
+  get cardName(): string {
+    return this.trCard('NAME', this.currentCard.name);
+  }
+
+  get cardArcana(): string {
+    return this.trCard('ARCANA', `${this.currentCard.arcana} Arcana`);
+  }
+
+  get cardSuit(): string {
+    return this.currentCard.suit ? this.trCard('SUIT', this.currentCard.suit) : '';
+  }
+
+  cardKeyword(index: number, fallback: string): string {
+    return this.trCard(`K${index}`, fallback);
+  }
+
+  get cardMessage(): string {
+    return this.trCard('MSG', this.currentCard.message);
   }
 
   ngOnInit(): void {

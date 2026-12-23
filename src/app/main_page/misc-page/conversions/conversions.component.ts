@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AchievementsService } from '../../../services/achievements.service';
 
 export interface UnitDef {
@@ -159,7 +160,7 @@ const CATEGORIES: CategoryDef[] = [
 @Component({
   selector: 'app-conversions',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './conversions.component.html',
   styleUrl: './conversions.component.scss'
 })

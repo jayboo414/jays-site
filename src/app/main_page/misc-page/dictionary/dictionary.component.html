@@ -3,10 +3,10 @@
     <div class="brand-row">
       <div class="brand-seal">JVAB</div>
       <div class="brand-titles">
-        <h1>English Dictionary</h1>
-        <span class="brand-sub">Standard Reference • Powered by dictionaryapi.dev</span>
+        <h1>{{ 'MISC_UI.DICT_TITLE' | translate }}</h1>
+        <span class="brand-sub">{{ 'MISC_UI.DICT_SUB' | translate }}</span>
       </div>
-      <button class="wotd-btn" type="button" (click)="randomWord()">Random Word</button>
+      <button class="wotd-btn" type="button" (click)="randomWord()">{{ 'MISC_UI.RANDOM_WORD' | translate }}</button>
     </div>
 
     <form class="search-form" (ngSubmit)="onSearchSubmit()">
@@ -15,17 +15,17 @@
         type="text"
         [(ngModel)]="query"
         name="query"
-        placeholder="Look up any English word..."
+        [placeholder]="'MISC_UI.DICT_PLACEHOLDER' | translate"
         autocomplete="off"
       />
       <button class="search-btn" type="submit" [disabled]="loading || !query.trim()">
-        {{ loading ? 'Searching...' : 'Define' }}
+        {{ (loading ? 'MISC_UI.SEARCHING' : 'MISC_UI.DEFINE') | translate }}
       </button>
     </form>
 
     @if (recentWords.length > 0) {
       <div class="recent-row">
-        <span class="recent-label">Recent:</span>
+        <span class="recent-label">{{ 'MISC_UI.RECENT' | translate }}</span>
         @for (w of recentWords; track w) {
           <button type="button" class="recent-chip" (click)="lookupRelated(w)">{{ w }}</button>
         }
@@ -70,7 +70,7 @@
                   [class.playing]="playingAudioUrl === audioUrl"
                   (click)="playAudio(audioUrl)"
                 >
-                  {{ playingAudioUrl === audioUrl ? '🔊 Playing...' : '🔈 Pronounce' }}
+                  {{ (playingAudioUrl === audioUrl ? 'MISC_UI.PLAYING' : 'MISC_UI.PRONOUNCE') | translate }}
                 </button>
               }
             </div>
@@ -94,7 +94,7 @@
                         }
                         @if (def.synonyms.length > 0) {
                           <div class="inline-thesaurus">
-                            <span class="thesaurus-label">Synonyms:</span>
+                            <span class="thesaurus-label">{{ 'MISC_UI.SYNONYMS' | translate }}</span>
                             @for (syn of def.synonyms; track syn) {
                               <button type="button" class="thesaurus-chip" (click)="lookupRelated(syn)">{{ syn }}</button>
                             }

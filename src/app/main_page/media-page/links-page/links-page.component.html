@@ -1,26 +1,26 @@
 <div class="list-container">
   @if (!activeFolder) {
     <div class="list-header folders-header">
-      <span>Folder</span>
-      <span class="col-count">Links</span>
+      <span>{{ 'LINKS_UI.FOLDER' | translate }}</span>
+      <span class="col-count">{{ 'LINKS_UI.LINKS' | translate }}</span>
     </div>
     @for (folder of folders; track folder.id) {
       <button type="button" class="folder-row" (click)="openFolder(folder)">
-        <span class="folder-title">📁 {{ folder.name }}</span>
+        <span class="folder-title">📁 {{ ('LINKS_UI.FOLDERS.' + folder.id) | translate }}</span>
         <span class="col-count">{{ folder.links.length }} ›</span>
       </button>
     }
   } @else {
     <div class="folder-back-bar">
       <button type="button" class="folder-back-btn" (click)="closeFolder()">
-        ← Back to Links
+        {{ 'LINKS_UI.BACK' | translate }}
       </button>
-      <span class="folder-heading">{{ activeFolder.name }}</span>
+      <span class="folder-heading">{{ ('LINKS_UI.FOLDERS.' + activeFolder.id) | translate }}</span>
     </div>
 
     <div class="list-header links-header">
-      <span>URL</span>
-      <span>Description</span>
+      <span>{{ 'LINKS_UI.URL' | translate }}</span>
+      <span>{{ 'LINKS_UI.DESCRIPTION' | translate }}</span>
     </div>
 
     @for (item of activeFolder.links; track item.url) {
@@ -33,7 +33,7 @@
         >
           {{ item.url }} ↗
         </a>
-        <span class="link-desc">{{ item.description }}</span>
+        <span class="link-desc">{{ ('LINKS_UI.DESCS.' + descKey(item.url)) | translate }}</span>
       </div>
     }
   }

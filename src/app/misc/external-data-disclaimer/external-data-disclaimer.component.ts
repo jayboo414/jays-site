@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 interface ExternalSourceRule {
   prefix: string;
@@ -60,24 +61,19 @@ const CASINO_GAME_ROUTES = new Set([
 @Component({
   selector: 'app-external-data-disclaimer',
   standalone: true,
+  imports: [TranslatePipe],
   template: `
     @if (staticNotice) {
       <aside class="static-legal-notice" role="note" aria-label="Notice">
-        {{ staticNotice }}
+        {{ staticNotice | translate }}
       </aside>
     }
     @if (currentSource && !hidden) {
       <aside class="external-disclaimer" role="note" aria-label="Third-party data disclaimer">
         <p class="disclaimer-text">
-          <strong>Third-Party Data Disclaimer:</strong> Information displayed on this page is
-          retrieved directly from an external third-party source (<strong>{{ currentSource }}</strong>)
-          and is provided "as is" for informational purposes only. The site owner does not control,
-          endorse, or guarantee the accuracy, completeness, or availability of this content, and it
-          does not reflect the views of the site owner. By continuing to use this page, you assume
-          all risk and agree that the site owner shall have no liability for any damages or losses
-          arising from your access to or reliance on third-party data.
+          <strong>{{ 'DISCLAIMER.TITLE' | translate }}</strong> {{ 'DISCLAIMER.BODY_1' | translate }}<strong>{{ currentSource }}</strong>{{ 'DISCLAIMER.BODY_2' | translate }}
         </p>
-        <button type="button" class="hide-btn" (click)="hide()">Hide disclaimer</button>
+        <button type="button" class="hide-btn" (click)="hide()">{{ 'DISCLAIMER.HIDE' | translate }}</button>
       </aside>
     }
   `,
@@ -224,11 +220,9 @@ export class ExternalDataDisclaimerComponent implements OnInit, OnDestroy {
     this.hidden = this.currentCookieKey ? this.readHiddenCookie(this.currentCookieKey) : false;
 
     if (cleanPath === '/finance' || cleanPath.startsWith('/finance/')) {
-      this.staticNotice =
-        'For informational purposes only — not financial, investment, or tax advice.';
+      this.staticNotice = 'DISCLAIMER.FINANCE_NOTICE';
     } else if (CASINO_GAME_ROUTES.has(cleanPath)) {
-      this.staticNotice =
-        'For entertainment only; virtual chips/credits have no monetary value.';
+      this.staticNotice = 'DISCLAIMER.CASINO_NOTICE';
     } else {
       this.staticNotice = null;
     }

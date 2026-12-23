@@ -1,7 +1,9 @@
 import { Component, ElementRef, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { getHolidaysForYear } from './holidays';
 import { AchievementsService } from '../../../services/achievements.service';
+import { LanguageService } from '../../../services/language.service';
 
 interface CalendarDay {
   day: number | null;
@@ -12,6 +14,7 @@ interface CalendarDay {
 @Component({
   selector: 'app-calendar',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.scss'
 })
@@ -22,11 +25,16 @@ export class CalendarComponent {
   readonly currentMonth = this.today.getMonth();
   readonly currentDate = this.today.getDate();
 
-  readonly months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-  ];
-  readonly weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  get months(): string[] {
+    const fmt = new Intl.DateTimeFormat(this.langService.currentLocale, { month: 'short' });
+    return Array.from({ length: 12 }, (_, i) => fmt.format(new Date(2026, i, 1)));
+  }
+
+  get weekdays(): string[] {
+    const fmt = new Intl.DateTimeFormat(this.langService.currentLocale, { weekday: 'short' });
+    // Jan 4, 2026 is a Sunday
+    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2026, 0, 4 + i)));
+  }
 
   selectedMonth = this.currentMonth;
   editingKey: string | null = null;
@@ -41,6 +49,8 @@ export class CalendarComponent {
 
   constructor(
     private achievements: AchievementsService,
+    private langService: LanguageService,
+    private translate: TranslateService,
     @Inject(PLATFORM_ID) platformId: object
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -55,6 +65,12 @@ export class CalendarComponent {
     this.selectedMonth = monthIndex;
     this.editingKey = null;
     this.buildMonth(monthIndex);
+  }
+
+  translateHoliday(name: string): string {
+    const k = 'HOLIDAYS.' + name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const t = this.translate.instant(k);
+    return t && t !== k ? t : name;
   }
 
   private buildMonth(month: number): void {

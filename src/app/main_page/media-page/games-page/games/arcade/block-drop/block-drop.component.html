@@ -6,10 +6,10 @@
 }
 <div class="block-drop-container" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
   <div class="hud">
-    <span>Score: {{ score }}</span>
-    <span>Best: {{ bestScore }}</span>
-    <span>Games: {{ totalGames }}</span>
-    <button class="reset-btn" (click)="resetGame()">New Game</button>
+    <span>{{ 'GAMES_UI.SCORE' | translate }}: {{ score }}</span>
+    <span>{{ 'GAMES_UI.BEST' | translate }}: {{ bestScore }}</span>
+    <span>{{ 'GAMES_UI.GAMES' | translate }}: {{ totalGames }}</span>
+    <button class="reset-btn" (click)="resetGame()">{{ 'GAMES_UI.NEW_GAME' | translate }}</button>
   </div>
 
   <div class="canvas-wrapper">
@@ -18,14 +18,14 @@
     @if (!started && !gameOver) {
     <div class="overlay">
       <p class="overlay-title">Block Drop</p>
-      <button class="reset-btn" (click)="startGame()">Start</button>
+      <button class="reset-btn" (click)="startGame()">{{ 'GAMES_UI.START' | translate }}</button>
     </div>
     }
     @if (gameOver) {
     <div class="overlay">
-      <p class="overlay-title">Game Over!</p>
-      <p>Score: {{ score }}</p>
-      <button class="reset-btn" (click)="resetGame()">Play Again</button>
+      <p class="overlay-title">{{ 'GAMES_UI.GAME_OVER' | translate }}</p>
+      <p>{{ 'GAMES_UI.SCORE' | translate }}: {{ score }}</p>
+      <button class="reset-btn" (click)="resetGame()">{{ 'GAMES_UI.PLAY_AGAIN' | translate }}</button>
     </div>
     }
   </div>
@@ -35,7 +35,7 @@
     <button type="button" class="ctrl-btn" (click)="touchAction('rotate')">↻</button>
     <button type="button" class="ctrl-btn" (click)="touchAction('down')">▼</button>
     <button type="button" class="ctrl-btn" (click)="touchAction('right')">▶</button>
-    <button type="button" class="ctrl-btn drop" (click)="touchAction('drop')">DROP</button>
+    <button type="button" class="ctrl-btn drop" (click)="touchAction('drop')">{{ 'GAMES_UI.DROP' | translate }}</button>
   </div>
 </div>
 

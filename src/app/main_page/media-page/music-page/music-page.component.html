@@ -12,9 +12,9 @@
             <span class="song-name">{{ song.title }}</span>
             <span class="song-status">
               @if (music.currentIndex === song.id && music.isPlaying) {
-                PAUSE
+                {{ 'MUSIC_UI.PAUSE' | translate }}
               } @else {
-                PLAY
+                {{ 'MUSIC_UI.PLAY' | translate }}
               }
             </span>
           </div>

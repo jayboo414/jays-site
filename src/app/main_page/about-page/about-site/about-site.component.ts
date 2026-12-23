@@ -4,6 +4,8 @@ import { NavBarComponent } from '../../../misc/nav-bar/nav-bar.component';
 import { ColorPickerComponent } from '../../../misc/color-picker/color-picker.component';
 import { PathBarPetsComponent } from '../../../misc/path-bar-pets/path-bar-pets.component';
 import { NavTheme, UserDataService } from '../../../services/user-data.service';
+import { LanguageService, SupportedLangCode } from '../../../services/language.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AchievementsService, AchievementView } from '../../../services/achievements.service';
 
 interface TreeNode {
@@ -25,13 +27,14 @@ interface PositionedNode {
 @Component({
   selector: 'app-about-site',
   standalone: true,
-  imports: [RouterLink, NavBarComponent, ColorPickerComponent, PathBarPetsComponent],
+  imports: [RouterLink, NavBarComponent, ColorPickerComponent, PathBarPetsComponent, TranslatePipe],
   templateUrl: './about-site.component.html',
   styleUrl: './about-site.component.scss'
 })
 export class AboutSiteComponent implements AfterViewInit {
   @ViewChild('sitemapContainer') sitemapContainer?: ElementRef<HTMLDivElement>;
-  activeTab: 'sitemap' | 'achievements' | 'info' | 'patch-notes' | 'settings' = 'sitemap';
+  activeTab: 'sitemap' | 'achievements' | 'info' | 'patch-notes' | 'settings' | 'language' = 'sitemap';
+  previewDate = new Date();
   patchNotes = 'Initial Launch: Added games(Multiplayer, Arcade, Brain, Casino), animation, articles, poems, short stories, weather, calculator, calender, dictionary, conversions, clock, notepad, settings, faith, site info, about me, map \n Version 1.1: Added finance-> crypto, economy, exchange rates, indexes, stocks. Library. Museum art. Pokedex. Added/updated animations and games. Added ui settings. \n Version 1.2: Added achievements. Added sports standings. Added instagram feed. Added photo albums. Added/updated animations and games. Added wikipedia. Added news feed. Updated site map. Added quotes. Added random button \n Version 1.3: Added Terms of Use and Privacy Policy. Added disclaimers for third party data and apis. Improved settings. Added books';
   cookieMessage = 'This site stores your preferences, game high scores, visited pages, notes, calendar entries, book bookmarks, and embed/disclaimer choices in browser localStorage (with legacy cookie migration only). Some pages also load third-party APIs or consent-gated embeds (Instagram, Google Programmable Search, TradingView) that receive your IP address and may set third-party cookies. Because clearing only browser cookies does not erase localStorage, use "Reset Site Data" below or clear site data in your browser settings to wipe everything.';
   cookiesCleared = false;
@@ -306,11 +309,13 @@ export class AboutSiteComponent implements AfterViewInit {
     private router: Router,
     private route: ActivatedRoute,
     private userData: UserDataService,
-    private achievements: AchievementsService
+    private achievements: AchievementsService,
+    public langService: LanguageService,
+    private translate: TranslateService
   ) {
     this.allSiteRoutes = this.collectAllRoutes(this.siteTree);
     const tab = this.route.snapshot.queryParamMap.get('tab');
-    if (tab === 'settings' || tab === 'sitemap' || tab === 'achievements' || tab === 'info' || tab === 'patch-notes') {
+    if (tab === 'settings' || tab === 'language' || tab === 'sitemap' || tab === 'achievements' || tab === 'info' || tab === 'patch-notes') {
       this.activeTab = tab;
     }
     this.layoutTree();
@@ -920,6 +925,20 @@ export class AboutSiteComponent implements AfterViewInit {
 
   setPetColor(pet: 'penguin' | 'dog' | 'cat', scheme: number): void {
     this.userData.setPetColor(pet, scheme);
+  }
+
+  selectLanguage(code: SupportedLangCode): void {
+    this.langService.setLanguage(code);
+  }
+
+  useBrowserLanguage(): void {
+    this.langService.resetToBrowserDefault();
+  }
+
+  translateNodeLabel(label: string): string {
+    const key = 'NAV.' + label.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const t = this.translate.instant(key);
+    return t && t !== key ? t : label;
   }
 
   confirmResetCookies(): void {

@@ -8,12 +8,12 @@
 <div class="bj-container">
   <div class="bj-table">
     <div class="bj-header">
-      <span>Chips: ${{ chips }} (Best: ${{ bestChips }}) | Played: {{ gamesPlayed }} (W: {{ wins }} / L: {{ losses }} / T: {{ pushes }})</span>
+      <span>{{ 'GAMES_UI.CHIPS' | translate }}: ${{ chips }} ({{ 'GAMES_UI.BEST' | translate }}: ${{ bestChips }}) | {{ 'GAMES_UI.PLAYED' | translate }}: {{ gamesPlayed }} (W: {{ wins }} / L: {{ losses }} / T: {{ pushes }})</span>
       <span>{{ message }}</span>
     </div>
 
     <div class="hand-section">
-      <h2>Dealer ({{ revealDealer ? handValue(dealerHand) : '?' }})</h2>
+      <h2>{{ 'GAMES_UI.DEALER' | translate }} ({{ revealDealer ? handValue(dealerHand) : '?' }})</h2>
       <div class="cards">
         @for (card of dealerHand; track $index; let i = $index) {
           <app-casino-card
@@ -49,7 +49,7 @@
           </div>
           <span class="bet-amount">${{ totalBet }}</span>
         } @else {
-          <span class="bet-prompt">BET ${{ bet }}</span>
+          <span class="bet-prompt">{{ 'GAMES_UI.BET' | translate }} ${{ bet }}</span>
         }
       </div>
     </div>
@@ -58,7 +58,7 @@
       @for (hand of playerHands; track $index; let hIdx = $index) {
       <div class="hand-section" [class.active-hand]="inRound && activeHandIndex === hIdx">
         <h2>
-          {{ playerHands.length > 1 ? 'Hand ' + (hIdx + 1) : 'You' }}
+          {{ playerHands.length > 1 ? 'Hand ' + (hIdx + 1) : ('GAMES_UI.YOU' | translate) }}
           ({{ handValue(hand) }}) — ${{ handBets[hIdx] }}
         </h2>
         <div class="cards">
@@ -71,11 +71,11 @@
     </div>
 
     <div class="actions">
-      <button (click)="deal()" [disabled]="inRound">DEAL (${{ bet }})</button>
-      <button (click)="hit()" [disabled]="!inRound">HIT</button>
-      <button (click)="stand()" [disabled]="!inRound">STAND</button>
-      <button (click)="doubleDown()" [disabled]="!canDoubleDown">DOUBLE</button>
-      <button (click)="split()" [disabled]="!canSplit">SPLIT</button>
+      <button (click)="deal()" [disabled]="inRound">{{ 'GAMES_UI.DEAL' | translate }} (${{ bet }})</button>
+      <button (click)="hit()" [disabled]="!inRound">{{ 'GAMES_UI.HIT' | translate }}</button>
+      <button (click)="stand()" [disabled]="!inRound">{{ 'GAMES_UI.STAND' | translate }}</button>
+      <button (click)="doubleDown()" [disabled]="!canDoubleDown">{{ 'GAMES_UI.DOUBLE' | translate }}</button>
+      <button (click)="split()" [disabled]="!canSplit">{{ 'GAMES_UI.SPLIT' | translate }}</button>
     </div>
   </div>
 </div>

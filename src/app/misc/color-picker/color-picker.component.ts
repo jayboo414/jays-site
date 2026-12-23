@@ -1,8 +1,10 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-color-picker',
   standalone: true,
+  imports: [TranslatePipe],
   template: `
     <div class="cp-wrap">
       <button
@@ -24,13 +26,13 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from
               class="cp-mode-btn"
               [class.active]="mode === 'swatches'"
               (click)="mode = 'swatches'"
-            >Swatches</button>
+            >{{ 'COLOR_PICKER.SWATCHES' | translate }}</button>
             <button
               type="button"
               class="cp-mode-btn"
               [class.active]="mode === 'gradient'"
               (click)="mode = 'gradient'"
-            >Gradient</button>
+            >{{ 'COLOR_PICKER.GRADIENT' | translate }}</button>
           </div>
 
           @if (mode === 'swatches') {
@@ -62,7 +64,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from
                 ></span>
               </div>
               <label class="cp-slider-label">
-                Hue
+                {{ 'COLOR_PICKER.HUE' | translate }}
                 <input
                   type="range"
                   min="0"
@@ -73,7 +75,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from
                 />
               </label>
               <label class="cp-slider-label">
-                Brightness
+                {{ 'COLOR_PICKER.BRIGHTNESS' | translate }}
                 <input
                   type="range"
                   min="0"
@@ -95,7 +97,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from
               placeholder="#000000"
               (input)="onHexInput($event)"
             />
-            <button type="button" class="cp-done-btn" (click)="open = false">Done</button>
+            <button type="button" class="cp-done-btn" (click)="open = false">{{ 'COLOR_PICKER.DONE' | translate }}</button>
           </div>
         </div>
       }

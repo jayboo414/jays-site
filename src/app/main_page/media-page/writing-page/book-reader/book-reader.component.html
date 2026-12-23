@@ -1,13 +1,13 @@
 <div class="reader-shell" [class]="'reader-shell theme-' + theme">
   @if (!book) {
     <div class="not-found-card">
-      <h1>Book Not Found</h1>
-      <a routerLink="/writing/books" class="back-link">← Back to Books</a>
+      <h1>{{ 'READER.NOT_FOUND' | translate }}</h1>
+      <a routerLink="/writing/books" class="back-link">{{ 'READER.BACK_TO_BOOKS' | translate }}</a>
     </div>
   } @else {
     <header class="reader-toolbar">
       <div class="toolbar-left">
-        <a routerLink="/writing/books" class="toolbar-btn back-btn">← Books</a>
+        <a routerLink="/writing/books" class="toolbar-btn back-btn">{{ 'READER.BOOKS' | translate }}</a>
         <div class="book-meta">
           <h1 class="book-title">{{ book.title }}</h1>
           <span class="book-author">{{ book.author }} · {{ book.date }}</span>
@@ -22,7 +22,7 @@
             (click)="setBookmark()"
             title="Save current page as bookmark"
           >
-            🔖 Set Bookmark
+            🔖 {{ 'READER.SET_BOOKMARK' | translate }}
           </button>
           <button
             type="button"
@@ -31,7 +31,7 @@
             (click)="jumpToBookmark()"
             [title]="bookmarkedPage ? 'Jump to bookmarked page ' + bookmarkedPage : 'No bookmark saved yet'"
           >
-            {{ bookmarkedPage ? 'Go to p.' + bookmarkedPage : 'Jump to Bookmark' }}
+            {{ bookmarkedPage ? (('READER.GO_TO_PAGE' | translate) + bookmarkedPage) : ('READER.JUMP_BOOKMARK' | translate) }}
           </button>
         </div>
 
@@ -42,7 +42,7 @@
             [class.active]="mode === 'continuous'"
             (click)="setMode('continuous')"
           >
-            Continuous Scroll
+            {{ 'READER.CONTINUOUS' | translate }}
           </button>
           <button
             type="button"
@@ -50,7 +50,7 @@
             [class.active]="mode === 'single'"
             (click)="setMode('single')"
           >
-            Single Page
+            {{ 'READER.SINGLE' | translate }}
           </button>
           <button
             type="button"
@@ -58,12 +58,12 @@
             [class.active]="mode === 'double'"
             (click)="setMode('double')"
           >
-            Double Page
+            {{ 'READER.DOUBLE' | translate }}
           </button>
         </div>
 
         <form class="jump-form" (submit)="$event.preventDefault(); jumpToPage()">
-          <label class="jump-label" for="book-jump-input">Page</label>
+          <label class="jump-label" for="book-jump-input">{{ 'READER.PAGE' | translate }}</label>
           <input
             id="book-jump-input"
             type="number"
@@ -75,7 +75,7 @@
             aria-label="Jump to page number"
           />
           <span class="jump-total">/ {{ totalPages }}</span>
-          <button type="submit" class="toolbar-btn go-btn">Go</button>
+          <button type="submit" class="toolbar-btn go-btn">{{ 'READER.GO' | translate }}</button>
         </form>
 
         <div class="style-group" role="group" aria-label="Typography and theme">
@@ -91,7 +91,7 @@
             [class.active]="theme === 'paper'"
             (click)="setTheme('paper')"
           >
-            Paper
+            {{ 'READER.PAPER' | translate }}
           </button>
           <button
             type="button"
@@ -99,7 +99,7 @@
             [class.active]="theme === 'light'"
             (click)="setTheme('light')"
           >
-            Light
+            {{ 'READER.LIGHT' | translate }}
           </button>
           <button
             type="button"
@@ -107,7 +107,7 @@
             [class.active]="theme === 'dark'"
             (click)="setTheme('dark')"
           >
-            Dark
+            {{ 'READER.DARK' | translate }}
           </button>
         </div>
       </div>

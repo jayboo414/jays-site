@@ -12,15 +12,15 @@
   <div class="top-bar">
     <div class="stats-row">
       <div class="stat-pill">
-        <span class="stat-label">ROUND</span>
+        <span class="stat-label">{{ 'GAMES_UI.ROUND' | translate }}</span>
         <span class="stat-value">{{ currentRound }}</span>
       </div>
       <div class="stat-pill best">
-        <span class="stat-label">LONGEST</span>
+        <span class="stat-label">{{ 'GAMES_UI.LONGEST' | translate }}</span>
         <span class="stat-value">{{ longestPattern }}</span>
       </div>
       <div class="stat-pill">
-        <span class="stat-label">PLAYED</span>
+        <span class="stat-label">{{ 'GAMES_UI.PLAYED' | translate }}</span>
         <span class="stat-value">{{ gamesPlayed }}</span>
       </div>
     </div>
@@ -28,14 +28,14 @@
     <div class="actions-row">
       @if (phase === 'ready' || phase === 'roundComplete') {
         <button type="button" class="start-round-btn" (click)="startRound()">
-          {{ phase === 'ready' ? 'START ROUND 1' : 'START ROUND ' + (pattern.length + 1) }}
+          {{ 'GAMES_UI.START_ROUND' | translate }} {{ phase === 'ready' ? 1 : (pattern.length + 1) }}
         </button>
       } @else if (phase === 'showing') {
-        <span class="phase-pill watching">WATCH...</span>
+        <span class="phase-pill watching">{{ 'GAMES_UI.WATCH' | translate }}</span>
       } @else if (phase === 'input') {
-        <span class="phase-pill repeat">YOUR TURN ({{ userIndex }}/{{ pattern.length }})</span>
+        <span class="phase-pill repeat">{{ 'GAMES_UI.YOUR_TURN' | translate }} ({{ userIndex }}/{{ pattern.length }})</span>
       }
-      <button type="button" class="reset-btn" (click)="resetGame()">NEW GAME</button>
+      <button type="button" class="reset-btn" (click)="resetGame()">{{ 'GAMES_UI.NEW_GAME' | translate }}</button>
     </div>
   </div>
 
@@ -56,12 +56,12 @@
     @if (phase === 'gameOver') {
       <div class="game-over-overlay">
         <div class="game-over-card">
-          <h2>Wrong Square!</h2>
-          <p class="score-line">Pattern Length Reached: {{ pattern.length - 1 }}</p>
+          <h2>{{ 'GAMES_UI.WRONG_SQUARE' | translate }}</h2>
+          <p class="score-line">{{ 'GAMES_UI.LONGEST' | translate }}: {{ pattern.length - 1 }}</p>
           @if (newRecord) {
-            <p class="new-record">NEW LONGEST PATTERN!</p>
+            <p class="new-record">{{ 'GAMES_UI.HIGH_SCORE' | translate }}!</p>
           }
-          <button type="button" class="start-round-btn" (click)="startRound()">PLAY AGAIN</button>
+          <button type="button" class="start-round-btn" (click)="startRound()">{{ 'GAMES_UI.PLAY_AGAIN' | translate }}</button>
         </div>
       </div>
     }

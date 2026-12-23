@@ -1,14 +1,14 @@
 <div class="tarot-container">
   <div class="top-bar">
     <div class="filter-btns">
-      <button [class.active]="filter === 'all'" (click)="setFilter('all')">All 78 Cards</button>
-      <button [class.active]="filter === 'major'" (click)="setFilter('major')">Major Arcana (22)</button>
-      <button [class.active]="filter === 'minor'" (click)="setFilter('minor')">Minor Arcana (56)</button>
+      <button [class.active]="filter === 'all'" (click)="setFilter('all')">{{ 'FAITH_UI.ALL_CARDS' | translate }}</button>
+      <button [class.active]="filter === 'major'" (click)="setFilter('major')">{{ 'FAITH_UI.MAJOR_ARCANA' | translate }}</button>
+      <button [class.active]="filter === 'minor'" (click)="setFilter('minor')">{{ 'FAITH_UI.MINOR_ARCANA' | translate }}</button>
     </div>
 
-    <div class="drawn-counter">Cards Drawn: {{ cardsDrawn }}</div>
+    <div class="drawn-counter">{{ 'FAITH_UI.CARDS_DRAWN' | translate }} {{ cardsDrawn }}</div>
 
-    <button class="draw-btn" (click)="drawNewCard()">Draw Random Card</button>
+    <button class="draw-btn" (click)="drawNewCard()">{{ 'FAITH_UI.DRAW_RANDOM' | translate }}</button>
   </div>
 
   <div class="tarot-stage">
@@ -17,33 +17,33 @@
         <div class="tarot-card-frame" [class.flipping]="isFlipping" (click)="drawNewCard()" title="Click to draw another card">
           <canvas #cardCanvas [width]="canvasW" [height]="canvasH"></canvas>
           <div class="card-footer-plate">
-            <span class="plate-title">{{ currentCard.name }}</span>
+            <span class="plate-title">{{ cardName }}</span>
           </div>
         </div>
-        <div class="tap-hint">Tap card to draw another</div>
+        <div class="tap-hint">{{ 'FAITH_UI.TAP_CARD' | translate }}</div>
       </div>
 
       <div class="reading-panel">
         <div class="arcana-badge">
-          {{ currentCard.arcana }} Arcana
+          {{ cardArcana }}
           @if (currentCard.suit) {
-            &nbsp;•&nbsp; {{ currentCard.suit }}
+            &nbsp;•&nbsp; {{ cardSuit }}
           } @else {
             &nbsp;•&nbsp; {{ currentCard.numberLabel }}
           }
         </div>
 
-        <h1 class="card-title">{{ currentCard.name }}</h1>
+        <h1 class="card-title">{{ cardName }}</h1>
 
         <div class="keywords-row">
-          @for (kw of currentCard.keywords; track kw) {
-            <span class="keyword-pill">{{ kw }}</span>
+          @for (kw of currentCard.keywords; track $index; let i = $index) {
+            <span class="keyword-pill">{{ cardKeyword(i, kw) }}</span>
           }
         </div>
 
-        <p class="card-message">{{ currentCard.message }}</p>
+        <p class="card-message">{{ cardMessage }}</p>
 
-        <button class="draw-cta" (click)="drawNewCard()">Draw Another Card</button>
+        <button class="draw-cta" (click)="drawNewCard()">{{ 'FAITH_UI.DRAW_ANOTHER' | translate }}</button>
       </div>
     </div>
 

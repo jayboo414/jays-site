@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface WikiSection {
   title: string;
@@ -29,7 +30,7 @@ interface WikiRevisionsResponse {
 @Component({
   selector: 'app-wikipedia-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './wikipedia-page.component.html',
   styleUrl: './wikipedia-page.component.scss'
 })

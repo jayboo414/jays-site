@@ -1,6 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 import { ContentRowComponent } from '../../../../misc/content-row/content-row.component';
 import { UserDataService } from '../../../../services/user-data.service';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BreadcrumbService } from '../../../../services/breadcrumb.service';
 import { SHAKESPEARE_POEMS } from './shakespeare-poems.data';
 
@@ -310,7 +311,7 @@ const POEM_FOLDER_AUTHORS = new Set(['William Shakespeare']);
 @Component({
   selector: 'app-poems-page',
   standalone: true,
-  imports: [ContentRowComponent],
+  imports: [ContentRowComponent, TranslatePipe],
   templateUrl: './poems-page.component.html',
   styleUrl: './poems-page.component.scss'
 })

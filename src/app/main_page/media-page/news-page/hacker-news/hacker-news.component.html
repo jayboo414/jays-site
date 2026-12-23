@@ -7,12 +7,12 @@
 
     <div class="controls">
       <div class="feed-tabs">
-        <button [class.active]="feed === 'topstories'" (click)="selectFeed('topstories')">Top</button>
-        <button [class.active]="feed === 'beststories'" (click)="selectFeed('beststories')">Best</button>
-        <button [class.active]="feed === 'newstories'" (click)="selectFeed('newstories')">New</button>
+        <button [class.active]="feed === 'topstories'" (click)="selectFeed('topstories')">{{ 'NEWS_UI.TOP' | translate }}</button>
+        <button [class.active]="feed === 'beststories'" (click)="selectFeed('beststories')">{{ 'NEWS_UI.BEST' | translate }}</button>
+        <button [class.active]="feed === 'newstories'" (click)="selectFeed('newstories')">{{ 'NEWS_UI.NEW' | translate }}</button>
       </div>
       <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
-        {{ loading ? 'Loading...' : 'Refresh' }}
+        {{ (loading ? 'NEWS_UI.LOADING' : 'NEWS_UI.REFRESH') | translate }}
       </button>
     </div>
   </div>
@@ -24,7 +24,7 @@
   } @else if (errorMessage) {
     <div class="status-card">
       <p class="error-text">{{ errorMessage }}</p>
-      <button class="refresh-btn" (click)="refresh()">Retry</button>
+      <button class="refresh-btn" (click)="refresh()">{{ 'NEWS_UI.RETRY' | translate }}</button>
     </div>
   } @else {
     <ol class="story-list">

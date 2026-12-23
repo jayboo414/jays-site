@@ -1,6 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { UserDataService } from '../../../../../../services/user-data.service';
 
@@ -12,7 +13,7 @@ const PLAYED_KEY = 'memoryPlayed';
 @Component({
   selector: 'app-memory',
   standalone: true,
-  imports: [GameInstructionsComponent, MuteButtonComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent, TranslatePipe],
   templateUrl: './memory.component.html',
   styleUrl: './memory.component.scss'
 })

@@ -2,10 +2,10 @@
   <!-- Top: Text Panel -->
   <header class="text-panel">
     <div class="panel-top-row">
-      <span class="story-title">{{ story.title }}</span>
-      <button type="button" class="restart-btn" (click)="restart()">Restart</button>
+      <span class="story-title">{{ storyTitle }}</span>
+      <button type="button" class="restart-btn" (click)="restart()">{{ 'GAMES_UI.RESTART' | translate }}</button>
     </div>
-    <p class="story-text">{{ currentNode.text }}</p>
+    <p class="story-text">{{ nodeText }}</p>
   </header>
 
   <!-- Middle: Image Area (takes up most of the screen) -->
@@ -69,20 +69,20 @@
         }
       </svg>
     }
-    <div class="scene-caption">{{ currentNode.sceneTheme.caption }}</div>
+    <div class="scene-caption">{{ nodeCaption }}</div>
   </main>
 
   <!-- Bottom: Options Menu -->
   <footer class="options-bar">
     @if (!currentNode.isEnding) {
-      @for (opt of currentNode.options; track opt.label) {
+      @for (opt of currentNode.options; track opt.label; let idx = $index) {
         <button type="button" class="option-btn" (click)="choose(opt)">
-          {{ opt.label }}
+          {{ optionLabel(opt, idx) }}
         </button>
       }
     } @else {
       <button type="button" class="option-btn play-again" (click)="restart()">
-        Play Again
+        {{ 'GAMES_UI.PLAY_AGAIN' | translate }}
       </button>
     }
   </footer>

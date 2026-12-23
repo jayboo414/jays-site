@@ -1,5 +1,6 @@
 import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AchievementsService } from '../../../services/achievements.service';
 
 interface StickyNote {
@@ -14,7 +15,7 @@ const STORAGE_KEY = 'jays_site_sticky_notes';
 @Component({
   selector: 'app-notepad',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './notepad.component.html',
   styleUrl: './notepad.component.scss'
 })

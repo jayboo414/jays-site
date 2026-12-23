@@ -11,16 +11,16 @@
     </div>
     <div class="header-arrow"></div>
     <div class="back-button">
-      <h1><span class="arrow-text">← </span>BACK</h1>
+      <h1><span class="arrow-text">← </span>{{ 'HEADER.BACK' | translate }}</h1>
     </div>
   </div>
   <div class="header-right" [routerLink]="['/']" (click)="onHomeClick()">
     <div class="header-date">
-      <h1>{{ today | date:'fullDate' }}</h1>
+      <h1>{{ today | date:'fullDate':undefined:langService.currentAngularLocale }}</h1>
     </div>
     <div class="header-arrow"></div>
     <div class="home-logo">
-      <h1><span class="arrow-text">← </span>HOME</h1>
+      <h1><span class="arrow-text">← </span>{{ 'HEADER.HOME' | translate }}</h1>
     </div>
   </div>
 </header>
@@ -32,7 +32,7 @@
     [value]="searchQuery"
     (input)="onSearchInput($event)"
     (keydown.enter)="onSearchEnter()"
-    placeholder="Search pages or writing..."
+    [placeholder]="'HEADER.SEARCH_PLACEHOLDER' | translate"
   />
   <nav class="breadcrumb-trail" aria-label="Current page path">
     <app-path-bar-pets />
@@ -48,8 +48,8 @@
   <button
     type="button"
     class="settings-gear-btn"
-    title="Settings"
-    aria-label="Open settings"
+    [title]="'HEADER.SETTINGS' | translate"
+    [attr.aria-label]="'HEADER.SETTINGS' | translate"
     (click)="goToSettings()"
   >
     ⚙️
@@ -57,11 +57,11 @@
   <button
     type="button"
     class="random-page-btn"
-    title="Go to a random page"
-    aria-label="Random page"
+    [title]="'HEADER.RANDOM_TITLE' | translate"
+    [attr.aria-label]="'HEADER.RANDOM' | translate"
     (click)="goToRandomPage()"
   >
-    🎲 Random
+    🎲 {{ 'HEADER.RANDOM' | translate }}
   </button>
   @if (isLaunching) {
     <div class="rocket-trail" [class.space-trail]="userData.getLoadingBarStyle() === 'space'">

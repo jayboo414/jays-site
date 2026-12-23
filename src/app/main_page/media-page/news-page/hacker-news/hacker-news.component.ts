@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type HnFeed = 'topstories' | 'beststories' | 'newstories';
 
@@ -19,7 +20,7 @@ const MAX_STORIES = 30;
 @Component({
   selector: 'app-hacker-news',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './hacker-news.component.html',
   styleUrl: './hacker-news.component.scss'
 })

@@ -1,0 +1,2510 @@
+{
+  "HEADER": {
+    "BACK": "ATRÁS",
+    "HOME": "INICIO",
+    "SEARCH_PLACEHOLDER": "Buscar páginas o escritos...",
+    "SETTINGS": "Ajustes",
+    "RANDOM": "Aleatorio",
+    "RANDOM_TITLE": "Ir a una página aleatoria"
+  },
+  "ABOUT": {
+    "TABS": {
+      "SITEMAP": "Mapa del sitio",
+      "ACHIEVEMENTS": "Logros",
+      "INFO": "Información",
+      "PATCH_NOTES": "Notas de versión",
+      "SETTINGS": "Ajustes",
+      "LANGUAGE": "Idioma"
+    }
+  },
+  "LANGUAGE": {
+    "TITLE": "Idioma y región",
+    "CURRENT": "Idioma actual",
+    "DESCRIPTION": "Cambia el texto de la interfaz, las barras de navegación, las fechas y el formato de números. El contenido cargado desde API externas no se modifica. El idioma predeterminado sigue la configuración de tu navegador con inglés como respaldo.",
+    "AUTO_DETECT": "Usar idioma del navegador",
+    "DATE_PREVIEW": "Formato de fecha",
+    "NUMBER_PREVIEW": "Formato numérico"
+  },
+  "SETTINGS": {
+    "NAV_BARS": "Barras de navegación",
+    "CURRENT_THEME": "Tema actual",
+    "LIGHT_MODE": "Modo claro",
+    "DARK_MODE": "Modo oscuro",
+    "DEFAULT": "Predeterminado",
+    "CUSTOM": "Personalizado",
+    "CUSTOM_BG_COLOR": "Color de fondo personalizado",
+    "CUSTOM_TEXT_COLOR": "Color de texto personalizado",
+    "INFINITE_SCROLL": "Desplazamiento infinito en barras",
+    "DISABLE_HOVER": "Desactivar efecto al pasar el cursor",
+    "HOVER_ARROW": "Flecha de hover",
+    "CUSTOM_ARROW_COLOR": "Color de flecha personalizado",
+    "BLACK": "Negro",
+    "WHITE": "Blanco",
+    "BACKGROUND": "Fondo",
+    "CUSTOM_SITE_BG": "Fondo personalizado del sitio",
+    "CUSTOM_HEADER_TEXT": "Color de texto del encabezado",
+    "LOADING_ROCKET": "Cohete de carga",
+    "DISABLE_ROCKET": "Desactivar cohete de carga",
+    "USE_OLD_ROCKET": "Usar cohete clásico",
+    "LOADING_BAR_BG": "Fondo de la barra de carga",
+    "SPACE": "Espacio",
+    "GRADIENT": "Degradado",
+    "LAUNCH_SAMPLE_ROCKET": "Lanzar cohete de ejemplo",
+    "PETS_TITLE": "Mascotas de la barra (solo PC)",
+    "CONFIRM": "Confirmar",
+    "ON": "Sí",
+    "OFF": "No",
+    "RESET_SITE_DATA": "Restablecer datos del sitio",
+    "PET_NAMES": {
+      "PENGUIN": "Pingüino",
+      "DOG": "Perro",
+      "CAT": "Gato"
+    },
+    "PET_COLORS": {
+      "CLASSIC": "Clásico",
+      "ROYAL": "Real",
+      "FROST": "Escarcha",
+      "GOLDEN": "Dorado",
+      "CHOCO": "Chocolate",
+      "HUSKY": "Husky",
+      "ORANGE": "Naranja",
+      "MIDNIGHT": "Medianoche",
+      "LILAC": "Lila"
+    },
+    "STORAGE_MESSAGE": "Este sitio guarda tus preferencias, puntuaciones, páginas visitadas, notas, entradas de calendario, marcadores y opciones de consentimiento en el localStorage del navegador (solo con migración de cookies antiguas). Algunas páginas cargan API externas o widgets con consentimiento (Instagram, Google Search, TradingView) que reciben tu IP. Como borrar solo las cookies no borra localStorage, usa \"Restablecer datos del sitio\" o borra los datos del sitio en tu navegador.",
+    "SITE_DATA_RESET": "¡Datos restablecidos!",
+    "RESET_CONFIRM_MSG": "¿Restablecer todas las cookies y datos guardados del sitio?"
+  },
+  "COMMON": {
+    "LOADING": "Cargando...",
+    "RETRY": "Reintentar",
+    "CLOSE": "Cerrar",
+    "CANCEL": "Cancelar",
+    "CONFIRM": "Confirmar",
+    "DONE": "Listo",
+    "YES": "Sí",
+    "NO": "No",
+    "ON": "Sí",
+    "OFF": "No",
+    "PRIVACY_POLICY": "Política de privacidad",
+    "TERMS_OF_USE": "Términos de uso"
+  },
+  "NAV": {
+    "2048": "2048",
+    "8_BALL_POOL": "BILLAR BOLA 8",
+    "ABOUT": "ACERCA DE",
+    "ABOUT_JAY": "SOBRE JAY",
+    "ABOUT_THE_SITE": "SOBRE EL SITIO",
+    "ADVENTURE": "AVENTURA",
+    "AIM_TRAINER": "PUNTERÍA",
+    "ANIMATION": "ANIMACIÓN",
+    "AQUARIUM": "ACUARIO",
+    "ARCADE": "ARCADE",
+    "ART": "ARTE",
+    "ARTICLES": "ARTÍCULOS",
+    "ASTROLOGY": "ASTROLOGÍA",
+    "BASEBALL": "BÉISBOL",
+    "BASKETBALL": "BALONCESTO",
+    "BBC_NPR_NYT": "BBC-NPR-NYT",
+    "BLACKJACK": "BLACKJACK",
+    "BLOCK_DROP": "BLOQUES",
+    "BOOKS": "LIBROS",
+    "BRAIN": "MENTALES",
+    "BUDDHISM": "BUDISMO",
+    "BUILDINGS": "EDIFICIOS",
+    "CALCULATOR": "CALCULADORA",
+    "CALENDAR": "CALENDARIO",
+    "CAPITALS_AMCHARTS": "CAPITALES",
+    "CARNIVAL": "CARNAVAL",
+    "CASINO": "CASINO",
+    "CHESS": "AJEDREZ",
+    "CHRISTIANITY": "CRISTIANISMO",
+    "CIRCUS": "CIRCO",
+    "CLEVELAND": "CLEVELAND",
+    "CLOCK": "RELOJ",
+    "COIN_FLIP": "CARA O CRUZ",
+    "CONNECT_4": "CONECTA 4",
+    "CONVERSIONS": "CONVERSIONES",
+    "CONWAY": "CONWAY",
+    "COUNTRY_GUESSER": "ADIVINA EL PAÍS",
+    "CRYPTO": "CRIPTO",
+    "CYBER": "CÍBER",
+    "DICE": "DADOS",
+    "DICTIONARY": "DICCIONARIO",
+    "ECONOMY": "ECONOMÍA",
+    "EXCHANGE_RATES": "TIPOS DE CAMBIO",
+    "EYEBALL": "OJO",
+    "FAITH": "FE",
+    "FALL": "OTOÑO",
+    "FARM": "GRANJA",
+    "FINANCE": "FINANZAS",
+    "FIRE": "FUEGO",
+    "FLAMETHROWER": "LANZALLAMAS",
+    "FLOWER": "FLOR",
+    "FLOWERS": "FLORES",
+    "FOOTBALL": "FÚTBOL AMERICANO",
+    "FOREST": "BOSQUE",
+    "GALAXY": "GALAXIA",
+    "GAMES": "JUEGOS",
+    "GLOBE": "GLOBO",
+    "HACKER_NEWS": "HACKER NEWS",
+    "HIGHWAY": "AUTOPISTA",
+    "HINDUISM": "HINDUISMO",
+    "HOCKEY": "HOCKEY",
+    "HOME": "INICIO",
+    "INDEXES": "ÍNDICES",
+    "INFECTION": "INFECCIÓN",
+    "INSTAGRAM": "INSTAGRAM",
+    "ISLAM": "ISLAM",
+    "JUDAISM": "JUDAÍSMO",
+    "JUPITER": "JÚPITER",
+    "KITCHEN": "COCINA",
+    "KITTEN": "GATITO",
+    "LEAFLETJS": "LEAFLETJS",
+    "LINKS": "ENLACES",
+    "LOADING": "CARGANDO",
+    "LOTTERY": "LOTERÍA",
+    "MANCALA": "MANCALA",
+    "MAP": "MAPA",
+    "MARBLE_RUN": "CANICAS",
+    "MARS": "MARTE",
+    "MATCH": "EMPAREJAR",
+    "MATCHING": "PAREJAS",
+    "MATH": "MATEMÁTICAS",
+    "MAZE": "LABERINTO",
+    "MEDIA": "MEDIOS",
+    "MEMORY": "MEMORIA",
+    "MESH": "MALLA",
+    "MINESWEEPER": "BUSCAMINAS",
+    "MISC": "VARIOS",
+    "MOON": "LUNA",
+    "MULTIPLAYER": "MULTIJUGADOR",
+    "MUSEUMS": "MUSEOS",
+    "MUSIC": "MÚSICA",
+    "NEON": "NEÓN",
+    "NEWS": "NOTICIAS",
+    "NOTE_PAD": "BLOC DE NOTAS",
+    "NYC_SUBWAY": "METRO NYC",
+    "ON_THIS_DAY": "UN DÍA COMO HOY",
+    "OPEN_LIBRARY": "OPEN LIBRARY",
+    "PAINT": "PINTAR",
+    "PARKOUR": "PARKOUR",
+    "PENGUIN_FLY": "PINGÜINO VOLADOR",
+    "PENGUIN_SLIDE": "PINGÜINO DESLIZANTE",
+    "PHOTOS": "FOTOS",
+    "PIZZA_SHOP": "PIZZERÍA",
+    "PLATFORMER": "PLATAFORMAS",
+    "POEMS": "POEMAS",
+    "POKEDEX": "POKÉDEX",
+    "PUZZLE": "ROMPECABEZAS",
+    "QUOTES": "CITAS",
+    "RACING": "CARRERAS",
+    "RAIN": "LLUVIA",
+    "REACTION": "REACCIÓN",
+    "REDDIT_NEWS": "NOTICIAS REDDIT",
+    "ROCK_PAPER_SCISSORS": "PIEDRA PAPEL TIJERA",
+    "ROGUE": "ROGUE",
+    "ROULETTE": "RULETA",
+    "SAMPLE": "EJEMPLO",
+    "SAND_SIFT": "TAMIZAR ARENA",
+    "SATURN": "SATURNO",
+    "SAVANNA": "SABANA",
+    "SCHEDULE": "AGENDA",
+    "SEARCH": "BUSCAR",
+    "SHOOTOUT": "DUELO",
+    "SHOP": "TIENDA",
+    "SHORT_STORIES": "CUENTOS",
+    "SLOT_MACHINE": "TRAGAMONEDAS",
+    "SNAKE": "SERPIENTE",
+    "SNOWY_CABIN": "CABAÑA NEVADA",
+    "SOCCER": "FÚTBOL",
+    "SOLITAIRE": "SOLITARIO",
+    "SPORTS": "DEPORTES",
+    "SPACE_AMCHARTS": "ESPACIO",
+    "STATE_GUESSER": "ADIVINA EL ESTADO",
+    "STOCKS": "ACCIONES",
+    "SUDOKU": "SUDOKU",
+    "SUMMONER": "INVOCADOR",
+    "SUSHI_MAZE": "LABERINTO SUSHI",
+    "TAROT": "TAROT",
+    "TENNIS": "TENIS",
+    "THE_MET": "THE MET",
+    "TIC_TAC_TOE": "TRES EN RAYA",
+    "TOWER_DEFENSE": "DEFENSA DE TORRES",
+    "TRAFFIC": "TRÁFICO",
+    "TRIVIA": "TRIVIA",
+    "USA_AMCHARTS": "EE. UU.",
+    "VICTORIA_ALBERT": "VICTORIA ALBERT",
+    "VILLAGE": "ALDEA",
+    "WEATHER": "CLIMA",
+    "WIKIPEDIA": "WIKIPEDIA",
+    "WORD_GUESSER": "ADIVINA LA PALABRA",
+    "WRITING": "ESCRITURA"
+  },
+  "DISCLAIMER": {
+    "TITLE": "Aviso de datos de terceros:",
+    "BODY_1": "La información mostrada en esta página proviene directamente de una fuente externa de terceros (",
+    "BODY_2": ") y se proporciona \"tal cual\" solo con fines informativos. El propietario del sitio no controla, respalda ni garantiza la exactitud, integridad o disponibilidad de este contenido, y no refleja sus opiniones. Al continuar usando esta página, usted asume todo el riesgo y acepta que el propietario del sitio no tendrá responsabilidad por daños o pérdidas derivados del uso de estos datos.",
+    "HIDE": "Ocultar aviso",
+    "FINANCE_NOTICE": "Solo con fines informativos — no constituye asesoramiento financiero, de inversión ni fiscal.",
+    "CASINO_NOTICE": "Solo para entretenimiento; las fichas/créditos virtuales no tienen valor monetario."
+  },
+  "COLOR_PICKER": {
+    "SWATCHES": "Muestras",
+    "GRADIENT": "Degradado",
+    "HUE": "Tono",
+    "BRIGHTNESS": "Brillo",
+    "DONE": "Listo"
+  },
+  "ABOUT_JAY": {
+    "BIO": "Biografía",
+    "PHOTOS": "Fotos",
+    "FAVORITES": "Favoritos",
+    "SOCIAL_MEDIA": "Redes sociales",
+    "LOADING_PHOTOS": "Cargando fotos...",
+    "INTRO_1": "Soy Jay van Adrichem Boogaert, un ",
+    "INTRO_2": " que vive en la ciudad de Nueva York. Me gustan la fotografía, el ajedrez, programar, correr, el fútbol, los videojuegos, la moda, leer, el cine y viajar. Crecí en Ridgewood, Nueva Jersey. Estudié informática en Swarthmore College con especializaciones secundarias en matemáticas y religión.",
+    "FAVS": {
+      "BOOK_K": "Libro",
+      "BOOK_V": "El Alquimista de Paulo Coelho",
+      "MOVIE_K": "Película",
+      "MOVIE_V": "El Padrino: Parte II",
+      "SONG_K": "Canción",
+      "SONG_V": "Jigsaw Falling Into Place de Radiohead",
+      "COLOR_K": "Color",
+      "COLOR_V": "Azul",
+      "FOOD_K": "Comida",
+      "FOOD_V": "Hamburguesa con queso y tocino",
+      "GAME_K": "Videojuego",
+      "GAME_V": "Minecraft",
+      "SOCCER_K": "Fútbol",
+      "SOCCER_V": "Arsenal",
+      "BASKETBALL_K": "Baloncesto",
+      "BASKETBALL_V": "Knicks"
+    },
+    "WORDS": [
+      "soñador",
+      "fotógrafo",
+      "chico",
+      "hombre",
+      "artista",
+      "atleta",
+      "activista",
+      "desarrollador",
+      "ingeniero",
+      "corredor",
+      "jugador",
+      "optimista",
+      "amante",
+      "humano",
+      "hermano",
+      "hijo",
+      "estudiante",
+      "profesor",
+      "bromista",
+      "payaso",
+      "aventurero",
+      "explorador",
+      "científico",
+      "creativo",
+      "narrador",
+      "erudito",
+      "defensor",
+      "competidor",
+      "analista",
+      "vecino",
+      "ciudadano",
+      "viajero",
+      "romántico",
+      "jugador",
+      "luchador",
+      "líder",
+      "navegante",
+      "autor",
+      "amigo",
+      "aliado",
+      "filósofo",
+      "bailarín",
+      "visionario",
+      "inventor",
+      "votante",
+      "lector",
+      "escritor",
+      "ternura",
+      "pingüino",
+      "alquimista",
+      "detective",
+      "mago",
+      "estadounidense",
+      "viajero",
+      "patata"
+    ]
+  },
+  "READER": {
+    "NOT_FOUND": "Libro no encontrado",
+    "BACK_TO_BOOKS": "← Volver a Libros",
+    "BOOKS": "← Libros",
+    "SET_BOOKMARK": "Guardar marcador",
+    "JUMP_BOOKMARK": "Ir al marcador",
+    "GO_TO_PAGE": "Ir a pág. ",
+    "CONTINUOUS": "Desplazamiento continuo",
+    "SINGLE": "Una página",
+    "DOUBLE": "Doble página",
+    "PAGE": "Página",
+    "GO": "Ir",
+    "PAPER": "Papel",
+    "LIGHT": "Claro",
+    "DARK": "Oscuro"
+  },
+  "MISC_UI": {
+    "TODAY": "Hoy",
+    "RESET": "Restablecer",
+    "CLEAR": "Limpiar",
+    "SAVE": "Guardar",
+    "DELETE": "Eliminar",
+    "SEARCH": "Buscar",
+    "CONVERT": "Convertir",
+    "FROM": "De",
+    "TO": "A",
+    "RESULT": "Resultado",
+    "ADD_TASK": "Añadir tarea",
+    "NO_RESULTS": "No se encontraron resultados.",
+    "RESET_CAL": "REINICIAR CALENDARIO",
+    "CLICK_DAY_HINT": "Haz clic en un día para añadir una nota",
+    "CLEAR_CAL_CONFIRM": "¿Borrar todas las notas del calendario?",
+    "ADD_STICKY": "+ Añadir nota adhesiva",
+    "WRITE_NOTE": "Escribe una nota...",
+    "UNIT_CONVERSIONS": "Conversión de unidades",
+    "ENTER_VALUE": "Introduce un valor",
+    "DICT_TITLE": "Diccionario inglés",
+    "DICT_SUB": "Referencia estándar • Con tecnología de dictionaryapi.dev",
+    "RANDOM_WORD": "Palabra aleatoria",
+    "DICT_PLACEHOLDER": "Busca cualquier palabra en inglés...",
+    "DEFINE": "Definir",
+    "SEARCHING": "Buscando...",
+    "RECENT": "Recientes:",
+    "PRONOUNCE": "🔈 Pronunciar",
+    "PLAYING": "🔊 Reproduciendo...",
+    "SYNONYMS": "Sinónimos:",
+    "DAILY": "Diario",
+    "WEEKLY": "Semanal",
+    "MONTHLY": "Mensual",
+    "TODO": "PENDIENTE",
+    "DONE": "HECHO",
+    "RECURRING": "Recurrente",
+    "NO_TODO": "Sin tareas pendientes",
+    "NO_DONE": "Sin tareas completadas",
+    "SEARCH_CITY": "Buscar ciudad...",
+    "LOADING_WEATHER": "Cargando clima...",
+    "HOURLY_FORECAST": "PRONÓSTICO POR HORA",
+    "WEEKLY_FORECAST": "PRONÓSTICO DE 7 DÍAS",
+    "WIND": "VIENTO",
+    "AIR_QUALITY": "CALIDAD DEL AIRE",
+    "PARTICULATES": "PARTÍCULAS",
+    "SEARCH_POWERED": "Con tecnología de Google Programmable Search Engine",
+    "LOAD_SEARCH": "Cargar búsqueda de Google"
+  },
+  "SPORTS_UI": {
+    "STANDINGS": "Clasificación",
+    "SCHEDULE": "Calendario",
+    "STATS": "Estadísticas",
+    "SCORES": "Marcadores",
+    "RANKINGS": "Ranking",
+    "LOADING": "Cargando datos deportivos...",
+    "RETRY": "Reintentar",
+    "ROSTER": "Plantilla",
+    "TEAM_STATS": "Estadísticas del equipo",
+    "BACK_TO": "← Volver a",
+    "RANK": "POS",
+    "PLAYER": "JUGADOR",
+    "COUNTRY": "PAÍS",
+    "AGE": "EDAD",
+    "POINTS": "PUNTOS",
+    "POS": "POS",
+    "STATUS": "ESTADO"
+  },
+  "WRITING_UI": {
+    "TITLE": "Título",
+    "AUTHOR": "Autor",
+    "DATE_READ": "Fecha de lectura",
+    "MULTIPLE_WORKS": "Múltiples obras",
+    "URL": "URL",
+    "DESCRIPTION": "Descripción",
+    "BACK": "← Volver",
+    "DATE": "Fecha",
+    "READ": "Leído"
+  },
+  "GAMES_UI": {
+    "CONTROLS": "Controles",
+    "PLAY": "Jugar",
+    "DONT_SHOW_AGAIN": "No volver a mostrar",
+    "DISABLE_ALL": "Desactivar todos los tutoriales",
+    "SCORE": "Puntuación",
+    "HIGH_SCORE": "Récord",
+    "BEST": "Mejor",
+    "LIVES": "Vidas",
+    "LEVEL": "Nivel",
+    "TIME": "Tiempo",
+    "GAME_OVER": "Fin del juego",
+    "YOU_WIN": "¡Ganaste!",
+    "PLAY_AGAIN": "Jugar de nuevo",
+    "RESTART": "Reiniciar",
+    "PAUSE": "Pausa",
+    "RESUME": "Reanudar",
+    "NEW_GAME": "Nuevo juego",
+    "START": "Iniciar",
+    "PLAYED": "Jugadas",
+    "LONGEST": "MÁS LARGO",
+    "ROUND": "RONDA",
+    "GAMES": "Partidas",
+    "CHIPS": "Fichas",
+    "DEALER": "Crupier",
+    "YOU": "Tú",
+    "DEAL": "REPARTIR",
+    "HIT": "PEDIR",
+    "STAND": "PLANTARSE",
+    "DOUBLE": "DOBLAR",
+    "SPLIT": "DIVIDIR",
+    "BET": "APUESTA",
+    "WATCH": "OBSERVA...",
+    "YOUR_TURN": "TU TURNO",
+    "START_ROUND": "INICIAR RONDA",
+    "WRONG_SQUARE": "¡Casilla incorrecta!",
+    "DROP": "SOLTAR",
+    "MUTE_SFX": "Silenciar SFX",
+    "UNMUTE_SFX": "Activar SFX"
+  },
+  "FAITH_UI": {
+    "BIRTHDAY": "Cumpleaños:",
+    "FIND_SIGN": "Buscar signo",
+    "RULER": "Regente:",
+    "ALL_CARDS": "Las 78 cartas",
+    "MAJOR_ARCANA": "Arcanos mayores (22)",
+    "MINOR_ARCANA": "Arcanos menores (56)",
+    "CARDS_DRAWN": "Cartas robadas:",
+    "DRAW_RANDOM": "Robar carta aleatoria",
+    "TAP_CARD": "Toca la carta para robar otra",
+    "DRAW_ANOTHER": "Robar otra carta"
+  },
+  "GAME_INSTRUCTIONS": {
+    "game2048": {
+      "TITLE": "2048",
+      "DESC": "¡Combina fichas iguales deslizándolas unas contra otras. Llega a 2048 para ganar!",
+      "C0": "Flechas o WASD para deslizar fichas",
+      "C1": "Desliza en pantallas táctiles"
+    },
+    "aim-trainer": {
+      "TITLE": "Puntería",
+      "DESC": "¡Elige modo Ratón Libre o Mira Fija y acierta la mayor cantidad de blancos en 30 segundos!",
+      "C0": "Ratón Libre: mueve la mira libremente por la pantalla",
+      "C1": "Mira Fija: la mira permanece centrada; mover el ratón gira la vista",
+      "C2": "Fácil / Difícil: alterna entre blancos grandes y pequeños"
+    },
+    "blockDrop": {
+      "TITLE": "Bloques",
+      "DESC": "¡Completa una fila para eliminarla. No dejes que los bloques lleguen arriba!",
+      "C0": "Flechas Izquierda / Derecha (o A / D) para mover",
+      "C1": "Flecha Arriba (o W) para rotar",
+      "C2": "Flecha Abajo (o S) para caída suave",
+      "C3": "Barra espaciadora para caída rápida"
+    },
+    "flamethrower": {
+      "TITLE": "Lanzallamas",
+      "DESC": "¡Derrite la nieve que cae antes de que te alcance! Muévete a los lados y quema las barreras de madera para desbloquear mejoras.",
+      "C0": "A / D (o Izquierda / Derecha): moverse a los lados",
+      "C1": "Espacio / W / Arriba: lanzar llamas hacia arriba",
+      "C2": "¡Rompe las barreras laterales para obtener mejoras!"
+    },
+    "infection": {
+      "TITLE": "Infección",
+      "DESC": "¡Sobrevive a 4 rondas crecientes de zombis en una calle abierta! Evita la hoguera central (quema tanto a ti como a los zombis).",
+      "C0": "WASD o flechas: moverse",
+      "C1": "Apuntar con ratón + clic izquierdo: atacar / disparar",
+      "C2": "Clic derecho: recargar | Teclas 1-4: cambiar arma"
+    },
+    "match": {
+      "TITLE": "Emparejar Arcade",
+      "DESC": "¡Intercambia íconos adyacentes para alinear 3 o más iguales en fila o columna! Encadena cascadas para puntos extra.",
+      "C0": "Haz clic en dos fichas adyacentes o arrastra para intercambiar",
+      "C1": "Elige modo contrarreloj de 2 minutos o Zen infinito"
+    },
+    "paint": {
+      "TITLE": "Pintar",
+      "DESC": "¡Crea tu obra maestra en un lienzo blanco! Alterna entre lápiz de color, acuarela y crayón, ajusta el grosor y guarda hasta 3 pinturas.",
+      "C0": "Haz clic y arrastra sobre el lienzo blanco para pintar",
+      "C1": "Elige uno de los 10 colores, la herramienta y el grosor del pincel",
+      "C2": "Usa las ranuras 1–3 a la derecha para guardar y cargar pinturas"
+    },
+    "parkour": {
+      "TITLE": "Parkour",
+      "DESC": "¡Corre por las azoteas sin fin! Salta huecos, deslízate bajo conductos y escala paredes.",
+      "C0": "Espacio / W / Arriba: saltar y doble salto (o patada en pared)",
+      "C1": "S / Abajo: deslizarse bajo conductos",
+      "C2": "Móvil: toca los botones SALTAR / DESLIZAR"
+    },
+    "penguinFly": {
+      "TITLE": "Pingüino Volador",
+      "DESC": "¡Esquiva los icebergs!",
+      "C0": "Haz clic o pulsa cualquier tecla para volar hacia arriba"
+    },
+    "penguinSlide": {
+      "TITLE": "Pingüino Deslizante",
+      "DESC": "¡Baja por el glaciar de 3 carriles! Salta grietas en el hielo, deslízate bajo icebergs y recoge peces para puntos extra.",
+      "C0": "A / D o flechas Izquierda / Derecha: cambiar de carril",
+      "C1": "W o Arriba: saltar sobre las grietas",
+      "C2": "S o Abajo: deslizarse bajo los icebergs"
+    },
+    "pizza-shop": {
+      "TITLE": "Pizzería Pixel",
+      "DESC": "¡Gestiona 3 ventanillas, 3 estaciones de preparación y 3 hornos a la vez! Prepara, hornea, corta, empaca y entrega cada pizza a su cliente.",
+      "C0": "3 Ventanillas: revisa los pedidos arriba",
+      "C1": "3 Estaciones: estira, añade salsa, queso, ingredientes, corta y empaca",
+      "C2": "3 Hornos: hornea las pizzas y sácalas cuando estén doradas",
+      "C3": "Entrega: arrastra la caja cerrada hasta su ventanilla"
+    },
+    "platformer": {
+      "TITLE": "Torre de Lava",
+      "DESC": "¡Escala vigas, plataformas móviles y túneles antes de que la lava te alcance! ¡Cuidado, el suelo resbala!",
+      "C0": "A / D (o Izquierda / Derecha): deslizarse y moverse",
+      "C1": "W / Espacio (o Arriba): saltar",
+      "C2": "¡Llega a la bandera de la cima para avanzar!"
+    },
+    "snake": {
+      "TITLE": "Serpiente",
+      "DESC": "¡No choques contigo mismo. Come las manzanas para crecer!",
+      "C0": "Flechas o WASD para girar"
+    },
+    "sushiMaze": {
+      "TITLE": "Laberinto Sushi",
+      "DESC": "¡Come todos los puntos evitando el sushi estrella Michelin! Toma salsa de soya para comerte el sushi y sake para supervelocidad.",
+      "C0": "Flechas o WASD para guiar al dragón"
+    },
+    "tower-defense": {
+      "TITLE": "Defensa de Torres",
+      "DESC": "¡Defiende tu castillo durante 10 rondas! Coloca torres de Cañón, Lanzallamas y Mago en cualquier casilla de césped.",
+      "C0": "Elige una torre abajo y haz clic en el césped para construir",
+      "C1": "Derrota fantasmas, zombis, demonios y perros infernales"
+    },
+    "traffic": {
+      "TITLE": "Tráfico",
+      "DESC": "¡Despeja el atasco! Haz clic en cualquier coche o camión con salida libre para que se marche.",
+      "C0": "Haz clic o toca un vehículo con camino despejado",
+      "C1": "Nueva cuadrícula: genera un nuevo rompecabezas cuando quieras"
+    },
+    "countryGuesser": {
+      "TITLE": "Adivina el País",
+      "DESC": "Pon a prueba tu geografía en un globo 3D interactivo: nombra el país resaltado o haz clic en el país solicitado.",
+      "C0": "Modo 1 (Nombrar): escribe el nombre del país y pulsa Enter",
+      "C1": "Modo 2 (Clic): gira el globo 3D, haz zoom y pulsa el país",
+      "C2": "Zoom y giro: arrastra para rotar y usa +/- o la rueda para acercar"
+    },
+    "matching": {
+      "TITLE": "Parejas",
+      "DESC": "Elimina todas las fichas encontrando parejas iguales.",
+      "C0": "Haz clic en una ficha para revelarla"
+    },
+    "math": {
+      "TITLE": "Matemáticas",
+      "DESC": "Resuelve sumas, restas, multiplicaciones y divisiones lo más rápido posible. Elige modo de 2 minutos o Zen sin límite.",
+      "C0": "Teclas 0–9: escribe la respuesta (avanza automáticamente)",
+      "C1": "Retroceso / Suprimir: borrar último dígito"
+    },
+    "memory": {
+      "TITLE": "Memoria",
+      "DESC": "Observa el patrón iluminado en la cuadrícula 4x4 y repítelo en el mismo orden. Cada ronda añade un cuadro nuevo.",
+      "C0": "Pulsa Iniciar ronda para ver el patrón",
+      "C1": "Haz clic en los cuadros en el mismo orden"
+    },
+    "minesweeper": {
+      "TITLE": "Buscaminas",
+      "DESC": "¡Haz clic en cualquier lugar para empezar! Revela las casillas seguras sin detonar una mina.",
+      "C0": "Clic izquierdo: revelar casilla",
+      "C1": "Clic derecho: colocar o quitar bandera"
+    },
+    "puzzle": {
+      "TITLE": "Rompecabezas",
+      "DESC": "¡Encaja todas las piezas de colores en la cuadrícula 5×5!",
+      "C0": "Haz clic en una pieza y luego en una celda para colocarla",
+      "C1": "Haz clic en una pieza colocada para devolverla a la bandeja",
+      "C2": "Cambia entre los 5 rompecabezas arriba"
+    },
+    "reaction": {
+      "TITLE": "Juego de Reacción",
+      "DESC": "Elige color, sonido o aleatorio y reacciona a la señal",
+      "C0": "Pulsa cualquier tecla tras la señal"
+    },
+    "sandSift": {
+      "TITLE": "Tamizar Arena",
+      "DESC": "¡Ordena los 9 colores de arena para que cada botella tenga un solo color!",
+      "C0": "Haz clic en una botella para seleccionarla",
+      "C1": "Haz clic en una botella igual o vacía para verter",
+      "C2": "Ordena las 9 botellas para lograr tu mejor tiempo"
+    },
+    "stateGuesser": {
+      "TITLE": "Adivina el Estado",
+      "DESC": "Pon a prueba tu geografía de EE. UU.: nombra el estado resaltado o haz clic en el estado pedido.",
+      "C0": "Modo 1 (Nombrar): escribe el nombre o código de 2 letras y pulsa Enter",
+      "C1": "Modo 2 (Clic): haz clic en el estado solicitado",
+      "C2": "Zoom y desplazamiento: arrastra el mapa o usa +/-"
+    },
+    "sudoku": {
+      "TITLE": "Sudoku",
+      "DESC": "Completa la cuadrícula 9×9 para que cada fila, columna y cuadro 3×3 contenga 1–9.",
+      "C0": "Haz clic en una celda y pulsa 1–9",
+      "C1": "Retroceso o 0 borra la celda"
+    },
+    "trivia": {
+      "TITLE": "Trivia",
+      "DESC": "Pon a prueba tus conocimientos en Ciencia, Historia, Cine, Videojuegos y Geografía.",
+      "C0": "Elige categoría y dificultad arriba",
+      "C1": "Haz clic en una respuesta o pulsa 1-4",
+      "C2": "Pulsa Enter/Espacio o Siguiente pregunta"
+    },
+    "wordGuesser": {
+      "TITLE": "Adivina la Palabra",
+      "DESC": "Adivina la palabra oculta de 6 letras en 8 intentos. Verde = correcta, Amarillo = lugar incorrecto, Gris = no está.",
+      "C0": "Escribe letras o usa el teclado en pantalla",
+      "C1": "Pulsa Enter para enviar",
+      "C2": "Pulsa Retroceso para borrar"
+    },
+    "blackjack": {
+      "TITLE": "Blackjack",
+      "DESC": "¡Acércate lo máximo posible a 21 sin pasarte! Supera al crupier para ganar fichas.",
+      "C0": "REPARTIR ($50) para empezar",
+      "C1": "PEDIR, PLANTARSE, DOBLAR o DIVIDIR"
+    },
+    "coinFlip": {
+      "TITLE": "Cara o Cruz",
+      "DESC": "Lanza las monedas para sacar Cara o Cruz",
+      "C0": "Haz clic o pulsa cualquier tecla"
+    },
+    "dice": {
+      "TITLE": "Dados 3D",
+      "DESC": "Elige de 1 a 5 dados de 1 a 20 caras y lánzalos sobre la mesa 3D.",
+      "C0": "Selecciona cantidad y caras arriba",
+      "C1": "Pulsa Lanzar dados o Espacio"
+    },
+    "lottery": {
+      "TITLE": "Lotería Rasca y Gana",
+      "DESC": "Arrastra sobre los cuadros grises para rascar. ¡Alinea 4 íconos iguales para ganar!",
+      "C0": "Clic y arrastrar: rascar cuadros",
+      "C1": "Nuevo boleto: obtener otra tarjeta"
+    },
+    "roulette": {
+      "TITLE": "Ruleta",
+      "DESC": "¡Haz una apuesta y gira la rueda!",
+      "C0": "Haz clic en un número o apuesta externa",
+      "C1": "Pulsa GIRAR RUEDA"
+    },
+    "slotMachine": {
+      "TITLE": "Tragamonedas",
+      "DESC": "¡Pulsa INSERTAR DINERO ($25) y tira de la palanca para girar los 3 rodillos!",
+      "C0": "1. Pulsa INSERTAR DINERO ($25)",
+      "C1": "2. Tira de la palanca derecha para girar"
+    },
+    "solitaire": {
+      "TITLE": "Solitario",
+      "DESC": "Construye las cuatro bases del As al Rey en orden ascendente y apila cartas alternando colores en el tablero.",
+      "C0": "Haz clic en el mazo (arriba a la izquierda) para robar",
+      "C1": "Haz clic en una carta para moverla a un destino válido",
+      "C2": "Doble clic en una carta descubierta para enviarla a su base"
+    },
+    "chess": {
+      "TITLE": "Ajedrez",
+      "DESC": "¡Ajedrez local para 2 jugadores!",
+      "C0": "Haz clic en una pieza para seleccionarla",
+      "C1": "Haz clic en una casilla resaltada para mover o capturar"
+    },
+    "connect4": {
+      "TITLE": "Conecta 4",
+      "DESC": "¡Deja caer fichas para conectar 4 en línea horizontal, vertical o diagonal!",
+      "C0": "Haz clic en cualquier columna para soltar tu ficha",
+      "C1": "Cambia entre PvC y PvP en cualquier momento"
+    },
+    "eightBallPool": {
+      "TITLE": "Billar Bola 8",
+      "DESC": "¡Billar bola 8 local para 2 jugadores!",
+      "C0": "Clic y arrastrar para apuntar y fijar potencia",
+      "C1": "Mete todas tus bolas y luego la bola 8"
+    },
+    "mancala": {
+      "TITLE": "Mancala",
+      "DESC": "Reparte semillas en sentido antihorario. Caer en tu almacén da turno extra y caer en un hoyo vacío captura las del opuesto.",
+      "C0": "Haz clic en cualquier hoyo con semillas de tu lado",
+      "C1": "Salta el almacén rival al repartir",
+      "C2": "Última semilla en tu almacén = turno extra",
+      "C3": "Última semilla en hoyo vacío = captura opuesta"
+    },
+    "racing": {
+      "TITLE": "Carreras Pixel",
+      "DESC": "¡El primero en completar 3 vueltas gana, o practica en modo solo!",
+      "C0": "Jugador 1: W acelerar, S reversa, A / D girar",
+      "C1": "Jugador 2: Flechas"
+    },
+    "rockPaperScissors": {
+      "TITLE": "Piedra Papel Tijera",
+      "DESC": "¡Duelo contra la computadora o un segundo jugador! Las elecciones son secretas hasta que ambos elijan.",
+      "C0": "Jugador 1: 1 = Piedra, 2 = Papel, 3 = Tijera",
+      "C1": "Jugador 2: 8 = Piedra, 9 = Papel, 0 = Tijera",
+      "C2": "¡El resultado se revela cuando ambos pulsen!"
+    },
+    "shootout": {
+      "TITLE": "Duelo del Oeste",
+      "DESC": "¡Duelo 1v1 Vaquero vs Vaquera! 3 vidas y revólver de 6 tiros con recarga automática.",
+      "C0": "Vaquero (J1): W saltar, S bajar, A/D mover, Q disparar, E embestir",
+      "C1": "Vaquera (J2): Arriba saltar, Abajo bajar, Izq/Der mover, / disparar, . supersalto"
+    },
+    "summoner": {
+      "TITLE": "Invocador",
+      "DESC": "¡Invoca Guerreros, Médicos y Brujas para destruir el castillo enemigo!",
+      "C0": "Jugador 1: pulsa 1 (Guerrero), 2 (Médico), 3 (Bruja)",
+      "C1": "Jugador 2: pulsa 8 (Guerrero), 9 (Médico), 0 (Bruja)",
+      "C2": "¡El maná se regenera automáticamente!"
+    },
+    "ticTacToe": {
+      "TITLE": "Tres en Raya",
+      "DESC": "¡Consigue 3 símbolos en línea para ganar! Cambia entre jugador vs IA y 2 jugadores.",
+      "C0": "Haz clic en una casilla vacía",
+      "C1": "Pulsa Reiniciar para otra ronda"
+    }
+  },
+  "ASTRO": {
+    "ARIES": {
+      "NAME": "Aries",
+      "ELEMENT": "Fuego",
+      "PLANET": "Marte",
+      "T0": "Audaz",
+      "T1": "Pionero",
+      "T2": "Enérgico",
+      "READING": "Tu chispa es contagiosa ahora mismo. Lidera con acción decidida en la idea que has estado considerando.",
+      "NOTE": "Aries busca la primera llama; el mayor valor es conquistar la propia mente inquieta."
+    },
+    "TAURUS": {
+      "NAME": "Tauro",
+      "ELEMENT": "Tierra",
+      "PLANET": "Venus",
+      "T0": "Sensato",
+      "T1": "Leal",
+      "T2": "Artístico",
+      "READING": "La paciencia constante trae recompensas duraderas. Disfruta el buen oficio, la calma y la compañía honesta.",
+      "NOTE": "Tauro se aferra a lo sólido; la paz aparece al sostener la belleza terrenal con manos abiertas."
+    },
+    "GEMINI": {
+      "NAME": "Géminis",
+      "ELEMENT": "Aire",
+      "PLANET": "Mercurio",
+      "T0": "Curioso",
+      "T1": "Ingenioso",
+      "T2": "Adaptable",
+      "READING": "Una conversación animada abre una puerta inesperada. Mantén la curiosidad y sigue el hilo que te sorprenda.",
+      "NOTE": "Géminis baila entre mil pensamientos; la conciencia serena escucha detrás de todos ellos."
+    },
+    "CANCER": {
+      "NAME": "Cáncer",
+      "ELEMENT": "Agua",
+      "PLANET": "Luna",
+      "T0": "Intuitivo",
+      "T1": "Protector",
+      "T2": "Empático",
+      "READING": "Confía hoy en tu radar emocional. Cuidar tu hogar te da fuerza tranquila para todo lo demás.",
+      "NOTE": "Cáncer guarda la marea del corazón; expande esa ternura en compasión sin límites."
+    },
+    "LEO": {
+      "NAME": "Leo",
+      "ELEMENT": "Fuego",
+      "PLANET": "Sol",
+      "T0": "Radiante",
+      "T1": "Generoso",
+      "T2": "Creativo",
+      "READING": "Sal al escenario sin pensarlo demasiado. Tu calidez y confianza creativa atraen a los aliados indicados.",
+      "NOTE": "Leo desea brillar como el sol; disuelve el ego para irradiar luz sin necesitar aplausos."
+    },
+    "VIRGO": {
+      "NAME": "Virgo",
+      "ELEMENT": "Tierra",
+      "PLANET": "Mercurio",
+      "T0": "Observador",
+      "T1": "Servicial",
+      "T2": "Preciso",
+      "READING": "Pequeños ajustes marcan hoy una gran diferencia. Ordena un rincón y el impulso llegará solo.",
+      "NOTE": "Virgo busca perfeccionar cada detalle; sonríe a la imperfección y halla plenitud aquí."
+    },
+    "LIBRA": {
+      "NAME": "Libra",
+      "ELEMENT": "Aire",
+      "PLANET": "Venus",
+      "T0": "Armonioso",
+      "T1": "Justo",
+      "T2": "Encantador",
+      "READING": "El equilibrio vuelve cuando hablas con claridad y amabilidad. Se favorecen la belleza y la colaboración.",
+      "NOTE": "Libra sopesa elogio y culpa; descansa en la ecuanimidad sin temblar ante la balanza."
+    },
+    "SCORPIO": {
+      "NAME": "Escorpio",
+      "ELEMENT": "Agua",
+      "PLANET": "Plutón",
+      "T0": "Apasionado",
+      "T1": "Perspicaz",
+      "T2": "Resiliente",
+      "READING": "Mira bajo la superficie: tu concentración descubre lo que otros ignoran y lo convierte en fuerza serena.",
+      "NOTE": "Escorpio arde entre deseo y renacer; el loto surge intacto del lodo más profundo."
+    },
+    "SAGITTARIUS": {
+      "NAME": "Sagitario",
+      "ELEMENT": "Fuego",
+      "PLANET": "Júpiter",
+      "T0": "Aventurero",
+      "T1": "Optimista",
+      "T2": "Filosófico",
+      "READING": "Apunta más allá de tu zona de confort. Un nuevo horizonte, viaje o gran idea premia tu optimismo.",
+      "NOTE": "Sagitario persigue horizontes lejanos; el verdadero viaje culmina en el aliento presente."
+    },
+    "CAPRICORN": {
+      "NAME": "Capricornio",
+      "ELEMENT": "Tierra",
+      "PLANET": "Saturno",
+      "T0": "Ambicioso",
+      "T1": "Disciplinado",
+      "T2": "Sabio",
+      "READING": "El esfuerzo constante se acumula tras bambalinas. Sigue subiendo: tu visión a largo plazo va por buen camino.",
+      "NOTE": "Capricornio escala cimas mundanas; busca la cumbre quieta donde el esfuerzo descansa."
+    },
+    "AQUARIUS": {
+      "NAME": "Acuario",
+      "ELEMENT": "Aire",
+      "PLANET": "Urano",
+      "T0": "Visionario",
+      "T1": "Independiente",
+      "T2": "Inventivo",
+      "READING": "El pensamiento original te distingue. Comparte tu enfoque poco convencional: alguien necesita esa chispa.",
+      "NOTE": "Acuario sueña con liberar el mundo; libera primero la mente para servir sin apego."
+    },
+    "PISCES": {
+      "NAME": "Piscis",
+      "ELEMENT": "Agua",
+      "PLANET": "Neptuno",
+      "T0": "Soñador",
+      "T1": "Compasivo",
+      "T2": "Imaginativo",
+      "READING": "La creatividad y la empatía fluyen sin esfuerzo. Deja volar tu imaginación para crear algo valioso.",
+      "NOTE": "Piscis se disuelve en el océano infinito; la gota descubre que nunca estuvo separada del mar."
+    }
+  },
+  "FAITH_VERSES": {
+    "BRAHMAVIHARAS": {
+      "REF": "Brahmaviharas",
+      "TEXT": "Metta - Que todos los seres tengan felicidad y las causas de la felicidad. Karuna - Que todos los seres estén libres del sufrimiento y de las causas del sufrimiento. Mudita - Que todos los seres nunca se separen de la alegría suprema que está más allá de todo pesar. Upekkha - Que todos los seres permanezcan en ecuanimidad, libres de apego y aversión."
+    },
+    "SHANTIDEVA_S_BODHICARYAVATARA_10_55": {
+      "REF": "Bodhicaryavatara de Shantideva 10:55",
+      "TEXT": "Y ahora, mientras el espacio perdure, mientras haya seres que existan, pueda yo igualmente continuar permaneciendo para disipar los pesares del mundo."
+    },
+    "SHANTIDEVA_S_BODHICARYAVATARA_8_129": {
+      "REF": "Bodhicaryavatara de Shantideva 8:129",
+      "TEXT": "Toda la alegría que contiene el mundo ha llegado por desear la felicidad de los demás. Toda la miseria que contiene el mundo ha llegado por querer el placer para uno mismo."
+    },
+    "VAJRACCHEDIKA_PRAJNAPARAMITA_SUTRA_32": {
+      "REF": "Sutra Vajracchedika Prajnaparamita 32",
+      "TEXT": "Subhuti, si alguien ofreciera una cantidad inconmensurable de los siete tesoros para llenar mundos tan infinitos como el espacio como un acto de generosidad, la felicidad resultante de ese acto virtuoso no igualaría la felicidad resultante de un hijo o hija de buena familia que haga surgir la mente despierta y lea, recite, acepte y ponga en práctica este sutra, y lo explique a otros, aunque solo sea una gatha de cuatro versos. ¿Con qué espíritu se da esta explicación? Sin quedar atrapado en los signos, simplemente conforme a las cosas tal como son, sin agitación. ¿Por qué es esto? «Todas las cosas compuestas son como un sueño, una ilusión, una gota de rocío, un relámpago. Así es como hay que meditar sobre ellas, así es como hay que observarlas»."
+    },
+    "PRAJNAPARAMITAHRDAYA": {
+      "REF": "Prajnaparamitahrdaya",
+      "TEXT": "La forma es vacuidad; la vacuidad es forma. La vacuidad no es otra cosa que la forma; la forma no es otra cosa que la vacuidad. Del mismo modo, la sensación, el reconocimiento, los factores condicionantes y la conciencia son vacuidad. Por lo tanto, Śāriputra, todos los dharmas son vacuidad; carecen de características; no surgen ni cesan; no están manchados ni sin mancha; no son deficientes ni completos."
+    },
+    "DN_16_27": {
+      "REF": "DN 16:27",
+      "TEXT": "Pero las deidades libres de deseo perduran, atentas y conscientes, pensando: «Las condiciones son impermanentes. ¿Cómo podría ser de otro modo?»"
+    },
+    "SUTTA_NIPATA": {
+      "REF": "Sutta Nipāta",
+      "TEXT": "Aquellos que están completamente confundidos acerca de las cosas, que pueden ser conducidos hacia las doctrinas de otros, profundamente dormidos, aún no han despertado: es hora de que despierten. El Bienaventurado: Aquellos que no están confundidos acerca de las cosas, que no pueden ser conducidos hacia las doctrinas de otros, esos seres despiertos, habiendo conocido rectamente, caminan con ecuanimidad en medio de lo desigual. /// Que nadie engañe a otro ni menosprecie a nadie en ningún lugar. Aunque sean provocados o agraviados, que no se deseen dolor mutuamente. Así como una madre protegería con su vida a su hijo, a su único hijo, así también para todas las criaturas despliega un corazón sin límites. Con amor por el mundo entero, despliega un corazón sin límites: arriba, abajo y alrededor, sin restricciones, sin enemistad ni adversario. Ya sea de pie, caminando, sentado o acostado, mientras no estés fatigado, mantén esto siempre en la mente; pues esto, dicen, es una meditación divina en esta vida."
+    },
+    "SN_56_11": {
+      "REF": "SN 56.11",
+      "TEXT": "Ahora bien, bhikkhus, esta es la noble verdad del sufrimiento: el nacimiento es sufrimiento, la vejez es sufrimiento, la enfermedad es sufrimiento, la muerte es sufrimiento; la unión con lo desagradable es sufrimiento; la separación de lo agradable es sufrimiento; no obtener lo que uno desea es sufrimiento; en breve, los cinco agregados sujetos al apego son sufrimiento."
+    },
+    "AN_3_65": {
+      "REF": "AN 3.65",
+      "TEXT": "Por favor, Kālāmas, no os guiéis por la transmisión oral, no os guiéis por el linaje, no os guiéis por el testimonio, no os guiéis por la autoridad canónica, no os apoyéis en la lógica, no os apoyéis en la inferencia, no os guiéis por una cadena de razonamientos, no os guiéis por la aceptación de un punto de vista tras deliberación, no os guiéis por la apariencia de competencia y no penséis: «El asceta es nuestro respetado maestro». Más bien, cuando sepáis por vosotros mismos: «Estas cosas son malsanas, reprensibles, criticadas por las personas sensatas y, cuando se emprenden, conducen al daño y al sufrimiento», entonces debéis abandonarlas."
+    },
+    "DHAMMAPADA_1_1": {
+      "REF": "Dhammapada 1:1",
+      "TEXT": "Todo lo que somos es el resultado de lo que hemos pensado: está fundado en nuestros pensamientos, está hecho de nuestros pensamientos. Si un hombre habla o actúa con un pensamiento malvado, el dolor le sigue, como la rueda sigue a la pezuña del buey que tira del carro."
+    },
+    "DHAMMAPADA_183_185": {
+      "REF": "Dhammapada 183–185",
+      "TEXT": "No hacer el mal, cultivar el mérito, purificar la propia mente: esta es la Enseñanza de los Budas. La mejor práctica moral es la paciencia y la tolerancia; «El Nibbana es lo Supremo», dijeron los Budas. Un bhikkhu no daña a los demás; quien daña a los demás no es un bhikkhu. No injuriar, no hacer daño alguno, practicar la moderación según las Instrucciones Fundamentales para los bhikkhus, ser moderado al tomar alimentos, habitar en un lugar apartado, dedicarse a la concentración superior: esta es la Enseñanza de los Budas."
+    },
+    "JOSHUA_1_9": {
+      "REF": "Josué 1:9",
+      "TEXT": "Sé fuerte y valiente. No tengas miedo ni te desanimes, porque el Señor tu Dios estará contigo dondequiera que vayas."
+    },
+    "PSALM_23_1": {
+      "REF": "Salmo 23:1",
+      "TEXT": "El Señor es mi pastor, nada me falta."
+    },
+    "1_CORINTHIANS_13_4_7": {
+      "REF": "1 Corintios 13:4–7",
+      "TEXT": "El amor es paciente, el amor es bondadoso. No tiene envidia, no es jactancioso, no es orgulloso. No deshonra a los demás, no es egoísta, no se irrita con facilidad, no guarda rencor. El amor no se complace en la maldad, sino que se regocija con la verdad. Todo lo protege, todo lo cree, todo lo espera, todo lo soporta."
+    },
+    "2_CORINTHIANS_9_6_8": {
+      "REF": "2 Corintios 9:6–8",
+      "TEXT": "Recuerden esto: el que siembra escasamente, también cosechará escasamente; y el que siembra generosamente, también cosechará generosamente. Cada uno debe dar según lo que haya decidido en su corazón, no de mala gana ni por obligación, porque Dios ama al que da con alegría. Y Dios puede bendecirlos en abundancia, para que en todo momento y en toda circunstancia, teniendo todo lo que necesitan, abunden en toda buena obra."
+    },
+    "1_JOHN_4_11_12": {
+      "REF": "1 Juan 4:11–12",
+      "TEXT": "Queridos amigos, ya que Dios nos ha amado así, también nosotros debemos amarnos unos a otros. Nadie ha visto jamás a Dios; pero si nos amamos unos a otros, Dios vive en nosotros y su amor llega a su plenitud en nosotros."
+    },
+    "PROVERBS_4_23": {
+      "REF": "Proverbios 4:23",
+      "TEXT": "Por sobre todas las cosas, cuida tu corazón, porque de él brota todo lo que haces."
+    },
+    "LUKE_23_34": {
+      "REF": "Lucas 23:34",
+      "TEXT": "Jesús dijo: «Padre, perdónalos, porque no saben lo que hacen»."
+    },
+    "MARK_12_17": {
+      "REF": "Marcos 12:17",
+      "TEXT": "Entonces Jesús les dijo: «Den al César lo que es del César y a Dios lo que es de Dios»."
+    },
+    "JOHN_13_34_35": {
+      "REF": "Juan 13:34–35",
+      "TEXT": "«Un mandamiento nuevo les doy: que se amen unos a otros. Así como yo los he amado, también ustedes deben amarse unos a otros. En esto conocerán todos que son mis discípulos, si se aman unos a otros»."
+    },
+    "MATTHEW_5_44_45": {
+      "REF": "Mateo 5:44–45",
+      "TEXT": "Pero yo les digo: amen a sus enemigos y oren por quienes los persiguen, para que sean hijos de su Padre que está en los cielos. Él hace salir su sol sobre malos y buenos, y envía la lluvia sobre justos e injustos."
+    },
+    "MATTHEW_7_12": {
+      "REF": "Mateo 7:12",
+      "TEXT": "Así que en todo, hagan a los demás lo que querrían que ellos les hicieran a ustedes, porque esto resume la Ley y los Profetas."
+    },
+    "MATTHEW_22_37_40": {
+      "REF": "Mateo 22:37–40",
+      "TEXT": "Jesús respondió: «“Ama al Señor tu Dios con todo tu corazón, con toda tu alma y con toda tu mente”. Este es el primero y el más grande mandamiento. Y el segundo es semejante: “Ama a tu prójimo como a ti mismo”. De estos dos mandamientos dependen toda la Ley y los Profetas»."
+    },
+    "MARK_15_33_34": {
+      "REF": "Marcos 15:33–34",
+      "TEXT": "Al mediodía, la oscuridad cubrió toda la tierra hasta las tres de la tarde. Y a las tres de la tarde Jesús clamó a gran voz: «Eloi, Eloi, ¿lema sabactani?» (que significa: «Dios mío, Dios mío, ¿por qué me has desamparado?»)."
+    },
+    "HEBREWS_11_1_3": {
+      "REF": "Hebreos 11:1–3",
+      "TEXT": "Ahora bien, la fe es la confianza en lo que esperamos y la certeza de lo que no vemos. Por ella fueron elogiados los antiguos. Por la fe entendemos que el universo fue formado por mandato de Dios, de modo que lo que se ve no fue hecho de lo visible."
+    },
+    "BHAGAVAD_GITA_18_66": {
+      "REF": "Bhagavad Gita 18.66",
+      "TEXT": "Abandonando todos los deberes, refúgiate solo en Mí. Yo te liberaré de todos los pecados. No te aflijas."
+    },
+    "RIGVEDA_10_129": {
+      "REF": "Rigveda 10.129",
+      "TEXT": "Entonces ni siquiera existía la nada ni la existencia; no había aire entonces, ni los cielos más allá de él. ¿Qué lo cubría? ¿Dónde estaba? ¿Bajo la custodia de quién había entonces agua cósmica, en profundidades insondables?"
+    },
+    "BRIHADARANYAKA_UPANISHAD_1_3_28": {
+      "REF": "Brihadaranyaka Upanishad 1.3.28",
+      "TEXT": "Condúceme de lo irreal a lo real, de la oscuridad a la luz, de la muerte a la inmortalidad."
+    },
+    "RIGVEDA_1_164_46": {
+      "REF": "Rigveda 1.164.46",
+      "TEXT": "La Verdad es una; los sabios la llaman por muchos nombres. /// Ellos lo han llamado (a él, el Sol) Indra, Mitra, Varuna, Agni, y es el celestial Garutmat de fuertes alas, pues los sabios sacerdotes llaman por muchos nombres a lo que es uno al hablar de Agni, Yama, Mātariśvan. /// Aquello que existe es Uno: los sabios lo llaman por diversos nombres /// Lo llaman Indra, Mitra, Varuṇa, Agni; y Él es el Ave divina, Garutmān de alas poderosas. La Realidad es Una; los iluminados hablan de ella de muchas maneras: la nombran Agni, Yama, Mātariśvan. /// A lo que es Uno, los sabios dan muchos títulos"
+    },
+    "CHANDOGYA_UPANISHAD_6_8_7": {
+      "REF": "Chandogya Upanishad 6.8.7",
+      "TEXT": "«Aquello que es lo más sutil de todo es el Ser de todo esto. Es la Verdad. Es el Ser. Eso eres tú, oh Śvetaketu». [Śvetaketu dijo entonces:] «Señor, por favor explíqueme esto de nuevo». «Sí, Somya, te lo explicaré de nuevo», respondió su padre."
+    },
+    "BHAGAVAD_GITA_2_20_2_22": {
+      "REF": "Bhagavad Gita 2.20 y 2.22",
+      "TEXT": "El alma no nace ni muere jamás; ni habiendo existido alguna vez deja de existir. El alma carece de nacimiento, es eterna, inmortal e imperecedera. No se destruye cuando el cuerpo es destruido."
+    },
+    "BHAGAVAD_GITA_2_47": {
+      "REF": "Bhagavad Gita 2.47",
+      "TEXT": "Tienes derecho a cumplir con tus deberes prescritos, pero no tienes derecho a los frutos de tus acciones. Nunca te consideres la causa de los resultados de tus actividades, ni te apegues a la inacción."
+    },
+    "BHAGAVAD_GITA_5_18": {
+      "REF": "Bhagavad Gita 5.18",
+      "TEXT": "Los verdaderamente sabios, con los ojos del conocimiento divino, ven con igual mirada a un brahmán, a una vaca, a un elefante, a un perro y a un comedor de perros."
+    },
+    "BHAGAVAD_GITA_11_7": {
+      "REF": "Bhagavad Gita 11.7",
+      "TEXT": "Contempla ahora, Arjuna, el universo entero, con todo lo móvil y lo inmóvil, reunido en Mi forma universal. Cualquier otra cosa que desees ver, obsérvala toda dentro de esta forma universal."
+    },
+    "SURAH_AL_BAQARAH_2_286": {
+      "REF": "Sura Al-Baqarah (2:286)",
+      "TEXT": "Alá no exige a ninguna alma más de lo que puede soportar. Todo bien será para su propio beneficio y todo mal será para su propia pérdida. ˹Los creyentes oran:˺ «¡Señor nuestro! No nos castigues si olvidamos o cometemos un error. ¡Señor nuestro! No pongas sobre nosotros una carga como la que pusiste sobre quienes nos precedieron. ¡Señor nuestro! No nos cargues con lo que no podemos soportar. Perdónanos, absuélvenos y ten misericordia de nosotros. Tú eres nuestro ˹único˺ Protector. Concédenos pues la victoria sobre el pueblo incrédulo»."
+    },
+    "SURAH_ASH_SHARH_94_5_6": {
+      "REF": "Sura Ash-Sharh (94:5–6)",
+      "TEXT": "¿Acaso no te hemos ensanchado el pecho ˹oh Profeta˺, te hemos aliviado de la carga que pesaba tanto sobre tu espalda y hemos elevado tu renombre? Así que, ciertamente, con la dificultad llega la facilidad."
+    },
+    "SURAH_AZ_ZUMAR_39_53": {
+      "REF": "Sura Az-Zumar (39:53)",
+      "TEXT": "Di, ˹oh Profeta, que Alá dice:˺ «¡Oh siervos Míos que os habéis excedido en perjuicio de vuestras propias almas! No perdáis la esperanza en la misericordia de Alá, pues Alá ciertamente perdona todos los pecados. Él es en verdad el Indulgente, el Misericordioso»."
+    },
+    "SURAH_AL_FATIHAH_1_1_6": {
+      "REF": "Sura Al-Fatihah (1:1–6)",
+      "TEXT": "En el nombre de Alá, el Compasivo, el Misericordioso. Toda alabanza es para Alá, Señor de todos los mundos, el Compasivo, el Misericordioso, Soberano del Día del Juicio. Solo a Ti adoramos y solo a Ti pedimos ayuda. Guíanos por el Camino Recto,"
+    },
+    "SURAH_AL_HUJURAT_49_13": {
+      "REF": "Sura Al-Hujurat (49:13)",
+      "TEXT": "¡Oh humanidad! En verdad, os creamos de un varón y una mujer, y os convertimos en pueblos y tribus para que os conozcáis unos a otros. Ciertamente, el más noble de vosotros ante Alá es el más justo. Alá es verdaderamente Omnisciente, Bien Informado."
+    },
+    "GENESIS_1_1_3": {
+      "REF": "Génesis 1:1–3",
+      "TEXT": "En el principio de la creación de Dios de los cielos y la tierra. La tierra estaba asombrosamente vacía, había tinieblas sobre la faz del abismo, y el espíritu de Dios se cernía sobre la faz de las aguas. Y dijo Dios: «Sea la luz», y hubo luz."
+    },
+    "GENESIS_1_26_27": {
+      "REF": "Génesis 1:26–27",
+      "TEXT": "Y dijo Dios: «Hagamos al ser humano a nuestra imagen, conforme a nuestra semejanza, y gobierne sobre los peces del mar, sobre las aves del cielo, sobre los animales, sobre toda la tierra y sobre todo reptil que se arrastra sobre la tierra». Y creó Dios al ser humano a su imagen; a imagen de Dios lo creó; varón y mujer los creó."
+    },
+    "NUMBERS_23_19": {
+      "REF": "Números 23:19",
+      "TEXT": "Dios no es hombre para que mienta, ni mortal para que se retracte. ¿Acaso dirá y no hará, hablará y no cumplirá?"
+    },
+    "DEUTERONOMY_16_20": {
+      "REF": "Deuteronomio 16:20",
+      "TEXT": "Justicia, solo justicia perseguirás, para que vivas y poseas la tierra que el Señor, tu Dios, te da."
+    },
+    "PROVERBS_19_17": {
+      "REF": "Proverbios 19:17",
+      "TEXT": "El que es bondadoso con el pobre presta al Señor, y Él le pagará su recompensa."
+    },
+    "LEVITICUS_19_18": {
+      "REF": "Levítico 19:18",
+      "TEXT": "No te vengarás ni guardarás rencor contra los hijos de tu pueblo; amarás a tu prójimo como a ti mismo. Yo soy el Señor."
+    },
+    "EXODUS_20_1_14": {
+      "REF": "Éxodo 20:1–14",
+      "TEXT": "Y habló Dios todas estas palabras, diciendo: «Yo soy el Señor, tu Dios, que te saqué de la tierra de Egipto, de la casa de servidumbre. No tendrás dioses ajenos delante de Mí. No te harás imagen tallada ni semejanza alguna de lo que está arriba en los cielos, ni abajo en la tierra, ni en las aguas debajo de la tierra. No te postrarás ante ellas ni les darás culto, porque Yo, el Señor tu Dios, soy un Dios celoso, que visito la maldad de los padres sobre los hijos hasta la tercera y cuarta generación de los que Me aborrecen, y hago misericordia a millares, a los que Me aman y guardan Mis mandamientos. No tomarás el nombre del Señor tu Dios en vano. Acuérdate del día de reposo para santificarlo. Honra a tu padre y a tu madre. No matarás. No cometerás adulterio. No robarás. No darás falso testimonio contra tu prójimo. No codiciarás la casa de tu prójimo, ni su mujer, ni nada que sea de tu prójimo.»"
+    },
+    "EXODUS_34_6_7": {
+      "REF": "Éxodo 34:6–7",
+      "TEXT": "Y pasó el Señor por delante de él y proclamó: «Señor, Señor, Dios misericordioso y compasivo, tardo para la ira y abundante en bondad y verdad; que guarda misericordia a millares y perdona la iniquidad, la rebelión y el pecado; aunque no deja sin castigo al culpable, visitando la iniquidad de los padres sobre los hijos y los hijos de los hijos hasta la tercera y cuarta generación.»"
+    }
+  },
+  "LINKS_UI": {
+    "FOLDER": "Carpeta",
+    "LINKS": "Enlaces",
+    "BACK": "← Volver a Enlaces",
+    "URL": "URL",
+    "DESCRIPTION": "Descripción",
+    "FOLDERS": {
+      "coding": "Programación",
+      "social-media": "Redes sociales",
+      "news": "Noticias",
+      "games": "Juegos"
+    },
+    "DESCS": {
+      "github_com": "Alojamiento de código, repositorios y colaboración de código abierto.",
+      "developer_mozilla_org": "Documentación web para HTML, CSS y JavaScript.",
+      "stackoverflow_com": "Comunidad de preguntas y respuestas de programación.",
+      "www_instagram_com": "Plataforma para compartir fotos y videos cortos.",
+      "www_reddit_com": "Foros de discusión y comunidades temáticas.",
+      "www_youtube_com": "Transmisión de video y canales de creadores.",
+      "apnews_com": "Periodismo global independiente.",
+      "www_bbc_com_news": "Titulares internacionales y cobertura mundial.",
+      "news_ycombinator_com": "Noticias de tecnología, startups e ingeniería de software.",
+      "store_steampowered_com": "Tienda y comunidad de videojuegos para PC.",
+      "itch_io": "Mercado de juegos independientes y game jams.",
+      "lichess_org": "Servidor de ajedrez en línea gratuito y de código abierto."
+    }
+  },
+  "MUSIC_UI": {
+    "PLAY": "REPRODUCIR",
+    "PAUSE": "PAUSA"
+  },
+  "SCHEDULE_MODAL": {
+    "NEW_DAILY": "Nueva tarea diaria",
+    "NEW_WEEKLY": "Nueva tarea semanal",
+    "NEW_MONTHLY": "Nueva tarea mensual",
+    "TASK_PLACEHOLDER": "Nombre de la tarea...",
+    "PRIORITY": "Prioridad:",
+    "LOW": "Baja",
+    "MEDIUM": "Media",
+    "HIGH": "Alta",
+    "RECURRING_DAILY": "Recurrente (se reinicia cada día a las 12am)",
+    "RECURRING_WEEKLY": "Recurrente (se reinicia cada lunes)",
+    "RECURRING_MONTHLY": "Recurrente (se reinicia el día 1 de cada mes)",
+    "DUE_DATE": "Fecha límite (opcional):",
+    "ADD": "Añadir",
+    "DELETE_TITLE": "¿Eliminar tarea?",
+    "CONFIRM_DELETE": "Confirmar eliminación"
+  },
+  "ABOUT_SITE_UI": {
+    "PAGES_VISITED": "Páginas visitadas",
+    "MEDALS_UNLOCKED": "Medallas desbloqueadas",
+    "INFO_P1": "Este sitio está construido con Angular (TypeScript, HTML, SCSS) usando Google Antigravity IDE. Contiene escritos, juegos, animaciones, música, mapas, fotos y más. Las páginas no visitadas se marcan con triángulos rojos en la navegación y puntos rojos en el mapa del sitio. Está diseñado para ordenadores; algunas funciones pueden variar en móviles. El código fuente está disponible aquí:"
+  },
+  "CLOCK_UI": {
+    "TIME_ZONES": "Zonas horarias",
+    "CLOSE_TZ": "Cerrar zonas horarias",
+    "TIMER": "Temporizador",
+    "MIN": "Min",
+    "SEC": "Seg",
+    "TIMES_UP": "¡Se acabó el tiempo!",
+    "START": "Iniciar",
+    "PAUSE": "Pausa",
+    "RESET": "Reiniciar",
+    "DEFAULT_CHECK": "Predeterminada ✓",
+    "SET_DEFAULT": "Usar predeterminada",
+    "USE_LOCAL": "Usar local"
+  },
+  "HOLIDAYS": {
+    "NEW_YEAR_S_DAY": "Año Nuevo",
+    "INAUGURATION_DAY": "Día de la Toma de Posesión",
+    "GROUNDHOG_DAY": "Día de la Marmota",
+    "VALENTINE_S_DAY": "San Valentín",
+    "ST_PATRICK_S_DAY": "Día de San Patricio",
+    "APRIL_FOOLS_DAY": "Día de las Bromas",
+    "TAX_DAY": "Día de Impuestos",
+    "EARTH_DAY": "Día de la Tierra",
+    "CINCO_DE_MAYO": "Cinco de Mayo",
+    "FLAG_DAY": "Día de la Bandera",
+    "JUNETEENTH_NATIONAL_INDEPENDENCE_DAY": "Juneteenth",
+    "INDEPENDENCE_DAY": "Día de la Independencia",
+    "PATRIOT_DAY": "Día del Patriota",
+    "HALLOWEEN": "Halloween",
+    "VETERANS_DAY": "Día de los Veteranos",
+    "CHRISTMAS_DAY": "Navidad",
+    "KWANZAA_FIRST_DAY": "Kwanzaa (1er día)",
+    "NEW_YEAR_S_EVE": "Nochevieja",
+    "MARTIN_LUTHER_KING_JR_DAY": "Día de MLK Jr.",
+    "SUPER_BOWL_SUNDAY": "Domingo de Super Bowl",
+    "WASHINGTON_S_BIRTHDAY_PRESIDENTS_DAY": "Día de los Presidentes",
+    "MOTHER_S_DAY": "Día de la Madre",
+    "MEMORIAL_DAY": "Día de los Caídos",
+    "FATHER_S_DAY": "Día del Padre",
+    "LABOR_DAY": "Día del Trabajo",
+    "INDIGENOUS_PEOPLES_DAY": "Día de los Pueblos Indígenas",
+    "ELECTION_DAY": "Día de Elecciones",
+    "THANKSGIVING_DAY": "Acción de Gracias",
+    "EASTER_SUNDAY": "Domingo de Pascua",
+    "GOOD_FRIDAY": "Viernes Santo",
+    "MARDI_GRAS": "Mardi Gras",
+    "LUNAR_NEW_YEAR": "Año Nuevo Lunar",
+    "EID_AL_FITR": "Eid al-Fitr",
+    "PASSOVER_FIRST_DAY": "Pésaj (1er día)",
+    "ROSH_HASHANAH_FIRST_DAY": "Rosh Hashaná",
+    "YOM_KIPPUR": "Yom Kipur",
+    "DIWALI": "Diwali",
+    "HANUKKAH_FIRST_DAY": "Jánuca (1er día)"
+  },
+  "ACHIEVEMENTS": {
+    "LISTENER": {
+      "T": "Oyente",
+      "D": "Reproduce una canción"
+    },
+    "TOP_1_PERCENT": {
+      "T": "Top 1%",
+      "D": "Reproduce todas las canciones"
+    },
+    "ARCADE_KING": {
+      "T": "Rey del arcade",
+      "D": "Juega todos los juegos del arcade"
+    },
+    "COUCH_COOP": {
+      "T": "Cooperativo local",
+      "D": "Juega todos los juegos en multijugador"
+    },
+    "THINKER": {
+      "T": "Pensador",
+      "D": "Juega todos los juegos mentales"
+    },
+    "GAMBLER": {
+      "T": "Apostador",
+      "D": "Juega todos los juegos de casino"
+    },
+    "CHAMP": {
+      "T": "Campeón",
+      "D": "Gana una partida"
+    },
+    "GOAT": {
+      "T": "GOAT",
+      "D": "Gana 100 partidas"
+    },
+    "GAMER": {
+      "T": "Jugador",
+      "D": "Juega todos los juegos"
+    },
+    "MATHEMATICIAN": {
+      "T": "Matemático",
+      "D": "Usa la calculadora o la gráfica"
+    },
+    "EXPLORER": {
+      "T": "Explorador",
+      "D": "Visita todas las páginas del sitio"
+    },
+    "CURIOUS_CLICKER": {
+      "T": "Clic curioso",
+      "D": "Visita una página mediante la barra de búsqueda"
+    },
+    "HOME_SWEET_HOME": {
+      "T": "Hogar, dulce hogar",
+      "D": "Usa la página de inicio"
+    },
+    "WAIT_A_SECOND": {
+      "T": "Un segundo",
+      "D": "Usa la página anterior"
+    },
+    "ANIMATOR": {
+      "T": "Animador",
+      "D": "Mira todas las animaciones"
+    },
+    "BELIEVER": {
+      "T": "Creyente",
+      "D": "Visita todas las páginas de fe"
+    },
+    "READER": {
+      "T": "Lector",
+      "D": "Abre un libro en la página de Open Library"
+    },
+    "BALL_KNOWLEDGE": {
+      "T": "Sabiduría deportiva",
+      "D": "Mira todas las ligas deportivas"
+    },
+    "PHOTOGRAPHER": {
+      "T": "Fotógrafo",
+      "D": "Mira un álbum de fotos"
+    },
+    "STUDENT": {
+      "T": "Estudiante",
+      "D": "Lee un artículo"
+    },
+    "SCHOLAR": {
+      "T": "Erudito",
+      "D": "Lee todos los artículos"
+    },
+    "PEON": {
+      "T": "Peón",
+      "D": "Lee un poema"
+    },
+    "POET": {
+      "T": "Poeta",
+      "D": "Lee todos los poemas"
+    },
+    "QUOTER": {
+      "T": "Citador",
+      "D": "Lee una cita"
+    },
+    "SOURCE": {
+      "T": "¿Fuente?",
+      "D": "Lee todas las citas"
+    },
+    "SUMMER_READING": {
+      "T": "Lectura de verano",
+      "D": "Lee un cuento corto"
+    },
+    "LIBRARIAN": {
+      "T": "Bibliotecario",
+      "D": "Lee todos los cuentos cortos"
+    },
+    "INVESTOR": {
+      "T": "Inversor",
+      "D": "Mira todas las páginas de finanzas"
+    },
+    "KNOW_IT_ALL": {
+      "T": "Sabelotodo",
+      "D": "Busca una palabra en el diccionario"
+    },
+    "IM_LATE": {
+      "T": "¡Llego tarde!",
+      "D": "Añade un elemento a tu calendario"
+    },
+    "TIK_TOK": {
+      "T": "Tic-tac",
+      "D": "Cambia el tema de tu reloj"
+    },
+    "SHOP_O_HAULIC": {
+      "T": "Comprador compulsivo",
+      "D": "Visita la tienda"
+    },
+    "ALCHEMIST": {
+      "T": "Alquimista",
+      "D": "Realiza una conversión"
+    },
+    "NOTE_TAKER": {
+      "T": "Tomador de notas",
+      "D": "Escribe en una nota"
+    },
+    "PLANNER": {
+      "T": "Planificador",
+      "D": "Añade un elemento a tu horario"
+    },
+    "RAIN_MAN": {
+      "T": "Hombre del tiempo",
+      "D": "Consulta el clima"
+    },
+    "IM_WALKING_HERE": {
+      "T": "¡Estoy caminando aquí!",
+      "D": "Mira el mapa del metro"
+    },
+    "CIRCUMNAVIGATOR": {
+      "T": "Circunnavegante",
+      "D": "Visita todas las páginas de mapas"
+    },
+    "MY_STYLE": {
+      "T": "Mi estilo",
+      "D": "Cambia el tema en ajustes"
+    },
+    "JOURNALIST": {
+      "T": "Periodista",
+      "D": "Mira una página de noticias"
+    },
+    "MILLIONAIRE": {
+      "T": "Millonario",
+      "D": "Alcanza $1,000,000 en blackjack, lotería, ruleta o tragamonedas"
+    },
+    "SNAKE_EYES": {
+      "T": "Ojos de serpiente",
+      "D": "Saca doble uno en el juego de dados"
+    },
+    "HIGH_ROLLER": {
+      "T": "Gran apostador",
+      "D": "Saca más de 27 en el juego de dados"
+    },
+    "FORCED": {
+      "T": "Forzado",
+      "D": "Captura un peón al paso en ajedrez"
+    },
+    "WHOOPS": {
+      "T": "¡Ups!",
+      "D": "Mete la bola 8 antes que las demás en billar"
+    },
+    "HIGH_FIVE": {
+      "T": "Choca esos cinco",
+      "D": "Consigue cinco en línea en Conecta 4"
+    },
+    "SPEED_RACER": {
+      "T": "Corredor veloz",
+      "D": "Termina en menos de 25 segundos en carreras"
+    },
+    "THREE_MUSKETEERS": {
+      "T": "3 mosqueteros",
+      "D": "Invoca un esbirro de cada tipo a la vez en Invocador"
+    },
+    "HUH": {
+      "T": "¿Eh?",
+      "D": "Empata 4 veces seguidas en piedra, papel o tijera"
+    },
+    "MATCHED": {
+      "T": "Emparejado",
+      "D": "Completa parejas en menos de 90 segundos"
+    },
+    "ALBERT": {
+      "T": "Albert",
+      "D": "Consigue 60 puntos en matemáticas"
+    },
+    "ADDER": {
+      "T": "Sumador",
+      "D": "Consigue 30 puntos en matemáticas"
+    },
+    "PSYCHIC": {
+      "T": "Psíquico",
+      "D": "Adivina la palabra en 1 intento"
+    },
+    "ITS_A_MATCH": {
+      "T": "¡Es una pareja!",
+      "D": "Completa 20 puzles de parejas"
+    },
+    "FLASH": {
+      "T": "Flash",
+      "D": "Reacciona en menos de 300 ms en reacción"
+    },
+    "TRAVELER": {
+      "T": "Viajero",
+      "D": "Acierta los 50 estados seguidos en adivinanza de estados"
+    },
+    "GEOGRAPHER": {
+      "T": "Geógrafo",
+      "D": "Acierta los 100 países seguidos en adivinanza de países"
+    },
+    "SITE_SECURED": {
+      "T": "Sitio asegurado",
+      "D": "Gana en buscaminas difícil en menos de 300 segundos"
+    },
+    "WIZ": {
+      "T": "Genio",
+      "D": "Completa sudoku difícil"
+    },
+    "TILE_2048": {
+      "T": "2048",
+      "D": "Consigue 2048 en 2048"
+    },
+    "COMBO": {
+      "T": "Combo",
+      "D": "Consigue más de 20,000 puntos en parejas"
+    },
+    "RUG": {
+      "T": "Alfombra",
+      "D": "Completa Rogue"
+    },
+    "SURVIVOR": {
+      "T": "Superviviente",
+      "D": "Completa Infección"
+    },
+    "VROOM": {
+      "T": "¡Brum!",
+      "D": "Supera 20 tableros de tráfico"
+    },
+    "FLAPPY": {
+      "T": "Aleteo",
+      "D": "Consigue 20 puntos en Vuelo de pingüino"
+    },
+    "COLD_AS_ICE": {
+      "T": "Frío como el hielo",
+      "D": "Consigue 4,000 puntos en Deslizamiento de pingüino"
+    },
+    "CLEAR": {
+      "T": "Despejado",
+      "D": "Consigue 50,000 puntos en tetris"
+    },
+    "SSSS": {
+      "T": "ssss",
+      "D": "Consigue 1,000 puntos en serpiente"
+    },
+    "TUCK_AND_ROLL": {
+      "T": "Rueda y sigue",
+      "D": "Corre 1,500 m en parkour"
+    },
+    "TAKE_A_CHANCE": {
+      "T": "Arriésgate",
+      "D": "Visita una página aleatoria 20 veces"
+    }
+  },
+  "ADVENTURE": {
+    "kitchen": {
+      "TITLE": "Cocina",
+      "NODES": {
+        "start": {
+          "TEXT": "Entras en la cálida cocina de una cabaña de madera. Una estufa de gas zumba junto al hogar mientras un humo suave asciende por la chimenea de piedra.",
+          "CAPTION": "Cocina de cabaña de madera",
+          "O0": "Agarrar las papas fritas",
+          "O1": "Abrir el refrigerador",
+          "O2": "Servir un vaso de agua"
+        },
+        "chips_grab": {
+          "TEXT": "Agarras la bolsa crujiente de papas fritas doradas que descansa sobre la encimera de madera.",
+          "CAPTION": "Papas fritas",
+          "O0": "Comer las papas fritas"
+        },
+        "chips_eat": {
+          "TEXT": "¡Crac! Perfección salada y crujiente mientras la chimenea de la cabaña crepita suavemente de fondo.",
+          "CAPTION": "¡Snack crujiente completado!"
+        },
+        "fridge": {
+          "TEXT": "Abres de par en par la puerta del refrigerador. Una luz fría ilumina un cartón de huevos, un paquete de tocino y una manzana roja fresca.",
+          "CAPTION": "Dentro del refrigerador",
+          "O0": "Sacar los huevos",
+          "O1": "Sacar el tocino",
+          "O2": "Sacar una manzana"
+        },
+        "eggs_take": {
+          "TEXT": "Pones los huevos frescos junto a la estufa de gas. ¿Cómo te gustaría cocinarlos?",
+          "CAPTION": "Huevos frescos",
+          "O0": "Freír los huevos",
+          "O1": "Hervir los huevos"
+        },
+        "eggs_fried": {
+          "TEXT": "La mantequilla chisporrotea en la sartén mientras los huevos se doran por los bordes con yemas brillantes.",
+          "CAPTION": "Huevos fritos listos",
+          "O0": "Comer los huevos",
+          "O1": "Hacer también el tocino"
+        },
+        "eggs_boiled": {
+          "TEXT": "El agua burbujea suavemente en la olla sobre el quemador de gas hasta que los huevos quedan perfectamente hervidos.",
+          "CAPTION": "Huevos cocidos listos",
+          "O0": "Comer los huevos",
+          "O1": "Hacer también el tocino"
+        },
+        "eat_eggs": {
+          "TEXT": "Cálido, rico y reconfortante: un sencillo desayuno de huevos en la cabaña junto a la ventana soleada.",
+          "CAPTION": "¡Desayuno de huevos completado!"
+        },
+        "bacon_after_eggs": {
+          "TEXT": "Con los huevos listos, sacas el tocino del refrigerador. ¿Cómo quieres cocinarlo?",
+          "CAPTION": "Cocinando el tocino",
+          "O0": "Freír el tocino",
+          "O1": "Hacer el tocino en el microondas"
+        },
+        "bacon_fried_combo": {
+          "TEXT": "El tocino crepita en la sartén de hierro fundido, llenando la cabaña de madera con un aroma ahumado.",
+          "CAPTION": "Tocino frito listo",
+          "O0": "Comer tus huevos con tocino"
+        },
+        "bacon_microwaved_combo": {
+          "TEXT": "¡Ding! El tocino queda crujiente y listo en menos de dos minutos para acompañar tus huevos.",
+          "CAPTION": "Tocino rápido listo",
+          "O0": "Comer tus huevos con tocino"
+        },
+        "bacon_take": {
+          "TEXT": "Sacas el paquete de tocino ahumado de cabaña sobre la encimera. ¿Cómo lo prepararás?",
+          "CAPTION": "Tocino ahumado",
+          "O0": "Freír el tocino",
+          "O1": "Hacer el tocino en el microondas"
+        },
+        "bacon_fried": {
+          "TEXT": "Gruesas tiras de tocino chisporrotean en la sartén caliente hasta quedar crujientes y doradas.",
+          "CAPTION": "Tocino frito listo",
+          "O0": "Comer el tocino",
+          "O1": "Hacer también los huevos"
+        },
+        "bacon_microwaved": {
+          "TEXT": "El microondas zumba y suena: ¡tocino crujiente listo en un instante!",
+          "CAPTION": "Tocino de microondas listo",
+          "O0": "Comer el tocino",
+          "O1": "Hacer también los huevos"
+        },
+        "eat_bacon": {
+          "TEXT": "Sabroso, ahumado y crujiente: ¡te terminas hasta la última tira!",
+          "CAPTION": "¡Festín de tocino completado!"
+        },
+        "eggs_after_bacon": {
+          "TEXT": "Ahora agarras los huevos para completar la comida. ¿Cómo quieres cocinarlos?",
+          "CAPTION": "Cocinando los huevos",
+          "O0": "Freír los huevos",
+          "O1": "Hervir los huevos"
+        },
+        "eggs_fried_combo": {
+          "TEXT": "Los huevos se fríen justo junto a la sartén tibia del tocino: dorados y deliciosos.",
+          "CAPTION": "Huevos fritos listos",
+          "O0": "Comer tu tocino con huevos"
+        },
+        "eggs_boiled_combo": {
+          "TEXT": "Los huevos terminan de hervir justo cuando el tocino se enfría un poco en el plato.",
+          "CAPTION": "Huevos cocidos listos",
+          "O0": "Comer tu tocino con huevos"
+        },
+        "eat_feast": {
+          "TEXT": "Un desayuno completo de cabaña: ¡huevos, tocino crujiente y la cálida luz de la mañana entrando sobre la mesa de madera!",
+          "CAPTION": "¡Desayuno completo de cabaña!"
+        },
+        "apple_take": {
+          "TEXT": "Eliges una manzana roja, fresca y brillante del cajón del refrigerador.",
+          "CAPTION": "Manzana roja fresca",
+          "O0": "Comer la manzana",
+          "O1": "Cortar la manzana en rodajas y comerla"
+        },
+        "apple_eat": {
+          "TEXT": "Das un gran mordisco crujiente: ¡dulce, jugosa y refrescante!",
+          "CAPTION": "¡Snack de manzana crujiente!"
+        },
+        "apple_sliced": {
+          "TEXT": "Cortas la manzana ordenadamente sobre la tabla de madera y disfrutas cada gajo crujiente junto a la ventana.",
+          "CAPTION": "¡Manzana en rodajas perfecta!"
+        },
+        "water_pour": {
+          "TEXT": "Abres el grifo de latón y llenas un vaso cristalino con agua fría de montaña.",
+          "CAPTION": "Vaso de agua fría",
+          "O0": "Beber el agua"
+        },
+        "water_drink": {
+          "TEXT": "Pura y helada agua de manantial de la cabaña: ¡refrescante al instante!",
+          "CAPTION": "¡Refrescado e hidratado!"
+        }
+      }
+    },
+    "maze": {
+      "TITLE": "Laberinto",
+      "NODES": {
+        "start": {
+          "TEXT": "Se ha cerrado detrás de ti otra vez. Está tan oscuro que apenas puedes ver las enredaderas a lo largo de la pared.",
+          "CAPTION": "Pasillo sellado",
+          "O0": "Girar a la izquierda",
+          "O1": "Girar a la derecha"
+        },
+        "left_cold": {
+          "TEXT": "El tintineo empieza de nuevo, y esta vez suena un tambor distinto. El aire se vuelve cada vez más frío.",
+          "CAPTION": "Aire más frío",
+          "O0": "Girar a la izquierda",
+          "O1": "Girar a la derecha"
+        },
+        "snake": {
+          "TEXT": "Una serpiente plateada se desliza por las enredaderas, con ojos rojo sangre mirándote fijamente.",
+          "CAPTION": "Serpiente plateada",
+          "O0": "Agarrar la serpiente",
+          "O1": "Girar a la derecha: Trepar las enredaderas"
+        },
+        "snake_grabbed": {
+          "TEXT": "Agarras la serpiente plateada: sus frías escamas se enroscan con fuerza alrededor de tu muñeca mientras sus ojos rojos arden.",
+          "CAPTION": "Serpiente en mano",
+          "O0": "Estrellarla contra el suelo",
+          "O1": "Taparle los ojos"
+        },
+        "snake_slam": {
+          "TEXT": "La serpiente rebota en el suelo y de repente desaparece de vuelta entre las oscuras enredaderas.",
+          "CAPTION": "¡Estrellada!",
+          "O0": "Reiniciar"
+        },
+        "snake_key_door": {
+          "TEXT": "En una bocanada de humo la serpiente se convierte en una larga llave roja. Las enredaderas se despejan y revelan una puerta.",
+          "CAPTION": "La larga llave roja",
+          "O0": "Salir del laberinto"
+        },
+        "maze_exit_door": {
+          "TEXT": "Abres la puerta con la larga llave roja y sales a la luz abierta: ¡escapaste del laberinto!",
+          "CAPTION": "¡Escapaste del laberinto!"
+        },
+        "vines_engulfed": {
+          "TEXT": "Las enredaderas empiezan a retorcerse; antes de que puedas parpadear te envuelven por completo. Te das la vuelta y...",
+          "CAPTION": "Envuelto por enredaderas",
+          "O0": "Reiniciar"
+        },
+        "pit": {
+          "TEXT": "Un pozo, sin fondo a la vista.",
+          "CAPTION": "Pozo sin fondo",
+          "O0": "Girar a la izquierda: Saltar",
+          "O1": "Girar a la derecha: Trepar las enredaderas"
+        },
+        "pit_jump": {
+          "TEXT": "Cayendo para siempre. Las paredes te apartan suavemente cuando te acercas. Con el tiempo empiezas a sentir hambre.",
+          "CAPTION": "Cayendo para siempre"
+        },
+        "skeleton": {
+          "TEXT": "Un esqueleto, pero aún tiene algo de alma.",
+          "CAPTION": "Esqueleto con alma",
+          "O0": "Agarrar su cráneo",
+          "O1": "Agarrar su costilla"
+        },
+        "skeleton_skull": {
+          "TEXT": "Chilla y chilla, pero al final los huesos caen sin vida al suelo.",
+          "CAPTION": "Huesos sin vida",
+          "O0": "Girar a la izquierda",
+          "O1": "Girar a la derecha"
+        },
+        "flame_tile": {
+          "TEXT": "Un clic cuando la baldosa bajo tu pie se hunde unos centímetros. Un tornado de llamas. No sienta nada bien. Entonces...",
+          "CAPTION": "Tornado de llamas",
+          "O0": "Reiniciar"
+        },
+        "waterfall": {
+          "TEXT": "La cascada ruge. ¿Cómo es que no podías oír esto hace un segundo? El agua se abre alrededor de un amplio agujero y una luz pálida ilumina el agua abajo.",
+          "CAPTION": "Cascada rugiente",
+          "O0": "Arrastrarse dentro del agujero",
+          "O1": "Saltar a la cascada"
+        },
+        "crawl_hole": {
+          "TEXT": "Logras meter los hombros y notas que no puedes retroceder.",
+          "CAPTION": "Atrapado en el agujero",
+          "O0": "Reiniciar"
+        },
+        "beach_escape": {
+          "TEXT": "No puedes respirar, un rugido por todas partes. Una orilla, arena bajo tus pies. El sol rebota en las pequeñas olas. Palmeras en una playa cercana.",
+          "CAPTION": "¡Orilla de palmeras!"
+        },
+        "skeleton_rib": {
+          "TEXT": "Forcejeas con el esqueleto. Cuando intentas retirar la mano, está pegada al hueso. Tus ataques no le hacen nada al esqueleto. No pasa mucho antes de que tu otra mano también quede pegada. Luego...",
+          "CAPTION": "Pegado al hueso",
+          "O0": "Reiniciar"
+        }
+      }
+    },
+    "forest": {
+      "TITLE": "Bosque",
+      "NODES": {
+        "start": {
+          "TEXT": "Los árboles detrás de ti se han cerrado: la corteza se fusionó sin costuras donde antes estaba el sendero. Arriba, una niebla pálida cuelga inmóvil entre pinos negros.",
+          "CAPTION": "Pinos sellados",
+          "O0": "Seguir la cinta roja atada a una rama",
+          "O1": "Acercarse al cedro hueco",
+          "O2": "Caminar hacia el agua que gotea"
+        },
+        "ribbon_trail": {
+          "TEXT": "Cada cincuenta pasos, otra cinta carmesí cuelga de una rama muerta. Entonces notas que los nudos todavía están tibios.",
+          "CAPTION": "Cintas carmesí",
+          "O0": "Desatar la siguiente cinta",
+          "O1": "Seguir las cintas más adentro"
+        },
+        "ribbon_untie": {
+          "TEXT": "En el instante en que el nudo se suelta, cada cinta se arranca de su rama y azota hacia arriba rumbo a la copa. La niebla baja hasta tus rodillas.",
+          "CAPTION": "Cintas arrancadas",
+          "O0": "Correr hacia la luz azul lejana",
+          "O1": "Tirarte plano entre las agujas de pino"
+        },
+        "pine_sleep": {
+          "TEXT": "La niebla se posa sobre tus hombros como lana pesada. Cuando por fin te incorporas, el mismo muro de pinos fusionados se alza justo frente a ti.",
+          "CAPTION": "Perdido en la niebla",
+          "O0": "Reiniciar"
+        },
+        "lantern_clearing": {
+          "TEXT": "Un círculo de abedules blancos. En el centro hay una linterna de hierro forjado ardiendo con una llama azul silenciosa, y una trampilla oxidada bajo su base.",
+          "CAPTION": "Claro de abedules",
+          "O0": "Abrir la trampilla de hierro",
+          "O1": "Soplar la llama azul"
+        },
+        "blue_ash": {
+          "TEXT": "La llama desaparece en un destello helado de chispas. Cada abedul a tu alrededor se vuelve negro como el carbón y el claro se cierra por completo.",
+          "CAPTION": "Extinguida",
+          "O0": "Reiniciar"
+        },
+        "root_cellar": {
+          "TEXT": "Escalones de piedra descienden bajo raíces enmarañadas hacia un sótano cálido que huele a humo de cedro y lluvia. Una escalera de caracol al fondo sube hacia la luz del día.",
+          "CAPTION": "Sótano de raíces",
+          "O0": "Subir hacia la luz del día"
+        },
+        "porch_escape": {
+          "TEXT": "Sales a un tranquilo porche de madera con vistas a un valle abierto. El sol de la mañana te calienta el rostro: ¡lograste salir del bosque!",
+          "CAPTION": "¡Amanecer en el valle!"
+        },
+        "hollow_cedar": {
+          "TEXT": "El tronco del cedro es lo bastante ancho para caminar dentro. Cientos de diminutas campanas de latón cuelgan de la corteza, completamente silenciosas pese al viento.",
+          "CAPTION": "Cedro hueco",
+          "O0": "Hacer sonar una de las campanas de latón",
+          "O1": "Trepar las muescas dentro del tronco"
+        },
+        "bell_echo": {
+          "TEXT": "Una nota clara resuena... y luego cada campana del árbol responde al unísono. El suelo se desploma y te traga entre musgo oscuro.",
+          "CAPTION": "Eco hueco",
+          "O0": "Reiniciar"
+        },
+        "canopy_bridge": {
+          "TEXT": "Muy por encima de la niebla, un puente colgante de cuerdas se mece entre los pinos más altos. Al otro lado del abismo, una torre de vigilancia forestal brilla en ámbar contra el cielo.",
+          "CAPTION": "Puente en la copa",
+          "O0": "Cruzar el puente de cuerdas",
+          "O1": "Asomarse para mirar hacia la niebla"
+        },
+        "mist_vertigo": {
+          "TEXT": "La niebla debajo se abre como agua y arrastra tu equilibrio consigo. Una cuerda se rompe... y despiertas de nuevo en el suelo del bosque.",
+          "CAPTION": "Caído de la copa",
+          "O0": "Reiniciar"
+        },
+        "watchtower": {
+          "TEXT": "Subes a la plataforma de vigilancia. Más allá de los árboles, las luces de la carretera brillan en el aire despejado, ¡y una escalera de acero baja directo hasta el camino!",
+          "CAPTION": "¡Torre de vigilancia!"
+        },
+        "black_pond": {
+          "TEXT": "Un estanque negro como espejo rodeado de piedras blancas. A mitad de camino, un bote de remos vacío flota con una linterna parpadeante en su proa.",
+          "CAPTION": "Estanque negro",
+          "O0": "Vadear hacia el bote de remos",
+          "O1": "Rodear la orilla de piedras blancas"
+        },
+        "rowboat_wade": {
+          "TEXT": "El agua atrapa tus botas como aceite frío. A medio camino, la linterna se apaga de golpe y algo frío se enrosca alrededor de tu tobillo.",
+          "CAPTION": "Arrastrado hacia abajo",
+          "O0": "Reiniciar"
+        },
+        "stone_circle": {
+          "TEXT": "En la orilla opuesta, siete piedras blancas se alzan como un portal. Más allá, los pinos ralean: hueles aire salado y oyes olas rompiendo abajo.",
+          "CAPTION": "Portal de piedras blancas",
+          "O0": "Cruzar entre las piedras blancas",
+          "O1": "Recoger una de las piedras blancas"
+        },
+        "stone_curse": {
+          "TEXT": "La piedra se vuelve helada en tu palma. El sonido de las olas se desvanece y los pinos negros vuelven a cerrarse a tu alrededor.",
+          "CAPTION": "Maldición de piedra",
+          "O0": "Reiniciar"
+        },
+        "cliff_escape": {
+          "TEXT": "Cruzas entre las piedras blancas hacia un acantilado costero barrido por el viento. La luz de las estrellas brilla sobre el océano abierto: ¡escapaste del bosque!",
+          "CAPTION": "¡Acantilado costero!"
+        }
+      }
+    }
+  },
+  "TAROT_CARDS": {
+    "major-0": {
+      "NAME": "El Loco",
+      "ARCANA": "Mayor",
+      "MSG": "Un capítulo completamente nuevo se abre justo frente a ti. Confía en tu curiosidad, viaja ligero y da el primer paso incluso antes de ver todo el camino.",
+      "K0": "Comienzos",
+      "K1": "Salto de fe",
+      "K2": "Asombro"
+    },
+    "major-1": {
+      "NAME": "El Mago",
+      "ARCANA": "Mayor",
+      "MSG": "Todas las herramientas que necesitas ya están sobre la mesa. Canaliza tus ideas en acciones concretas hoy: tu enfoque puede convertir una chispa inicial en algo real.",
+      "K0": "Habilidad",
+      "K1": "Manifestación",
+      "K2": "Enfoque"
+    },
+    "major-2": {
+      "NAME": "La Sacerdotisa",
+      "ARCANA": "Mayor",
+      "MSG": "Haz una pausa antes de lanzarte al ruido. La observación serena revelará lo que las palabras ocultan, y tu primer instinto es más agudo de lo que crees.",
+      "K0": "Intuición",
+      "K1": "Misterio",
+      "K2": "Voz interior"
+    },
+    "major-3": {
+      "NAME": "La Emperatriz",
+      "ARCANA": "Mayor",
+      "MSG": "Cuida lo que amas y déjalo florecer. Este es un momento fértil para el arte, la calidez, el bienestar y para ver crecer el esfuerzo paciente.",
+      "K0": "Abundancia",
+      "K1": "Creatividad",
+      "K2": "Crecimiento"
+    },
+    "major-4": {
+      "NAME": "El Emperador",
+      "ARCANA": "Mayor",
+      "MSG": "Pon orden en el caos con límites claros y determinación firme. Los cimientos sólidos que construyas ahora sostendrán todo lo que venga después.",
+      "K0": "Estructura",
+      "K1": "Liderazgo",
+      "K2": "Estabilidad"
+    },
+    "major-5": {
+      "NAME": "El Sumo Sacerdote",
+      "ARCANA": "Mayor",
+      "MSG": "Apóyate en un oficio probado, en el conocimiento compartido o en un mentor de confianza. A veces el camino clásico funciona porque ha superado la prueba de generaciones.",
+      "K0": "Tradición",
+      "K1": "Sabiduría",
+      "K2": "Mentoría"
+    },
+    "major-6": {
+      "NAME": "Los Enamorados",
+      "ARCANA": "Mayor",
+      "MSG": "La armonía entre el corazón y los valores toma el protagonismo. Elige lo que realmente resuena con quien eres, no solo lo que resulta conveniente.",
+      "K0": "Armonía",
+      "K1": "Elección",
+      "K2": "Conexión"
+    },
+    "major-7": {
+      "NAME": "El Carro",
+      "ARCANA": "Mayor",
+      "MSG": "Toma las riendas y avanza con confianza. Las fuerzas opuestas pueden tirar en la misma dirección cuando te comprometes con un rumbo claro.",
+      "K0": "Impulso",
+      "K1": "Victoria",
+      "K2": "Voluntad"
+    },
+    "major-8": {
+      "NAME": "La Fuerza",
+      "ARCANA": "Mayor",
+      "MSG": "La verdadera fuerza es serena, no ruidosa. Enfrenta los desafíos con confianza firme y amabilidad: la constancia siempre vence a la fuerza bruta.",
+      "K0": "Valentía",
+      "K1": "Paciencia",
+      "K2": "Fuerza serena"
+    },
+    "major-9": {
+      "NAME": "El Ermitaño",
+      "ARCANA": "Mayor",
+      "MSG": "Aléjate un momento de la multitud para dejar brillar tu propia linterna. Un poco de silencio te ayudará a distinguir con claridad el próximo hito.",
+      "K0": "Reflexión",
+      "K1": "Claridad",
+      "K2": "Soledad"
+    },
+    "major-10": {
+      "NAME": "La Rueda de la Fortuna",
+      "ARCANA": "Mayor",
+      "MSG": "La rueda gira de formas inesperadas. Mantente ágil y recibe con gusto el momento oportuno: el cambio trae un nuevo impulso.",
+      "K0": "Ciclos",
+      "K1": "Serendipia",
+      "K2": "Punto de inflexión"
+    },
+    "major-11": {
+      "NAME": "La Justicia",
+      "ARCANA": "Mayor",
+      "MSG": "Evalúa los hechos con honestidad y honra lo que es justo. La responsabilidad clara y las decisiones equilibradas pondrán las cosas en su lugar.",
+      "K0": "Equidad",
+      "K1": "Verdad",
+      "K2": "Equilibrio"
+    },
+    "major-12": {
+      "NAME": "El Colgado",
+      "ARCANA": "Mayor",
+      "MSG": "Mira el problema al revés. Lo que parece un retraso en realidad te está dando el ángulo exacto que antes no veías.",
+      "K0": "Perspectiva",
+      "K1": "Pausa",
+      "K2": "Soltar"
+    },
+    "major-13": {
+      "NAME": "La Muerte",
+      "ARCANA": "Mayor",
+      "MSG": "Un viejo capítulo ha cumplido su ciclo para que comience algo más luminoso. Suelta lo que ya no encaja y haz espacio para el amanecer.",
+      "K0": "Transformación",
+      "K1": "Renovación",
+      "K2": "Cierre"
+    },
+    "major-14": {
+      "NAME": "La Templanza",
+      "ARCANA": "Mayor",
+      "MSG": "Combina las partes opuestas de tu vida con mano firme. El equilibrio, la moderación y un ritmo sereno están creando algo más fuerte.",
+      "K0": "Armonía",
+      "K1": "Paciencia",
+      "K2": "Alquimia"
+    },
+    "major-15": {
+      "NAME": "El Diablo",
+      "ARCANA": "Mayor",
+      "MSG": "Observa cualquier hábito o preocupación que esté teniendo más poder sobre ti del que merece. Las cadenas están más flojas de lo que parecen: libérate.",
+      "K0": "Tentación",
+      "K1": "Apego",
+      "K2": "Conciencia"
+    },
+    "major-16": {
+      "NAME": "La Torre",
+      "ARCANA": "Mayor",
+      "MSG": "Un destello repentino despeja suposiciones inestables. Aunque sobresalte, la sacudida deja el cielo abierto para que reconstruyas con mayor fuerza.",
+      "K0": "Revelación",
+      "K1": "Verdad súbita",
+      "K2": "Reinicio"
+    },
+    "major-17": {
+      "NAME": "La Estrella",
+      "ARCANA": "Mayor",
+      "MSG": "Exhala y mira hacia arriba: la claridad, la calma y un optimismo sereno están regresando. Sigue poniendo tu corazón en lo que te da esperanza.",
+      "K0": "Esperanza",
+      "K1": "Inspiración",
+      "K2": "Sanación"
+    },
+    "major-18": {
+      "NAME": "La Luna",
+      "ARCANA": "Mayor",
+      "MSG": "No todo es cristalino bajo la luz de la luna, y está bien. Camina con cuidado, confía en tu instinto y deja que hable tu imaginación.",
+      "K0": "Sueños",
+      "K1": "Misterio",
+      "K2": "Imaginación"
+    },
+    "major-19": {
+      "NAME": "El Sol",
+      "ARCANA": "Mayor",
+      "MSG": "Calidez, confianza y energía luminosa te rodean. Comparte tu entusiasmo con libertad: esta es una carta de cielos despejados y celebración.",
+      "K0": "Alegría",
+      "K1": "Éxito",
+      "K2": "Vitalidad"
+    },
+    "major-20": {
+      "NAME": "El Juicio",
+      "ARCANA": "Mayor",
+      "MSG": "Escucha el llamado a avanzar hacia tu siguiente etapa. Perdona los tropiezos pasados, recoge lo aprendido y responde con confianza.",
+      "K0": "Despertar",
+      "K1": "Llamado",
+      "K2": "Renovación"
+    },
+    "major-21": {
+      "NAME": "El Mundo",
+      "ARCANA": "Mayor",
+      "MSG": "Un gran ciclo se completa en triunfo. Celebra lo lejos que has llegado y prepárate para un horizonte aún más amplio.",
+      "K0": "Culminación",
+      "K1": "Plenitud",
+      "K2": "Totalidad"
+    },
+    "minor-cups-1": {
+      "NAME": "As de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Un regalo fresco y una apertura pura en este ámbito: dile que sí al nuevo comienzo. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Chispa pura",
+      "K2": "Emociones"
+    },
+    "minor-cups-2": {
+      "NAME": "Dos de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Dos caminos o personas se encuentran en diálogo. La armonía nace del equilibrio consciente. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Equilibrio",
+      "K2": "Emociones"
+    },
+    "minor-cups-3": {
+      "NAME": "Tres de Copas",
+      "ARCANA": "Menor",
+      "MSG": "El trabajo en equipo inicial y la expansión creativa empiezan a mostrar resultados visibles. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Crecimiento",
+      "K2": "Emociones"
+    },
+    "minor-cups-4": {
+      "NAME": "Cuatro de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Haz una pausa para valorar la base firme y proteger la paz que has construido. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Estabilidad",
+      "K2": "Emociones"
+    },
+    "minor-cups-5": {
+      "NAME": "Cinco de Copas",
+      "ARCANA": "Menor",
+      "MSG": "La fricción pone a prueba tu determinación: usa el desafío para descubrir lo que realmente importa. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Desafío",
+      "K2": "Emociones"
+    },
+    "minor-cups-6": {
+      "NAME": "Seis de Copas",
+      "ARCANA": "Menor",
+      "MSG": "La generosidad, la nostalgia y aguas más calmas devuelven tu impulso. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Armonía",
+      "K2": "Emociones"
+    },
+    "minor-cups-7": {
+      "NAME": "Siete de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Mantén la astucia y la paciencia. Observa con atención antes de comprometer tu próximo paso. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Estrategia",
+      "K2": "Emociones"
+    },
+    "minor-cups-8": {
+      "NAME": "Ocho de Copas",
+      "ARCANA": "Menor",
+      "MSG": "El esfuerzo concentrado y el avance rápido te llevan más allá de los viejos límites. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Maestría",
+      "K2": "Emociones"
+    },
+    "minor-cups-9": {
+      "NAME": "Nueve de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Estás cerca de la cima: siéntete orgulloso de tu resiliencia. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Plenitud",
+      "K2": "Emociones"
+    },
+    "minor-cups-10": {
+      "NAME": "Diez de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Un ciclo completo llega a su fin, trayendo lecciones duraderas y cierre. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Culminación",
+      "K2": "Emociones"
+    },
+    "minor-cups-11": {
+      "NAME": "Sota de Copas",
+      "ARCANA": "Menor",
+      "MSG": "La curiosidad juguetona y un mensaje sorprendente te invitan a explorar y aprender. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Curiosidad",
+      "K2": "Emociones"
+    },
+    "minor-cups-12": {
+      "NAME": "Caballero de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Un impulso audaz te empuja hacia adelante: canaliza esa energía con propósito. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Búsqueda",
+      "K2": "Emociones"
+    },
+    "minor-cups-13": {
+      "NAME": "Reina de Copas",
+      "ARCANA": "Menor",
+      "MSG": "Lidera con confianza serena, empatía y dominio de tu mundo interior. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Sabiduría",
+      "K2": "Emociones"
+    },
+    "minor-cups-14": {
+      "NAME": "Rey de Copas",
+      "ARCANA": "Menor",
+      "MSG": "El liderazgo maduro y una visión firme convierten la experiencia en impacto duradero. Sigue lo que sientas auténtico en tu corazón y en tus vínculos.",
+      "SUIT": "Copas",
+      "K0": "Copas",
+      "K1": "Mando",
+      "K2": "Emociones"
+    },
+    "minor-pentacles-1": {
+      "NAME": "As de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Un regalo fresco y una apertura pura en este ámbito: dile que sí al nuevo comienzo. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Chispa pura",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-2": {
+      "NAME": "Dos de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Dos caminos o personas se encuentran en diálogo. La armonía nace del equilibrio consciente. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Equilibrio",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-3": {
+      "NAME": "Tres de Oros",
+      "ARCANA": "Menor",
+      "MSG": "El trabajo en equipo inicial y la expansión creativa empiezan a mostrar resultados visibles. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Crecimiento",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-4": {
+      "NAME": "Cuatro de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Haz una pausa para valorar la base firme y proteger la paz que has construido. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Estabilidad",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-5": {
+      "NAME": "Cinco de Oros",
+      "ARCANA": "Menor",
+      "MSG": "La fricción pone a prueba tu determinación: usa el desafío para descubrir lo que realmente importa. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Desafío",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-6": {
+      "NAME": "Seis de Oros",
+      "ARCANA": "Menor",
+      "MSG": "La generosidad, la nostalgia y aguas más calmas devuelven tu impulso. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Armonía",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-7": {
+      "NAME": "Siete de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Mantén la astucia y la paciencia. Observa con atención antes de comprometer tu próximo paso. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Estrategia",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-8": {
+      "NAME": "Ocho de Oros",
+      "ARCANA": "Menor",
+      "MSG": "El esfuerzo concentrado y el avance rápido te llevan más allá de los viejos límites. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Maestría",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-9": {
+      "NAME": "Nueve de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Estás cerca de la cima: siéntete orgulloso de tu resiliencia. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Plenitud",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-10": {
+      "NAME": "Diez de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Un ciclo completo llega a su fin, trayendo lecciones duraderas y cierre. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Culminación",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-11": {
+      "NAME": "Sota de Oros",
+      "ARCANA": "Menor",
+      "MSG": "La curiosidad juguetona y un mensaje sorprendente te invitan a explorar y aprender. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Curiosidad",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-12": {
+      "NAME": "Caballero de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Un impulso audaz te empuja hacia adelante: canaliza esa energía con propósito. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Búsqueda",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-13": {
+      "NAME": "Reina de Oros",
+      "ARCANA": "Menor",
+      "MSG": "Lidera con confianza serena, empatía y dominio de tu mundo interior. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Sabiduría",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-pentacles-14": {
+      "NAME": "Rey de Oros",
+      "ARCANA": "Menor",
+      "MSG": "El liderazgo maduro y una visión firme convierten la experiencia en impacto duradero. Los pasos firmes y prácticos darán frutos tangibles.",
+      "SUIT": "Oros",
+      "K0": "Oros",
+      "K1": "Mando",
+      "K2": "Oficio, Trabajo"
+    },
+    "minor-swords-1": {
+      "NAME": "As de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Un regalo fresco y una apertura pura en este ámbito: dile que sí al nuevo comienzo. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Chispa pura",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-2": {
+      "NAME": "Dos de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Dos caminos o personas se encuentran en diálogo. La armonía nace del equilibrio consciente. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Equilibrio",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-3": {
+      "NAME": "Tres de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "El trabajo en equipo inicial y la expansión creativa empiezan a mostrar resultados visibles. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Crecimiento",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-4": {
+      "NAME": "Cuatro de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Haz una pausa para valorar la base firme y proteger la paz que has construido. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Estabilidad",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-5": {
+      "NAME": "Cinco de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "La fricción pone a prueba tu determinación: usa el desafío para descubrir lo que realmente importa. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Desafío",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-6": {
+      "NAME": "Seis de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "La generosidad, la nostalgia y aguas más calmas devuelven tu impulso. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Armonía",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-7": {
+      "NAME": "Siete de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Mantén la astucia y la paciencia. Observa con atención antes de comprometer tu próximo paso. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Estrategia",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-8": {
+      "NAME": "Ocho de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "El esfuerzo concentrado y el avance rápido te llevan más allá de los viejos límites. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Maestría",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-9": {
+      "NAME": "Nueve de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Estás cerca de la cima: siéntete orgulloso de tu resiliencia. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Plenitud",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-10": {
+      "NAME": "Diez de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Un ciclo completo llega a su fin, trayendo lecciones duraderas y cierre. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Culminación",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-11": {
+      "NAME": "Sota de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "La curiosidad juguetona y un mensaje sorprendente te invitan a explorar y aprender. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Curiosidad",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-12": {
+      "NAME": "Caballero de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Un impulso audaz te empuja hacia adelante: canaliza esa energía con propósito. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Búsqueda",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-13": {
+      "NAME": "Reina de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "Lidera con confianza serena, empatía y dominio de tu mundo interior. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Sabiduría",
+      "K2": "Mente, Verdad"
+    },
+    "minor-swords-14": {
+      "NAME": "Rey de Espadas",
+      "ARCANA": "Menor",
+      "MSG": "El liderazgo maduro y una visión firme convierten la experiencia en impacto duradero. Despeja la confusión con pensamiento claro y palabras honestas.",
+      "SUIT": "Espadas",
+      "K0": "Espadas",
+      "K1": "Mando",
+      "K2": "Mente, Verdad"
+    },
+    "minor-wands-1": {
+      "NAME": "As de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Un regalo fresco y una apertura pura en este ámbito: dile que sí al nuevo comienzo. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Chispa pura",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-2": {
+      "NAME": "Dos de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Dos caminos o personas se encuentran en diálogo. La armonía nace del equilibrio consciente. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Equilibrio",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-3": {
+      "NAME": "Tres de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "El trabajo en equipo inicial y la expansión creativa empiezan a mostrar resultados visibles. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Crecimiento",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-4": {
+      "NAME": "Cuatro de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Haz una pausa para valorar la base firme y proteger la paz que has construido. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Estabilidad",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-5": {
+      "NAME": "Cinco de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "La fricción pone a prueba tu determinación: usa el desafío para descubrir lo que realmente importa. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Desafío",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-6": {
+      "NAME": "Seis de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "La generosidad, la nostalgia y aguas más calmas devuelven tu impulso. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Armonía",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-7": {
+      "NAME": "Siete de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Mantén la astucia y la paciencia. Observa con atención antes de comprometer tu próximo paso. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Estrategia",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-8": {
+      "NAME": "Ocho de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "El esfuerzo concentrado y el avance rápido te llevan más allá de los viejos límites. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Maestría",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-9": {
+      "NAME": "Nueve de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Estás cerca de la cima: siéntete orgulloso de tu resiliencia. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Plenitud",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-10": {
+      "NAME": "Diez de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Un ciclo completo llega a su fin, trayendo lecciones duraderas y cierre. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Culminación",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-11": {
+      "NAME": "Sota de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "La curiosidad juguetona y un mensaje sorprendente te invitan a explorar y aprender. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Curiosidad",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-12": {
+      "NAME": "Caballero de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Un impulso audaz te empuja hacia adelante: canaliza esa energía con propósito. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Búsqueda",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-13": {
+      "NAME": "Reina de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "Lidera con confianza serena, empatía y dominio de tu mundo interior. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Sabiduría",
+      "K2": "Pasión, Energía"
+    },
+    "minor-wands-14": {
+      "NAME": "Rey de Bastos",
+      "ARCANA": "Menor",
+      "MSG": "El liderazgo maduro y una visión firme convierten la experiencia en impacto duradero. Aporta entusiasmo audaz y fuego creativo a lo que te emociona.",
+      "SUIT": "Bastos",
+      "K0": "Bastos",
+      "K1": "Mando",
+      "K2": "Pasión, Energía"
+    }
+  },
+  "NEWS_UI": {
+    "TOP": "Populares",
+    "BEST": "Mejores",
+    "NEW": "Nuevas",
+    "HOT": "Tendencias",
+    "TOP_TODAY": "Top de hoy",
+    "REFRESH": "Actualizar",
+    "LOADING": "Cargando...",
+    "RETRY": "Reintentar",
+    "NO_ARTICLES": "No se encontraron artículos.",
+    "ALL_SOURCES": "Todas las fuentes",
+    "TODAY": "Hoy",
+    "SELECTED": "Destacados",
+    "EVENTS": "Eventos",
+    "BIRTHS": "Nacimientos",
+    "DEATHS": "Fallecimientos",
+    "HOLIDAYS": "Festividades"
+  },
+  "WIKI_UI": {
+    "PLACEHOLDER": "Buscar cualquier artículo de Wikipedia...",
+    "SEARCH": "BUSCAR",
+    "READER_VIEW": "VISTA LECTURA",
+    "RAW_WIKITEXT": "WIKITEXTO",
+    "LOADING": "Cargando artículo de Wikipedia...",
+    "DID_YOU_MEAN": "Quisiste decir:",
+    "OPEN_WIKI": "Abrir en Wikipedia ↗"
+  }
+}

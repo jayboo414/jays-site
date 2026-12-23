@@ -2,13 +2,13 @@
   <div class="top-bar">
     <div class="tab-bar">
       <button type="button" [class.active]="activeTab === 'daily'" (click)="setTab('daily')">
-        Daily ({{ tasks.daily.length }}/{{ maxItems }})
+        {{ 'MISC_UI.DAILY' | translate }} ({{ tasks.daily.length }}/{{ maxItems }})
       </button>
       <button type="button" [class.active]="activeTab === 'weekly'" (click)="setTab('weekly')">
-        Weekly ({{ tasks.weekly.length }}/{{ maxItems }})
+        {{ 'MISC_UI.WEEKLY' | translate }} ({{ tasks.weekly.length }}/{{ maxItems }})
       </button>
       <button type="button" [class.active]="activeTab === 'monthly'" (click)="setTab('monthly')">
-        Monthly ({{ tasks.monthly.length }}/{{ maxItems }})
+        {{ 'MISC_UI.MONTHLY' | translate }} ({{ tasks.monthly.length }}/{{ maxItems }})
       </button>
     </div>
 
@@ -19,7 +19,7 @@
       (click)="openAddModal()"
       [title]="isAtLimit ? 'Max 30 tasks reached' : 'Add task'"
     >
-      + Add Task
+      + {{ 'MISC_UI.ADD_TASK' | translate }}
     </button>
   </div>
 
@@ -27,7 +27,7 @@
     <!-- TODO Column -->
     <section class="column-panel">
       <div class="column-header">
-        <h2>TODO ({{ todoTasks.length }})</h2>
+        <h2>{{ 'MISC_UI.TODO' | translate }} ({{ todoTasks.length }})</h2>
       </div>
       <div class="task-list">
         @for (task of todoTasks; track task.id) {
@@ -46,14 +46,14 @@
                 {{ task.priority }}
               </span>
               @if (task.recurring) {
-                <span class="badge recurring">Recurring</span>
+                <span class="badge recurring">{{ 'MISC_UI.RECURRING' | translate }}</span>
               } @else if (task.dueDate) {
                 <span class="badge due">Due: {{ task.dueDate }}</span>
               }
             </div>
           </div>
         } @empty {
-          <div class="empty-msg">No TODO tasks</div>
+          <div class="empty-msg">{{ 'MISC_UI.NO_TODO' | translate }}</div>
         }
       </div>
     </section>
@@ -61,14 +61,14 @@
     <!-- DONE Column -->
     <section class="column-panel">
       <div class="column-header">
-        <h2>DONE ({{ doneTasks.length }})</h2>
+        <h2>{{ 'MISC_UI.DONE' | translate }} ({{ doneTasks.length }})</h2>
         <button
           type="button"
           class="clear-btn"
           [disabled]="doneTasks.length === 0"
           (click)="clearDone()"
         >
-          Clear
+          {{ 'MISC_UI.CLEAR' | translate }}
         </button>
       </div>
       <div class="task-list">
@@ -88,14 +88,14 @@
                 {{ task.priority }}
               </span>
               @if (task.recurring) {
-                <span class="badge recurring">Recurring</span>
+                <span class="badge recurring">{{ 'MISC_UI.RECURRING' | translate }}</span>
               } @else if (task.dueDate) {
                 <span class="badge due">Due: {{ task.dueDate }}</span>
               }
             </div>
           </div>
         } @empty {
-          <div class="empty-msg">No DONE tasks</div>
+          <div class="empty-msg">{{ 'MISC_UI.NO_DONE' | translate }}</div>
         }
       </div>
     </section>
@@ -104,18 +104,18 @@
   @if (showAddModal) {
     <div class="modal-backdrop" (click)="closeAddModal()">
       <div class="modal-box" (click)="$event.stopPropagation()">
-        <h3>New {{ activeTab }} Task</h3>
+        <h3>{{ (activeTab === 'daily' ? 'SCHEDULE_MODAL.NEW_DAILY' : activeTab === 'weekly' ? 'SCHEDULE_MODAL.NEW_WEEKLY' : 'SCHEDULE_MODAL.NEW_MONTHLY') | translate }}</h3>
         <input
           type="text"
           class="task-input"
           [(ngModel)]="newTitle"
-          placeholder="Task name..."
+          [placeholder]="'SCHEDULE_MODAL.TASK_PLACEHOLDER' | translate"
           maxlength="120"
           (keydown.enter)="addTask()"
         />
 
         <div class="priority-row">
-          <span class="priority-label">Priority:</span>
+          <span class="priority-label">{{ 'SCHEDULE_MODAL.PRIORITY' | translate }}</span>
           <div class="priority-options">
             <button
               type="button"
@@ -123,7 +123,7 @@
               [class.active]="newPriority === 'low'"
               (click)="newPriority = 'low'"
             >
-              Low
+              {{ 'SCHEDULE_MODAL.LOW' | translate }}
             </button>
             <button
               type="button"
@@ -131,7 +131,7 @@
               [class.active]="newPriority === 'medium'"
               (click)="newPriority = 'medium'"
             >
-              Medium
+              {{ 'SCHEDULE_MODAL.MEDIUM' | translate }}
             </button>
             <button
               type="button"
@@ -139,18 +139,18 @@
               [class.active]="newPriority === 'high'"
               (click)="newPriority = 'high'"
             >
-              High
+              {{ 'SCHEDULE_MODAL.HIGH' | translate }}
             </button>
           </div>
         </div>
 
         <label class="checkbox-row">
           <input type="checkbox" [(ngModel)]="newRecurring" (change)="onRecurringChange()" />
-          <span>Recurring (resets to TODO each {{ activeTab === 'daily' ? 'day at 12am' : activeTab === 'weekly' ? 'Monday' : '1st of month' }})</span>
+          <span>{{ (activeTab === 'daily' ? 'SCHEDULE_MODAL.RECURRING_DAILY' : activeTab === 'weekly' ? 'SCHEDULE_MODAL.RECURRING_WEEKLY' : 'SCHEDULE_MODAL.RECURRING_MONTHLY') | translate }}</span>
         </label>
 
         <label class="date-row">
-          <span>Due Date (optional):</span>
+          <span>{{ 'SCHEDULE_MODAL.DUE_DATE' | translate }}</span>
           <input
             type="date"
             [(ngModel)]="newDueDate"
@@ -161,9 +161,9 @@
 
         <div class="modal-actions">
           <button type="button" class="modal-btn primary" [disabled]="!newTitle.trim()" (click)="addTask()">
-            Add
+            {{ 'SCHEDULE_MODAL.ADD' | translate }}
           </button>
-          <button type="button" class="modal-btn" (click)="closeAddModal()">Cancel</button>
+          <button type="button" class="modal-btn" (click)="closeAddModal()">{{ 'COMMON.CANCEL' | translate }}</button>
         </div>
       </div>
     </div>
@@ -172,11 +172,11 @@
   @if (confirmDeleteTask) {
     <div class="modal-backdrop" (click)="cancelDelete()">
       <div class="modal-box" (click)="$event.stopPropagation()">
-        <h3>Delete Task?</h3>
-        <p class="confirm-text">Delete "{{ confirmDeleteTask.title }}"?</p>
+        <h3>{{ 'SCHEDULE_MODAL.DELETE_TITLE' | translate }}</h3>
+        <p class="confirm-text">{{ confirmDeleteTask.title }}</p>
         <div class="modal-actions">
-          <button type="button" class="modal-btn danger" (click)="confirmDelete()">Confirm Delete</button>
-          <button type="button" class="modal-btn" (click)="cancelDelete()">Cancel</button>
+          <button type="button" class="modal-btn danger" (click)="confirmDelete()">{{ 'SCHEDULE_MODAL.CONFIRM_DELETE' | translate }}</button>
+          <button type="button" class="modal-btn" (click)="cancelDelete()">{{ 'COMMON.CANCEL' | translate }}</button>
         </div>
       </div>
     </div>

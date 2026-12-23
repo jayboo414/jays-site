@@ -7,7 +7,7 @@
 
     <div class="controls">
       <div class="source-tabs">
-        <button [class.active]="selectedSource === 'all'" (click)="selectSource('all')">All Sources</button>
+        <button [class.active]="selectedSource === 'all'" (click)="selectSource('all')">{{ 'NEWS_UI.ALL_SOURCES' | translate }}</button>
         @for (src of sourceList; track src.key) {
           <button [class.active]="selectedSource === src.key" (click)="selectSource(src.key)">
             {{ src.key === 'bbc' ? 'BBC World' : src.key === 'nyt' ? 'NY Times' : 'NPR News' }}
@@ -15,7 +15,7 @@
         }
       </div>
       <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
-        {{ loading ? 'Loading...' : 'Refresh' }}
+        {{ (loading ? 'NEWS_UI.LOADING' : 'NEWS_UI.REFRESH') | translate }}
       </button>
     </div>
   </div>
@@ -27,11 +27,11 @@
   } @else if (errorMessage) {
     <div class="status-card">
       <p class="error-text">{{ errorMessage }}</p>
-      <button class="refresh-btn" (click)="refresh()">Retry</button>
+      <button class="refresh-btn" (click)="refresh()">{{ 'NEWS_UI.RETRY' | translate }}</button>
     </div>
   } @else if (articles.length === 0) {
     <div class="status-card">
-      <p>No articles found.</p>
+      <p>{{ 'NEWS_UI.NO_ARTICLES' | translate }}</p>
     </div>
   } @else {
     <div class="articles-list">

@@ -6,17 +6,17 @@
           [class.active]="selectedSign.name === s.name"
           (click)="selectSign(s)"
         >
-          {{ s.symbol }} {{ s.name }}
+          {{ s.symbol }} {{ ('ASTRO.' + s.name.toUpperCase() + '.NAME') | translate }}
         </button>
       }
     </div>
 
     <div class="birthday-finder">
-      <label>Birthday:</label>
+      <label>{{ 'FAITH_UI.BIRTHDAY' | translate }}</label>
       <input type="number" min="1" max="12" [(ngModel)]="birthMonth" aria-label="Birth month" />
       <span>/</span>
       <input type="number" min="1" max="31" [(ngModel)]="birthDay" aria-label="Birth day" />
-      <button (click)="findSignByBirthday()">Find Sign</button>
+      <button (click)="findSignByBirthday()">{{ 'FAITH_UI.FIND_SIGN' | translate }}</button>
     </div>
   </div>
 
@@ -24,26 +24,26 @@
     <div class="left-panels">
       <div class="constellation-frame">
         <canvas #constellationCanvas width="320" height="320"></canvas>
-        <div class="constellation-caption">{{ selectedSign.symbol }} {{ selectedSign.name }}</div>
+        <div class="constellation-caption">{{ selectedSign.symbol }} {{ ('ASTRO.' + selectedSign.name.toUpperCase() + '.NAME') | translate }}</div>
       </div>
 
       <div class="sign-panel">
         <div class="meta-row">
           <span class="pill">{{ selectedSign.dates }}</span>
-          <span class="pill accent">{{ selectedSign.element }}</span>
-          <span class="pill">Ruler: {{ selectedSign.planet }}</span>
+          <span class="pill accent">{{ ('ASTRO.' + selectedSign.name.toUpperCase() + '.ELEMENT') | translate }}</span>
+          <span class="pill">{{ 'FAITH_UI.RULER' | translate }} {{ ('ASTRO.' + selectedSign.name.toUpperCase() + '.PLANET') | translate }}</span>
         </div>
 
-        <h1>{{ selectedSign.symbol }} {{ selectedSign.name }}</h1>
+        <h1>{{ selectedSign.symbol }} {{ ('ASTRO.' + selectedSign.name.toUpperCase() + '.NAME') | translate }}</h1>
 
         <div class="traits-row">
-          @for (t of selectedSign.traits; track t) {
-            <span class="trait-pill">{{ t }}</span>
+          @for (t of selectedSign.traits; track $index; let i = $index) {
+            <span class="trait-pill">{{ ('ASTRO.' + selectedSign.name.toUpperCase() + '.T' + i) | translate }}</span>
           }
         </div>
 
-        <p class="reading-text">{{ selectedSign.reading }}</p>
-        <p class="reading-text secondary">{{ selectedSign.nirvanaNote }}</p>
+        <p class="reading-text">{{ ('ASTRO.' + selectedSign.name.toUpperCase() + '.READING') | translate }}</p>
+        <p class="reading-text secondary">{{ ('ASTRO.' + selectedSign.name.toUpperCase() + '.NOTE') | translate }}</p>
       </div>
     </div>
 

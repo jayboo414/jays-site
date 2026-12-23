@@ -12,6 +12,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { renderSacredBackground, SacredMotif } from './faith-sacred-bg';
+import { TranslateService } from '@ngx-translate/core';
 
 export interface TraditionEntry {
   reference: string;
@@ -39,8 +40,32 @@ export class FaithTraditionViewComponent implements OnInit, OnChanges, AfterView
   private time = 0;
   private readonly isBrowser: boolean;
 
-  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    private translate: TranslateService
+  ) {
     this.isBrowser = isPlatformBrowser(platformId);
+  }
+
+  private refKey(ref: string): string {
+    return (ref || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+  }
+
+  displayRef(entry: TraditionEntry): string {
+    const key = `FAITH_VERSES.${this.refKey(entry.reference)}.REF`;
+    const t = this.translate.instant(key);
+    return t && t !== key ? t : entry.reference;
+  }
+
+  displayText(entry: TraditionEntry): string {
+    const key = `FAITH_VERSES.${this.refKey(entry.reference)}.TEXT`;
+    const t = this.translate.instant(key);
+    return t && t !== key ? t : entry.text;
   }
 
   ngOnInit(): void {

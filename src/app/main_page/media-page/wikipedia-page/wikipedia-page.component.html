@@ -6,12 +6,12 @@
         class="search-input"
         name="wikiQuery"
         [(ngModel)]="query"
-        placeholder="Search any Wikipedia article (e.g. Pet door, Black hole, Mozart)..."
+        [placeholder]="'WIKI_UI.PLACEHOLDER' | translate"
       />
-      <button type="submit" class="search-btn">SEARCH</button>
+      <button type="submit" class="search-btn">{{ 'WIKI_UI.SEARCH' | translate }}</button>
       @if (rawWikitext) {
         <button type="button" class="toggle-btn" (click)="showRaw = !showRaw">
-          {{ showRaw ? 'READER VIEW' : 'RAW WIKITEXT' }}
+          {{ (showRaw ? 'WIKI_UI.READER_VIEW' : 'WIKI_UI.RAW_WIKITEXT') | translate }}
         </button>
       }
     </form>
@@ -32,14 +32,14 @@
 
   @if (loading) {
     <div class="status-card">
-      <p>Loading article from Wikipedia...</p>
+      <p>{{ 'WIKI_UI.LOADING' | translate }}</p>
     </div>
   } @else if (errorMessage) {
     <div class="status-card">
       <p class="error-text">{{ errorMessage }}</p>
       @if (searchSuggestions.length > 0) {
         <div class="suggestions">
-          <p class="suggest-label">Did you mean:</p>
+          <p class="suggest-label">{{ 'WIKI_UI.DID_YOU_MEAN' | translate }}</p>
           <div class="topic-pills">
             @for (item of searchSuggestions; track item) {
               <button type="button" class="pill-btn" (click)="selectTopic(item)">
@@ -60,7 +60,7 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open on Wikipedia ↗
+          {{ 'WIKI_UI.OPEN_WIKI' | translate }}
         </a>
       </header>
 

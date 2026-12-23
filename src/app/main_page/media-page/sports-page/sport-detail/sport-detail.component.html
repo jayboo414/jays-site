@@ -29,7 +29,7 @@
       } @else if (tennisError) {
         <div class="status-box error">
           <p>{{ tennisError }}</p>
-          <button type="button" class="retry-btn" (click)="loadTennisRankings()">Retry</button>
+          <button type="button" class="retry-btn" (click)="loadTennisRankings()">{{ 'SPORTS_UI.RETRY' | translate }}</button>
         </div>
       } @else {
         <div class="standings-group">
@@ -38,11 +38,11 @@
             <table class="standings-table stats-leaders-table">
               <thead>
                 <tr>
-                  <th>RK</th>
-                  <th class="col-team">PLAYER</th>
-                  <th class="col-team">COUNTRY</th>
-                  <th class="hide-sm">AGE</th>
-                  <th>POINTS</th>
+                  <th>{{ 'SPORTS_UI.RANK' | translate }}</th>
+                  <th class="col-team">{{ 'SPORTS_UI.PLAYER' | translate }}</th>
+                  <th class="col-team">{{ 'SPORTS_UI.COUNTRY' | translate }}</th>
+                  <th class="hide-sm">{{ 'SPORTS_UI.AGE' | translate }}</th>
+                  <th>{{ 'SPORTS_UI.POINTS' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -91,16 +91,16 @@
           </div>
 
           <div class="main-tabs">
-            <button [class.active]="mlbTab === 'standings'" (click)="setMlbTab('standings')">Standings</button>
-            <button [class.active]="mlbTab === 'schedule'" (click)="setMlbTab('schedule')">Schedule</button>
-            <button [class.active]="mlbTab === 'stats'" (click)="setMlbTab('stats')">Stats</button>
+            <button [class.active]="mlbTab === 'standings'" (click)="setMlbTab('standings')">{{ 'SPORTS_UI.STANDINGS' | translate }}</button>
+            <button [class.active]="mlbTab === 'schedule'" (click)="setMlbTab('schedule')">{{ 'SPORTS_UI.SCHEDULE' | translate }}</button>
+            <button [class.active]="mlbTab === 'stats'" (click)="setMlbTab('stats')">{{ 'SPORTS_UI.STATS' | translate }}</button>
           </div>
         </div>
       </div>
 
       @if (selectedTeam; as team) {
         <div class="team-detail-bar">
-          <button type="button" class="back-team-btn" (click)="closeTeam()">← Back to {{ selectedLeague.name }}</button>
+          <button type="button" class="back-team-btn" (click)="closeTeam()">{{ 'SPORTS_UI.BACK_TO' | translate }} {{ selectedLeague.name }}</button>
           <div class="team-banner">
             @if (team.logo) {
               <img class="team-logo-lg" [src]="team.logo" [alt]="team.abbr" referrerpolicy="no-referrer" />
@@ -113,9 +113,9 @@
             </div>
           </div>
           <div class="scope-tabs">
-            <button [class.active]="teamTab === 'roster'" (click)="setTeamTab('roster')">Roster</button>
-            <button [class.active]="teamTab === 'stats'" (click)="setTeamTab('stats')">Team Stats</button>
-            <button [class.active]="teamTab === 'schedule'" (click)="setTeamTab('schedule')">Schedule</button>
+            <button [class.active]="teamTab === 'roster'" (click)="setTeamTab('roster')">{{ 'SPORTS_UI.ROSTER' | translate }}</button>
+            <button [class.active]="teamTab === 'stats'" (click)="setTeamTab('stats')">{{ 'SPORTS_UI.TEAM_STATS' | translate }}</button>
+            <button [class.active]="teamTab === 'schedule'" (click)="setTeamTab('schedule')">{{ 'SPORTS_UI.SCHEDULE' | translate }}</button>
           </div>
         </div>
 
@@ -131,9 +131,9 @@
                 <thead>
                   <tr>
                     <th class="col-team">#</th>
-                    <th class="col-team">PLAYER</th>
-                    <th>POS</th>
-                    <th>STATUS</th>
+                    <th class="col-team">{{ 'SPORTS_UI.PLAYER' | translate }}</th>
+                    <th>{{ 'SPORTS_UI.POS' | translate }}</th>
+                    <th>{{ 'SPORTS_UI.STATUS' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -215,7 +215,7 @@
         } @else if (standingsError) {
           <div class="status-box error">
             <p>{{ standingsError }}</p>
-            <button type="button" class="retry-btn" (click)="loadActiveMlbTab()">Retry</button>
+            <button type="button" class="retry-btn" (click)="loadActiveMlbTab()">{{ 'SPORTS_UI.RETRY' | translate }}</button>
           </div>
         } @else {
           @for (group of activeGroups; track group.title) {
@@ -329,7 +329,7 @@
         } @else if (scheduleError) {
           <div class="status-box error">
             <p>{{ scheduleError }}</p>
-            <button type="button" class="retry-btn" (click)="loadMlbSchedule()">Retry</button>
+            <button type="button" class="retry-btn" (click)="loadMlbSchedule()">{{ 'SPORTS_UI.RETRY' | translate }}</button>
           </div>
         } @else if (scheduleGames.length === 0) {
           <div class="status-box">No games found for this date window.</div>
@@ -362,7 +362,7 @@
         } @else if (statsError) {
           <div class="status-box error">
             <p>{{ statsError }}</p>
-            <button type="button" class="retry-btn" (click)="loadActiveMlbTab()">Retry</button>
+            <button type="button" class="retry-btn" (click)="loadActiveMlbTab()">{{ 'SPORTS_UI.RETRY' | translate }}</button>
           </div>
         } @else {
           <div class="stat-cat-bar">

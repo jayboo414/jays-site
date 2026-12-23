@@ -3,6 +3,7 @@ import { GameInstructionsComponent } from '../../../../../../misc/game-instructi
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
 import { CasinoCardComponent } from '../casino-card/casino-card.component';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
+import { TranslatePipe } from '@ngx-translate/core';
 import { UserDataService } from '../../../../../../services/user-data.service';
 import { AchievementsService } from '../../../../../../services/achievements.service';
 
@@ -15,7 +16,7 @@ interface Card {
 @Component({
   selector: 'app-blackjack',
   standalone: true,
-  imports: [GameInstructionsComponent, MuteButtonComponent, CasinoCardComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent, CasinoCardComponent, TranslatePipe],
   templateUrl: './blackjack.component.html',
   styleUrl: './blackjack.component.scss'
 })

@@ -1,13 +1,13 @@
 <div class="instructions-overlay">
   <div class="instructions-card">
-    <h1>{{ title }}</h1>
-    <p class="desc">{{ instructions }}</p>
+    <h1>{{ displayTitle }}</h1>
+    <p class="desc">{{ displayInstructions }}</p>
 
-    @if (controls.length > 0) {
+    @if (displayControls.length > 0) {
       <div class="controls">
-        <h2>Controls</h2>
+        <h2>{{ 'GAMES_UI.CONTROLS' | translate }}</h2>
         <ul>
-          @for (ctrl of controls; track $index) {
+          @for (ctrl of displayControls; track $index) {
             <li>{{ ctrl }}</li>
           }
         </ul>
@@ -15,9 +15,9 @@
     }
 
     <div class="actions">
-      <button class="play-btn" (click)="onStart()">Play</button>
-      <button class="action-btn" (click)="onDontShowAgain()">Don't show again</button>
-      <button class="action-btn" (click)="onDisableAll()">Disable all tutorials</button>
+      <button class="play-btn" (click)="onStart()">{{ 'GAMES_UI.PLAY' | translate }}</button>
+      <button class="action-btn" (click)="onDontShowAgain()">{{ 'GAMES_UI.DONT_SHOW_AGAIN' | translate }}</button>
+      <button class="action-btn" (click)="onDisableAll()">{{ 'GAMES_UI.DISABLE_ALL' | translate }}</button>
     </div>
   </div>
 </div>

@@ -1,41 +1,37 @@
 <div class="about-jay-page">
   <div class="tab-bar">
-    <button [class.active]="activeTab === 'bio'" (click)="activeTab = 'bio'">Bio</button>
-    <button [class.active]="activeTab === 'photos'" (click)="openPhotosTab()">Photos</button>
+    <button [class.active]="activeTab === 'bio'" (click)="activeTab = 'bio'">{{ 'ABOUT_JAY.BIO' | translate }}</button>
+    <button [class.active]="activeTab === 'photos'" (click)="openPhotosTab()">{{ 'ABOUT_JAY.PHOTOS' | translate }}</button>
   </div>
 
   @if (activeTab === 'bio') {
   <div class="tab-panel">
     <div class="bio-card">
       <p class="bio-text">
-        I'm Jay van Adrichem Boogaert a
-        <span class="gradient-word" [class.popping]="popping" (click)="pickRandomWord(true)">{{ currentWord }}</span>
-        living in New York City. I like photography, chess, coding, running, soccer, video games, fashion, reading,
-        movies, and travel. I grew up in Ridgewood, NJ. I majored in computer science at Swarthmore College with
-        minors in mathematics and religion.
+        {{ 'ABOUT_JAY.INTRO_1' | translate }}<span class="gradient-word" [class.popping]="popping" (click)="pickRandomWord(true)">{{ currentWord }}</span>{{ 'ABOUT_JAY.INTRO_2' | translate }}
       </p>
 
-      <h2>Favorites</h2>
+      <h2>{{ 'ABOUT_JAY.FAVORITES' | translate }}</h2>
       <div class="table-wrap">
         <table class="favorites-table">
           <thead>
             <tr>
-              @for (fav of favorites; track fav.subject) {
-              <th>{{ fav.subject }}</th>
+              @for (fav of favorites; track fav.key) {
+              <th>{{ ('ABOUT_JAY.FAVS.' + fav.key + '_K') | translate }}</th>
               }
             </tr>
           </thead>
           <tbody>
             <tr>
-              @for (fav of favorites; track fav.subject) {
-              <td>{{ fav.item }}</td>
+              @for (fav of favorites; track fav.key) {
+              <td>{{ ('ABOUT_JAY.FAVS.' + fav.key + '_V') | translate }}</td>
               }
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h2>Social Media</h2>
+      <h2>{{ 'ABOUT_JAY.SOCIAL_MEDIA' | translate }}</h2>
       <div class="social-links">
         @for (s of socials; track s.platform + s.handle) {
         <a class="social-pill" [href]="s.url" target="_blank" rel="noopener noreferrer">
@@ -71,12 +67,12 @@
   <div class="gallery-viewer" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
     @if (photosLoading) {
     <div class="info-card">
-      <h1>Photos</h1>
-      <p>Loading photos...</p>
+      <h1>{{ 'ABOUT_JAY.PHOTOS' | translate }}</h1>
+      <p>{{ 'ABOUT_JAY.LOADING_PHOTOS' | translate }}</p>
     </div>
     } @else if (photos.length === 0) {
     <div class="info-card">
-      <h1>Photos</h1>
+      <h1>{{ 'ABOUT_JAY.PHOTOS' | translate }}</h1>
     </div>
     } @else {
     <img class="full-photo" [src]="currentPhotoUrl" [alt]="'Jay photo ' + (currentPhotoIndex + 1)" />

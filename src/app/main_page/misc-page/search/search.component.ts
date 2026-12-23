@@ -8,6 +8,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EmbedConsentService } from '../../../services/embed-consent.service';
 
 declare global {
@@ -33,7 +34,7 @@ const DEFAULT_CSE_ENGINE_ID = '222865858d9ad47ae';
 @Component({
   selector: 'app-misc-search',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './search.component.html',
   styleUrl: './search.component.scss'
 })

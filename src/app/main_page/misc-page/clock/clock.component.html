@@ -1,31 +1,31 @@
 <div class="clock-page">
   <button type="button" class="mobile-tz-toggle" (click)="showMobileTimezones = !showMobileTimezones">
-    {{ showMobileTimezones ? '✕ Close Time Zones' : '🌍 Time Zones' }}
+    {{ (showMobileTimezones ? '✕ ' : '🌍 ') + ((showMobileTimezones ? 'CLOCK_UI.CLOSE_TZ' : 'CLOCK_UI.TIME_ZONES') | translate) }}
   </button>
 
   <!-- Left: Two Timers -->
   <section class="panel timers-panel">
     @for (t of timers; track $index) {
       <div class="timer-card">
-        <h2>Timer {{ $index + 1 }}</h2>
+        <h2>{{ 'CLOCK_UI.TIMER' | translate }} {{ $index + 1 }}</h2>
         <div class="inputs">
           <label>
-            Min
+            {{ 'CLOCK_UI.MIN' | translate }}
             <input type="number" min="0" [value]="t.minutes" (input)="onMinutesChange(t, $event)" [disabled]="t.running" />
           </label>
           <label>
-            Sec
+            {{ 'CLOCK_UI.SEC' | translate }}
             <input type="number" min="0" max="59" [value]="t.seconds" (input)="onSecondsChange(t, $event)" [disabled]="t.running" />
           </label>
         </div>
         <div class="digital-clock">{{ formatTimer(t) }}</div>
         @if (t.finished) {
-          <p class="done">Time's up!</p>
+          <p class="done">{{ 'CLOCK_UI.TIMES_UP' | translate }}</p>
         }
         <div class="actions">
-          <button (click)="startTimer(t)" [disabled]="t.running || t.remaining === 0">Start</button>
-          <button (click)="pauseTimer(t)" [disabled]="!t.running">Pause</button>
-          <button (click)="resetTimer(t)">Reset</button>
+          <button (click)="startTimer(t)" [disabled]="t.running || t.remaining === 0">{{ 'CLOCK_UI.START' | translate }}</button>
+          <button (click)="pauseTimer(t)" [disabled]="!t.running">{{ 'CLOCK_UI.PAUSE' | translate }}</button>
+          <button (click)="resetTimer(t)">{{ 'CLOCK_UI.RESET' | translate }}</button>
         </div>
       </div>
     }
@@ -317,9 +317,9 @@
           class="tz-action-btn"
           [disabled]="isCurrentDefault"
           (click)="setAsDefaultTimeZone()"
-        >{{ isCurrentDefault ? 'Default ✓' : 'Set as Default' }}</button>
+        >{{ (isCurrentDefault ? 'CLOCK_UI.DEFAULT_CHECK' : 'CLOCK_UI.SET_DEFAULT') | translate }}</button>
         @if (selectedTimeZone !== null) {
-          <button type="button" class="tz-action-btn" (click)="useLocalTimeZone()">Use Local</button>
+          <button type="button" class="tz-action-btn" (click)="useLocalTimeZone()">{{ 'CLOCK_UI.USE_LOCAL' | translate }}</button>
         }
       </div>
     </div>
@@ -327,7 +327,7 @@
 
   <!-- Right: Time Zones -->
   <section class="panel tz-panel" [class.mobile-open]="showMobileTimezones">
-    <h2>Time Zones</h2>
+    <h2>{{ 'CLOCK_UI.TIME_ZONES' | translate }}</h2>
     <button
       type="button"
       class="tz-row utc-row"

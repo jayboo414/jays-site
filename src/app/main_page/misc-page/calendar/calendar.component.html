@@ -21,7 +21,7 @@
       @if (cell.day !== null) {
       <div class="day-number">{{ cell.day }}</div>
       @for (h of holidays[cell.dateKey] ?? []; track h) {
-        <div class="holiday-bar" [title]="h">{{ h }}</div>
+        <div class="holiday-bar" [title]="translateHoliday(h)">{{ translateHoliday(h) }}</div>
       }
       @if (editingKey === cell.dateKey) {
       <textarea #dayInput class="day-input" maxlength="238" [value]="draftText" (input)="onDraftInput($event)"
@@ -31,10 +31,10 @@
       }
       } @else if (idx === 40) {
       <button class="reset-cal-btn" (click)="showResetConfirm = true; $event.stopPropagation()">
-        RESET CALENDER
+        {{ 'MISC_UI.RESET_CAL' | translate }}
       </button>
       } @else if (idx === 41) {
-      <div class="hint-note">Click on a day to add a note</div>
+      <div class="hint-note">{{ 'MISC_UI.CLICK_DAY_HINT' | translate }}</div>
       }
     </div>
     }
@@ -43,10 +43,10 @@
   @if (showResetConfirm) {
   <div class="confirm-backdrop" (click)="showResetConfirm = false">
     <div class="confirm-box" (click)="$event.stopPropagation()">
-      <p>Clear all calendar notes?</p>
+      <p>{{ 'MISC_UI.CLEAR_CAL_CONFIRM' | translate }}</p>
       <div class="confirm-actions">
-        <button class="confirm-btn danger" (click)="confirmReset()">Confirm</button>
-        <button class="confirm-btn" (click)="showResetConfirm = false">Cancel</button>
+        <button class="confirm-btn danger" (click)="confirmReset()">{{ 'COMMON.CONFIRM' | translate }}</button>
+        <button class="confirm-btn" (click)="showResetConfirm = false">{{ 'COMMON.CANCEL' | translate }}</button>
       </div>
     </div>
   </div>

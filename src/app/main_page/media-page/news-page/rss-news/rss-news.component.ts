@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type NewsSourceKey = 'all' | 'bbc' | 'nyt' | 'npr';
 
@@ -61,7 +62,7 @@ const SOURCES: Record<Exclude<NewsSourceKey, 'all'>, NewsSourceConfig> = {
 @Component({
   selector: 'app-rss-news',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './rss-news.component.html',
   styleUrl: './rss-news.component.scss'
 })

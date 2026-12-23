@@ -1,4 +1,5 @@
 import { Component, HostListener } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 type PhotoManifest = Record<string, string[]>;
 const PHOTO_CDN_BASE = '/photos-cdn/';
@@ -6,6 +7,7 @@ const PHOTO_CDN_BASE = '/photos-cdn/';
 @Component({
   selector: 'app-about-jay',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './about-jay.component.html',
   styleUrl: './about-jay.component.scss'
 })
@@ -29,11 +31,19 @@ export class AboutJayComponent {
     'traveler', 'potato'
 
   ];
-  currentWord = '';
+  currentWordIndex = 0;
   popping = false;
 
-  constructor() {
+  constructor(private translate: TranslateService) {
     this.pickRandomWord();
+  }
+
+  get currentWord(): string {
+    const list = this.translate.instant('ABOUT_JAY.WORDS');
+    if (Array.isArray(list) && list.length > 0) {
+      return list[this.currentWordIndex % list.length];
+    }
+    return this.words[this.currentWordIndex % this.words.length];
   }
 
   openPhotosTab(): void {
@@ -102,8 +112,11 @@ export class AboutJayComponent {
   }
 
   pickRandomWord(animate = false): void {
-    const pool = this.words.filter((w) => w !== this.currentWord);
-    this.currentWord = pool[Math.floor(Math.random() * pool.length)];
+    let next = Math.floor(Math.random() * this.words.length);
+    if (next === this.currentWordIndex && this.words.length > 1) {
+      next = (next + 1) % this.words.length;
+    }
+    this.currentWordIndex = next;
     if (animate) {
       this.popping = false;
       requestAnimationFrame(() => {
@@ -114,14 +127,14 @@ export class AboutJayComponent {
   }
 
   readonly favorites = [
-    { subject: 'Book', item: 'The Alchemist by Paulo Coelho' },
-    { subject: 'Movie', item: 'The God Father Part II' },
-    { subject: 'Song', item: 'Jigsaw Falling Into Place by Radiohead' },
-    { subject: 'Color', item: 'Blue' },
-    { subject: 'Food', item: 'Bacon cheeseburger' },
-    { subject: 'Video game', item: 'Minecraft' },
-    { subject: 'Soccer', item: 'Arsenal' },
-    { subject: 'Basketball', item: 'Knicks' }
+    { key: 'BOOK' },
+    { key: 'MOVIE' },
+    { key: 'SONG' },
+    { key: 'COLOR' },
+    { key: 'FOOD' },
+    { key: 'GAME' },
+    { key: 'SOCCER' },
+    { key: 'BASKETBALL' }
   ];
 
   readonly socials = [

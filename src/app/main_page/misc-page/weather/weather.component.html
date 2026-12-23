@@ -8,10 +8,10 @@
           [value]="city"
           (input)="onCityInput($event)"
           (keydown.enter)="lookup()"
-          placeholder="Search city..."
+          [placeholder]="'MISC_UI.SEARCH_CITY' | translate"
           aria-label="Search city"
         />
-        <button type="button" (click)="lookup()">Search</button>
+        <button type="button" (click)="lookup()">{{ 'MISC_UI.SEARCH' | translate }}</button>
       </div>
 
       @if (suggestions.length > 0) {
@@ -26,7 +26,7 @@
     </div>
 
     @if (loading) {
-      <div class="glass-card info">Loading weather...</div>
+      <div class="glass-card info">{{ 'MISC_UI.LOADING_WEATHER' | translate }}</div>
     } @else if (error) {
       <div class="glass-card info">{{ error }}</div>
     } @else if (current) {
@@ -40,7 +40,7 @@
 
       <!-- 3. Hourly Forecast -->
       <section class="glass-card">
-        <div class="card-label">HOURLY FORECAST</div>
+        <div class="card-label">{{ 'MISC_UI.HOURLY_FORECAST' | translate }}</div>
         <div class="hourly-strip">
           <div class="hourly-track">
             <svg
@@ -64,7 +64,7 @@
 
       <!-- 4. 7-Day Forecast -->
       <section class="glass-card">
-        <div class="card-label">7-DAY FORECAST</div>
+        <div class="card-label">{{ 'MISC_UI.WEEKLY_FORECAST' | translate }}</div>
         <div class="weekly-list">
           @for (d of weekly; track d.day) {
             <div class="week-row">
@@ -83,17 +83,17 @@
       <!-- 5. Air Quality & Wind Metrics -->
       <section class="metrics-grid">
         <div class="glass-card metric-tile">
-          <span class="card-label">WIND</span>
+          <span class="card-label">{{ 'MISC_UI.WIND' | translate }}</span>
           <span class="metric-val">{{ current.windMph }} mph</span>
           <span class="metric-sub">Direction: {{ current.windDir }}</span>
         </div>
         <div class="glass-card metric-tile">
-          <span class="card-label">AIR QUALITY</span>
+          <span class="card-label">{{ 'MISC_UI.AIR_QUALITY' | translate }}</span>
           <span class="metric-val">US {{ current.aqi ?? 'N/A' }}</span>
           <span class="metric-sub">EU AQI: {{ current.euAqi ?? 'N/A' }}</span>
         </div>
         <div class="glass-card metric-tile">
-          <span class="card-label">PARTICULATES</span>
+          <span class="card-label">{{ 'MISC_UI.PARTICULATES' | translate }}</span>
           <span class="metric-val">{{ current.pm25 ?? 'N/A' }}</span>
           <span class="metric-sub">PM2.5 / PM10: {{ current.pm10 ?? 'N/A' }}</span>
         </div>

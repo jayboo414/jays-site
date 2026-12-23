@@ -1,0 +1,2510 @@
+{
+  "HEADER": {
+    "BACK": "KEMBALI",
+    "HOME": "BERANDA",
+    "SEARCH_PLACEHOLDER": "Cari halaman atau tulisan...",
+    "SETTINGS": "Pengaturan",
+    "RANDOM": "Acak",
+    "RANDOM_TITLE": "Buka halaman acak"
+  },
+  "ABOUT": {
+    "TABS": {
+      "SITEMAP": "Peta Situs",
+      "ACHIEVEMENTS": "Pencapaian",
+      "INFO": "Info",
+      "PATCH_NOTES": "Catatan Pembaruan",
+      "SETTINGS": "Pengaturan",
+      "LANGUAGE": "Bahasa"
+    }
+  },
+  "LANGUAGE": {
+    "TITLE": "Bahasa & Wilayah",
+    "CURRENT": "Bahasa saat ini",
+    "DESCRIPTION": "Mengubah teks antarmuka situs, bilah navigasi, tanggal, dan format angka. Konten dari API eksternal tidak diubah. Bahasa default mengikuti browser Anda dengan bahasa Inggris sebagai cadangan.",
+    "AUTO_DETECT": "Gunakan Default Browser",
+    "DATE_PREVIEW": "Format tanggal",
+    "NUMBER_PREVIEW": "Format angka"
+  },
+  "SETTINGS": {
+    "NAV_BARS": "Bilah Navigasi",
+    "CURRENT_THEME": "Tema saat ini",
+    "LIGHT_MODE": "Mode Terang",
+    "DARK_MODE": "Mode Gelap",
+    "DEFAULT": "Default",
+    "CUSTOM": "Kustom",
+    "CUSTOM_BG_COLOR": "Warna Latar Kustom",
+    "CUSTOM_TEXT_COLOR": "Warna Teks Kustom",
+    "INFINITE_SCROLL": "Gulir Tanpa Batas di Bilah Navigasi",
+    "DISABLE_HOVER": "Nonaktifkan Efek Hover",
+    "HOVER_ARROW": "Panah Hover",
+    "CUSTOM_ARROW_COLOR": "Warna Panah Kustom",
+    "BLACK": "Hitam",
+    "WHITE": "Putih",
+    "BACKGROUND": "Latar Belakang",
+    "CUSTOM_SITE_BG": "Latar Belakang Situs Kustom",
+    "CUSTOM_HEADER_TEXT": "Warna Teks Header Kustom",
+    "LOADING_ROCKET": "Roket Pemuatan",
+    "DISABLE_ROCKET": "Nonaktifkan Roket",
+    "USE_OLD_ROCKET": "Gunakan Roket Klasik",
+    "LOADING_BAR_BG": "Latar Bilah Pemuatan",
+    "SPACE": "Luar Angkasa",
+    "GRADIENT": "Gradien",
+    "LAUNCH_SAMPLE_ROCKET": "Luncurkan Roket Contoh",
+    "PETS_TITLE": "Hewan Bilah Jalur (Khusus Komputer)",
+    "CONFIRM": "Konfirmasi",
+    "ON": "Aktif",
+    "OFF": "Nonaktif",
+    "RESET_SITE_DATA": "Atur Ulang Data Situs",
+    "PET_NAMES": {
+      "PENGUIN": "Pinguin",
+      "DOG": "Anjing",
+      "CAT": "Kucing"
+    },
+    "PET_COLORS": {
+      "CLASSIC": "Klasik",
+      "ROYAL": "Royal",
+      "FROST": "Beku",
+      "GOLDEN": "Emas",
+      "CHOCO": "Cokelat",
+      "HUSKY": "Husky",
+      "ORANGE": "Oranye",
+      "MIDNIGHT": "Tengah Malam",
+      "LILAC": "Lila"
+    },
+    "STORAGE_MESSAGE": "Situs ini menyimpan preferensi, skor, catatan, kalender, penanda buku, dan pilihan izin di localStorage browser. Karena menghapus cookie saja tidak menghapus localStorage, gunakan \"Atur Ulang Data Situs\" di bawah.",
+    "SITE_DATA_RESET": "Data Situs Direset!",
+    "RESET_CONFIRM_MSG": "Reset semua cookie dan data situs yang tersimpan?"
+  },
+  "COMMON": {
+    "LOADING": "Memuat...",
+    "RETRY": "Coba Lagi",
+    "CLOSE": "Tutup",
+    "CANCEL": "Batal",
+    "CONFIRM": "Konfirmasi",
+    "DONE": "Selesai",
+    "YES": "Ya",
+    "NO": "Tidak",
+    "ON": "Aktif",
+    "OFF": "Nonaktif",
+    "PRIVACY_POLICY": "Kebijakan Privasi",
+    "TERMS_OF_USE": "Ketentuan Penggunaan"
+  },
+  "NAV": {
+    "2048": "2048",
+    "8_BALL_POOL": "BILIAR 8 BOLA",
+    "ABOUT": "TENTANG",
+    "ABOUT_JAY": "TENTANG JAY",
+    "ABOUT_THE_SITE": "TENTANG SITUS",
+    "ADVENTURE": "PETUALANGAN",
+    "AIM_TRAINER": "LATIHAN BIDIK",
+    "ANIMATION": "ANIMASI",
+    "AQUARIUM": "AKUARIUM",
+    "ARCADE": "ARKADE",
+    "ART": "SENI",
+    "ARTICLES": "ARTIKEL",
+    "ASTROLOGY": "ASTROLOGI",
+    "BASEBALL": "BISBOL",
+    "BASKETBALL": "BASKET",
+    "BBC_NPR_NYT": "BBC-NPR-NYT",
+    "BLACKJACK": "BLACKJACK",
+    "BLOCK_DROP": "BLOK JATUH",
+    "BOOKS": "BUKU",
+    "BRAIN": "ASAH OTAK",
+    "BUDDHISM": "BUDDHA",
+    "BUILDINGS": "BANGUNAN",
+    "CALCULATOR": "KALKULATOR",
+    "CALENDAR": "KALENDER",
+    "CAPITALS_AMCHARTS": "IBU KOTA DUNIA",
+    "CARNIVAL": "KARNAVAL",
+    "CASINO": "KASINO",
+    "CHESS": "CATUR",
+    "CHRISTIANITY": "KRISTEN",
+    "CIRCUS": "SIRKUS",
+    "CLEVELAND": "MUSEUM CLEVELAND",
+    "CLOCK": "JAM",
+    "COIN_FLIP": "LEMPAR KOIN",
+    "CONNECT_4": "SAMBUNG 4",
+    "CONVERSIONS": "KONVERSI",
+    "CONWAY": "CONWAY",
+    "COUNTRY_GUESSER": "TEBAK NEGARA",
+    "CRYPTO": "KRIPTO",
+    "CYBER": "SIBER",
+    "DICE": "DADU",
+    "DICTIONARY": "KAMUS",
+    "ECONOMY": "EKONOMI",
+    "EXCHANGE_RATES": "KURS MATA UANG",
+    "EYEBALL": "MATA",
+    "FAITH": "IMAN",
+    "FALL": "MUSIM GUGUR",
+    "FARM": "PETERNAKAN",
+    "FINANCE": "KEUANGAN",
+    "FIRE": "API",
+    "FLAMETHROWER": "PENYEMBUR API",
+    "FLOWER": "BUNGA",
+    "FLOWERS": "BUNGA-BUNGA",
+    "FOOTBALL": "SEPAK BOLA AMERIKA",
+    "FOREST": "HUTAN",
+    "GALAXY": "GALAKSI",
+    "GAMES": "PERMAINAN",
+    "GLOBE": "GLOBE",
+    "HACKER_NEWS": "HACKER NEWS",
+    "HIGHWAY": "JALAN RAYA",
+    "HINDUISM": "HINDU",
+    "HOCKEY": "HOKI",
+    "HOME": "BERANDA",
+    "INDEXES": "INDEKS",
+    "INFECTION": "INFEKSI",
+    "INSTAGRAM": "INSTAGRAM",
+    "ISLAM": "ISLAM",
+    "JUDAISM": "YAHUDI",
+    "JUPITER": "JUPITER",
+    "KITCHEN": "DAPUR",
+    "KITTEN": "ANAK KUCING",
+    "LEAFLETJS": "LEAFLETJS",
+    "LINKS": "TAUTAN",
+    "LOADING": "MEMUAT",
+    "LOTTERY": "LOTRE",
+    "MANCALA": "MANCALA",
+    "MAP": "PETA",
+    "MARBLE_RUN": "LINTASAN KELERENG",
+    "MARS": "MARS",
+    "MATCH": "COCOKKAN",
+    "MATCHING": "PASANGAN",
+    "MATH": "MATEMATIKA",
+    "MAZE": "LABIRIN",
+    "MEDIA": "MEDIA",
+    "MEMORY": "MEMORI",
+    "MESH": "JARING",
+    "MINESWEEPER": "PENYAPU RANJAU",
+    "MISC": "LAIN-LAIN",
+    "MOON": "BULAN",
+    "MULTIPLAYER": "MULTIPEMAIN",
+    "MUSEUMS": "MUSEUM",
+    "MUSIC": "MUSIK",
+    "NEON": "NEON",
+    "NEWS": "BERITA",
+    "NOTE_PAD": "CATATAN",
+    "NYC_SUBWAY": "KERETA NYC",
+    "ON_THIS_DAY": "HARI INI",
+    "OPEN_LIBRARY": "OPEN LIBRARY",
+    "PAINT": "LUKIS",
+    "PARKOUR": "PARKOUR",
+    "PENGUIN_FLY": "PINGUIN TERBANG",
+    "PENGUIN_SLIDE": "PINGUIN MELUNCUR",
+    "PHOTOS": "FOTO",
+    "PIZZA_SHOP": "TOKO PIZZA",
+    "PLATFORMER": "PLATFORMER",
+    "POEMS": "PUISI",
+    "POKEDEX": "POKÉDEX",
+    "PUZZLE": "TEKA-TEKI",
+    "QUOTES": "KUTIPAN",
+    "RACING": "BALAP",
+    "RAIN": "HUJAN",
+    "REACTION": "REAKSI",
+    "REDDIT_NEWS": "BERITA REDDIT",
+    "ROCK_PAPER_SCISSORS": "BATU GUNTING KERTAS",
+    "ROGUE": "ROGUE",
+    "ROULETTE": "RULET",
+    "SAMPLE": "CONTOH",
+    "SAND_SIFT": "SARING PASIR",
+    "SATURN": "SATURNUS",
+    "SAVANNA": "SABANA",
+    "SCHEDULE": "JADWAL",
+    "SEARCH": "CARI",
+    "SHOOTOUT": "DUEL TEMBAK",
+    "SHOP": "TOKO",
+    "SHORT_STORIES": "CERPEN",
+    "SLOT_MACHINE": "MESIN SLOT",
+    "SNAKE": "ULAR",
+    "SNOWY_CABIN": "KABIN SALJU",
+    "SOCCER": "SEPAK BOLA",
+    "SOLITAIRE": "SOLITAIRE",
+    "SPORTS": "OLAHRAGA",
+    "SPACE_AMCHARTS": "LUAR ANGKASA",
+    "STATE_GUESSER": "TEBAK NEGARA BAGIAN",
+    "STOCKS": "SAHAM",
+    "SUDOKU": "SUDOKU",
+    "SUMMONER": "PEMANGGIL",
+    "SUSHI_MAZE": "LABIRIN SUSHI",
+    "TAROT": "TAROT",
+    "TENNIS": "TENIS",
+    "THE_MET": "THE MET",
+    "TIC_TAC_TOE": "TIC-TAC-TOE",
+    "TOWER_DEFENSE": "PERTAHANAN MENARA",
+    "TRAFFIC": "LALU LINTAS",
+    "TRIVIA": "TRIVIA",
+    "USA_AMCHARTS": "AS",
+    "VICTORIA_ALBERT": "VICTORIA ALBERT",
+    "VILLAGE": "DESA",
+    "WEATHER": "CUACA",
+    "WIKIPEDIA": "WIKIPEDIA",
+    "WORD_GUESSER": "TEBAK KATA",
+    "WRITING": "TULISAN"
+  },
+  "DISCLAIMER": {
+    "TITLE": "Penafian Data Pihak Ketiga:",
+    "BODY_1": "Informasi pada halaman ini diambil langsung dari sumber pihak ketiga eksternal (",
+    "BODY_2": ") dan disediakan \"sebagaimana adanya\" hanya untuk informasi. Pemilik situs tidak mengontrol atau menjamin keakuratan konten ini. Dengan melanjutkan, Anda menanggung seluruh risiko.",
+    "HIDE": "Sembunyikan",
+    "FINANCE_NOTICE": "Hanya untuk informasi — bukan saran keuangan, investasi, atau pajak.",
+    "CASINO_NOTICE": "Hanya untuk hiburan; chip/kredit virtual tidak memiliki nilai uang."
+  },
+  "COLOR_PICKER": {
+    "SWATCHES": "Palet",
+    "GRADIENT": "Gradien",
+    "HUE": "Rona",
+    "BRIGHTNESS": "Kecerahan",
+    "DONE": "Selesai"
+  },
+  "ABOUT_JAY": {
+    "BIO": "Bio",
+    "PHOTOS": "Foto",
+    "FAVORITES": "Favorit",
+    "SOCIAL_MEDIA": "Media Sosial",
+    "LOADING_PHOTOS": "Memuat foto...",
+    "INTRO_1": "Saya Jay van Adrichem Boogaert, seorang ",
+    "INTRO_2": " yang tinggal di New York City. Saya suka fotografi, catur, coding, lari, sepak bola, video game, mode, membaca, film, dan bepergian. Saya besar di Ridgewood, NJ dan kuliah ilmu komputer di Swarthmore College.",
+    "FAVS": {
+      "BOOK_K": "Buku",
+      "BOOK_V": "Sang Alkemis oleh Paulo Coelho",
+      "MOVIE_K": "Film",
+      "MOVIE_V": "The Godfather Part II",
+      "SONG_K": "Lagu",
+      "SONG_V": "Jigsaw Falling Into Place oleh Radiohead",
+      "COLOR_K": "Warna",
+      "COLOR_V": "Biru",
+      "FOOD_K": "Makanan",
+      "FOOD_V": "Bacon cheeseburger",
+      "GAME_K": "Video game",
+      "GAME_V": "Minecraft",
+      "SOCCER_K": "Sepak bola",
+      "SOCCER_V": "Arsenal",
+      "BASKETBALL_K": "Basket",
+      "BASKETBALL_V": "Knicks"
+    },
+    "WORDS": [
+      "pemimpi",
+      "fotografer",
+      "pemuda",
+      "pria",
+      "seniman",
+      "atlet",
+      "aktivis",
+      "pengembang",
+      "insinyur",
+      "pelari",
+      "gamer",
+      "optimis",
+      "pencinta",
+      "manusia",
+      "saudara",
+      "putra",
+      "pelajar",
+      "guru",
+      "pelawak",
+      "badut",
+      "petualang",
+      "penjelajah",
+      "ilmuwan",
+      "kreatif",
+      "pendongeng",
+      "cendekiawan",
+      "advokat",
+      "pesaing",
+      "analis",
+      "tetangga",
+      "warga",
+      "pelancong",
+      "romantis",
+      "pemain",
+      "pejuang",
+      "pemimpin",
+      "penggulir",
+      "penulis pos",
+      "teman",
+      "sekutu",
+      "filsuf",
+      "penari",
+      "visioner",
+      "perakit",
+      "pemilih",
+      "pembaca",
+      "penulis",
+      "imut",
+      "pinguin",
+      "alkemis",
+      "detektif",
+      "penyihir",
+      "orang Amerika",
+      "pengembara",
+      "kentang"
+    ]
+  },
+  "READER": {
+    "NOT_FOUND": "Buku Tidak Ditemukan",
+    "BACK_TO_BOOKS": "← Kembali ke Buku",
+    "BOOKS": "← Buku",
+    "SET_BOOKMARK": "Simpan Penanda",
+    "JUMP_BOOKMARK": "Buka Penanda",
+    "GO_TO_PAGE": "Ke hal. ",
+    "CONTINUOUS": "Gulir Berkelanjutan",
+    "SINGLE": "Satu Halaman",
+    "DOUBLE": "Dua Halaman",
+    "PAGE": "Halaman",
+    "GO": "Buka",
+    "PAPER": "Kertas",
+    "LIGHT": "Terang",
+    "DARK": "Gelap"
+  },
+  "MISC_UI": {
+    "TODAY": "Hari Ini",
+    "RESET": "Atur Ulang",
+    "CLEAR": "Bersihkan",
+    "SAVE": "Simpan",
+    "DELETE": "Hapus",
+    "SEARCH": "Cari",
+    "CONVERT": "Konversi",
+    "FROM": "Dari",
+    "TO": "Ke",
+    "RESULT": "Hasil",
+    "ADD_TASK": "Tambah Tugas",
+    "NO_RESULTS": "Tidak ada hasil.",
+    "RESET_CAL": "RESET KALENDER",
+    "CLICK_DAY_HINT": "Klik tanggal untuk menambah catatan",
+    "CLEAR_CAL_CONFIRM": "Hapus semua catatan kalender?",
+    "ADD_STICKY": "+ Tambah Catatan Tempel",
+    "WRITE_NOTE": "Tulis catatan...",
+    "UNIT_CONVERSIONS": "Konversi Satuan",
+    "ENTER_VALUE": "Masukkan nilai",
+    "DICT_TITLE": "Kamus Bahasa Inggris",
+    "DICT_SUB": "Referensi standar • Didukung oleh dictionaryapi.dev",
+    "RANDOM_WORD": "Kata Acak",
+    "DICT_PLACEHOLDER": "Cari kata bahasa Inggris...",
+    "DEFINE": "Definisi",
+    "SEARCHING": "Mencari...",
+    "RECENT": "Terbaru:",
+    "PRONOUNCE": "🔈 Ucapkan",
+    "PLAYING": "🔊 Memutar...",
+    "SYNONYMS": "Sinonim:",
+    "DAILY": "Harian",
+    "WEEKLY": "Mingguan",
+    "MONTHLY": "Bulanan",
+    "TODO": "BELUM",
+    "DONE": "SELESAI",
+    "RECURRING": "Berulang",
+    "NO_TODO": "Tidak ada tugas",
+    "NO_DONE": "Tidak ada tugas selesai",
+    "SEARCH_CITY": "Cari kota...",
+    "LOADING_WEATHER": "Memuat cuaca...",
+    "HOURLY_FORECAST": "PRAKIRAAN PER JAM",
+    "WEEKLY_FORECAST": "PRAKIRAAN 7 HARI",
+    "WIND": "ANGIN",
+    "AIR_QUALITY": "KUALITAS UDARA",
+    "PARTICULATES": "PARTIKEL",
+    "SEARCH_POWERED": "Didukung oleh Google Programmable Search Engine",
+    "LOAD_SEARCH": "Muat Google Search"
+  },
+  "SPORTS_UI": {
+    "STANDINGS": "Klasemen",
+    "SCHEDULE": "Jadwal",
+    "STATS": "Statistik",
+    "SCORES": "Skor",
+    "RANKINGS": "Peringkat",
+    "LOADING": "Memuat data olahraga...",
+    "RETRY": "Coba Lagi",
+    "ROSTER": "Skuad",
+    "TEAM_STATS": "Statistik Tim",
+    "BACK_TO": "← Kembali ke",
+    "RANK": "POS",
+    "PLAYER": "PEMAIN",
+    "COUNTRY": "NEGARA",
+    "AGE": "USIA",
+    "POINTS": "POIN",
+    "POS": "POS",
+    "STATUS": "STATUS"
+  },
+  "WRITING_UI": {
+    "TITLE": "Judul",
+    "AUTHOR": "Penulis",
+    "DATE_READ": "Tanggal Baca",
+    "MULTIPLE_WORKS": "Banyak Karya",
+    "URL": "URL",
+    "DESCRIPTION": "Deskripsi",
+    "BACK": "← Kembali",
+    "DATE": "Tanggal",
+    "READ": "Dibaca"
+  },
+  "GAMES_UI": {
+    "CONTROLS": "Kontrol",
+    "PLAY": "Main",
+    "DONT_SHOW_AGAIN": "Jangan tampilkan lagi",
+    "DISABLE_ALL": "Nonaktifkan semua tutorial",
+    "SCORE": "Skor",
+    "HIGH_SCORE": "Skor Tertinggi",
+    "BEST": "Terbaik",
+    "LIVES": "Nyawa",
+    "LEVEL": "Level",
+    "TIME": "Waktu",
+    "GAME_OVER": "Permainan Berakhir",
+    "YOU_WIN": "Kamu Menang!",
+    "PLAY_AGAIN": "Main Lagi",
+    "RESTART": "Mulai Ulang",
+    "PAUSE": "Jeda",
+    "RESUME": "Lanjutkan",
+    "NEW_GAME": "Permainan Baru",
+    "START": "Mulai",
+    "PLAYED": "Dimainkan",
+    "LONGEST": "TERPANJANG",
+    "ROUND": "RONDE",
+    "GAMES": "Permainan",
+    "CHIPS": "Chip",
+    "DEALER": "Bandar",
+    "YOU": "Anda",
+    "DEAL": "BAGI",
+    "HIT": "HIT",
+    "STAND": "STAND",
+    "DOUBLE": "GANDAKAN",
+    "SPLIT": "BAGI DUA",
+    "BET": "TARUHAN",
+    "WATCH": "PERHATIKAN...",
+    "YOUR_TURN": "GILIRAN ANDA",
+    "START_ROUND": "MULAI RONDE",
+    "WRONG_SQUARE": "Kotak Salah!",
+    "DROP": "JATUHKAN",
+    "MUTE_SFX": "Bisukan SFX",
+    "UNMUTE_SFX": "Aktifkan SFX"
+  },
+  "FAITH_UI": {
+    "BIRTHDAY": "Ulang Tahun:",
+    "FIND_SIGN": "Cari Zodiak",
+    "RULER": "Planet:",
+    "ALL_CARDS": "Semua 78 Kartu",
+    "MAJOR_ARCANA": "Arkana Mayor (22)",
+    "MINOR_ARCANA": "Arkana Minor (56)",
+    "CARDS_DRAWN": "Kartu Diambil:",
+    "DRAW_RANDOM": "Ambil Kartu Acak",
+    "TAP_CARD": "Ketuk kartu untuk mengambil lagi",
+    "DRAW_ANOTHER": "Ambil Kartu Lain"
+  },
+  "GAME_INSTRUCTIONS": {
+    "game2048": {
+      "TITLE": "2048",
+      "DESC": "Gabungkan ubin yang sama dengan menggesernya. Capai 2048 untuk menang!",
+      "C0": "Tombol panah atau WASD untuk menggeser",
+      "C1": "Geser di layar sentuh"
+    },
+    "aim-trainer": {
+      "TITLE": "Latihan Bidik",
+      "DESC": "Temu sasaran sebanyak mungkin dalam 30 detik!",
+      "C0": "Mouse bebas: gerakkan bidikan bebas",
+      "C1": "Bidikan terkunci: geser tampilan",
+      "C2": "Mudah / Sulit: ukuran target"
+    },
+    "blockDrop": {
+      "TITLE": "Blok Jatuh",
+      "DESC": "Isi satu baris penuh untuk menghapus!",
+      "C0": "Panah Kiri/Kanan (A/D): pindah",
+      "C1": "Atas (W): putar",
+      "C2": "Bawah (S): turun pelan",
+      "C3": "Spasi: jatuh cepat"
+    },
+    "flamethrower": {
+      "TITLE": "Penyembur Api",
+      "DESC": "Lelehkan salju sebelum mencapai Anda!",
+      "C0": "A/D atau Kiri/Kanan: pindah",
+      "C1": "Spasi/W/Atas: sembur api",
+      "C2": "Hancurkan penghalang untuk peningkatan!"
+    },
+    "infection": {
+      "TITLE": "Infeksi",
+      "DESC": "Bertahan 4 gelombang zombi! Hindari api tengah.",
+      "C0": "WASD atau Panah: gerak",
+      "C1": "Mouse + Klik kiri: tembak",
+      "C2": "Klik kanan: isi ulang | 1-4: senjata"
+    },
+    "match": {
+      "TITLE": "Cocok-3 Arkade",
+      "DESC": "Tukar ikon berdekatan agar 3+ sejajar!",
+      "C0": "Klik atau seret dua ubin",
+      "C1": "Mode 2 Menit atau Zen"
+    },
+    "paint": {
+      "TITLE": "Lukis",
+      "DESC": "Berkarya di kanvas putih dan simpan hingga 3 lukisan.",
+      "C0": "Klik dan seret untuk melukis",
+      "C1": "Pilih warna, kuas, dan ukuran",
+      "C2": "Slot 1–3 di kanan"
+    },
+    "parkour": {
+      "TITLE": "Parkour",
+      "DESC": "Berlari tanpa batas di atas atap!",
+      "C0": "Spasi/W/Atas: lompat",
+      "C1": "S/Bawah: meluncur",
+      "C2": "HP: tombol LOMPAT / MELUNCUR"
+    },
+    "penguinFly": {
+      "TITLE": "Pinguin Terbang",
+      "DESC": "Hindari gunung es!",
+      "C0": "Klik atau tekan tombol apa saja untuk terbang"
+    },
+    "penguinSlide": {
+      "TITLE": "Pinguin Meluncur",
+      "DESC": "Meluncur menuruni gletser 3 jalur!",
+      "C0": "A/D atau Kiri/Kanan: pindah jalur",
+      "C1": "W/Atas: lompat",
+      "C2": "S/Bawah: meluncur"
+    },
+    "pizza-shop": {
+      "TITLE": "Toko Pizza Pixel",
+      "DESC": "Kelola 3 jendela, 3 meja siapkan, dan 3 oven sekaligus!",
+      "C0": "3 jendela: cek pesanan",
+      "C1": "3 meja: siapkan & potong",
+      "C2": "3 oven: angkat saat matang",
+      "C3": "Antar ke pelanggan!"
+    },
+    "platformer": {
+      "TITLE": "Menara Lava",
+      "DESC": "Panjat sebelum lava mengejar Anda!",
+      "C0": "A/D atau Kiri/Kanan: gerak",
+      "C1": "W/Spasi/Atas: lompat",
+      "C2": "Capai bendera puncak!"
+    },
+    "snake": {
+      "TITLE": "Ular",
+      "DESC": "Makan apel dan jangan menabrak diri sendiri!",
+      "C0": "Panah atau WASD"
+    },
+    "sushiMaze": {
+      "TITLE": "Labirin Sushi",
+      "DESC": "Makan semua pelet sambil menghindari sushi!",
+      "C0": "Panah atau WASD untuk naga"
+    },
+    "tower-defense": {
+      "TITLE": "Pertahanan Menara",
+      "DESC": "Pertahankan kastil selama 10 ronde!",
+      "C0": "Pilih menara lalu klik rumput",
+      "C1": "Kalahkan hantu, zombi, dan iblis"
+    },
+    "traffic": {
+      "TITLE": "Lalu Lintas",
+      "DESC": "Keluar semua kendaraan dengan jalur kosong!",
+      "C0": "Klik kendaraan yang jalurnya bebas",
+      "C1": "Grid acak baru kapan saja"
+    },
+    "countryGuesser": {
+      "TITLE": "Tebak Negara",
+      "DESC": "Uji geografi dunia di globe 3D!",
+      "C0": "Mode 1: ketik nama negara",
+      "C1": "Mode 2: klik negara",
+      "C2": "Seret untuk putar, +/- zoom"
+    },
+    "matching": {
+      "TITLE": "Pasangan",
+      "DESC": "Hapus semua ubin dengan mencocokkan pasangan.",
+      "C0": "Klik ubin untuk membuka"
+    },
+    "math": {
+      "TITLE": "Matematika",
+      "DESC": "Selesaikan soal secepat mungkin!",
+      "C0": "Tombol 0–9: jawab",
+      "C1": "Backspace: hapus"
+    },
+    "memory": {
+      "TITLE": "Memori",
+      "DESC": "Ulangi pola yang berkedip dengan urutan tepat.",
+      "C0": "Tekan Mulai Ronde",
+      "C1": "Klik kotak sesuai urutan"
+    },
+    "minesweeper": {
+      "TITLE": "Penyapuan Ranjau",
+      "DESC": "Buka semua kotak aman tanpa mengenai ranjau!",
+      "C0": "Klik kiri: buka",
+      "C1": "Klik kanan: bendera"
+    },
+    "puzzle": {
+      "TITLE": "Teka-teki",
+      "DESC": "Susun semua potongan ke grid 5×5!",
+      "C0": "Klik potongan lalu klik kotak",
+      "C1": "Klik potongan terpasang untuk kembali",
+      "C2": "5 puzzle di tab atas"
+    },
+    "reaction": {
+      "TITLE": "Reaksi",
+      "DESC": "Pilih warna, suara, atau acak dan bereaksi cepat.",
+      "C0": "Tekan tombol apa saja saat tanda muncul"
+    },
+    "sandSift": {
+      "TITLE": "Saring Pasir",
+      "DESC": "Urutkan 9 warna pasir ke masing-masing botol!",
+      "C0": "Klik botol",
+      "C1": "Klik botol sama atau kosong",
+      "C2": "Selesaikan 9 botol"
+    },
+    "stateGuesser": {
+      "TITLE": "Tebak Negara Bagian",
+      "DESC": "Uji geografi AS!",
+      "C0": "Mode 1: ketik nama/kode",
+      "C1": "Mode 2: klik negara bagian",
+      "C2": "Seret atau +/- untuk zoom"
+    },
+    "sudoku": {
+      "TITLE": "Sudoku",
+      "DESC": "Isi grid 9×9 dengan angka 1–9.",
+      "C0": "Klik kotak dan tekan 1–9",
+      "C1": "Backspace/0 hapus"
+    },
+    "trivia": {
+      "TITLE": "Trivia",
+      "DESC": "Uji pengetahuan di 5 kategori!",
+      "C0": "Pilih kategori & kesulitan",
+      "C1": "Klik atau tekan 1-4",
+      "C2": "Enter/Spasi untuk lanjut"
+    },
+    "wordGuesser": {
+      "TITLE": "Tebak Kata",
+      "DESC": "Tebak kata 6 huruf dalam 8 percobaan.",
+      "C0": "Ketik di keyboard",
+      "C1": "Enter untuk kirim",
+      "C2": "Backspace untuk hapus"
+    },
+    "blackjack": {
+      "TITLE": "Blackjack",
+      "DESC": "Dekati 21 tanpa melebihi!",
+      "C0": "BAGI ($50) untuk mulai",
+      "C1": "HIT, STAND, DOUBLE, atau SPLIT"
+    },
+    "coinFlip": {
+      "TITLE": "Lempar Koin",
+      "DESC": "Lempar koin!",
+      "C0": "Klik atau tekan tombol"
+    },
+    "dice": {
+      "TITLE": "Dadu 3D",
+      "DESC": "Lempar 1–5 dadu di meja 3D!",
+      "C0": "Pilih jumlah & sisi",
+      "C1": "Klik Lempar atau Spasi"
+    },
+    "lottery": {
+      "TITLE": "Lotre Gosok",
+      "DESC": "Gosok dan cocokkan 4 ikon sama!",
+      "C0": "Klik & seret untuk menggosok",
+      "C1": "Tiket baru"
+    },
+    "roulette": {
+      "TITLE": "Rulet",
+      "DESC": "Pasang taruhan dan putar roda!",
+      "C0": "Klik angka atau taruhan luar",
+      "C1": "Klik PUTAR"
+    },
+    "slotMachine": {
+      "TITLE": "Mesin Slot",
+      "DESC": "Masukkan $25 lalu tarik tuas kanan!",
+      "C0": "1. Klik MASUKKAN ($25)",
+      "C1": "2. Tarik tuas kanan"
+    },
+    "solitaire": {
+      "TITLE": "Solitaire",
+      "DESC": "Susun 4 jenis kartu dari As ke King.",
+      "C0": "Klik tumpukan kiri atas",
+      "C1": "Klik kartu lalu tujuan",
+      "C2": "Klik ganda ke fondasi"
+    },
+    "chess": {
+      "TITLE": "Catur",
+      "DESC": "Catur lokal 2 pemain!",
+      "C0": "Klik bidak",
+      "C1": "Klik kotak yang disorot"
+    },
+    "connect4": {
+      "TITLE": "Sambung 4",
+      "DESC": "Sambungkan 4 koin untuk menang!",
+      "C0": "Klik kolom",
+      "C1": "Ganti PvC / PvP"
+    },
+    "eightBallPool": {
+      "TITLE": "Biliar 8 Bola",
+      "DESC": "Biliar lokal 2 pemain!",
+      "C0": "Klik & seret untuk membidik",
+      "C1": "Masukkan bola Anda lalu bola 8"
+    },
+    "mancala": {
+      "TITLE": "Mancala",
+      "DESC": "Sebar biji berlawanan arah jarum jam.",
+      "C0": "Klik lubang di sisi Anda",
+      "C1": "Lewati lumbung lawan",
+      "C2": "Lumbung sendiri = giliran ekstra",
+      "C3": "Lubang kosong = tangkap"
+    },
+    "racing": {
+      "TITLE": "Balap Pixel",
+      "DESC": "Pertama selesaikan 3 putaran menang!",
+      "C0": "P1: W, S, A/D",
+      "C1": "P2: Panah"
+    },
+    "rockPaperScissors": {
+      "TITLE": "Batu Gunting Kertas",
+      "DESC": "Duel lawan AI atau teman!",
+      "C0": "P1: 1, 2, 3",
+      "C1": "P2: 8, 9, 0",
+      "C2": "Hasil muncul setelah keduanya"
+    },
+    "shootout": {
+      "TITLE": "Duel Barat",
+      "DESC": "Duel 1v1 dengan 3 nyawa & 6 peluru!",
+      "C0": "P1: W, S, A/D, Q tembak, E dash",
+      "C1": "P2: Panah, / tembak, . lompat tinggi"
+    },
+    "summoner": {
+      "TITLE": "Pemanggil",
+      "DESC": "Panggil pasukan untuk hancurkan kastil lawan!",
+      "C0": "P1: 1, 2, 3",
+      "C1": "P2: 8, 9, 0",
+      "C2": "Mana terisi otomatis"
+    },
+    "ticTacToe": {
+      "TITLE": "Tic-Tac-Toe",
+      "DESC": "Sejajarkan 3 simbol untuk menang!",
+      "C0": "Klik kotak kosong",
+      "C1": "Klik Reset"
+    }
+  },
+  "ASTRO": {
+    "ARIES": {
+      "NAME": "Aries",
+      "ELEMENT": "Api",
+      "PLANET": "Mars",
+      "T0": "Berani",
+      "T1": "Pelopor",
+      "T2": "Energik",
+      "READING": "Semangatmu menular saat ini. Ambil tindakan tegas pada ide yang sudah kamu pertimbangkan.",
+      "NOTE": "Aries mencari api pertama; keberanian terdalam adalah menaklukkan diri yang gelisah."
+    },
+    "TAURUS": {
+      "NAME": "Taurus",
+      "ELEMENT": "Tanah",
+      "PLANET": "Venus",
+      "T0": "Mantap",
+      "T1": "Setia",
+      "T2": "Artistik",
+      "READING": "Kesabaran yang konsisten membawa hasil tahan lama. Nikmati kenyamanan dan teman yang tulus.",
+      "NOTE": "Taurus berpegang pada hal kokoh; kedamaian hadir saat menggenggam keindahan dengan tangan terbuka."
+    },
+    "GEMINI": {
+      "NAME": "Gemini",
+      "ELEMENT": "Udara",
+      "PLANET": "Merkurius",
+      "T0": "Ingin tahu",
+      "T1": "Cerdas",
+      "T2": "Adaptif",
+      "READING": "Percakapan yang hidup membuka pintu tak terduga. Tetaplah penasaran.",
+      "NOTE": "Gemini menari di antara seribu pikiran; kesadaran tenang mendengarkan di baliknya."
+    },
+    "CANCER": {
+      "NAME": "Cancer",
+      "ELEMENT": "Air",
+      "PLANET": "Bulan",
+      "T0": "Intuitif",
+      "T1": "Pelindung",
+      "T2": "Empatik",
+      "READING": "Percayai intuisi emosionalmu hari ini. Merawat rumah memberimu kekuatan tenang.",
+      "NOTE": "Cancer menjaga pasang surut hati; perluas kelembutan itu menjadi kasih tanpa batas."
+    },
+    "LEO": {
+      "NAME": "Leo",
+      "ELEMENT": "Api",
+      "PLANET": "Matahari",
+      "T0": "Bersinar",
+      "T1": "Dermawan",
+      "T2": "Kreatif",
+      "READING": "Melangkahlah ke sorotan tanpa banyak ragu. Kehangatanmu menarik sekutu yang tepat.",
+      "NOTE": "Leo ingin bersinar bagai matahari; lebur ego agar cahaya memancar tanpa tepuk tangan."
+    },
+    "VIRGO": {
+      "NAME": "Virgo",
+      "ELEMENT": "Tanah",
+      "PLANET": "Merkurius",
+      "T0": "Teliti",
+      "T1": "Penolong",
+      "T2": "Presisi",
+      "READING": "Perbaikan kecil membuat perbedaan besar sekarang. Rapikan satu sudut dan momentum akan mengikuti.",
+      "NOTE": "Virgo mengejar kesempurnaan tiap detail; tersenyumlah pada ketidaksempurnaan."
+    },
+    "LIBRA": {
+      "NAME": "Libra",
+      "ELEMENT": "Udara",
+      "PLANET": "Venus",
+      "T0": "Harmonis",
+      "T1": "Adil",
+      "T2": "Menawan",
+      "READING": "Keseimbangan kembali saat kamu berbicara jujur dan lembut.",
+      "NOTE": "Libra menimbang pujian dan cela; beristirahatlah dalam ketenangan batin."
+    },
+    "SCORPIO": {
+      "NAME": "Scorpio",
+      "ELEMENT": "Air",
+      "PLANET": "Pluto",
+      "T0": "Penuh gairah",
+      "T1": "Peka",
+      "T2": "Tangguh",
+      "READING": "Lihat di bawah permukaan—fokusmu mengungkap apa yang dilewatkan orang lain.",
+      "NOTE": "Scorpio menyala dalam hasrat dan kelahiran kembali; teratai tumbuh suci dari lumpur."
+    },
+    "SAGITTARIUS": {
+      "NAME": "Sagitarius",
+      "ELEMENT": "Api",
+      "PLANET": "Jupiter",
+      "T0": "Petualang",
+      "T1": "Optimis",
+      "T2": "Filosofis",
+      "READING": "Bidik lebih jauh dari zona nyamanmu. Cakrawala baru menanti.",
+      "NOTE": "Sagitarius mengejar cakrawala jauh; perjalanan sejati berakhir di napas saat ini."
+    },
+    "CAPRICORN": {
+      "NAME": "Capricorn",
+      "ELEMENT": "Tanah",
+      "PLANET": "Saturnus",
+      "T0": "Ambisius",
+      "T1": "Disiplin",
+      "T2": "Bijak",
+      "READING": "Usaha konsisten sedang menumpuk. Terus mendaki—visimu ada di jalur tepat.",
+      "NOTE": "Capricorn mendaki puncak dunia; carilah puncak tenang tempat usaha beristirahat."
+    },
+    "AQUARIUS": {
+      "NAME": "Aquarius",
+      "ELEMENT": "Udara",
+      "PLANET": "Uranus",
+      "T0": "Visioner",
+      "T1": "Mandiri",
+      "T2": "Inovatif",
+      "READING": "Pemikiran orisinal membuatmu menonjol. Bagikan sudut pandang unikmu.",
+      "NOTE": "Aquarius bermimpi membebaskan dunia; bebaskan pikiran terlebih dahulu."
+    },
+    "PISCES": {
+      "NAME": "Pisces",
+      "ELEMENT": "Air",
+      "PLANET": "Neptunus",
+      "T0": "Pemimpi",
+      "T1": "Penuh kasih",
+      "T2": "Imajinatif",
+      "READING": "Kreativitas dan empati mengalir alami sekarang. Ciptakan sesuatu yang bermakna.",
+      "NOTE": "Pisces larut dalam samudra luas; tetes menyadari tak pernah terpisah dari laut."
+    }
+  },
+  "FAITH_VERSES": {
+    "BRAHMAVIHARAS": {
+      "REF": "Brahmavihara",
+      "TEXT": "Metta - Semoga semua makhluk berbahagia dan memiliki sebab-sebab kebahagiaan. Karuna - Semoga semua makhluk bebas dari penderitaan dan sebab-sebab penderitaan. Mudita - Semoga semua makhluk tidak pernah terpisah dari sukacita luhur yang melampaui segala kesedihan. Uppekha - Semoga semua makhluk berdiam dalam keseimbangan batin, bebas dari kemelekatan dan kebencian."
+    },
+    "SHANTIDEVA_S_BODHICARYAVATARA_10_55": {
+      "REF": "Bodhicaryavatara Shantideva 10:55",
+      "TEXT": "Dan kini selama angkasa masih ada, Selama masih ada makhluk yang hidup, Semoga aku pun tetap tinggal Untuk menghalau penderitaan dunia."
+    },
+    "SHANTIDEVA_S_BODHICARYAVATARA_8_129": {
+      "REF": "Bodhicaryavatara Shantideva 8:129",
+      "TEXT": "Segala kebahagiaan yang ada di dunia Datang dari menginginkan kebahagiaan bagi orang lain. Segala penderitaan yang ada di dunia Datang dari menginginkan kesenangan bagi diri sendiri."
+    },
+    "VAJRACCHEDIKA_PRAJNAPARAMITA_SUTRA_32": {
+      "REF": "Vajracchedika Prajnaparamita Sutra 32",
+      "TEXT": "Subhuti, apabila seseorang mempersembahkan tujuh permata yang tak terhitung jumlahnya hingga memenuhi dunia yang tak terbatas seperti angkasa sebagai wujud kemurahan hati, kebahagiaan yang dihasilkan dari perbuatan bajik itu tidak akan menyamai kebahagiaan seorang putra atau putri dari keluarga baik yang membangkitkan pikiran pencerahan, lalu membaca, melafalkan, menerima, dan mempraktikkan sutra ini, serta menjelaskannya kepada orang lain, meskipun hanya satu gatha yang terdiri dari empat baris. Dengan semangat bagaimanakah penjelasan ini diberikan? Tanpa terikat pada tanda-tanda, sesuai dengan sebagaimana adanya segala sesuatu, tanpa kegelisahan. Mengapa demikian? \"Segala sesuatu yang terkondisi bagaikan mimpi, bayangan semu, setetes embun, kilatan petir. Demikianlah cara merenungkannya, demikianlah cara mengamatinya.\""
+    },
+    "PRAJNAPARAMITAHRDAYA": {
+      "REF": "Prajnaparamitahrdaya",
+      "TEXT": "Bentuk adalah kekosongan; kekosongan adalah bentuk. Kekosongan tidak berbeda dari bentuk; bentuk tidak berbeda dari kekosongan. Demikian pula, perasaan, pencerapan, faktor-faktor pembentuk, dan kesadaran adalah kekosongan. Oleh karena itu, Śāriputra, semua dharma adalah kekosongan; tidak memiliki ciri-ciri; tidak muncul dan tidak lenyap; tidak bernoda dan tidak pula suci; tidak berkurang dan tidak pula bertambah."
+    },
+    "DN_16_27": {
+      "REF": "DN 16:27",
+      "TEXT": "Tetapi para dewa yang bebas dari nafsu keinginan tetap tabah, penuh perhatian dan kesadaran, sambil berpikir: ‘Segala sesuatu yang terkondisi adalah tidak kekal. Bagaimana mungkin bisa sebaliknya?’"
+    },
+    "SUTTA_NIPATA": {
+      "REF": "Sutta Nipāta",
+      "TEXT": "Mereka yang benar-benar bingung mengenai segala hal, Yang mudah terseret ke dalam ajaran orang lain, Tertidur lelap, mereka belum terbangun: Sudah waktunya bagi mereka untuk terbangun. Sang Bhagavā: Mereka yang tidak bingung mengenai segala hal, Yang tidak dapat terseret ke dalam ajaran orang lain, Mereka yang telah tercerahkan itu, setelah mengetahui dengan benar, Berjalan dengan seimbang di tengah ketidaksamaan. /// Janganlah ada yang menipu orang lain, atau merendahkan siapa pun di mana pun. Walau diprovokasi atau disakiti, janganlah saling mengharapkan penderitaan. Sebagaimana seorang ibu melindungi anaknya, anak tunggalnya, dengan nyawanya sendiri, demikian pula hendaklah engkau mengembangkan hati yang tak terbatas terhadap semua makhluk. Dengan cinta kasih bagi seluruh dunia, kembangkanlah hati yang tak terbatas: ke atas, ke bawah, ke sekeliling, tanpa batas, tanpa permusuhan atau kebencian. Baik saat berdiri, berjalan, duduk, maupun berbaring selama belum lelah, pertahankanlah selalu kesadaran ini; karena inilah, kata mereka, meditasi luhur dalam kehidupan ini."
+    },
+    "SN_56_11": {
+      "REF": "SN 56.11",
+      "TEXT": "Inilah, para bhikkhu, kebenaran mulia tentang penderitaan: kelahiran adalah penderitaan, penuaan adalah penderitaan, sakit adalah penderitaan, kematian adalah penderitaan; berkumpul dengan yang tidak disukai adalah penderitaan; berpisah dari yang disukai adalah penderitaan; tidak memperoleh apa yang diinginkan adalah penderitaan; singkatnya, lima kelompok kehidupan yang tunduk pada kemelekatan adalah penderitaan."
+    },
+    "AN_3_65": {
+      "REF": "AN 3.65",
+      "TEXT": "Wahai suku Kālāma, janganlah percaya hanya karena tradisi lisan, jangan karena garis keturunan, jangan karena kabar angin, jangan karena otoritas kitab suci, jangan semata-mata mengandalkan logika, jangan mengandalkan penalaran deduktif, jangan karena pertimbangan akal sehat belaka, jangan karena menerima suatu pandangan setelah merenungkannya, jangan karena penampilan seseorang yang tampak berwibawa, dan jangan berpikir ‘Petapa ini adalah guru yang kami hormati.’ Namun ketika kalian mengetahui sendiri: ‘Hal-hal ini tidak bajik, tercela, dicela oleh orang-orang bijak, dan apabila dilakukan akan membawa bahaya dan penderitaan’, maka tinggalkanlah hal-hal tersebut."
+    },
+    "DHAMMAPADA_1_1": {
+      "REF": "Dhammapada 1:1",
+      "TEXT": "Segala sesuatu yang membentuk diri kita adalah hasil dari apa yang kita pikirkan: didasarkan pada pikiran kita, tersusun dari pikiran kita. Apabila seseorang berbicara atau bertindak dengan pikiran yang buruk, penderitaan akan mengikutinya, bagaikan roda kereta yang mengikuti jejak kaki lembu yang menariknya."
+    },
+    "DHAMMAPADA_183_185": {
+      "REF": "Dhammapada 183–185",
+      "TEXT": "Tidak melakukan kejahatan, memupuk kebajikan, dan menyucikan pikiran — inilah Ajaran para Buddha. Praktik moral terbaik adalah kesabaran dan ketabahan; \"Nibbana adalah yang Tertinggi\", sabda para Buddha. Seorang bhikkhu tidak menyakiti orang lain; orang yang menyakiti orang lain bukanlah seorang bhikkhu. Tidak mencela, tidak menyakiti, mempraktikkan pengendalian diri sesuai dengan Pedoman Utama bagi para bhikkhu, bersikap sederhana dalam hal makanan, berdiam di tempat yang sunyi, serta menekuni konsentrasi luhur — inilah Ajaran para Buddha."
+    },
+    "JOSHUA_1_9": {
+      "REF": "Yosua 1:9",
+      "TEXT": "Kuatkan dan teguhkanlah hatimu. Janganlah kecut dan tawar hati, sebab TUHAN, Allahmu, menyertai engkau, ke mana pun engkau pergi."
+    },
+    "PSALM_23_1": {
+      "REF": "Mazmur 23:1",
+      "TEXT": "TUHAN adalah gembalaku, takkan kekurangan aku."
+    },
+    "1_CORINTHIANS_13_4_7": {
+      "REF": "1 Korintus 13:4–7",
+      "TEXT": "Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Ia tidak memegahkan diri dan tidak sombong. Ia tidak melakukan yang tidak sopan dan tidak mencari keuntungan diri sendiri. Ia tidak pemarah dan tidak menyimpan kesalahan orang lain. Ia tidak bersukacita karena ketidakadilan, tetapi karena kebenaran. Ia menutupi segala sesuatu, percaya segala sesuatu, mengharapkan segala sesuatu, sabar menanggung segala sesuatu."
+    },
+    "2_CORINTHIANS_9_6_8": {
+      "REF": "2 Korintus 9:6–8",
+      "TEXT": "Camkanlah ini: Orang yang menabur sedikit, akan menuai sedikit juga, dan orang yang menabur banyak, akan menuai banyak juga. Hendaklah masing-masing memberikan menurut kerelaan hatinya, jangan dengan sedih hati atau karena paksaan, sebab Allah mengasihi orang yang memberi dengan sukacita. Dan Allah sanggup melimpahkan segala kasih karunia kepada kamu, supaya kamu senantiasa berkecukupan di dalam segala sesuatu dan malah berkelebihan di dalam pelbagai kebajikan."
+    },
+    "1_JOHN_4_11_12": {
+      "REF": "1 Yohanes 4:11–12",
+      "TEXT": "Saudara-saudaraku yang kekasih, jikalau Allah sedemikian mengasihi kita, maka haruslah kita juga saling mengasihi. Tidak ada seorang pun yang pernah melihat Allah. Jika kita saling mengasihi, Allah tetap di dalam kita, dan kasih-Nya sempurna di dalam kita."
+    },
+    "PROVERBS_4_23": {
+      "REF": "Amsal 4:23",
+      "TEXT": "Jagalah hatimu dengan segala kewaspadaan, karena dari situlah terpancar kehidupan."
+    },
+    "LUKE_23_34": {
+      "REF": "Lukas 23:34",
+      "TEXT": "Yesus berkata: “Ya Bapa, ampunilah mereka, sebab mereka tidak tahu apa yang mereka perbuat.”"
+    },
+    "MARK_12_17": {
+      "REF": "Markus 12:17",
+      "TEXT": "Lalu kata Yesus kepada mereka: “Berikanlah kepada Kaisar apa yang wajib kamu berikan kepada Kaisar dan kepada Allah apa yang wajib kamu berikan kepada Allah.”"
+    },
+    "JOHN_13_34_35": {
+      "REF": "Yohanes 13:34–35",
+      "TEXT": "“Aku memberikan perintah baru kepada kamu, yaitu supaya kamu saling mengasihi; sama seperti Aku telah mengasihi kamu demikian pula kamu harus saling mengasihi. Dengan demikian semua orang akan tahu, bahwa kamu adalah murid-murid-Ku, yaitu jikalau kamu saling mengasihi.”"
+    },
+    "MATTHEW_5_44_45": {
+      "REF": "Matius 5:44–45",
+      "TEXT": "Tetapi Aku berkata kepadamu: Kasihilah musuhmu dan berdoalah bagi mereka yang menganiaya kamu. Karena dengan demikianlah kamu menjadi anak-anak Bapamu yang di sorga, yang menerbitkan matahari bagi orang yang jahat dan orang yang baik dan menurunkan hujan bagi orang yang benar dan orang yang tidak benar."
+    },
+    "MATTHEW_7_12": {
+      "REF": "Matius 7:12",
+      "TEXT": "Segala sesuatu yang kamu kehendaki supaya orang perbuat kepadamu, perbuatlah demikian juga kepada mereka. Itulah isi seluruh hukum Taurat dan kitab para nabi."
+    },
+    "MATTHEW_22_37_40": {
+      "REF": "Matius 22:37–40",
+      "TEXT": "Jawab Yesus kepadanya: “‘Kasihilah Tuhan, Allahmu, dengan segenap hatimu dan dengan segenap jiwamu dan dengan segenap akal budimu.’ Itulah hukum yang terutama dan yang pertama. Dan hukum yang kedua, yang sama dengan itu, ialah: ‘Kasihilah sesamamu manusia seperti dirimu sendiri.’ Pada kedua hukum inilah tergantung seluruh hukum Taurat dan kitab para nabi.”"
+    },
+    "MARK_15_33_34": {
+      "REF": "Markus 15:33–34",
+      "TEXT": "Pada jam dua belas, kegelapan meliputi seluruh daerah itu dan berlangsung sampai jam tiga. Dan pada jam tiga berserulah Yesus dengan suara nyaring: “Eloi, Eloi, lama sabakhtani?”, yang berarti: “Allahku, Allahku, mengapa Engkau meninggalkan Aku?”"
+    },
+    "HEBREWS_11_1_3": {
+      "REF": "Ibrani 11:1–3",
+      "TEXT": "Iman adalah dasar dari segala sesuatu yang kita harapkan dan bukti dari segala sesuatu yang tidak kita lihat. Sebab oleh imanlah telah diberikan kesaksian kepada nenek moyang kita. Karena iman kita mengerti, bahwa alam semesta telah dijadikan oleh firman Allah, sehingga apa yang kita lihat telah terjadi dari apa yang tidak dapat kita lihat."
+    },
+    "BHAGAVAD_GITA_18_66": {
+      "REF": "Bhagavad Gita 18.66",
+      "TEXT": "Tinggalkanlah segala bentuk dharma lainnya dan berserahlah kepada-Ku semata. Aku akan membebaskanmu dari segala dosa. Janganlah bersedih."
+    },
+    "RIGVEDA_10_129": {
+      "REF": "Rigveda 10.129",
+      "TEXT": "Pada masa itu tidak ada ketiadaan, tidak pula keberadaan, Tidak ada udara saat itu, tidak pula langit di atasnya. Apa yang menutupinya? Di manakah letaknya? Dalam lindungan siapa? Adakah saat itu samudra kosmik di kedalaman yang tak terduga?"
+    },
+    "BRIHADARANYAKA_UPANISHAD_1_3_28": {
+      "REF": "Brihadaranyaka Upanishad 1.3.28",
+      "TEXT": "Tuntunlah aku dari yang tidak nyata menuju yang nyata, dari kegelapan menuju terang, dari kematian menuju keabadian."
+    },
+    "RIGVEDA_1_164_46": {
+      "REF": "Rigveda 1.164.46",
+      "TEXT": "Kebenaran adalah satu; orang-orang bijak menyebutnya dengan banyak nama. /// Mereka menamai-Nya (Sang Surya) Indra, Mitra, Varuna, Agni, dan Dia adalah Garutmat surgawi yang bersayap indah, sebab para pendeta terpelajar menyebut yang satu dengan banyak nama sebagaimana mereka berbicara tentang Agni, Yama, Mātariśvan. /// Apa yang ada adalah Satu: para resi menyebutnya dengan berbagai nama /// Mereka memanggil-Nya Indra, Mitra, Varuṇa, Agni; dan Dia adalah Burung Ilahi, Garutmān yang bersayap kuat. Realitas itu Satu; mereka yang tercerahkan berbicara tentangnya dengan banyak cara—mereka menamainya Agni, Yama, Mātariśvan. /// Bagi yang Satu, para resi memberikan banyak sebutan"
+    },
+    "CHANDOGYA_UPANISHAD_6_8_7": {
+      "REF": "Chandogya Upanishad 6.8.7",
+      "TEXT": "‘Itulah yang paling halus dari segalanya, merupakan Diri dari semua ini. Itulah Kebenaran. Itulah Diri Sejati. Engkaulah Itu, wahai Śvetaketu.’ [Śvetaketu kemudian berkata,] ‘Tuan, mohon jelaskan hal ini kepadaku lagi.’ ‘Baiklah, Somya, aku akan menjelaskannya lagi,’ jawab ayahnya."
+    },
+    "BHAGAVAD_GITA_2_20_2_22": {
+      "REF": "Bhagavad Gita 2.20 & 2.22",
+      "TEXT": "Jiwa tidak pernah dilahirkan dan tidak pernah mati; setelah pernah ada, ia tidak pernah berhenti ada. Jiwa itu tidak lahir, kekal, abadi, dan tidak menua. Ia tidak binasa ketika tubuh binasa."
+    },
+    "BHAGAVAD_GITA_2_47": {
+      "REF": "Bhagavad Gita 2.47",
+      "TEXT": "Engkau berhak melaksanakan kewajiban yang telah ditentukan bagimu, tetapi engkau tidak berhak atas buah dari perbuatanmu. Jangan pernah menganggap dirimu sebagai penyebab dari hasil perbuatanmu, dan jangan pula terikat pada ketidakaktifan."
+    },
+    "BHAGAVAD_GITA_5_18": {
+      "REF": "Bhagavad Gita 5.18",
+      "TEXT": "Mereka yang sungguh-sungguh berpengetahuan, dengan mata pengetahuan ilahi, memandang dengan pandangan yang setara terhadap seorang Brahmana, seekor sapi, seekor gajah, seekor anjing, dan seorang pemakan anjing."
+    },
+    "BHAGAVAD_GITA_11_7": {
+      "REF": "Bhagavad Gita 11.7",
+      "TEXT": "Lihatlah sekarang, Arjuna, seluruh alam semesta, dengan segala yang bergerak dan tidak bergerak, terhimpun bersama di dalam wujud semesta-Ku. Apa pun lain yang ingin engkau lihat, amatilah semuanya di dalam wujud semesta ini."
+    },
+    "SURAH_AL_BAQARAH_2_286": {
+      "REF": "Surah Al-Baqarah (2:286)",
+      "TEXT": "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya. Baginya (pahala) dari kebajikan yang diusahakannya dan baginya (balasan) dari kejahatan yang diperbuatnya. ˹Orang-orang beriman berdoa,˺ “Ya Tuhan kami, janganlah Engkau hukum kami jika kami lupa atau kami melakukan kesalahan. Ya Tuhan kami, janganlah Engkau bebani kami dengan beban yang berat sebagaimana Engkau bebankan kepada orang-orang sebelum kami. Ya Tuhan kami, janganlah Engkau pikulkan kepada kami apa yang tidak sanggup kami memikulnya. Maafkanlah kami, ampunilah kami, dan rahmatilah kami. Engkaulah Penolong kami, maka tolonglah kami terhadap kaum yang kafir.”"
+    },
+    "SURAH_ASH_SHARH_94_5_6": {
+      "REF": "Surah Asy-Syarh (94:5–6)",
+      "TEXT": "Bukankah Kami telah melapangkan dadamu ˹wahai Nabi˺, dan Kami pun telah menurunkan bebanmu darimu yang memberatkan punggungmu, serta meninggikan sebutan (nama)mu bagimu? Maka sesungguhnya beserta kesulitan ada kemudahan."
+    },
+    "SURAH_AZ_ZUMAR_39_53": {
+      "REF": "Surah Az-Zumar (39:53)",
+      "TEXT": "Katakanlah ˹wahai Nabi bahwa Allah berfirman˺, “Wahai hamba-hamba-Ku yang melampaui batas terhadap diri mereka sendiri! Janganlah kamu berputus asa dari rahmat Allah. Sesungguhnya Allah mengampuni dosa-dosa semuanya. Sungguh, Dialah Yang Maha Pengampun, Maha Penyayang.”"
+    },
+    "SURAH_AL_FATIHAH_1_1_6": {
+      "REF": "Surah Al-Fatihah (1:1–6)",
+      "TEXT": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. Segala puji bagi Allah, Tuhan seluruh alam, Yang Maha Pengasih, Maha Penyayang, Pemilik hari pembalasan. Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan. Tunjukilah kami jalan yang lurus,"
+    },
+    "SURAH_AL_HUJURAT_49_13": {
+      "REF": "Surah Al-Hujurat (49:13)",
+      "TEXT": "Wahai manusia! Sungguh, Kami telah menciptakan kamu dari seorang laki-laki dan seorang perempuan, kemudian Kami jadikan kamu berbangsa-bangsa dan bersuku-suku agar kamu saling mengenal. Sesungguhnya yang paling mulia di antara kamu di sisi Allah ialah orang yang paling bertakwa. Sungguh, Allah Maha Mengetahui, Mahateliti."
+    },
+    "GENESIS_1_1_3": {
+      "REF": "Kejadian 1:1–3",
+      "TEXT": "Pada mulanya Allah menciptakan langit dan bumi. Bumi belum berbentuk dan kosong, gelap gulita menutupi samudra raya, dan Roh Allah melayang-layang di atas permukaan air. Berfirmanlah Allah: \"Jadilah terang.\" Lalu terang itu jadi."
+    },
+    "GENESIS_1_26_27": {
+      "REF": "Kejadian 1:26–27",
+      "TEXT": "Berfirmanlah Allah, \"Baiklah Kita menjadikan manusia menurut gambar dan rupa Kita, supaya mereka berkuasa atas ikan-ikan di laut dan burung-burung di udara dan atas ternak dan atas seluruh bumi dan atas segala binatang melata yang merayap di bumi.\" Maka Allah menciptakan manusia itu menurut gambar-Nya, menurut gambar Allah diciptakan-Nya dia; laki-laki dan perempuan diciptakan-Nya mereka."
+    },
+    "NUMBERS_23_19": {
+      "REF": "Bilangan 23:19",
+      "TEXT": "Allah bukanlah manusia, sehingga Ia berdusta, bukan anak manusia, sehingga Ia menyesal. Masakan Ia berfirman dan tidak melakukannya, atau berbicara dan tidak menepatinya?"
+    },
+    "DEUTERONOMY_16_20": {
+      "REF": "Ulangan 16:20",
+      "TEXT": "Keadilan, keadilanlah yang harus kaukejar, supaya engkau hidup dan memiliki negeri yang diberikan kepadamu oleh TUHAN, Allahmu."
+    },
+    "PROVERBS_19_17": {
+      "REF": "Amsal 19:17",
+      "TEXT": "Siapa menaruh belas kasihan kepada orang yang lemah, memiutangi TUHAN, yang akan membalas perbuatannya itu."
+    },
+    "LEVITICUS_19_18": {
+      "REF": "Imamat 19:18",
+      "TEXT": "Janganlah engkau menuntut balas, dan janganlah menaruh dendam terhadap orang-orang sebangsamu, melainkan kasihilah sesamamu manusia seperti dirimu sendiri; Akulah TUHAN."
+    },
+    "EXODUS_20_1_14": {
+      "REF": "Keluaran 20:1–14",
+      "TEXT": "Lalu Allah mengucapkan segala firman ini: \"Akulah Tuhan, Allahmu, yang membawa engkau keluar dari tanah Mesir, dari tempat perbudakan. Jangan ada padamu allah lain di hadapan-Ku. Jangan membuat bagimu patung yang menyerupai apa pun dan jangan menyembahnya. Jangan menyebut nama Tuhan Allahmu dengan sembarangan. Ingatlah dan kuduskanlah hari Sabat. Hormatilah ayahmu dan ibumu. Jangan membunuh. Jangan berzinah. Jangan mencuri. Jangan mengucapkan saksi dusta. Jangan mengingini rumah sesamamu atau apa pun yang dimilikinya.\""
+    },
+    "EXODUS_34_6_7": {
+      "REF": "Keluaran 34:6–7",
+      "TEXT": "Berjalanlah Tuhan lewat dari depannya dan berseru: \"Tuhan, Tuhan, Allah penyayang dan pengasih, panjang sabar, berlimpah kasih-Nya dan setia-Nya, yang meneguhkan kasih setia-Nya kepada beribu-ribu orang, yang mengampuni kesalahan, pelanggaran dan dosa; tetapi tidak membebaskan orang yang bersalah dari hukuman.\""
+    }
+  },
+  "LINKS_UI": {
+    "FOLDER": "Folder",
+    "LINKS": "Tautan",
+    "BACK": "← Kembali ke Tautan",
+    "URL": "URL",
+    "DESCRIPTION": "Deskripsi",
+    "FOLDERS": {
+      "coding": "Pemrograman",
+      "social-media": "Media Sosial",
+      "news": "Berita",
+      "games": "Permainan"
+    },
+    "DESCS": {
+      "github_com": "Hosting kode, repositori, dan kolaborasi sumber terbuka.",
+      "developer_mozilla_org": "Dokumentasi web untuk HTML, CSS, dan JavaScript.",
+      "stackoverflow_com": "Komunitas tanya jawab pemrograman.",
+      "www_instagram_com": "Platform berbagi foto dan video pendek.",
+      "www_reddit_com": "Forum diskusi dan komunitas berbasis topik.",
+      "www_youtube_com": "Streaming video dan kanal kreator.",
+      "apnews_com": "Laporan berita global independen.",
+      "www_bbc_com_news": "Berita internasional dan liputan dunia.",
+      "news_ycombinator_com": "Berita teknologi, startup, dan rekayasa perangkat lunak.",
+      "store_steampowered_com": "Toko dan komunitas game PC.",
+      "itch_io": "Pasar game independen dan game jam.",
+      "lichess_org": "Server catur daring gratis dan sumber terbuka."
+    }
+  },
+  "MUSIC_UI": {
+    "PLAY": "PUTAR",
+    "PAUSE": "JEDA"
+  },
+  "SCHEDULE_MODAL": {
+    "NEW_DAILY": "Tugas Harian Baru",
+    "NEW_WEEKLY": "Tugas Mingguan Baru",
+    "NEW_MONTHLY": "Tugas Bulanan Baru",
+    "TASK_PLACEHOLDER": "Nama tugas...",
+    "PRIORITY": "Prioritas:",
+    "LOW": "Rendah",
+    "MEDIUM": "Sedang",
+    "HIGH": "Tinggi",
+    "RECURRING_DAILY": "Berulang (reset setiap hari pukul 00.00)",
+    "RECURRING_WEEKLY": "Berulang (reset setiap Senin)",
+    "RECURRING_MONTHLY": "Berulang (reset tiap tanggal 1)",
+    "DUE_DATE": "Tenggat (opsional):",
+    "ADD": "Tambah",
+    "DELETE_TITLE": "Hapus Tugas?",
+    "CONFIRM_DELETE": "Konfirmasi Hapus"
+  },
+  "ABOUT_SITE_UI": {
+    "PAGES_VISITED": "Halaman Dikunjungi",
+    "MEDALS_UNLOCKED": "Medali Terbuka",
+    "INFO_P1": "Situs ini dibangun dengan Angular (TypeScript, HTML, SCSS) menggunakan Google Antigravity IDE. Berisi tulisan, permainan, animasi, musik, peta, foto, dan lainnya. Halaman yang belum dikunjungi ditandai segitiga merah di navigasi dan titik merah di peta situs. Kode sumber tersedia di sini:"
+  },
+  "CLOCK_UI": {
+    "TIME_ZONES": "Zona Waktu",
+    "CLOSE_TZ": "Tutup Zona Waktu",
+    "TIMER": "Pengatur Waktu",
+    "MIN": "Mnt",
+    "SEC": "Dtk",
+    "TIMES_UP": "Waktu habis!",
+    "START": "Mulai",
+    "PAUSE": "Jeda",
+    "RESET": "Reset",
+    "DEFAULT_CHECK": "Default ✓",
+    "SET_DEFAULT": "Atur Default",
+    "USE_LOCAL": "Gunakan Lokal"
+  },
+  "HOLIDAYS": {
+    "NEW_YEAR_S_DAY": "Tahun Baru",
+    "INAUGURATION_DAY": "Hari Pelantikan",
+    "GROUNDHOG_DAY": "Hari Groundhog",
+    "VALENTINE_S_DAY": "Hari Valentine",
+    "ST_PATRICK_S_DAY": "Hari St. Patrick",
+    "APRIL_FOOLS_DAY": "April Mop",
+    "TAX_DAY": "Hari Pajak",
+    "EARTH_DAY": "Hari Bumi",
+    "CINCO_DE_MAYO": "Cinco de Mayo",
+    "FLAG_DAY": "Hari Bendera",
+    "JUNETEENTH_NATIONAL_INDEPENDENCE_DAY": "Juneteenth",
+    "INDEPENDENCE_DAY": "Hari Kemerdekaan",
+    "PATRIOT_DAY": "Hari Patriot",
+    "HALLOWEEN": "Halloween",
+    "VETERANS_DAY": "Hari Veteran",
+    "CHRISTMAS_DAY": "Hari Natal",
+    "KWANZAA_FIRST_DAY": "Kwanzaa (Hari Pertama)",
+    "NEW_YEAR_S_EVE": "Malam Tahun Baru",
+    "MARTIN_LUTHER_KING_JR_DAY": "Hari MLK Jr.",
+    "SUPER_BOWL_SUNDAY": "Minggu Super Bowl",
+    "WASHINGTON_S_BIRTHDAY_PRESIDENTS_DAY": "Hari Presiden",
+    "MOTHER_S_DAY": "Hari Ibu",
+    "MEMORIAL_DAY": "Hari Pahlawan AS",
+    "FATHER_S_DAY": "Hari Ayah",
+    "LABOR_DAY": "Hari Buruh",
+    "INDIGENOUS_PEOPLES_DAY": "Hari Masyarakat Adat",
+    "ELECTION_DAY": "Hari Pemilu",
+    "THANKSGIVING_DAY": "Thanksgiving",
+    "EASTER_SUNDAY": "Minggu Paskah",
+    "GOOD_FRIDAY": "Jumat Agung",
+    "MARDI_GRAS": "Mardi Gras",
+    "LUNAR_NEW_YEAR": "Tahun Baru Imlek",
+    "EID_AL_FITR": "Idul Fitri",
+    "PASSOVER_FIRST_DAY": "Paskah Yahudi",
+    "ROSH_HASHANAH_FIRST_DAY": "Rosh Hashanah",
+    "YOM_KIPPUR": "Yom Kippur",
+    "DIWALI": "Diwali",
+    "HANUKKAH_FIRST_DAY": "Hanukkah"
+  },
+  "ACHIEVEMENTS": {
+    "LISTENER": {
+      "T": "Pendengar",
+      "D": "Putar sebuah lagu"
+    },
+    "TOP_1_PERCENT": {
+      "T": "Top 1%",
+      "D": "Putar semua lagu"
+    },
+    "ARCADE_KING": {
+      "T": "Raja Arkade",
+      "D": "Mainkan semua game di arkade"
+    },
+    "COUCH_COOP": {
+      "T": "Ko-op Sofa",
+      "D": "Mainkan semua game dalam mode multipemain"
+    },
+    "THINKER": {
+      "T": "Pemikir",
+      "D": "Mainkan semua game asah otak"
+    },
+    "GAMBLER": {
+      "T": "Penjudi",
+      "D": "Mainkan semua game kasino"
+    },
+    "CHAMP": {
+      "T": "Juara",
+      "D": "Menangkan sebuah game"
+    },
+    "GOAT": {
+      "T": "GOAT",
+      "D": "Menangkan 100 game"
+    },
+    "GAMER": {
+      "T": "Gamer",
+      "D": "Mainkan semua game"
+    },
+    "MATHEMATICIAN": {
+      "T": "Matematikawan",
+      "D": "Gunakan kalkulator atau grafik"
+    },
+    "EXPLORER": {
+      "T": "Penjelajah",
+      "D": "Kunjungi semua halaman di situs"
+    },
+    "CURIOUS_CLICKER": {
+      "T": "Pengklik penasaran",
+      "D": "Kunjungi halaman melalui bilah pencarian"
+    },
+    "HOME_SWEET_HOME": {
+      "T": "Rumah tercinta",
+      "D": "Gunakan halaman beranda"
+    },
+    "WAIT_A_SECOND": {
+      "T": "Tunggu sebentar",
+      "D": "Gunakan halaman kembali"
+    },
+    "ANIMATOR": {
+      "T": "Animator",
+      "D": "Lihat semua animasi"
+    },
+    "BELIEVER": {
+      "T": "Orang Beriman",
+      "D": "Kunjungi semua halaman iman"
+    },
+    "READER": {
+      "T": "Pembaca",
+      "D": "Buka sebuah buku di halaman Open Library"
+    },
+    "BALL_KNOWLEDGE": {
+      "T": "Pakar olahraga",
+      "D": "Lihat semua liga olahraga"
+    },
+    "PHOTOGRAPHER": {
+      "T": "Fotografer",
+      "D": "Lihat sebuah album foto"
+    },
+    "STUDENT": {
+      "T": "Pelajar",
+      "D": "Baca sebuah artikel"
+    },
+    "SCHOLAR": {
+      "T": "Cendekiawan",
+      "D": "Baca semua artikel"
+    },
+    "PEON": {
+      "T": "Pemula",
+      "D": "Baca sebuah puisi"
+    },
+    "POET": {
+      "T": "Penyair",
+      "D": "Baca semua puisi"
+    },
+    "QUOTER": {
+      "T": "Pengutip",
+      "D": "Baca sebuah kutipan"
+    },
+    "SOURCE": {
+      "T": "Sumber?",
+      "D": "Baca semua kutipan"
+    },
+    "SUMMER_READING": {
+      "T": "Bacaan musim panas",
+      "D": "Baca sebuah cerita pendek"
+    },
+    "LIBRARIAN": {
+      "T": "Pustakawan",
+      "D": "Baca semua cerita pendek"
+    },
+    "INVESTOR": {
+      "T": "Investor",
+      "D": "Lihat semua halaman keuangan"
+    },
+    "KNOW_IT_ALL": {
+      "T": "Serba tahu",
+      "D": "Cari sebuah kata di kamus"
+    },
+    "IM_LATE": {
+      "T": "Aku terlambat!",
+      "D": "Tambahkan item ke kalender Anda"
+    },
+    "TIK_TOK": {
+      "T": "Tik-tok",
+      "D": "Ubah tema jam Anda"
+    },
+    "SHOP_O_HAULIC": {
+      "T": "Gila belanja",
+      "D": "Kunjungi toko"
+    },
+    "ALCHEMIST": {
+      "T": "Alkemis",
+      "D": "Lakukan konversi"
+    },
+    "NOTE_TAKER": {
+      "T": "Pencatat",
+      "D": "Tulis di dalam catatan"
+    },
+    "PLANNER": {
+      "T": "Perencana",
+      "D": "Tambahkan item ke jadwal Anda"
+    },
+    "RAIN_MAN": {
+      "T": "Manusia hujan",
+      "D": "Cek cuaca"
+    },
+    "IM_WALKING_HERE": {
+      "T": "Awas, saya lewat!",
+      "D": "Lihat peta kereta bawah tanah"
+    },
+    "CIRCUMNAVIGATOR": {
+      "T": "Pengeliling dunia",
+      "D": "Kunjungi semua halaman peta"
+    },
+    "MY_STYLE": {
+      "T": "Gayaku",
+      "D": "Ubah tema di pengaturan"
+    },
+    "JOURNALIST": {
+      "T": "Jurnalis",
+      "D": "Lihat halaman berita"
+    },
+    "MILLIONAIRE": {
+      "T": "Jutawan",
+      "D": "Capai $1.000.000 di blackjack, lotre, rolet, atau mesin slot"
+    },
+    "SNAKE_EYES": {
+      "T": "Mata ular",
+      "D": "Lempar dadu kembar satu di permainan dadu"
+    },
+    "HIGH_ROLLER": {
+      "T": "Pemain besar",
+      "D": "Lempar lebih dari 27 di permainan dadu"
+    },
+    "FORCED": {
+      "T": "Terpaksa",
+      "D": "Tangkap pion secara en passant di catur"
+    },
+    "WHOOPS": {
+      "T": "Ups",
+      "D": "Masukkan bola 8 sebelum bola Anda yang lain di biliar"
+    },
+    "HIGH_FIVE": {
+      "T": "Tos",
+      "D": "Dapatkan lima berurutan di connect 4"
+    },
+    "SPEED_RACER": {
+      "T": "Pembalap cepat",
+      "D": "Selesaikan di bawah 25 detik di balapan"
+    },
+    "THREE_MUSKETEERS": {
+      "T": "3 musketeer",
+      "D": "Panggil satu dari setiap minion sekaligus di summoner"
+    },
+    "HUH": {
+      "T": "Hah?",
+      "D": "Seri 4 kali berturut-turut di batu gunting kertas"
+    },
+    "MATCHED": {
+      "T": "Cocok",
+      "D": "Selesaikan pencocokan dalam waktu kurang dari 90 detik"
+    },
+    "ALBERT": {
+      "T": "Albert",
+      "D": "Raih skor 60 di matematika"
+    },
+    "ADDER": {
+      "T": "Penjumlah",
+      "D": "Raih skor 30 di matematika"
+    },
+    "PSYCHIC": {
+      "T": "Peramal",
+      "D": "Tebak penebak kata dalam 1 percobaan"
+    },
+    "ITS_A_MATCH": {
+      "T": "Sangat cocok",
+      "D": "Selesaikan 20 teka-teki pencocokan"
+    },
+    "FLASH": {
+      "T": "Kilat",
+      "D": "Bereaksi di bawah 300 ms di reaksi"
+    },
+    "TRAVELER": {
+      "T": "Pelancong",
+      "D": "Klik semua 50 negara bagian berturut-turut di tebak negara bagian"
+    },
+    "GEOGRAPHER": {
+      "T": "Ahli geografi",
+      "D": "Klik semua 100 negara berturut-turut di tebak negara"
+    },
+    "SITE_SECURED": {
+      "T": "Area aman",
+      "D": "Menangkan minesweeper sulit dalam waktu kurang dari 300 detik"
+    },
+    "WIZ": {
+      "T": "Jagoan",
+      "D": "Selesaikan sudoku sulit"
+    },
+    "TILE_2048": {
+      "T": "2048",
+      "D": "Dapatkan 2048 di 2048"
+    },
+    "COMBO": {
+      "T": "Kombo",
+      "D": "Raih skor lebih dari 20.000 di match"
+    },
+    "RUG": {
+      "T": "Karpet",
+      "D": "Kalahkan rogue"
+    },
+    "SURVIVOR": {
+      "T": "Penyintas",
+      "D": "Kalahkan infection"
+    },
+    "VROOM": {
+      "T": "Ngeng",
+      "D": "Selesaikan 20 papan lalu lintas"
+    },
+    "FLAPPY": {
+      "T": "Mengepak",
+      "D": "Raih skor 20 di penguin fly"
+    },
+    "COLD_AS_ICE": {
+      "T": "Sedingin es",
+      "D": "Raih skor 4.000 di penguin slide"
+    },
+    "CLEAR": {
+      "T": "Bersih",
+      "D": "Raih skor 50.000 di tetris"
+    },
+    "SSSS": {
+      "T": "ssss",
+      "D": "Raih skor 1.000 di snake"
+    },
+    "TUCK_AND_ROLL": {
+      "T": "Berguling",
+      "D": "Berlari 1.500 m di parkour"
+    },
+    "TAKE_A_CHANCE": {
+      "T": "Ambil kesempatan",
+      "D": "Kunjungi halaman acak 20 kali"
+    }
+  },
+  "ADVENTURE": {
+    "kitchen": {
+      "TITLE": "Dapur",
+      "NODES": {
+        "start": {
+          "TEXT": "Kamu melangkah masuk ke dapur kabin kayu yang hangat. Kompor gas berdengung di samping perapian sementara kepulan asap lembut mengepul naik lewat cerobong batu.",
+          "CAPTION": "Dapur Kabin Kayu",
+          "O0": "Ambil keripik kentang",
+          "O1": "Buka kulkas",
+          "O2": "Tuang segelas air"
+        },
+        "chips_grab": {
+          "TEXT": "Kamu mengambil sebungkus keripik kentang keemasan yang gemerisik di atas meja kayu.",
+          "CAPTION": "Keripik Kentang",
+          "O0": "Makan keripik kentang"
+        },
+        "chips_eat": {
+          "TEXT": "Kres! Asin, renyah, sempurna sambil ditemani suara gemeretak lembut cerobong asap kabin di latar belakang.",
+          "CAPTION": "Camilan Renyah Selesai!"
+        },
+        "fridge": {
+          "TEXT": "Kamu membuka lebar pintu kulkas. Cahaya sejuknya menerangi sekotak telur, sebungkus bacon, dan sebuah apel merah segar.",
+          "CAPTION": "Di Dalam Kulkas",
+          "O0": "Keluarkan telur",
+          "O1": "Keluarkan bacon",
+          "O2": "Keluarkan apel"
+        },
+        "eggs_take": {
+          "TEXT": "Kamu meletakkan telur-telur segar itu di samping kompor gas. Mau dimasak seperti apa?",
+          "CAPTION": "Telur Segar",
+          "O0": "Goreng telur",
+          "O1": "Rebus telur"
+        },
+        "eggs_fried": {
+          "TEXT": "Mentega mendesis di wajan saat pinggiran telur berubah garing dengan kuning telur berwarna emas cerah.",
+          "CAPTION": "Telur Goreng Siap",
+          "O0": "Makan telur",
+          "O1": "Masak bacon juga"
+        },
+        "eggs_boiled": {
+          "TEXT": "Air bergolak pelan di panci atas kompor gas sampai telur matang sempurna.",
+          "CAPTION": "Telur Rebus Siap",
+          "O0": "Makan telur",
+          "O1": "Masak bacon juga"
+        },
+        "eat_eggs": {
+          "TEXT": "Hangat, gurih, dan menenangkan—sarapan telur kabin sederhana di dekat jendela bermandikan sinar matahari.",
+          "CAPTION": "Sarapan Telur Selesai!"
+        },
+        "bacon_after_eggs": {
+          "TEXT": "Setelah telur siap, kamu mengambil bacon dari kulkas. Mau dimasak dengan cara apa?",
+          "CAPTION": "Memasak Bacon",
+          "O0": "Goreng bacon",
+          "O1": "Masak bacon di microwave"
+        },
+        "bacon_fried_combo": {
+          "TEXT": "Bacon berdesis renyah di wajan besi tuang, memenuhi kabin kayu dengan aroma asap yang sedap.",
+          "CAPTION": "Bacon Goreng Siap",
+          "O0": "Makan telur dan bacon"
+        },
+        "bacon_microwaved_combo": {
+          "TEXT": "Ting! Bacon matang renyah dalam kurang dari dua menit, siap menemani telurmu.",
+          "CAPTION": "Bacon Cepat Siap",
+          "O0": "Makan telur dan bacon"
+        },
+        "bacon_take": {
+          "TEXT": "Kamu menaruh sebungkus bacon asap khas kabin ke atas meja dapur. Mau diolah bagaimana?",
+          "CAPTION": "Bacon Asap",
+          "O0": "Goreng bacon",
+          "O1": "Masak bacon di microwave"
+        },
+        "bacon_fried": {
+          "TEXT": "Irisan bacon tebal mendesis di wajan panas hingga garing dan cokelat keemasan.",
+          "CAPTION": "Bacon Goreng Siap",
+          "O0": "Makan bacon",
+          "O1": "Masak telur juga"
+        },
+        "bacon_microwaved": {
+          "TEXT": "Microwave berdengung lalu berbunyi—bacon renyah siap dalam sekejap!",
+          "CAPTION": "Bacon Microwave Siap",
+          "O0": "Makan bacon",
+          "O1": "Masak telur juga"
+        },
+        "eat_bacon": {
+          "TEXT": "Gurih, berasap, dan renyah—semua potongannya habis tak bersisa!",
+          "CAPTION": "Pesta Bacon Selesai!"
+        },
+        "eggs_after_bacon": {
+          "TEXT": "Sekarang kamu mengambil telur untuk melengkapi hidangan. Mau dimasak seperti apa?",
+          "CAPTION": "Memasak Telur",
+          "O0": "Goreng telur",
+          "O1": "Rebus telur"
+        },
+        "eggs_fried_combo": {
+          "TEXT": "Telur digoreng tepat di samping wajan bacon hangat—keemasan dan lezat.",
+          "CAPTION": "Telur Goreng Siap",
+          "O0": "Makan bacon dan telur"
+        },
+        "eggs_boiled_combo": {
+          "TEXT": "Telur selesai direbus tepat saat bacon mulai hangat di atas piring.",
+          "CAPTION": "Telur Rebus Siap",
+          "O0": "Makan bacon dan telur"
+        },
+        "eat_feast": {
+          "TEXT": "Sarapan kabin lengkap—telur, bacon renyah, dan cahaya matahari pagi yang hangat menyinari meja kayu!",
+          "CAPTION": "Sarapan Kabin Lengkap!"
+        },
+        "apple_take": {
+          "TEXT": "Kamu memilih sebuah apel merah segar yang mengilap dari laci kulkas.",
+          "CAPTION": "Apel Merah Segar",
+          "O0": "Makan apel langsung",
+          "O1": "Iris apel lalu makan"
+        },
+        "apple_eat": {
+          "TEXT": "Kamu menggigit besar apel yang renyah—manis, segar, dan berair!",
+          "CAPTION": "Camilan Apel Renyah!"
+        },
+        "apple_sliced": {
+          "TEXT": "Kamu mengiris apel dengan rapi di atas talenan kayu lalu menikmati setiap potongannya yang renyah di dekat jendela.",
+          "CAPTION": "Irisan Apel Sempurna!"
+        },
+        "water_pour": {
+          "TEXT": "Kamu memutar keran kuningan dan mengisi gelas bening dengan air pegunungan yang dingin.",
+          "CAPTION": "Segelas Air Dingin",
+          "O0": "Minum airnya"
+        },
+        "water_drink": {
+          "TEXT": "Air mata air kabin yang murni dan sedingin es—seketika menyegarkan!",
+          "CAPTION": "Segar & Terhidrasi!"
+        }
+      }
+    },
+    "maze": {
+      "TITLE": "Labirin",
+      "NODES": {
+        "start": {
+          "TEXT": "Di belakangmu tertutup rapat lagi. Saking gelapnya, kamu hampir tak bisa melihat tanaman merambat di sepanjang dinding.",
+          "CAPTION": "Lorong Tertutup",
+          "O0": "Belok kiri",
+          "O1": "Belok kanan"
+        },
+        "left_cold": {
+          "TEXT": "Dering itu terdengar lagi, kali ini disertai tabuhan genderang yang berbeda. Udara terasa makin dingin.",
+          "CAPTION": "Udara Makin Dingin",
+          "O0": "Belok kiri",
+          "O1": "Belok kanan"
+        },
+        "snake": {
+          "TEXT": "Seekor ular perak merayap di sepanjang tanaman merambat, mata merah darahnya menatap lurus ke arahmu.",
+          "CAPTION": "Ular Perak",
+          "O0": "Tangkap ularnya",
+          "O1": "Belok kanan: Panjat tanaman merambat"
+        },
+        "snake_grabbed": {
+          "TEXT": "Kamu menangkap ular perak itu—sisiknya yang dingin melilit erat pergelangan tanganmu sementara mata merahnya menyala tajam.",
+          "CAPTION": "Ular di Tangan",
+          "O0": "Banting ke tanah",
+          "O1": "Tutup matanya"
+        },
+        "snake_slam": {
+          "TEXT": "Ular itu memantul dari lantai lalu tiba-tiba lenyap kembali ke balik gelapnya tanaman merambat.",
+          "CAPTION": "Terbanting!",
+          "O0": "Ulangi"
+        },
+        "snake_key_door": {
+          "TEXT": "Dalam kepulan asap, ular itu berubah menjadi kunci merah panjang. Tanaman merambat tersibak dan sebuah pintu pun terlihat.",
+          "CAPTION": "Kunci Merah Panjang",
+          "O0": "Keluar dari labirin"
+        },
+        "maze_exit_door": {
+          "TEXT": "Kamu membuka pintu itu dengan kunci merah panjang lalu melangkah keluar menuju cahaya terang—kamu berhasil kabur dari labirin!",
+          "CAPTION": "Berhasil Keluar dari Labirin!"
+        },
+        "vines_engulfed": {
+          "TEXT": "Tanaman merambat mulai melilit. Sebelum kamu sempat berkedip, tubuhmu sudah terbungkus rapat. Kamu menoleh ke belakang dan...",
+          "CAPTION": "Ditelan Tanaman Merambat",
+          "O0": "Ulangi"
+        },
+        "pit": {
+          "TEXT": "Sebuah jurang gelap tanpa dasar yang terlihat.",
+          "CAPTION": "Jurang Tanpa Dasar",
+          "O0": "Belok kiri: Lompat",
+          "O1": "Belok kanan: Panjat tanaman merambat"
+        },
+        "pit_jump": {
+          "TEXT": "Jatuh tanpa henti. Dinding-dindingnya mendorongmu menjauh dengan lembut tiap kali kamu mendekat. Lama-kelamaan kamu mulai merasa lapar.",
+          "CAPTION": "Jatuh Selamanya"
+        },
+        "skeleton": {
+          "TEXT": "Sesosok kerangka, tapi terasa masih ada jiwa di dalamnya.",
+          "CAPTION": "Kerangka Berjiwa",
+          "O0": "Ambil tengkoraknya",
+          "O1": "Ambil tulang rusuknya"
+        },
+        "skeleton_skull": {
+          "TEXT": "Ia menjerit nyaring berulang-ulang, hingga akhirnya tulang-tulangnya runtuh tak bernyawa ke tanah.",
+          "CAPTION": "Tulang Tak Bernyawa",
+          "O0": "Belok kiri",
+          "O1": "Belok kanan"
+        },
+        "flame_tile": {
+          "TEXT": "Terdengar bunyi klik saat ubin di bawah kakimu turun beberapa sentimeter. Tornado api menyembur. Rasanya jelas tidak enak. Lalu...",
+          "CAPTION": "Tornado Api",
+          "O0": "Ulangi"
+        },
+        "waterfall": {
+          "TEXT": "Air terjun menderu kencang. Bagaimana mungkin sedetik lalu suaranya tak terdengar? Airnya terbelah mengitari lubang lebar, dan cahaya pucat menyinari permukaan air di bawah.",
+          "CAPTION": "Air Terjun Menderu",
+          "O0": "Merangkak masuk ke lubang",
+          "O1": "Lompat ke air terjun"
+        },
+        "crawl_hole": {
+          "TEXT": "Bahumu berhasil masuk, lalu kamu sadar tidak bisa mundur lagi.",
+          "CAPTION": "Terjebak di Lubang",
+          "O0": "Ulangi"
+        },
+        "beach_escape": {
+          "TEXT": "Kamu kesulitan bernapas, suara gemuruh ada di mana-mana. Lalu... tepian pantai, pasir di bawah kakimu. Sinar matahari memantul di ombak kecil. Pohon-pohon palem berdiri di dekat pantai.",
+          "CAPTION": "Pantai Pohon Palem!"
+        },
+        "skeleton_rib": {
+          "TEXT": "Kamu bergulat dengan kerangka itu. Saat mencoba menarik tanganmu kembali, tanganmu menempel erat di tulangnya. Seranganmu tak mempan sama sekali. Tak lama kemudian tanganmu yang lain ikut menempel. Selanjutnya...",
+          "CAPTION": "Menempel di Tulang",
+          "O0": "Ulangi"
+        }
+      }
+    },
+    "forest": {
+      "TITLE": "Hutan",
+      "NODES": {
+        "start": {
+          "TEXT": "Pepohonan di belakangmu telah tumbuh menutup rapat—kulit kayunya menyatu sempurna di tempat jalan setapak tadinya berada. Di atas, kabut pucat menggantung tak bergerak di antara pinus-pinus hitam.",
+          "CAPTION": "Pinus Tertutup",
+          "O0": "Ikuti pita merah yang terikat di dahan",
+          "O1": "Melangkah ke arah pohon cedar berongga",
+          "O2": "Berjalan menuju suara tetesan air"
+        },
+        "ribbon_trail": {
+          "TEXT": "Setiap lima puluh langkah, sehelai pita merah tua lainnya tergantung di dahan kering. Lalu kamu menyadari simpul-simpulnya masih terasa hangat.",
+          "CAPTION": "Pita Merah Tua",
+          "O0": "Lepas simpul pita berikutnya",
+          "O1": "Terus ikuti pita lebih jauh ke dalam"
+        },
+        "ribbon_untie": {
+          "TEXT": "Begitu simpulnya terlepas, setiap pita putus dari dahannya dan melesat naik ke kanopi hutan. Kabut pun turun hingga sebatas lututmu.",
+          "CAPTION": "Pita Terputus",
+          "O0": "Lari menuju cahaya biru di kejauhan",
+          "O1": "Rebahkan diri rata di atas jarum pinus"
+        },
+        "pine_sleep": {
+          "TEXT": "Kabut turun menyelimuti bahumu seperti selimut wol tebal. Ketika akhirnya kamu bangun duduk, dinding pinus yang menyatu itu berdiri tepat di hadapanmu.",
+          "CAPTION": "Tersesat di Kabut",
+          "O0": "Ulangi"
+        },
+        "lantern_clearing": {
+          "TEXT": "Sebuah lingkaran pohon birch putih. Di tengahnya tergeletak lentera besi tempa yang menyala dengan api biru hening, dan pintu palka berkarat di bawah alasnya.",
+          "CAPTION": "Tanah Lapang Birch",
+          "O0": "Buka pintu palka besi",
+          "O1": "Tiup padam api birunya"
+        },
+        "blue_ash": {
+          "TEXT": "Api itu lenyap dalam kilatan percikan dingin. Setiap pohon birch di sekelilingmu berubah hitam pekat, dan tanah lapang itu menutup rapat.",
+          "CAPTION": "Padam",
+          "O0": "Ulangi"
+        },
+        "root_cellar": {
+          "TEXT": "Tangga batu berkelok turun di bawah akar-akar yang kusut menuju ruang bawah tanah hangat beraroma asap kayu cedar dan hujan. Sebuah tangga spiral di ujung sana naik menuju cahaya siang.",
+          "CAPTION": "Ruang Bawah Akar",
+          "O0": "Naik menuju cahaya siang"
+        },
+        "porch_escape": {
+          "TEXT": "Kamu muncul di beranda kayu yang tenang menghadap lembah terbuka. Matahari pagi menghangatkan wajahmu—kamu berhasil keluar dari hutan!",
+          "CAPTION": "Matahari Terbit di Lembah!"
+        },
+        "hollow_cedar": {
+          "TEXT": "Batang pohon cedar ini cukup lebar untuk dimasuki. Ratusan lonceng kuningan mungil tergantung di kulit kayunya, hening total meski angin berhembus.",
+          "CAPTION": "Cedar Berongga",
+          "O0": "Bunyikan salah satu lonceng kuningan",
+          "O1": "Panjat pijakan di dalam batang pohon"
+        },
+        "bell_echo": {
+          "TEXT": "Satu nada jernih berdentang—lalu setiap lonceng di pohon itu menyahut serempak. Lantai di bawahmu runtuh dan menelanmu ke dalam lumut gelap.",
+          "CAPTION": "Gema Rongga",
+          "O0": "Ulangi"
+        },
+        "canopy_bridge": {
+          "TEXT": "Tinggi di atas kabut, sebuah jembatan tali bergoyang di antara pohon-pohon pinus tertinggi. Di seberang jurang, menara pantau api menyala keemasan melawan langit.",
+          "CAPTION": "Jembatan Kanopi",
+          "O0": "Seberangi jembatan tali",
+          "O1": "Condongkan badan melihat ke dalam kabut"
+        },
+        "mist_vertigo": {
+          "TEXT": "Kabut di bawah membelah seperti air, menarik keseimbanganmu bersamanya. Sebuah tali putus—dan kamu terbangun kembali di lantai hutan.",
+          "CAPTION": "Jatuh dari Kanopi",
+          "O0": "Ulangi"
+        },
+        "watchtower": {
+          "TEXT": "Kamu melangkah naik ke dek menara pantau api. Di balik batas pepohonan, lampu jalan raya berkilauan di udara jernih—dan tangga baja mengarah lurus turun ke jalan!",
+          "CAPTION": "Menara Pantau Api!"
+        },
+        "black_pond": {
+          "TEXT": "Sebuah kolam hitam bak cermin yang dikelilingi batu-batu putih. Di tengahnya, sebuah perahu dayung kayu kosong mengapung dengan lentera berkelip di haluannya.",
+          "CAPTION": "Kolam Hitam",
+          "O0": "Masuk ke air menuju perahu dayung",
+          "O1": "Jalan mengitari tepian batu putih"
+        },
+        "rowboat_wade": {
+          "TEXT": "Air itu mencengkeram sepatumu seperti minyak dingin. Baru setengah jalan, lentera itu padam dan sesuatu yang dingin melilit pergelangan kakimu.",
+          "CAPTION": "Tarik ke Dalam",
+          "O0": "Ulangi"
+        },
+        "stone_circle": {
+          "TEXT": "Di seberang tepian, tujuh batu putih berdiri bagaikan gerbang. Di baliknya, hutan pinus menipis—kamu mencium aroma udara laut dan mendengar ombak pecah di bawah.",
+          "CAPTION": "Gerbang Batu Putih",
+          "O0": "Melangkah di antara batu-batu putih",
+          "O1": "Ambil salah satu batu putih"
+        },
+        "stone_curse": {
+          "TEXT": "Batu itu berubah sedingin es di telapak tanganmu. Suara ombak lenyap, dan pinus-pinus hitam kembali mengepungmu.",
+          "CAPTION": "Kutukan Batu",
+          "O0": "Ulangi"
+        },
+        "cliff_escape": {
+          "TEXT": "Kamu melangkah menembus gerbang batu putih menuju tebing pesisir yang berangin. Cahaya bintang berkilau di atas samudra luas—kamu berhasil kabur dari hutan!",
+          "CAPTION": "Tebing Pesisir!"
+        }
+      }
+    }
+  },
+  "TAROT_CARDS": {
+    "major-0": {
+      "NAME": "Si Bodoh",
+      "ARCANA": "Mayor",
+      "MSG": "Babak yang benar-benar baru sedang terbuka tepat di hadapanmu. Percayai rasa ingin tahumu, bawa bekal seperlunya, dan ambil langkah pertama bahkan sebelum seluruh jalan terlihat.",
+      "K0": "Awal Baru",
+      "K1": "Lompatan Iman",
+      "K2": "Kekaguman"
+    },
+    "major-1": {
+      "NAME": "Sang Pesulap",
+      "ARCANA": "Mayor",
+      "MSG": "Semua alat yang kamu butuhkan sudah ada di atas meja. Salurkan idemu menjadi tindakan nyata hari ini—fokusmu dapat mengubah percikan awal menjadi sesuatu yang berwujud.",
+      "K0": "Keterampilan",
+      "K1": "Manifestasi",
+      "K2": "Fokus"
+    },
+    "major-2": {
+      "NAME": "Pendeta Agung",
+      "ARCANA": "Mayor",
+      "MSG": "Berhentilah sejenak sebelum terburu-buru masuk ke dalam kebisingan. Pengamatan yang tenang akan menyingkap apa yang disembunyikan kata-kata, dan naluri pertamamu lebih tajam daripada yang kamu kira.",
+      "K0": "Intuisi",
+      "K1": "Misteri",
+      "K2": "Suara Hati"
+    },
+    "major-3": {
+      "NAME": "Sang Permaisuri",
+      "ARCANA": "Mayor",
+      "MSG": "Rawat apa yang kamu cintai dan biarkan tumbuh subur. Ini adalah momen yang penuh kesuburan bagi seni, kehangatan, kenyamanan, dan menyaksikan usaha yang sabar bermekaran.",
+      "K0": "Kelimpahan",
+      "K1": "Kreativitas",
+      "K2": "Pertumbuhan"
+    },
+    "major-4": {
+      "NAME": "Sang Kaisar",
+      "ARCANA": "Mayor",
+      "MSG": "Hadirkan keteraturan di tengah kekacauan dengan batasan yang jelas dan tekad yang mantap. Fondasi kokoh yang dibangun sekarang akan menopang segala hal yang datang berikutnya.",
+      "K0": "Struktur",
+      "K1": "Kepemimpinan",
+      "K2": "Stabilitas"
+    },
+    "major-5": {
+      "NAME": "Sang Hierofan",
+      "ARCANA": "Mayor",
+      "MSG": "Bersandarlah pada keterampilan yang sudah teruji, pengetahuan bersama, atau mentor yang tepercaya. Terkadang cara yang tak lekang waktu berhasil karena telah diuji oleh generasi ke generasi.",
+      "K0": "Tradisi",
+      "K1": "Kebijaksanaan",
+      "K2": "Bimbingan"
+    },
+    "major-6": {
+      "NAME": "Sepasang Kekasih",
+      "ARCANA": "Mayor",
+      "MSG": "Keselarasan antara hati dan nilai hidup menjadi sorotan utama. Pilihlah apa yang benar-benar selaras dengan jati dirimu, bukan sekadar apa yang terasa mudah.",
+      "K0": "Harmoni",
+      "K1": "Pilihan",
+      "K2": "Koneksi"
+    },
+    "major-7": {
+      "NAME": "Kereta Perang",
+      "ARCANA": "Mayor",
+      "MSG": "Pegang kendali erat-erat dan melajulah maju dengan percaya diri. Kekuatan yang berlawanan dapat menarik bersama ketika kamu berkomitmen pada satu arah yang jelas.",
+      "K0": "Momentum",
+      "K1": "Kemenangan",
+      "K2": "Tekad Kuat"
+    },
+    "major-8": {
+      "NAME": "Kekuatan",
+      "ARCANA": "Mayor",
+      "MSG": "Kekuatan sejati itu tenang, bukan berisik. Hadapi tantangan dengan keyakinan yang mantap dan kebaikan hati—ketekunan selalu mengalahkan kekuatan kasar.",
+      "K0": "Keberanian",
+      "K1": "Kesabaran",
+      "K2": "Kekuatan Lembut"
+    },
+    "major-9": {
+      "NAME": "Sang Pertapa",
+      "ARCANA": "Mayor",
+      "MSG": "Menyingkirlah sejenak dari keramaian agar lenteramu sendiri dapat bersinar. Sedikit waktu tenang akan membantumu melihat tonggak berikutnya dengan jelas.",
+      "K0": "Refleksi",
+      "K1": "Kejernihan",
+      "K2": "Kesendirian"
+    },
+    "major-10": {
+      "NAME": "Roda Keberuntungan",
+      "ARCANA": "Mayor",
+      "MSG": "Roda sedang berputar dengan cara yang tak terduga. Tetaplah gesit dan sambut waktu yang tepat—perubahan sedang membawa momentum segar.",
+      "K0": "Siklus",
+      "K1": "Keberuntungan",
+      "K2": "Titik Balik"
+    },
+    "major-11": {
+      "NAME": "Keadilan",
+      "ARCANA": "Mayor",
+      "MSG": "Timbanglah fakta dengan jujur dan junjung tinggi apa yang benar. Akuntabilitas yang jelas dan keputusan yang seimbang akan meluruskan segalanya.",
+      "K0": "Keadilan",
+      "K1": "Kebenaran",
+      "K2": "Keseimbangan"
+    },
+    "major-12": {
+      "NAME": "Orang Tergantung",
+      "ARCANA": "Mayor",
+      "MSG": "Balikkan sudut pandangmu terhadap masalah ini. Apa yang terasa seperti penundaan sebenarnya sedang memberimu sudut pandang tepat yang sebelumnya terlewat.",
+      "K0": "Perspektif",
+      "K1": "Jeda",
+      "K2": "Melepaskan"
+    },
+    "major-13": {
+      "NAME": "Kematian",
+      "ARCANA": "Mayor",
+      "MSG": "Satu babak lama telah sampai di akhirnya agar sesuatu yang lebih cerah dapat dimulai. Lepaskan apa yang sudah tidak lagi cocok dan beri ruang bagi fajar baru.",
+      "K0": "Transformasi",
+      "K1": "Pembaruan",
+      "K2": "Penutupan"
+    },
+    "major-14": {
+      "NAME": "Kesederhanaan",
+      "ARCANA": "Mayor",
+      "MSG": "Padukan bagian-bagian hidupmu yang kontras dengan tangan yang mantap. Keseimbangan, moderasi, dan langkah yang tenang sedang menciptakan sesuatu yang lebih kuat.",
+      "K0": "Harmoni",
+      "K1": "Kesabaran",
+      "K2": "Alkimia"
+    },
+    "major-15": {
+      "NAME": "Sang Iblis",
+      "ARCANA": "Mayor",
+      "MSG": "Sadari kebiasaan atau kekhawatiran apa pun yang memegang kendali lebih besar atas dirimu daripada yang seharusnya. Rantainya lebih longgar daripada yang terlihat—melangkahlah bebas.",
+      "K0": "Godaan",
+      "K1": "Keterikatan",
+      "K2": "Kesadaran"
+    },
+    "major-16": {
+      "NAME": "Menara",
+      "ARCANA": "Mayor",
+      "MSG": "Kilatan mendadak menyingkirkan asumsi-asumsi yang rapuh. Meski mengejutkan, guncangan itu menyisakan langit terbuka tempat kamu dapat membangun kembali dengan lebih kuat.",
+      "K0": "Terobosan",
+      "K1": "Kebenaran Mendadak",
+      "K2": "Awal Ulang"
+    },
+    "major-17": {
+      "NAME": "Bintang",
+      "ARCANA": "Mayor",
+      "MSG": "Embuskan napas dan pandanglah ke atas—kejernihan, ketenangan, dan optimisme yang tenang sedang kembali. Terus curahkan hatimu pada hal yang memberimu harapan.",
+      "K0": "Harapan",
+      "K1": "Inspirasi",
+      "K2": "Penyembuhan"
+    },
+    "major-18": {
+      "NAME": "Bulan",
+      "ARCANA": "Mayor",
+      "MSG": "Tidak semuanya tampak bening di bawah sinar rembulan, dan itu tidak apa-apa. Melangkahlah dengan hati-hati, percayai nalurimu, dan biarkan imajinasimu berbicara.",
+      "K0": "Mimpi",
+      "K1": "Misteri",
+      "K2": "Imajinasi"
+    },
+    "major-19": {
+      "NAME": "Matahari",
+      "ARCANA": "Mayor",
+      "MSG": "Kehangatan, rasa percaya diri, dan energi yang cerah mengelilingimu. Bagikan antusiasmemu dengan bebas—ini adalah kartu langit cerah dan perayaan.",
+      "K0": "Kebahagiaan",
+      "K1": "Kesuksesan",
+      "K2": "Vitalitas"
+    },
+    "major-20": {
+      "NAME": "Penghakiman",
+      "ARCANA": "Mayor",
+      "MSG": "Dengarkan panggilan untuk naik ke tingkat berikutnya. Maafkan kesalahan masa lalu, kumpulkan pelajaran yang kamu dapat, dan jawablah dengan penuh keyakinan.",
+      "K0": "Kebangkitan",
+      "K1": "Panggilan",
+      "K2": "Pembaruan"
+    },
+    "major-21": {
+      "NAME": "Dunia",
+      "ARCANA": "Mayor",
+      "MSG": "Sebuah siklus besar mencapai lingkaran penuhnya dengan penuh kemenangan. Rayakan seberapa jauh perjalananmu dan bersiaplah menyambut cakrawala yang jauh lebih luas.",
+      "K0": "Penyelesaian",
+      "K1": "Pemenuhan",
+      "K2": "Keutuhan"
+    },
+    "minor-cups-1": {
+      "NAME": "As Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah anugerah segar dan peluang murni di ranah ini—sambutlah awal yang baru. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Percikan Murni",
+      "K2": "Emosi"
+    },
+    "minor-cups-2": {
+      "NAME": "Dua Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Dua jalan atau dua orang bertemu dalam dialog. Harmoni hadir dari keseimbangan yang bijaksana. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Keseimbangan",
+      "K2": "Emosi"
+    },
+    "minor-cups-3": {
+      "NAME": "Tiga Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Kerja sama awal dan perluasan kreatif mulai menunjukkan hasil yang nyata. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Pertumbuhan",
+      "K2": "Emosi"
+    },
+    "minor-cups-4": {
+      "NAME": "Empat Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Berhentilah sejenak untuk mensyukuri pijakan yang kokoh dan jaga kedamaian yang telah kamu bangun. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Stabilitas",
+      "K2": "Emosi"
+    },
+    "minor-cups-5": {
+      "NAME": "Lima Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Gesekan menguji keteguhan hatimu—gunakan tantangan ini untuk mengenali apa yang benar-benar penting. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Tantangan",
+      "K2": "Emosi"
+    },
+    "minor-cups-6": {
+      "NAME": "Enam Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Kedermawanan, nostalgia, dan perjalanan yang lebih mulus memulihkan momentum dirimu. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Harmoni",
+      "K2": "Emosi"
+    },
+    "minor-cups-7": {
+      "NAME": "Tujuh Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Tetaplah cerdik dan sabar. Amati dengan saksama sebelum menentukan langkah berikutnya. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Strategi",
+      "K2": "Emosi"
+    },
+    "minor-cups-8": {
+      "NAME": "Delapan Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Usaha yang terfokus dan kemajuan pesat membawamu melampaui batas-batas lama. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Penguasaan",
+      "K2": "Emosi"
+    },
+    "minor-cups-9": {
+      "NAME": "Sembilan Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Kamu sudah berdiri dekat puncak—banggalah pada ketangguhan dirimu. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Pemenuhan",
+      "K2": "Emosi"
+    },
+    "minor-cups-10": {
+      "NAME": "Sepuluh Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah siklus penuh mencapai titik akhir, membawa pelajaran berharga dan penutupan yang tuntas. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Puncak Siklus",
+      "K2": "Emosi"
+    },
+    "minor-cups-11": {
+      "NAME": "Pelayan Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Rasa ingin tahu yang ceria dan sebuah pesan mengejutkan mengajakmu untuk menjelajah dan belajar. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Rasa Ingin Tahu",
+      "K2": "Emosi"
+    },
+    "minor-cups-12": {
+      "NAME": "Ksatria Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Momentum yang berani mendorongmu maju—arahkan energi itu dengan tujuan yang jelas. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Pencarian",
+      "K2": "Emosi"
+    },
+    "minor-cups-13": {
+      "NAME": "Ratu Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Pimpin dengan kepercayaan diri yang tenang, empati, dan penguasaan atas dunia batinmu. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Kebijaksanaan",
+      "K2": "Emosi"
+    },
+    "minor-cups-14": {
+      "NAME": "Raja Cawan",
+      "ARCANA": "Minor",
+      "MSG": "Kepemimpinan yang matang dan visi yang mantap mengubah pengalaman menjadi dampak yang bertahan lama. Ikuti apa yang terasa tulus di dalam hati dan hubunganmu.",
+      "SUIT": "Cawan",
+      "K0": "Cawan",
+      "K1": "Kendali",
+      "K2": "Emosi"
+    },
+    "minor-pentacles-1": {
+      "NAME": "As Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah anugerah segar dan peluang murni di ranah ini—sambutlah awal yang baru. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Percikan Murni",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-2": {
+      "NAME": "Dua Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Dua jalan atau dua orang bertemu dalam dialog. Harmoni hadir dari keseimbangan yang bijaksana. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Keseimbangan",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-3": {
+      "NAME": "Tiga Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Kerja sama awal dan perluasan kreatif mulai menunjukkan hasil yang nyata. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Pertumbuhan",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-4": {
+      "NAME": "Empat Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Berhentilah sejenak untuk mensyukuri pijakan yang kokoh dan jaga kedamaian yang telah kamu bangun. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Stabilitas",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-5": {
+      "NAME": "Lima Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Gesekan menguji keteguhan hatimu—gunakan tantangan ini untuk mengenali apa yang benar-benar penting. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Tantangan",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-6": {
+      "NAME": "Enam Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Kedermawanan, nostalgia, dan perjalanan yang lebih mulus memulihkan momentum dirimu. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Harmoni",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-7": {
+      "NAME": "Tujuh Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Tetaplah cerdik dan sabar. Amati dengan saksama sebelum menentukan langkah berikutnya. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Strategi",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-8": {
+      "NAME": "Delapan Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Usaha yang terfokus dan kemajuan pesat membawamu melampaui batas-batas lama. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Penguasaan",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-9": {
+      "NAME": "Sembilan Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Kamu sudah berdiri dekat puncak—banggalah pada ketangguhan dirimu. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Pemenuhan",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-10": {
+      "NAME": "Sepuluh Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah siklus penuh mencapai titik akhir, membawa pelajaran berharga dan penutupan yang tuntas. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Puncak Siklus",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-11": {
+      "NAME": "Pelayan Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Rasa ingin tahu yang ceria dan sebuah pesan mengejutkan mengajakmu untuk menjelajah dan belajar. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Rasa Ingin Tahu",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-12": {
+      "NAME": "Ksatria Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Momentum yang berani mendorongmu maju—arahkan energi itu dengan tujuan yang jelas. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Pencarian",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-13": {
+      "NAME": "Ratu Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Pimpin dengan kepercayaan diri yang tenang, empati, dan penguasaan atas dunia batinmu. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Kebijaksanaan",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-pentacles-14": {
+      "NAME": "Raja Pentakel",
+      "ARCANA": "Minor",
+      "MSG": "Kepemimpinan yang matang dan visi yang mantap mengubah pengalaman menjadi dampak yang bertahan lama. Langkah yang mantap dan praktis akan membuahkan hasil nyata.",
+      "SUIT": "Pentakel",
+      "K0": "Pentakel",
+      "K1": "Kendali",
+      "K2": "Keahlian, Kerja"
+    },
+    "minor-swords-1": {
+      "NAME": "As Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah anugerah segar dan peluang murni di ranah ini—sambutlah awal yang baru. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Percikan Murni",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-2": {
+      "NAME": "Dua Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Dua jalan atau dua orang bertemu dalam dialog. Harmoni hadir dari keseimbangan yang bijaksana. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Keseimbangan",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-3": {
+      "NAME": "Tiga Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Kerja sama awal dan perluasan kreatif mulai menunjukkan hasil yang nyata. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Pertumbuhan",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-4": {
+      "NAME": "Empat Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Berhentilah sejenak untuk mensyukuri pijakan yang kokoh dan jaga kedamaian yang telah kamu bangun. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Stabilitas",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-5": {
+      "NAME": "Lima Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Gesekan menguji keteguhan hatimu—gunakan tantangan ini untuk mengenali apa yang benar-benar penting. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Tantangan",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-6": {
+      "NAME": "Enam Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Kedermawanan, nostalgia, dan perjalanan yang lebih mulus memulihkan momentum dirimu. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Harmoni",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-7": {
+      "NAME": "Tujuh Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Tetaplah cerdik dan sabar. Amati dengan saksama sebelum menentukan langkah berikutnya. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Strategi",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-8": {
+      "NAME": "Delapan Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Usaha yang terfokus dan kemajuan pesat membawamu melampaui batas-batas lama. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Penguasaan",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-9": {
+      "NAME": "Sembilan Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Kamu sudah berdiri dekat puncak—banggalah pada ketangguhan dirimu. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Pemenuhan",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-10": {
+      "NAME": "Sepuluh Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah siklus penuh mencapai titik akhir, membawa pelajaran berharga dan penutupan yang tuntas. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Puncak Siklus",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-11": {
+      "NAME": "Pelayan Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Rasa ingin tahu yang ceria dan sebuah pesan mengejutkan mengajakmu untuk menjelajah dan belajar. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Rasa Ingin Tahu",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-12": {
+      "NAME": "Ksatria Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Momentum yang berani mendorongmu maju—arahkan energi itu dengan tujuan yang jelas. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Pencarian",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-13": {
+      "NAME": "Ratu Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Pimpin dengan kepercayaan diri yang tenang, empati, dan penguasaan atas dunia batinmu. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Kebijaksanaan",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-swords-14": {
+      "NAME": "Raja Pedang",
+      "ARCANA": "Minor",
+      "MSG": "Kepemimpinan yang matang dan visi yang mantap mengubah pengalaman menjadi dampak yang bertahan lama. Tembus kebingungan dengan pikiran yang jernih dan kata-kata yang jujur.",
+      "SUIT": "Pedang",
+      "K0": "Pedang",
+      "K1": "Kendali",
+      "K2": "Pikiran, Kebenaran"
+    },
+    "minor-wands-1": {
+      "NAME": "As Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah anugerah segar dan peluang murni di ranah ini—sambutlah awal yang baru. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Percikan Murni",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-2": {
+      "NAME": "Dua Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Dua jalan atau dua orang bertemu dalam dialog. Harmoni hadir dari keseimbangan yang bijaksana. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Keseimbangan",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-3": {
+      "NAME": "Tiga Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Kerja sama awal dan perluasan kreatif mulai menunjukkan hasil yang nyata. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Pertumbuhan",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-4": {
+      "NAME": "Empat Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Berhentilah sejenak untuk mensyukuri pijakan yang kokoh dan jaga kedamaian yang telah kamu bangun. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Stabilitas",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-5": {
+      "NAME": "Lima Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Gesekan menguji keteguhan hatimu—gunakan tantangan ini untuk mengenali apa yang benar-benar penting. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Tantangan",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-6": {
+      "NAME": "Enam Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Kedermawanan, nostalgia, dan perjalanan yang lebih mulus memulihkan momentum dirimu. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Harmoni",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-7": {
+      "NAME": "Tujuh Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Tetaplah cerdik dan sabar. Amati dengan saksama sebelum menentukan langkah berikutnya. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Strategi",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-8": {
+      "NAME": "Delapan Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Usaha yang terfokus dan kemajuan pesat membawamu melampaui batas-batas lama. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Penguasaan",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-9": {
+      "NAME": "Sembilan Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Kamu sudah berdiri dekat puncak—banggalah pada ketangguhan dirimu. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Pemenuhan",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-10": {
+      "NAME": "Sepuluh Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Sebuah siklus penuh mencapai titik akhir, membawa pelajaran berharga dan penutupan yang tuntas. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Puncak Siklus",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-11": {
+      "NAME": "Pelayan Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Rasa ingin tahu yang ceria dan sebuah pesan mengejutkan mengajakmu untuk menjelajah dan belajar. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Rasa Ingin Tahu",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-12": {
+      "NAME": "Ksatria Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Momentum yang berani mendorongmu maju—arahkan energi itu dengan tujuan yang jelas. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Pencarian",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-13": {
+      "NAME": "Ratu Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Pimpin dengan kepercayaan diri yang tenang, empati, dan penguasaan atas dunia batinmu. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Kebijaksanaan",
+      "K2": "Gairah, Energi"
+    },
+    "minor-wands-14": {
+      "NAME": "Raja Tongkat",
+      "ARCANA": "Minor",
+      "MSG": "Kepemimpinan yang matang dan visi yang mantap mengubah pengalaman menjadi dampak yang bertahan lama. Bawa antusiasme yang berani dan semangat kreatif ke dalam hal yang membuatmu bersemangat.",
+      "SUIT": "Tongkat",
+      "K0": "Tongkat",
+      "K1": "Kendali",
+      "K2": "Gairah, Energi"
+    }
+  },
+  "NEWS_UI": {
+    "TOP": "Teratas",
+    "BEST": "Terbaik",
+    "NEW": "Terbaru",
+    "HOT": "Populer",
+    "TOP_TODAY": "Teratas Hari Ini",
+    "REFRESH": "Muat Ulang",
+    "LOADING": "Memuat...",
+    "RETRY": "Coba Lagi",
+    "NO_ARTICLES": "Tidak ada artikel ditemukan.",
+    "ALL_SOURCES": "Semua Sumber",
+    "TODAY": "Hari Ini",
+    "SELECTED": "Pilihan",
+    "EVENTS": "Peristiwa",
+    "BIRTHS": "Kelahiran",
+    "DEATHS": "Kematian",
+    "HOLIDAYS": "Hari Libur"
+  },
+  "WIKI_UI": {
+    "PLACEHOLDER": "Cari artikel Wikipedia apa saja...",
+    "SEARCH": "CARI",
+    "READER_VIEW": "MODE BACA",
+    "RAW_WIKITEXT": "WIKITEKS MENTAH",
+    "LOADING": "Memuat artikel dari Wikipedia...",
+    "DID_YOU_MEAN": "Maksud Anda:",
+    "OPEN_WIKI": "Buka di Wikipedia ↗"
+  }
+}

@@ -1,10 +1,11 @@
 <div class="about-site-page">
   <div class="tab-bar">
-    <button [class.active]="activeTab === 'sitemap'" (click)="activeTab = 'sitemap'">Site Map</button>
-    <button [class.active]="activeTab === 'achievements'" (click)="activeTab = 'achievements'">Achievements</button>
-    <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">Info</button>
-    <button [class.active]="activeTab === 'patch-notes'" (click)="activeTab = 'patch-notes'">Patch Notes</button>
-    <button [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">Settings</button>
+    <button [class.active]="activeTab === 'sitemap'" (click)="activeTab = 'sitemap'">{{ 'ABOUT.TABS.SITEMAP' | translate }}</button>
+    <button [class.active]="activeTab === 'achievements'" (click)="activeTab = 'achievements'">{{ 'ABOUT.TABS.ACHIEVEMENTS' | translate }}</button>
+    <button [class.active]="activeTab === 'info'" (click)="activeTab = 'info'">{{ 'ABOUT.TABS.INFO' | translate }}</button>
+    <button [class.active]="activeTab === 'patch-notes'" (click)="activeTab = 'patch-notes'">{{ 'ABOUT.TABS.PATCH_NOTES' | translate }}</button>
+    <button [class.active]="activeTab === 'settings'" (click)="activeTab = 'settings'">{{ 'ABOUT.TABS.SETTINGS' | translate }}</button>
+    <button [class.active]="activeTab === 'language'" (click)="activeTab = 'language'">{{ 'ABOUT.TABS.LANGUAGE' | translate }}</button>
   </div>
 
   @if (activeTab === 'sitemap') {
@@ -67,9 +68,9 @@
           @if (isUnvisited(n.route)) {
           <circle [attr.cx]="n.x + 125" [attr.cy]="n.y - 52" r="14" fill="#ff0000" stroke="#000000" stroke-width="3" />
           }
-          @for (line of splitLabel(n.label); track line; let li = $index; let total = $count) {
+          @for (line of splitLabel(translateNodeLabel(n.label)); track line; let li = $index; let total = $count) {
           <text [attr.x]="n.x" [attr.y]="n.y + (total === 1 ? 14 : li === 0 ? -8 : 34)" text-anchor="middle"
-            [attr.fill]="nodeTextColor(n.depth)" [attr.font-size]="labelFontSize(n.label)" font-weight="bold">
+            [attr.fill]="nodeTextColor(n.depth)" [attr.font-size]="labelFontSize(translateNodeLabel(n.label))" font-weight="bold">
             {{ line }}
           </text>
           }
@@ -83,7 +84,7 @@
     <div class="achievements-meter-card">
       <div class="meter-row">
         <div class="meter-label">
-          <span class="meter-title">Pages Visited</span>
+          <span class="meter-title">{{ 'ABOUT_SITE_UI.PAGES_VISITED' | translate }}</span>
           <span class="meter-count">{{ visitedPageCount }} / {{ totalPageCount }} ({{ visitedPercent }}%)</span>
         </div>
         <div class="meter-bar">
@@ -91,7 +92,7 @@
         </div>
       </div>
       <div class="medals-summary">
-        <span class="medals-badge">{{ unlockedCount }} / {{ achievementsList.length }} Medals Unlocked</span>
+        <span class="medals-badge">{{ unlockedCount }} / {{ achievementsList.length }} {{ 'ABOUT_SITE_UI.MEDALS_UNLOCKED' | translate }}</span>
       </div>
     </div>
 
@@ -320,8 +321,8 @@
               }
             </svg>
           </div>
-          <h3 class="medal-title">{{ a.title }}</h3>
-          <p class="medal-desc">{{ a.description }}</p>
+          <h3 class="medal-title">{{ ('ACHIEVEMENTS.' + a.id.toUpperCase() + '.T') | translate }}</h3>
+          <p class="medal-desc">{{ ('ACHIEVEMENTS.' + a.id.toUpperCase() + '.D') | translate }}</p>
         </div>
       }
     </div>
@@ -330,11 +331,7 @@
   <div class="info-blank">
     <div class="info-card">
       <p>
-        This site is built on Angular (TypeScript, HTML, SCSS) using Google's Antigravity IDE.
-        The site contains writing, games, animation, music, maps, photos and more.
-        Unvisited pages are marked with red triangles in the main navigation, and red dots on the site map.
-        The site is design for computers. Some features may be unavailable or altered on mobile devices.
-        The source code can be viewed here:
+        {{ 'ABOUT_SITE_UI.INFO_P1' | translate }}
         <a href="https://github.com/jayboo414/jays-site" target="_blank"
           rel="noopener noreferrer">github.com/jayboo414/jays-site</a>
       </p>
@@ -371,85 +368,130 @@ SOFTWARE.</pre>
       <pre class="patch-notes-text">{{ patchNotes }}</pre>
     </div>
   </div>
+  } @else if (activeTab === 'language') {
+  <div class="cookies-panel">
+    <div class="cookies-card">
+      <div class="theme-settings">
+        <h3 class="theme-heading">{{ 'LANGUAGE.TITLE' | translate }}</h3>
+        <p class="theme-indicator">
+          {{ 'LANGUAGE.CURRENT' | translate }}:
+          <strong>{{ langService.currentOption().nativeName }} ({{ langService.currentOption().locale }})</strong>
+        </p>
+        <p style="margin:0;font-size:0.95rem;font-weight:600;max-width:720px;">
+          {{ 'LANGUAGE.DESCRIPTION' | translate }}
+        </p>
+        <div class="settings-grid" style="margin-top:0.9rem;">
+          @for (lang of langService.languages; track lang.code) {
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="langService.currentCode() === lang.code"
+              style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.65rem 1rem;"
+              (click)="selectLanguage(lang.code)"
+            >
+              <span>{{ lang.nativeName }}</span>
+              <small style="opacity:0.78;font-weight:700;">{{ lang.englishName }} · {{ lang.locale }}</small>
+            </button>
+          }
+        </div>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;align-items:center;">
+          <button type="button" class="toggle-btn" (click)="useBrowserLanguage()">
+            {{ 'LANGUAGE.AUTO_DETECT' | translate }}
+          </button>
+        </div>
+        <hr class="settings-divider" style="width:100%;" />
+        <div class="settings-grid" style="text-align:left;">
+          <div class="setting-row">
+            <span class="setting-label">{{ 'LANGUAGE.DATE_PREVIEW' | translate }}:</span>
+            <strong>{{ langService.formatDate(previewDate, { dateStyle: 'full' }) }}</strong>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">{{ 'LANGUAGE.NUMBER_PREVIEW' | translate }}:</span>
+            <strong>{{ langService.formatNumber(1234567.89) }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   } @else if (activeTab === 'settings') {
   <div class="cookies-panel">
     <div class="cookies-card">
       <div class="theme-settings">
-        <h3 class="theme-heading">Navigation Bars</h3>
-        <p class="theme-indicator">Current theme: <strong>{{ navThemeLabel }}</strong></p>
+        <h3 class="theme-heading">{{ 'SETTINGS.NAV_BARS' | translate }}</h3>
+        <p class="theme-indicator">{{ 'SETTINGS.CURRENT_THEME' | translate }}: <strong>{{ navThemeLabel }}</strong></p>
         <div class="theme-buttons">
           <button type="button" class="toggle-btn" [class.active]="navTheme === 'light'" (click)="setNavTheme('light')">
-            Light Mode
+            {{ 'SETTINGS.LIGHT_MODE' | translate }}
           </button>
           <button type="button" class="toggle-btn" [class.active]="navTheme === 'dark'" (click)="setNavTheme('dark')">
-            Dark Mode
+            {{ 'SETTINGS.DARK_MODE' | translate }}
           </button>
           <button type="button" class="toggle-btn" [class.active]="navTheme === 'default'"
             (click)="setNavTheme('default')">
-            Default
+            {{ 'SETTINGS.DEFAULT' | translate }}
           </button>
           <button type="button" class="toggle-btn" [class.active]="navTheme === 'custom'"
             (click)="setNavTheme('custom')">
-            Custom
+            {{ 'SETTINGS.CUSTOM' | translate }}
           </button>
         </div>
         <div class="settings-grid">
         <div class="setting-row">
-          <span class="setting-label">Custom Background Color</span>
+          <span class="setting-label">{{ 'SETTINGS.CUSTOM_BG_COLOR' | translate }}</span>
           <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <button type="button" class="toggle-btn" (click)="confirmCustomNavBgColor()">Confirm</button>
+            <button type="button" class="toggle-btn" (click)="confirmCustomNavBgColor()">{{ 'SETTINGS.CONFIRM' | translate }}</button>
             <app-color-picker [value]="customNavBgColor" (colorChange)="setDraftNavBgColor($event)"
               ariaLabel="Custom nav bar background color" />
           </div>
         </div>
         <div class="setting-row">
-          <span class="setting-label">Custom Text Color</span>
+          <span class="setting-label">{{ 'SETTINGS.CUSTOM_TEXT_COLOR' | translate }}</span>
           <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <button type="button" class="toggle-btn" (click)="confirmCustomNavTextColor()">Confirm</button>
+            <button type="button" class="toggle-btn" (click)="confirmCustomNavTextColor()">{{ 'SETTINGS.CONFIRM' | translate }}</button>
             <app-color-picker [value]="customNavTextColor" (colorChange)="setDraftNavTextColor($event)"
               ariaLabel="Custom nav bar text color" />
           </div>
         </div>
         <div class="setting-row">
-          <span class="setting-label">Infinite Scroll on Nav Bars</span>
+          <span class="setting-label">{{ 'SETTINGS.INFINITE_SCROLL' | translate }}</span>
           <button type="button" class="toggle-btn" [class.active]="!infiniteScrollDisabled"
             (click)="toggleInfiniteScroll()">
-            {{ infiniteScrollDisabled ? 'Off' : 'On' }}
+            {{ (infiniteScrollDisabled ? 'SETTINGS.OFF' : 'SETTINGS.ON') | translate }}
           </button>
         </div>
         <div class="setting-row">
-          <span class="setting-label">Disable Nav Bar Hover</span>
+          <span class="setting-label">{{ 'SETTINGS.DISABLE_HOVER' | translate }}</span>
           <button type="button" class="toggle-btn" [class.active]="navHoverDisabled"
             (click)="toggleNavHover()">
-            {{ navHoverDisabled ? 'On' : 'Off' }}
+            {{ (navHoverDisabled ? 'SETTINGS.ON' : 'SETTINGS.OFF') | translate }}
           </button>
         </div>
         </div>
         <div class="setting-row" style="margin-top: 0.75rem;">
-          <span class="setting-label">Hover Arrow</span>
+          <span class="setting-label">{{ 'SETTINGS.HOVER_ARROW' | translate }}</span>
           <div class="theme-buttons" style="margin-top: 0;">
             <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'default'"
               (click)="setNavArrowStyle('default')">
-              Default
+              {{ 'SETTINGS.DEFAULT' | translate }}
             </button>
             <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'black'"
               (click)="setNavArrowStyle('black')">
-              Black
+              {{ 'SETTINGS.BLACK' | translate }}
             </button>
             <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'white'"
               (click)="setNavArrowStyle('white')">
-              White
+              {{ 'SETTINGS.WHITE' | translate }}
             </button>
             <button type="button" class="toggle-btn" [class.active]="navArrowStyle === 'custom'"
               (click)="setNavArrowStyle('custom')">
-              Custom
+              {{ 'SETTINGS.CUSTOM' | translate }}
             </button>
           </div>
         </div>
         <div class="setting-row">
-          <span class="setting-label">Custom Hover Arrow Color</span>
+          <span class="setting-label">{{ 'SETTINGS.CUSTOM_ARROW_COLOR' | translate }}</span>
           <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <button type="button" class="toggle-btn" (click)="confirmCustomNavArrowColor()">Confirm</button>
+            <button type="button" class="toggle-btn" (click)="confirmCustomNavArrowColor()">{{ 'SETTINGS.CONFIRM' | translate }}</button>
             <app-color-picker [value]="customNavArrowColor" (colorChange)="setDraftNavArrowColor($event)"
               ariaLabel="Custom hover arrow color" />
           </div>
@@ -464,69 +506,73 @@ SOFTWARE.</pre>
       </div>
       <hr class="settings-divider" />
       <div class="theme-settings">
-        <h3 class="theme-heading">Background</h3>
+        <h3 class="theme-heading">{{ 'SETTINGS.BACKGROUND' | translate }}</h3>
         <div class="theme-buttons">
           <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'default'"
             (click)="setSiteBgTheme('default')">
-            Default
+            {{ 'SETTINGS.DEFAULT' | translate }}
           </button>
           <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'white'"
             (click)="setSiteBgTheme('white')">
-            White
+            {{ 'SETTINGS.WHITE' | translate }}
           </button>
           <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'black'"
             (click)="setSiteBgTheme('black')">
-            Black
+            {{ 'SETTINGS.BLACK' | translate }}
           </button>
           <button type="button" class="toggle-btn" [class.active]="siteBgTheme === 'custom'"
             (click)="setSiteBgTheme('custom')">
-            Custom
+            {{ 'SETTINGS.CUSTOM' | translate }}
           </button>
         </div>
-        <div class="setting-row" style="margin-top: 0.75rem;">
-          <span class="setting-label">Custom Site Background</span>
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <button type="button" class="toggle-btn" (click)="confirmCustomSiteBgColor()">Confirm</button>
-            <app-color-picker [value]="customSiteBgColor" (colorChange)="setDraftSiteBgColor($event)"
-              ariaLabel="Custom site background color" />
+        <div class="settings-grid">
+          <div class="setting-row">
+            <span class="setting-label">{{ 'SETTINGS.CUSTOM_SITE_BG' | translate }}</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <button type="button" class="toggle-btn" (click)="confirmCustomSiteBgColor()">{{ 'SETTINGS.CONFIRM' | translate }}</button>
+              <app-color-picker [value]="customSiteBgColor" (colorChange)="setDraftSiteBgColor($event)"
+                ariaLabel="Custom site background color" />
+            </div>
           </div>
-        </div>
-        <div class="setting-row">
-          <span class="setting-label">Custom Header Text Color</span>
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <button type="button" class="toggle-btn" (click)="confirmCustomSiteHeaderTextColor()">Confirm</button>
-            <app-color-picker [value]="customSiteHeaderTextColor" (colorChange)="setDraftSiteHeaderTextColor($event)"
-              ariaLabel="Custom persistent header text color" />
+          <div class="setting-row">
+            <span class="setting-label">{{ 'SETTINGS.CUSTOM_HEADER_TEXT' | translate }}</span>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <button type="button" class="toggle-btn" (click)="confirmCustomSiteHeaderTextColor()">{{ 'SETTINGS.CONFIRM' | translate }}</button>
+              <app-color-picker [value]="customSiteHeaderTextColor" (colorChange)="setDraftSiteHeaderTextColor($event)"
+                ariaLabel="Custom persistent header text color" />
+            </div>
           </div>
         </div>
       </div>
       <hr class="settings-divider" />
       <div class="theme-settings">
-        <h3 class="theme-heading">Loading Rocket</h3>
-        <div class="setting-row">
-          <span class="setting-label">Disable Loading Rocket</span>
-          <button type="button" class="toggle-btn" [class.active]="loadingRocketDisabled"
-            (click)="toggleLoadingRocket()">
-            {{ loadingRocketDisabled ? 'On' : 'Off' }}
-          </button>
+        <h3 class="theme-heading">{{ 'SETTINGS.LOADING_ROCKET' | translate }}</h3>
+        <div class="settings-grid">
+          <div class="setting-row">
+            <span class="setting-label">{{ 'SETTINGS.DISABLE_ROCKET' | translate }}</span>
+            <button type="button" class="toggle-btn" [class.active]="loadingRocketDisabled"
+              (click)="toggleLoadingRocket()">
+              {{ (loadingRocketDisabled ? 'SETTINGS.ON' : 'SETTINGS.OFF') | translate }}
+            </button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">{{ 'SETTINGS.USE_OLD_ROCKET' | translate }}</span>
+            <button type="button" class="toggle-btn" [class.active]="oldLoadingRocketEnabled"
+              (click)="toggleOldLoadingRocket()">
+              {{ (oldLoadingRocketEnabled ? 'SETTINGS.ON' : 'SETTINGS.OFF') | translate }}
+            </button>
+          </div>
         </div>
         <div class="setting-row">
-          <span class="setting-label">Use Old Loading Rocket</span>
-          <button type="button" class="toggle-btn" [class.active]="oldLoadingRocketEnabled"
-            (click)="toggleOldLoadingRocket()">
-            {{ oldLoadingRocketEnabled ? 'On' : 'Off' }}
-          </button>
-        </div>
-        <div class="setting-row">
-          <span class="setting-label">Loading Bar Background</span>
+          <span class="setting-label">{{ 'SETTINGS.LOADING_BAR_BG' | translate }}</span>
           <div class="theme-buttons">
             <button type="button" class="toggle-btn" [class.active]="loadingBarStyle === 'space'"
               (click)="setLoadingBarStyle('space')">
-              Space
+              {{ 'SETTINGS.SPACE' | translate }}
             </button>
             <button type="button" class="toggle-btn" [class.active]="loadingBarStyle === 'gradient'"
               (click)="setLoadingBarStyle('gradient')">
-              Gradient
+              {{ 'SETTINGS.GRADIENT' | translate }}
             </button>
           </div>
         </div>
@@ -555,69 +601,69 @@ SOFTWARE.</pre>
             }
           </div>
           <button type="button" class="toggle-btn" (click)="launchSampleRocket()">
-            🚀 Launch Sample Rocket
+            🚀 {{ 'SETTINGS.LAUNCH_SAMPLE_ROCKET' | translate }}
           </button>
         </div>
       </div>
       <hr class="settings-divider" />
       <div class="theme-settings pets-settings-section">
-        <h3 class="theme-heading">Path Bar Pets (Computer Only)</h3>
+        <h3 class="theme-heading">{{ 'SETTINGS.PETS_TITLE' | translate }}</h3>
         <div class="settings-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
           <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:center;">
             <button type="button" class="toggle-btn" [class.active]="enabledPets.penguin"
               (click)="togglePet('penguin')">
-              🐧 Penguin: {{ enabledPets.penguin ? 'On' : 'Off' }}
+              🐧 {{ 'SETTINGS.PET_NAMES.PENGUIN' | translate }}: {{ (enabledPets.penguin ? 'SETTINGS.ON' : 'SETTINGS.OFF') | translate }}
             </button>
             <div class="theme-buttons" style="margin-top:0;">
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.penguin === 0" (click)="setPetColor('penguin', 0)">Classic</button>
+                [class.active]="petColors.penguin === 0" (click)="setPetColor('penguin', 0)">{{ 'SETTINGS.PET_COLORS.CLASSIC' | translate }}</button>
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.penguin === 1" (click)="setPetColor('penguin', 1)">Royal</button>
+                [class.active]="petColors.penguin === 1" (click)="setPetColor('penguin', 1)">{{ 'SETTINGS.PET_COLORS.ROYAL' | translate }}</button>
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.penguin === 2" (click)="setPetColor('penguin', 2)">Frost</button>
+                [class.active]="petColors.penguin === 2" (click)="setPetColor('penguin', 2)">{{ 'SETTINGS.PET_COLORS.FROST' | translate }}</button>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:center;">
             <button type="button" class="toggle-btn" [class.active]="enabledPets.dog"
               (click)="togglePet('dog')">
-              🐶 Dog: {{ enabledPets.dog ? 'On' : 'Off' }}
+              🐶 {{ 'SETTINGS.PET_NAMES.DOG' | translate }}: {{ (enabledPets.dog ? 'SETTINGS.ON' : 'SETTINGS.OFF') | translate }}
             </button>
             <div class="theme-buttons" style="margin-top:0;">
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.dog === 0" (click)="setPetColor('dog', 0)">Golden</button>
+                [class.active]="petColors.dog === 0" (click)="setPetColor('dog', 0)">{{ 'SETTINGS.PET_COLORS.GOLDEN' | translate }}</button>
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.dog === 1" (click)="setPetColor('dog', 1)">Choco</button>
+                [class.active]="petColors.dog === 1" (click)="setPetColor('dog', 1)">{{ 'SETTINGS.PET_COLORS.CHOCO' | translate }}</button>
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.dog === 2" (click)="setPetColor('dog', 2)">Husky</button>
+                [class.active]="petColors.dog === 2" (click)="setPetColor('dog', 2)">{{ 'SETTINGS.PET_COLORS.HUSKY' | translate }}</button>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:center;">
             <button type="button" class="toggle-btn" [class.active]="enabledPets.cat"
               (click)="togglePet('cat')">
-              🐱 Cat: {{ enabledPets.cat ? 'On' : 'Off' }}
+              🐱 {{ 'SETTINGS.PET_NAMES.CAT' | translate }}: {{ (enabledPets.cat ? 'SETTINGS.ON' : 'SETTINGS.OFF') | translate }}
             </button>
             <div class="theme-buttons" style="margin-top:0;">
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.cat === 0" (click)="setPetColor('cat', 0)">Orange</button>
+                [class.active]="petColors.cat === 0" (click)="setPetColor('cat', 0)">{{ 'SETTINGS.PET_COLORS.ORANGE' | translate }}</button>
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.cat === 1" (click)="setPetColor('cat', 1)">Midnight</button>
+                [class.active]="petColors.cat === 1" (click)="setPetColor('cat', 1)">{{ 'SETTINGS.PET_COLORS.MIDNIGHT' | translate }}</button>
               <button type="button" class="toggle-btn" style="padding:0.2rem 0.55rem;font-size:0.8rem;min-width:0;"
-                [class.active]="petColors.cat === 2" (click)="setPetColor('cat', 2)">Lilac</button>
+                [class.active]="petColors.cat === 2" (click)="setPetColor('cat', 2)">{{ 'SETTINGS.PET_COLORS.LILAC' | translate }}</button>
             </div>
           </div>
         </div>
         <div class="sample-path-bar" aria-label="Sample path bar with enabled pets">
           <app-path-bar-pets />
-          <span class="sample-path-text">Home / About / Site</span>
+          <span class="sample-path-text">{{ 'NAV.HOME' | translate }} / {{ 'NAV.ABOUT' | translate }} / {{ 'ABOUT.TABS.SETTINGS' | translate }}</span>
         </div>
       </div>
       <hr class="settings-divider" />
-      <p>{{ cookieMessage }}</p>
+      <p>{{ 'SETTINGS.STORAGE_MESSAGE' | translate }}</p>
       <p>
-        <a routerLink="/privacy">Privacy Policy</a> · <a routerLink="/terms">Terms of Use</a>
+        <a routerLink="/privacy">{{ 'COMMON.PRIVACY_POLICY' | translate }}</a> · <a routerLink="/terms">{{ 'COMMON.TERMS_OF_USE' | translate }}</a>
       </p>
       <button class="reset-cookies-btn" (click)="showResetConfirm = true">
-        {{ cookiesCleared ? 'Site Data Reset!' : 'Reset Site Data' }}
+        {{ (cookiesCleared ? 'SETTINGS.SITE_DATA_RESET' : 'SETTINGS.RESET_SITE_DATA') | translate }}
       </button>
     </div>
   </div>
@@ -626,10 +672,10 @@ SOFTWARE.</pre>
   @if (showResetConfirm) {
   <div class="confirm-backdrop" (click)="showResetConfirm = false">
     <div class="confirm-box" (click)="$event.stopPropagation()">
-      <p>Reset all cookies and saved site data?</p>
+      <p>{{ 'SETTINGS.RESET_CONFIRM_MSG' | translate }}</p>
       <div class="confirm-actions">
-        <button class="confirm-btn danger" (click)="confirmResetCookies()">Confirm</button>
-        <button class="confirm-btn" (click)="showResetConfirm = false">Cancel</button>
+        <button class="confirm-btn danger" (click)="confirmResetCookies()">{{ 'COMMON.CONFIRM' | translate }}</button>
+        <button class="confirm-btn" (click)="showResetConfirm = false">{{ 'COMMON.CANCEL' | translate }}</button>
       </div>
     </div>
   </div>

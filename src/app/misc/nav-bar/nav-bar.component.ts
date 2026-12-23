@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { NavTheme, UserDataService } from '../../services/user-data.service';
 
 @Component({
@@ -15,7 +16,18 @@ export class NavBarComponent {
   @Input() bgImage: string = '';
   @Input() fontSize?: string;
 
-  constructor(private userData: UserDataService) {}
+  constructor(
+    private userData: UserDataService,
+    private translate: TranslateService
+  ) {}
+
+  get displayTitle(): string {
+    const raw = (this.title || '').trim();
+    if (!raw) return '';
+    const key = `NAV.${raw.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+    const translated = this.translate.instant(key);
+    return translated && translated !== key ? translated : raw;
+  }
 
   get isVisited(): boolean {
     return this.userData.isNavVisited(this.link);

@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SoundEffectsService } from '../../services/sound-effects.service';
 
 @Component({
   selector: 'app-mute-button',
   standalone: true,
+  imports: [TranslatePipe],
   template: `
     <button class="mute-btn" (click)="sfx.toggleMute()">
-      {{ sfx.isMuted ? 'UNMUTE SFX' : 'MUTE SFX' }}
+      {{ (sfx.isMuted ? 'GAMES_UI.UNMUTE_SFX' : 'GAMES_UI.MUTE_SFX') | translate }}
     </button>
   `,
   styles: [`

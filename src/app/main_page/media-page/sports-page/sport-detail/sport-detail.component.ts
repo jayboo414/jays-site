@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AchievementsService } from '../../../../services/achievements.service';
 
 export type SportKey = 'soccer' | 'football' | 'basketball' | 'baseball' | 'hockey' | 'tennis';
@@ -494,7 +495,7 @@ const SPORT_DATA: Record<SportKey, SportInfo> = {
 @Component({
   selector: 'app-sport-detail',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './sport-detail.component.html',
   styleUrl: './sport-detail.component.scss'
 })

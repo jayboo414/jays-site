@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ContentRowComponent } from '../../../../misc/content-row/content-row.component';
 import { UserDataService } from '../../../../services/user-data.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export interface QuoteItem {
   title: string;
@@ -483,7 +484,7 @@ export const QUOTES: QuoteItem[] = [
 @Component({
   selector: 'app-quotes-page',
   standalone: true,
-  imports: [ContentRowComponent],
+  imports: [ContentRowComponent, TranslatePipe],
   templateUrl: './quotes-page.component.html',
   styleUrl: './quotes-page.component.scss'
 })

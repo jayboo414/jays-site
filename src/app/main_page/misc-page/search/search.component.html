@@ -1,7 +1,7 @@
 <section class="search-page" aria-label="Google Programmable Search">
   <header class="search-header">
-    <h1>SEARCH</h1>
-    <p class="subtitle">Powered by Google Programmable Search Engine</p>
+    <h1>{{ 'NAV.SEARCH' | translate }}</h1>
+    <p class="subtitle">{{ 'MISC_UI.SEARCH_POWERED' | translate }}</p>
   </header>
 
   @if (!engineId) {
@@ -44,7 +44,7 @@
           which receives your IP address and may set third-party cookies or display ads. See our
           <a routerLink="/privacy">Privacy Policy</a>.
         </p>
-        <button type="button" class="apply-btn" (click)="allowEmbed()">Load Google Search</button>
+        <button type="button" class="apply-btn" (click)="allowEmbed()">{{ 'MISC_UI.LOAD_SEARCH' | translate }}</button>
       </div>
     }
     <div #cseHost class="cse-host"></div>

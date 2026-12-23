@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AchievementsService } from '../../../services/achievements.service';
 
 interface Phonetic {
@@ -54,7 +55,7 @@ const HISTORY_STORAGE_KEY = 'jays_site_dictionary_history';
 @Component({
   selector: 'app-dictionary',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './dictionary.component.html',
   styleUrl: './dictionary.component.scss'
 })

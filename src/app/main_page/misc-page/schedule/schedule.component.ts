@@ -1,6 +1,7 @@
 import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AchievementsService } from '../../../services/achievements.service';
 
 export type Timeframe = 'daily' | 'weekly' | 'monthly';
@@ -26,7 +27,7 @@ const MAX_ITEMS_PER_TIMEFRAME = 30;
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './schedule.component.html',
   styleUrl: './schedule.component.scss'
 })

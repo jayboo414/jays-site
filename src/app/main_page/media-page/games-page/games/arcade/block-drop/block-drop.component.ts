@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChil
 import { UserDataService } from '../../../../../../services/user-data.service';
 import { AchievementsService } from '../../../../../../services/achievements.service';
 import { MuteButtonComponent } from '../../../../../../misc/mute-button/mute-button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SoundEffectsService } from '../../../../../../services/sound-effects.service';
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
 
@@ -22,7 +23,7 @@ const COLORS = ['#78e03c', '#00ffff', '#ff00ff', '#ffe600', '#ff3b30', '#3b82f6'
 @Component({
   selector: 'app-block-drop',
   standalone: true,
-  imports: [GameInstructionsComponent, MuteButtonComponent],
+  imports: [GameInstructionsComponent, MuteButtonComponent, TranslatePipe],
   templateUrl: './block-drop.component.html',
   styleUrl: './block-drop.component.scss'
 })

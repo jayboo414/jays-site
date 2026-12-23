@@ -1,17 +1,17 @@
 <div class="conv-container">
   <form class="converter-card" (ngSubmit)="convert()">
-    <h1 class="card-title">Unit Conversions</h1>
+    <h1 class="card-title">{{ 'MISC_UI.UNIT_CONVERSIONS' | translate }}</h1>
 
     <div class="converter-row">
       <div class="field-group">
-        <label for="from-input">From</label>
+        <label for="from-input">{{ 'MISC_UI.FROM' | translate }}</label>
         <input
           id="from-input"
           type="text"
           inputmode="decimal"
           [(ngModel)]="fromValue"
           name="fromValue"
-          placeholder="Enter value"
+          [placeholder]="'MISC_UI.ENTER_VALUE' | translate"
           autocomplete="off"
         />
         <select
@@ -30,16 +30,16 @@
         </select>
       </div>
 
-      <button class="convert-btn" type="submit">Convert →</button>
+      <button class="convert-btn" type="submit">{{ 'MISC_UI.CONVERT' | translate }} →</button>
 
       <div class="field-group">
-        <label for="to-input">To</label>
+        <label for="to-input">{{ 'MISC_UI.TO' | translate }}</label>
         <input
           id="to-input"
           type="text"
           [value]="toValue"
           readonly
-          placeholder="Result"
+          [placeholder]="'MISC_UI.RESULT' | translate"
         />
         <select
           [(ngModel)]="toUnitId"

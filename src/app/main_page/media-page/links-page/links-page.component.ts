@@ -1,4 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BreadcrumbService } from '../../../services/breadcrumb.service';
 
 export interface ExternalLinkItem {
@@ -54,6 +55,7 @@ export const LINK_FOLDERS: LinkFolder[] = [
 @Component({
   selector: 'app-links-page',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './links-page.component.html',
   styleUrl: './links-page.component.scss'
 })
@@ -75,5 +77,9 @@ export class LinksPageComponent implements OnDestroy {
   closeFolder(): void {
     this.activeFolder = null;
     this.breadcrumbs.clearSubPath();
+  }
+
+  descKey(url: string): string {
+    return url.replace(/^https?:\/\//, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
   }
 }

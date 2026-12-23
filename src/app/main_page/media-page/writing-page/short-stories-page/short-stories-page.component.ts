@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ContentRowComponent } from '../../../../misc/content-row/content-row.component';
 import { UserDataService } from '../../../../services/user-data.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export interface ShortStoryEntry {
   title: string;
@@ -512,7 +513,7 @@ export const SHORT_STORIES: ShortStoryEntry[] = [
 @Component({
   selector: 'app-short-stories-page',
   standalone: true,
-  imports: [ContentRowComponent],
+  imports: [ContentRowComponent, TranslatePipe],
   templateUrl: './short-stories-page.component.html',
   styleUrl: './short-stories-page.component.scss'
 })

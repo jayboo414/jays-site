@@ -1,4 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface GeoLocation {
   name: string;
@@ -27,7 +28,7 @@ interface DailyItem {
 @Component({
   selector: 'app-weather',
   standalone: true,
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './weather.component.html',
   styleUrl: './weather.component.scss'
 })

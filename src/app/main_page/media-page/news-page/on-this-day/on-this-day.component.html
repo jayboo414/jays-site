@@ -19,25 +19,25 @@
         (change)="onDateChange()"
         aria-label="Day"
       />
-      <button type="button" class="today-btn" (click)="resetToToday()">Today</button>
+      <button type="button" class="today-btn" (click)="resetToToday()">{{ 'NEWS_UI.TODAY' | translate }}</button>
     </div>
   </div>
 
   <div class="tabs-bar">
     <button [class.active]="category === 'selected'" (click)="selectCategory('selected')">
-      Selected ({{ data.selected?.length ?? 0 }})
+      {{ 'NEWS_UI.SELECTED' | translate }} ({{ data.selected?.length ?? 0 }})
     </button>
     <button [class.active]="category === 'events'" (click)="selectCategory('events')">
-      Events ({{ data.events?.length ?? 0 }})
+      {{ 'NEWS_UI.EVENTS' | translate }} ({{ data.events?.length ?? 0 }})
     </button>
     <button [class.active]="category === 'births'" (click)="selectCategory('births')">
-      Births ({{ data.births?.length ?? 0 }})
+      {{ 'NEWS_UI.BIRTHS' | translate }} ({{ data.births?.length ?? 0 }})
     </button>
     <button [class.active]="category === 'deaths'" (click)="selectCategory('deaths')">
-      Deaths ({{ data.deaths?.length ?? 0 }})
+      {{ 'NEWS_UI.DEATHS' | translate }} ({{ data.deaths?.length ?? 0 }})
     </button>
     <button [class.active]="category === 'holidays'" (click)="selectCategory('holidays')">
-      Holidays ({{ data.holidays?.length ?? 0 }})
+      {{ 'NEWS_UI.HOLIDAYS' | translate }} ({{ data.holidays?.length ?? 0 }})
     </button>
   </div>
 
@@ -48,7 +48,7 @@
   } @else if (errorMessage) {
     <div class="status-card">
       <p class="error-text">{{ errorMessage }}</p>
-      <button type="button" class="today-btn" (click)="loadOnThisDay()">Retry</button>
+      <button type="button" class="today-btn" (click)="loadOnThisDay()">{{ 'NEWS_UI.RETRY' | translate }}</button>
     </div>
   } @else if (entries.length === 0) {
     <div class="status-card">
