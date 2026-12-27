@@ -13,10 +13,36 @@
 
 <div class="traffic-container">
   <div class="top-bar">
+    <div class="mode-group">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="gameMode === 'zen'"
+        (click)="setMode('zen')"
+      >
+        Zen
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="gameMode === 'race'"
+        (click)="setMode('race')"
+      >
+        Race
+      </button>
+      @if (gameMode === 'race') {
+        <span class="pill timer" [class.low]="raceSecondsLeft <= 20">{{ formatTimer() }}</span>
+      }
+    </div>
+
     <div class="hud-pills">
       <span class="pill">VEHICLES: {{ vehiclesRemaining }}/{{ totalVehicles }}</span>
       <span class="pill">CLICKS: {{ moves }}</span>
-      <span class="pill cleared">CLEARED: {{ gridsCleared }}</span>
+      @if (gameMode === 'race') {
+        <span class="pill cleared">RACE: {{ raceBoardsCleared }} (BEST: {{ bestRaceCleared }})</span>
+      } @else {
+        <span class="pill cleared">CLEARED: {{ gridsCleared }}</span>
+      }
     </div>
     <button type="button" class="reset-btn" (click)="generateRandomGrid()">New Grid</button>
   </div>
@@ -29,5 +55,17 @@
       (pointerleave)="onPointerLeave()"
       (pointerdown)="onPointerDown($event)"
     ></canvas>
+
+    @if (raceOver) {
+      <div class="race-over-modal">
+        <h2>RACE COMPLETE!</h2>
+        <p>Boards Cleared: <strong>{{ raceBoardsCleared }}</strong></p>
+        <p>Best Race: <strong>{{ bestRaceCleared }}</strong></p>
+        <div class="race-actions">
+          <button type="button" (click)="restartRace()">Play Again</button>
+          <button type="button" (click)="setMode('zen')">Switch to Zen</button>
+        </div>
+      </div>
+    }
   </div>
 </div>

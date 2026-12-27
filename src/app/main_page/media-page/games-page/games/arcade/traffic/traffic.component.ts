@@ -13,6 +13,7 @@ import { UserDataService } from '../../../../../../services/user-data.service';
 
 type Direction = 'N' | 'S' | 'E' | 'W';
 type VehicleKind = 'car' | 'truck2' | 'truck3' | 'truck4';
+type TrafficMode = 'zen' | 'race';
 
 interface VehiclePalette {
   body: string;
@@ -31,7 +32,8 @@ interface Vehicle {
   wCols: number; // width in grid cols
   hRows: number; // height in grid rows
   palette: VehiclePalette;
-  state: 'idle' | 'bumping' | 'exiting' | 'gone';
+  isPolice: boolean;
+  state: 'driving_in' | 'idle' | 'bumping' | 'exiting' | 'gone';
   // Animation state (in pixels / scale)
   offsetX: number;
   offsetY: number;
@@ -41,6 +43,7 @@ interface Vehicle {
   scaleY: number;
   spawnProgress: number;
   spawnDelay: number;
+  driveInTimer: number;
   exitTimer: number;
   bumpTimer: number;
   hoverAmount: number;
@@ -78,6 +81,13 @@ const CAR_PALETTES: VehiclePalette[] = [
   { body: '#fb5607', shade: '#c2410c', highlight: '#fdba74', roof: '#fb923c' }  // Tangerine
 ];
 
+const POLICE_PALETTE: VehiclePalette = {
+  body: '#f8fafc',
+  shade: '#94a3b8',
+  highlight: '#ffffff',
+  roof: '#0f172a'
+};
+
 const TRUCK_PALETTES: VehiclePalette[] = [
   { body: '#f8fafc', shade: '#94a3b8', highlight: '#ffffff', roof: '#e2e8f0' }, // Box White
   { body: '#22c55e', shade: '#15803d', highlight: '#86efac', roof: '#4ade80' }, // Cargo Green
@@ -99,6 +109,12 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly userData = inject(UserDataService);
 
   showInstructions = true;
+  gameMode: TrafficMode = 'zen';
+  raceSecondsLeft = 180;
+  raceOver = false;
+  raceBoardsCleared = 0;
+  bestRaceCleared = 0;
+
   vehiclesRemaining = 0;
   totalVehicles = 0;
   moves = 0;
@@ -123,6 +139,7 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.showInstructions = !this.userData.shouldSkipInstructions('traffic');
     this.gridsCleared = this.userData.getStat('trafficCleared');
+    this.bestRaceCleared = this.userData.getHighScore('traffic-race');
   }
 
   ngAfterViewInit(): void {
@@ -148,11 +165,30 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
     this.updateCanvasMetrics();
   }
 
+  setMode(mode: TrafficMode): void {
+    this.gameMode = mode;
+    this.restartRace();
+  }
+
+  restartRace(): void {
+    this.raceSecondsLeft = 180;
+    this.raceOver = false;
+    this.raceBoardsCleared = 0;
+    this.generateRandomGrid();
+  }
+
+  formatTimer(): string {
+    const secs = Math.max(0, Math.ceil(this.raceSecondsLeft));
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
   private updateCanvasMetrics(): void {
     const canvas = this.canvasRef?.nativeElement;
     if (!canvas) return;
-    const maxW = Math.min(window.innerWidth - 32, 680);
-    const maxH = Math.min(window.innerHeight - 170, 680);
+    const maxW = window.innerWidth - 24;
+    const maxH = window.innerHeight - 135;
     const size = Math.max(320, Math.floor(Math.min(maxW, maxH)));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -239,6 +275,7 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
         wCols: pick.wCols,
         hRows: pick.hRows,
         palette,
+        isPolice: false,
         state: 'idle',
         offsetX: 0,
         offsetY: 0,
@@ -248,12 +285,23 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
         scaleY: 0.2,
         spawnProgress: 0,
         spawnDelay: (nextId - 1) * 0.028,
+        driveInTimer: 0,
         exitTimer: 0,
         bumpTimer: 0,
         hoverAmount: 0
       });
 
       nextId++;
+    }
+
+    // Ensure at least one police car that is guaranteed clearable first (the last placed car)
+    for (let i = this.vehicles.length - 1; i >= 0; i--) {
+      const v = this.vehicles[i];
+      if (v.kind === 'car' && this.canVehicleExit(v)) {
+        v.isPolice = true;
+        v.palette = POLICE_PALETTE;
+        break;
+      }
     }
 
     this.totalVehicles = this.vehicles.length;
@@ -320,7 +368,11 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private canVehicleExit(v: Vehicle): boolean {
-    const active = this.vehicles.filter((other) => other.id !== v.id && (other.state === 'idle' || other.state === 'bumping'));
+    const active = this.vehicles.filter(
+      (other) =>
+        other.id !== v.id &&
+        (other.state === 'idle' || other.state === 'bumping' || other.state === 'driving_in')
+    );
     for (const o of active) {
       if (v.dir === 'N') {
         const colOverlap = o.col < v.col + v.wCols && o.col + o.wCols > v.col;
@@ -350,16 +402,30 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPointerDown(event: PointerEvent): void {
-    if (this.showInstructions || this.isClearing) return;
+    if (this.showInstructions || this.isClearing || this.raceOver) return;
     const { x, y } = this.pointerToCanvas(event);
     const hit = this.hitTest(x, y);
     if (!hit || hit.state !== 'idle') return;
 
     this.moves++;
     if (this.canVehicleExit(hit)) {
+      const policeStillExists = this.vehicles.some(
+        (v) =>
+          v.id !== hit.id &&
+          v.isPolice &&
+          (v.state === 'idle' || v.state === 'bumping' || v.state === 'driving_in')
+      );
+
       hit.state = 'exiting';
       hit.exitTimer = 0;
-      this.vehiclesRemaining = this.vehicles.filter((v) => v.state === 'idle' || v.state === 'bumping').length;
+
+      if (!hit.isPolice && policeStillExists) {
+        this.spawnReinforcementPoliceCar();
+      }
+
+      this.vehiclesRemaining = this.vehicles.filter(
+        (v) => v.state === 'idle' || v.state === 'bumping' || v.state === 'driving_in'
+      ).length;
 
       const center = this.vehicleCenter(hit);
       this.spawnDustBurst(center.x, center.y, hit.dir, 10, '#f8fafc');
@@ -367,16 +433,23 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
         x: center.x,
         y: center.y - 10,
         vy: -55,
-        text: 'ZOOM!',
-        color: '#4ade80',
+        text: hit.isPolice ? 'WEE-WOO!' : 'ZOOM!',
+        color: hit.isPolice ? '#60a5fa' : '#4ade80',
         life: 0,
         maxLife: 0.65
       });
 
       if (this.vehiclesRemaining === 0) {
         this.isClearing = true;
-        this.clearBannerTimer = 1.4;
+        this.clearBannerTimer = 1.1;
         this.gridsCleared = this.userData.incrementStat('trafficCleared');
+        if (this.gameMode === 'race') {
+          this.raceBoardsCleared++;
+          if (this.raceBoardsCleared > this.bestRaceCleared) {
+            this.bestRaceCleared = this.raceBoardsCleared;
+            this.userData.setHighScore('traffic-race', this.bestRaceCleared);
+          }
+        }
         this.spawnConfettiBurst();
       }
     } else {
@@ -394,6 +467,79 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
         maxLife: 0.55
       });
     }
+  }
+
+  private spawnReinforcementPoliceCar(): void {
+    const occupied: number[][] = Array.from({ length: GRID_SIZE }, () =>
+      Array(GRID_SIZE).fill(-1)
+    );
+    for (const v of this.vehicles) {
+      if (v.state === 'idle' || v.state === 'bumping' || v.state === 'driving_in') {
+        for (let r = v.row; r < v.row + v.hRows; r++) {
+          for (let c = v.col; c < v.col + v.wCols; c++) {
+            occupied[r][c] = v.id;
+          }
+        }
+      }
+    }
+
+    const dirs: Direction[] = ['N', 'S', 'E', 'W'];
+    const candidates: { row: number; col: number; dir: Direction; wCols: number; hRows: number }[] = [];
+    for (const dir of dirs) {
+      const { wCols, hRows } = this.dimensionsFor('car', dir);
+      for (let r = 0; r <= GRID_SIZE - hRows; r++) {
+        for (let c = 0; c <= GRID_SIZE - wCols; c++) {
+          if (!this.isAreaFree(occupied, r, c, wCols, hRows)) continue;
+          if (!this.isExitRayClear(occupied, r, c, wCols, hRows, dir)) continue;
+          candidates.push({ row: r, col: c, dir, wCols, hRows });
+        }
+      }
+    }
+
+    if (candidates.length === 0) return;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    const { dx, dy } = this.dirVector(pick.dir);
+    const driveDist = this.canvasSize * 0.55;
+    const newId = this.vehicles.reduce((m, v) => Math.max(m, v.id), 0) + 1;
+
+    const policeCar: Vehicle = {
+      id: newId,
+      kind: 'car',
+      dir: pick.dir,
+      row: pick.row,
+      col: pick.col,
+      wCols: pick.wCols,
+      hRows: pick.hRows,
+      palette: POLICE_PALETTE,
+      isPolice: true,
+      state: 'driving_in',
+      offsetX: dx * driveDist,
+      offsetY: dy * driveDist,
+      velX: 0,
+      velY: 0,
+      scaleX: 1,
+      scaleY: 1,
+      spawnProgress: 1,
+      spawnDelay: 0,
+      driveInTimer: 0,
+      exitTimer: 0,
+      bumpTimer: 0,
+      hoverAmount: 0
+    };
+    this.vehicles.push(policeCar);
+    this.totalVehicles++;
+
+    const cx = this.margin + (pick.col + pick.wCols / 2) * this.cellSize;
+    const cy = this.margin + (pick.row + pick.hRows / 2) * this.cellSize;
+    this.floatingTexts.push({
+      x: cx,
+      y: cy - 12,
+      vy: -40,
+      text: 'BACKUP!',
+      color: '#60a5fa',
+      life: 0,
+      maxLife: 0.75
+    });
   }
 
   private pointerToCanvas(event: PointerEvent): { x: number; y: number } {
@@ -480,7 +626,31 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   private update(dt: number): void {
+    if (this.gameMode === 'race' && !this.raceOver && !this.showInstructions) {
+      this.raceSecondsLeft = Math.max(0, this.raceSecondsLeft - dt);
+      if (this.raceSecondsLeft <= 0) {
+        this.raceOver = true;
+      }
+    }
+
     for (const v of this.vehicles) {
+      // Driving-in police car animation
+      if (v.state === 'driving_in') {
+        v.driveInTimer += dt;
+        const dur = 0.36;
+        const p = Math.min(1, v.driveInTimer / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const { dx, dy } = this.dirVector(v.dir);
+        const dist = this.canvasSize * 0.55 * (1 - ease);
+        v.offsetX = dx * dist;
+        v.offsetY = dy * dist;
+        if (p >= 1) {
+          v.state = 'idle';
+          v.offsetX = 0;
+          v.offsetY = 0;
+        }
+        continue;
+      }
       // Staggered springy pop-in animation
       if (v.spawnDelay > 0) {
         v.spawnDelay = Math.max(0, v.spawnDelay - dt);
@@ -755,21 +925,28 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
     const x = -localW / 2;
     const y = -localH / 2;
 
-    // Drop shadow
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    // Multi-layer drop shadow for depth
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.fillRect(x + 5, y + 7, localW, localH);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
     ctx.fillRect(x + 3, y + 4, localW, localH);
 
-    // Pixel wheels (4 or 6 depending on length)
-    ctx.fillStyle = '#111827';
-    const wheelW = 5;
-    const wheelH = Math.max(8, Math.floor(localH * 0.14));
-    ctx.fillRect(x - 3, y + 8, wheelW, wheelH);
-    ctx.fillRect(x + localW - 2, y + 8, wheelW, wheelH);
-    ctx.fillRect(x - 3, y + localH - 8 - wheelH, wheelW, wheelH);
-    ctx.fillRect(x + localW - 2, y + localH - 8 - wheelH, wheelW, wheelH);
+    // Pixel wheels with metallic hubcaps
+    const wheelW = Math.max(5, Math.floor(this.cellSize * 0.1));
+    const wheelH = Math.max(9, Math.floor(localH * 0.14));
+    const drawWheel = (wx: number, wy: number) => {
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(wx, wy, wheelW, wheelH);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(wx + 1, wy + 2, Math.max(2, wheelW - 2), Math.max(3, wheelH - 4));
+    };
+    drawWheel(x - 3, y + 8);
+    drawWheel(x + localW - wheelW + 3, y + 8);
+    drawWheel(x - 3, y + localH - 8 - wheelH);
+    drawWheel(x + localW - wheelW + 3, y + localH - 8 - wheelH);
     if (v.kind === 'truck3' || v.kind === 'truck4') {
-      ctx.fillRect(x - 3, -wheelH / 2, wheelW, wheelH);
-      ctx.fillRect(x + localW - 2, -wheelH / 2, wheelW, wheelH);
+      drawWheel(x - 3, -wheelH / 2);
+      drawWheel(x + localW - wheelW + 3, -wheelH / 2);
     }
 
     // Thick pixel cartoon outline
@@ -780,35 +957,85 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.fillStyle = v.palette.body;
     ctx.fillRect(x, y, localW, localH);
 
-    // Side shading & highlight
+    // Front & rear metallic bumpers
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x + 2, y, localW - 4, 3);
+    ctx.fillRect(x + 2, y + localH - 3, localW - 4, 3);
+
+    // Side shading & highlight bevels
     ctx.fillStyle = v.palette.shade;
-    ctx.fillRect(x, y + localH - 6, localW, 6);
-    ctx.fillRect(x + localW - 5, y, 5, localH);
+    ctx.fillRect(x, y + localH - 7, localW, 5);
+    ctx.fillRect(x + localW - 5, y + 2, 5, localH - 4);
     ctx.fillStyle = v.palette.highlight;
-    ctx.fillRect(x, y, 4, localH - 4);
+    ctx.fillRect(x, y + 2, 4, localH - 6);
+
+    if (v.isPolice) {
+      // Black hood & trunk for classic police cruiser livery
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + 2, y + 3, localW - 4, Math.floor(localH * 0.16));
+      ctx.fillRect(x + 2, y + localH - Math.floor(localH * 0.18), localW - 4, Math.floor(localH * 0.15));
+    }
 
     if (v.kind === 'car') {
-      // Hood + cabin + larger high-contrast windshield
+      // Side mirrors
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x - 3, y + Math.floor(localH * 0.22), 3, 4);
+      ctx.fillRect(x + localW, y + Math.floor(localH * 0.22), 3, 4);
+
+      // Hood panel lines / intake grille
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.fillRect(x + 6, y + 5, localW - 12, 2);
+      ctx.fillRect(x + 3, y + Math.floor(localH * 0.48), localW - 6, 1);
+
+      // Hood + cabin + larger high-contrast windshield + rear window
       const cabY = y + Math.floor(localH * 0.17);
-      const cabH = Math.floor(localH * 0.54);
+      const cabH = Math.floor(localH * 0.56);
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(x + 4, cabY, localW - 8, cabH);
-      const wsH = Math.floor(cabH * 0.56);
-      ctx.fillStyle = '#38bdf8'; // Bigger Windshield
+      const wsH = Math.floor(cabH * 0.52);
+      ctx.fillStyle = '#38bdf8';
       ctx.fillRect(x + 5, cabY + 2, localW - 10, wsH);
-      ctx.fillStyle = 'rgba(224, 242, 254, 0.7)'; // Glass glare
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.78)';
       ctx.fillRect(x + 7, cabY + 4, Math.max(4, Math.floor((localW - 14) * 0.45)), 3);
+
+      // Roof with sunlit highlight bevel
+      const roofY = cabY + wsH + 4;
+      const roofH = Math.max(5, cabH - wsH - 10);
       ctx.fillStyle = v.palette.roof;
-      ctx.fillRect(x + 5, cabY + wsH + 4, localW - 10, Math.max(4, cabH - wsH - 6));
+      ctx.fillRect(x + 5, roofY, localW - 10, roofH);
+      ctx.fillStyle = v.palette.highlight;
+      ctx.fillRect(x + 6, roofY, localW - 12, 2);
+
+      // Rear window
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(x + 6, cabY + cabH - 5, localW - 12, 3);
+
+      // Flashing Red & Blue Police Lightbar
+      if (v.isPolice) {
+        const flash = Math.floor(performance.now() / 160) % 2 === 0;
+        const barY = roofY + Math.floor(roofH * 0.3);
+        const halfW = Math.floor((localW - 12) / 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x + 5, barY - 1, localW - 10, 6);
+        ctx.fillStyle = flash ? '#ef4444' : '#7f1d1d';
+        ctx.fillRect(x + 6, barY, halfW, 4);
+        ctx.fillStyle = flash ? '#1d4ed8' : '#38bdf8';
+        ctx.fillRect(x + 6 + halfW, barY, halfW, 4);
+      }
     } else {
-      // Truck cab at front (top) with bigger windshield + cargo container at back
-      const cabH = Math.min(38, Math.floor(localH * 0.34));
+      // Side mirrors for trucks
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x - 3, y + 10, 3, 5);
+      ctx.fillRect(x + localW, y + 10, 3, 5);
+
+      // Truck cab at front (top) with bigger windshield + roof visor
+      const cabH = Math.min(42, Math.floor(localH * 0.34));
       const wsBoxH = Math.floor(cabH * 0.62);
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(x + 4, y + 6, localW - 8, wsBoxH);
       ctx.fillStyle = '#7dd3fc';
       ctx.fillRect(x + 5, y + 7, localW - 10, wsBoxH - 3);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
       ctx.fillRect(x + 7, y + 9, Math.max(4, Math.floor((localW - 14) * 0.45)), 3);
 
       // Cab-trailer gap
@@ -817,13 +1044,17 @@ export class TrafficComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(x + 2, cargoY - 3, localW - 4, 3);
 
-      // Cargo box with pixel roof ribs
+      // Cargo box with pixel roof ribs, edge highlight & latch
       ctx.fillStyle = v.palette.roof;
       ctx.fillRect(x + 4, cargoY, localW - 8, cargoH);
+      ctx.fillStyle = v.palette.highlight;
+      ctx.fillRect(x + 4, cargoY, 3, cargoH);
       ctx.fillStyle = v.palette.shade;
       for (let ry = cargoY + 8; ry < cargoY + cargoH - 6; ry += 12) {
         ctx.fillRect(x + 7, ry, localW - 14, 3);
       }
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-3, cargoY + cargoH - 4, 6, 3);
     }
 
     // Bright Headlights at the front (top edge in local space)

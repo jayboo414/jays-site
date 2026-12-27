@@ -23,13 +23,36 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 20px;
-  padding: 8px 16px;
+  padding: 5px 14px;
   background: rgba(15, 23, 42, 0.94);
   border-bottom: 2px solid #f97316;
   font-size: 0.95rem;
 
   strong {
     color: #fde047;
+  }
+
+  .buff-pill {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    border: 1px solid currentColor;
+
+    &.speed {
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.2);
+    }
+
+    &.slow {
+      color: #7dd3fc;
+      background: rgba(2, 132, 199, 0.24);
+    }
+
+    &.flame {
+      color: #fb923c;
+      background: rgba(234, 88, 12, 0.24);
+    }
   }
 }
 
@@ -38,20 +61,21 @@
   flex: 1;
   min-height: 0;
   width: 100%;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 2px;
   box-sizing: border-box;
 
   canvas {
-    max-width: 100%;
-    max-height: 100%;
-    aspect-ratio: 460 / 680;
+    width: min(100cqw, calc(100cqh * 460 / 680));
+    height: min(100cqh, calc(100cqw * 680 / 460));
     border: 3px solid #475569;
     border-radius: 6px;
     background: #0c1b2e;
     box-shadow: 0 0 28px rgba(249, 115, 22, 0.25);
+    box-sizing: border-box;
   }
 }
 

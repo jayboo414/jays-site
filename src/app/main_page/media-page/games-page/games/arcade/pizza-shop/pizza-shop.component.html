@@ -15,81 +15,169 @@
 
 <div class="pizza-shell">
   <div class="hud">
+    <div class="mode-group">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="gameMode === 'zen'"
+        (click)="setMode('zen')"
+      >
+        Zen
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="gameMode === 'rush'"
+        (click)="setMode('rush')"
+      >
+        Rush Hour
+      </button>
+      @if (gameMode === 'rush') {
+        <span class="timer-pill" [class.low]="rushSecondsLeft <= 20">{{ formatTimer() }}</span>
+      }
+    </div>
+
     <div class="stats">
       <span>Cash: <strong>${{ cash }}</strong></span>
       <span>Served: <strong>{{ ordersServed }}</strong></span>
+      <span>Rating: <strong>{{ totalRatingPoints }}/{{ totalMaxRatingPoints }} ★</strong></span>
       <span>Best: <strong>${{ bestCash }}</strong></span>
     </div>
-    <div class="tickets-row">
-      @for (cust of customers; track $index) {
-        <div class="ticket">
-          <strong>#{{ $index + 1 }} {{ cust.customerName }}:</strong> {{ formatOrder(cust) }}
-        </div>
-      }
-    </div>
-  </div>
 
-  <div class="oven-hud">
-    @for (slot of ovenSlots; track slot.slotIndex) {
-      <div class="oven-slot-card" [class.occupied]="!!slot.pizza">
-        <span>Oven {{ slot.slotIndex + 1 }}</span>
-        @if (slot.pizza) {
-          <div class="oven-meter">
-            <div class="sweet-spot"></div>
-            <div class="oven-fill" [style.width.%]="slot.pizza.bakeProgress"></div>
-          </div>
-          <button type="button" class="pull-btn" (click)="takeOutOvenSlot(slot.slotIndex)">
-            Take Out
-          </button>
-        } @else {
-          <span class="empty-lbl">Empty</span>
-        }
-      </div>
+    @if (feedbackMsg) {
+      <span class="feedback-pill">{{ feedbackMsg }}</span>
     }
   </div>
 
   <div class="stage-area">
-    <canvas
-      #pizzaCanvas
-      [width]="gridW"
-      [height]="gridH"
-      (pointerdown)="onPointerDown($event)"
-      (pointermove)="onPointerMove($event)"
-      (pointerup)="onPointerUp()"
-      (pointerleave)="onPointerUp()"
-    ></canvas>
-  </div>
+    <div class="canvas-wrapper">
+      <canvas
+        #pizzaCanvas
+        [width]="gridW"
+        [height]="gridH"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp()"
+        (pointerleave)="onPointerUp()"
+      ></canvas>
 
-  <div class="toolbar">
-    <div class="tools">
-      <button type="button" [class.active]="selectedTool === 'sauce'" (click)="selectTool('sauce')">
-        Sauce
-      </button>
-      <button type="button" [class.active]="selectedTool === 'cheese'" (click)="selectTool('cheese')">
-        Cheese
-      </button>
-      <button type="button" [class.active]="selectedTool === 'pepperoni'" (click)="selectTool('pepperoni')">
-        Pepperoni
-      </button>
-      <button type="button" [class.active]="selectedTool === 'mushroom'" (click)="selectTool('mushroom')">
-        Mushroom
-      </button>
-      <button type="button" [class.active]="selectedTool === 'olive'" (click)="selectTool('olive')">
-        Olive
-      </button>
-      <button type="button" [class.active]="selectedTool === 'pepper'" (click)="selectTool('pepper')">
-        Pepper
-      </button>
-    </div>
+      <!-- Crisp Window Badges -->
+      @for (cw of customerWindows; track cw.index) {
+        <div
+          class="canvas-label window-badge"
+          [style.left.%]="((cw.x - 13) / gridW) * 100"
+          [style.top.%]="(21 / gridH) * 100"
+        >
+          #{{ cw.index + 1 }}
+        </div>
+      }
 
-    <div class="station-actions">
+      <!-- Crisp Oven Labels -->
+      @for (oc of ovenSlotCenters; track $index) {
+        <div
+          class="canvas-label oven-label"
+          [style.left.%]="(oc.x / gridW) * 100"
+          [style.top.%]="(20 / gridH) * 100"
+        >
+          OVEN {{ $index + 1 }}
+        </div>
+      }
+
+      <!-- Crisp Station Labels -->
+      @for (bc of boardCenters; track $index) {
+        <div
+          class="canvas-label station-label"
+          [style.left.%]="(bc.x / gridW) * 100"
+          [style.top.%]="(111 / gridH) * 100"
+        >
+          STATION {{ $index + 1 }}
+        </div>
+      }
+
+      <!-- Customer Order Pictures positioned directly below each customer window -->
+      @for (cust of customers; track $index) {
+        <div
+          class="customer-ticket"
+          [style.left.%]="(customerWindows[$index].x / gridW) * 100"
+          [style.top.%]="(73 / gridH) * 100"
+        >
+          <div class="ticket-head">#{{ $index + 1 }} {{ cust.customerName }}</div>
+          <div class="ticket-body">
+            <svg class="order-pic" viewBox="0 0 32 32" aria-label="Pizza order preview">
+              <circle cx="16" cy="16" r="14" fill="#d97706" stroke="#78350f" stroke-width="1.5" />
+              <circle cx="16" cy="16" r="11.5" fill="#fde68a" />
+              @if (cust.wantSauce) {
+                <circle cx="16" cy="16" r="11" fill="#dc2626" />
+              }
+              @if (cust.wantCheese) {
+                <circle cx="16" cy="16" r="10" fill="#fef08a" />
+              }
+              @for (t of cust.visualToppings; track $index) {
+                @if (t.kind === 'pepperoni') {
+                  <circle [attr.cx]="t.cx" [attr.cy]="t.cy" r="1.9" fill="#b91c1c" />
+                } @else if (t.kind === 'mushroom') {
+                  <rect [attr.x]="t.cx - 1.6" [attr.y]="t.cy - 1.2" width="3.2" height="1.8" rx="0.8" fill="#d6d3d1" />
+                } @else if (t.kind === 'olive') {
+                  <circle [attr.cx]="t.cx" [attr.cy]="t.cy" r="1.5" fill="none" stroke="#18181b" stroke-width="1.1" />
+                } @else {
+                  <path
+                    [attr.d]="'M' + (t.cx - 1.5) + ' ' + t.cy + 'h3 M' + t.cx + ' ' + (t.cy - 1.5) + 'v3'"
+                    stroke="#16a34a"
+                    stroke-width="1.2"
+                  />
+                }
+              }
+              @for (c of cust.visualCuts; track $index) {
+                <line
+                  [attr.x1]="c.x1"
+                  [attr.y1]="c.y1"
+                  [attr.x2]="c.x2"
+                  [attr.y2]="c.y2"
+                  stroke="#78350f"
+                  stroke-width="0.9"
+                />
+              }
+            </svg>
+            <div class="ticket-text">{{ formatOrder(cust) }}</div>
+          </div>
+        </div>
+      }
+
+      <!-- Oven Meters & Take Out buttons positioned directly below each oven -->
+      @for (slot of ovenSlots; track slot.slotIndex) {
+        @if (slot.pizza) {
+          <div
+            class="oven-overlay"
+            [style.left.%]="(ovenSlotCenters[slot.slotIndex].x / gridW) * 100"
+            [style.top.%]="(69 / gridH) * 100"
+          >
+            <div class="oven-meter">
+              <div class="sweet-spot"></div>
+              <div class="oven-fill" [style.width.%]="slot.pizza.bakeProgress"></div>
+            </div>
+            <button type="button" class="pull-btn" (click)="takeOutOvenSlot(slot.slotIndex)">
+              Take Out
+            </button>
+          </div>
+        }
+      }
+
+      <!-- Station Roll % & Bake/Box buttons positioned directly by each station -->
       @for (b of boards; track b.index) {
-        <div class="station-pill">
-          <span>Stn {{ b.index + 1 }}:</span>
+        <div
+          class="station-overlay"
+          [style.left.%]="(boardCenters[b.index].x / gridW) * 100"
+          [style.top.%]="(192 / gridH) * 100"
+        >
           @if (b.stage === 'roll') {
-            <span class="st-lbl">Roll ({{ roundDough(b) }}%)</span>
+            <span class="st-lbl">Roll: {{ roundDough(b) }}%</span>
           } @else if (b.stage === 'prep') {
-            <button type="button" class="action-btn" [disabled]="!hasEmptyOvenSlot" (click)="putInOvenFromBoard(b.index)">
+            <button
+              type="button"
+              class="action-btn"
+              [disabled]="!hasEmptyOvenSlot"
+              (click)="putInOvenFromBoard(b.index)"
+            >
               Bake →
             </button>
           } @else if (b.stage === 'slice') {
@@ -99,13 +187,97 @@
           } @else if (b.stage === 'box') {
             <span class="st-lbl">Drag Box!</span>
           } @else {
-            <button type="button" (click)="spawnDoughOnBoard(b.index)">+ Dough</button>
+            <button type="button" class="action-btn" (click)="spawnDoughOnBoard(b.index)">+ Dough</button>
           }
         </div>
       }
-      @if (feedbackMsg) {
-        <span class="feedback-pill">{{ feedbackMsg }}</span>
+
+      @if (rushOver) {
+        <div class="rush-over-modal">
+          <h2>RUSH HOUR COMPLETE!</h2>
+          <p>Cash Earned: <strong>${{ cash }}</strong></p>
+          <p>Pizzas Served: <strong>{{ ordersServed }}</strong></p>
+          <p>Order Rating: <strong>{{ totalRatingPoints }} / {{ totalMaxRatingPoints }} ★</strong></p>
+          <div class="rush-actions">
+            <button type="button" (click)="restartShift()">Play Again</button>
+            <button type="button" (click)="setMode('zen')">Switch to Zen</button>
+          </div>
+        </div>
       }
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tools">
+      <button type="button" [class.active]="selectedTool === 'roller'" (click)="selectTool('roller')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="6" y="8" width="12" height="8" rx="2" fill="#eab308" stroke="#78350f" stroke-width="1.5" />
+          <rect x="2" y="10.5" width="4" height="3" rx="1" fill="#b45309" />
+          <rect x="18" y="10.5" width="4" height="3" rx="1" fill="#b45309" />
+        </svg>
+        <span>Roller</span>
+      </button>
+
+      <button type="button" [class.active]="selectedTool === 'sauce'" (click)="selectTool('sauce')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="13" r="7" fill="#dc2626" />
+          <circle cx="10" cy="11" r="2" fill="#f87171" />
+          <path d="M12 6c2-3 5-2 4 1" stroke="#fca5a5" stroke-width="2" fill="none" stroke-linecap="round" />
+        </svg>
+        <span>Sauce</span>
+      </button>
+
+      <button type="button" [class.active]="selectedTool === 'cheese'" (click)="selectTool('cheese')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="4,17 20,17 16,6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" />
+          <circle cx="12" cy="13" r="1.4" fill="#eab308" />
+          <circle cx="15.5" cy="14.5" r="1.2" fill="#eab308" />
+        </svg>
+        <span>Cheese</span>
+      </button>
+
+      <button type="button" [class.active]="selectedTool === 'pepperoni'" (click)="selectTool('pepperoni')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="7.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+          <circle cx="9.5" cy="10" r="1.2" fill="#fecaca" />
+          <circle cx="14.5" cy="11" r="1" fill="#fecaca" />
+          <circle cx="11.5" cy="15" r="1.1" fill="#fecaca" />
+        </svg>
+        <span>Pepperoni</span>
+      </button>
+
+      <button type="button" [class.active]="selectedTool === 'mushroom'" (click)="selectTool('mushroom')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 13c0-4.5 3-7 7-7s7 2.5 7 7H5z" fill="#e7e5e4" stroke="#78716c" stroke-width="1.5" />
+          <rect x="9.5" y="13" width="5" height="6" rx="1" fill="#d6d3d1" stroke="#78716c" stroke-width="1.2" />
+        </svg>
+        <span>Mushroom</span>
+      </button>
+
+      <button type="button" [class.active]="selectedTool === 'olive'" (click)="selectTool('olive')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="6.5" fill="none" stroke="#18181b" stroke-width="4" />
+          <circle cx="12" cy="12" r="6.5" fill="none" stroke="#52525b" stroke-width="1" />
+        </svg>
+        <span>Olive</span>
+      </button>
+
+      <button type="button" [class.active]="selectedTool === 'pepper'" (click)="selectTool('pepper')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 12h12M12 6v12" stroke="#16a34a" stroke-width="4" stroke-linecap="round" />
+          <path d="M6 12h12M12 6v12" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span>Pepper</span>
+      </button>
+
+      <button type="button" [class.active]="selectedTool === 'slicer'" (click)="selectTool('slicer')">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="15" cy="9" r="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" />
+          <circle cx="15" cy="9" r="1.5" fill="#475569" />
+          <line x1="5" y1="19" x2="12" y2="12" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+        <span>Slicer</span>
+      </button>
     </div>
   </div>
 </div>

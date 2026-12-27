@@ -55,6 +55,17 @@ interface Spark {
   life: number;
 }
 
+type PowerUpKind = 'speed' | 'slow' | 'flame';
+
+interface PowerUpDrop {
+  x: number;
+  y: number;
+  vy: number;
+  r: number;
+  kind: PowerUpKind;
+  pulse: number;
+}
+
 @Component({
   selector: 'app-flamethrower',
   standalone: true,
@@ -96,6 +107,12 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
   private snows: SnowChunk[] = [];
   private barriers: WoodBarrier[] = [];
   private sparks: Spark[] = [];
+  private powerUps: PowerUpDrop[] = [];
+
+  // Active 6-second power-up timers
+  speedBoostTimer = 0;
+  slowTimeTimer = 0;
+  flameBoostTimer = 0;
 
   private snowTimer = 0;
   private barrierTimer = 4;
@@ -166,6 +183,10 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
     this.snows = [];
     this.sparks = [];
     this.barriers = [];
+    this.powerUps = [];
+    this.speedBoostTimer = 0;
+    this.slowTimeTimer = 0;
+    this.flameBoostTimer = 0;
     this.snowTimer = 0.25;
     this.barrierTimer = 999;
     this.firstUpgradeCollected = false;
@@ -178,7 +199,7 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
     const kinds: WoodBarrier['upgradeKind'][] = ['spread', 'pressure', 'plasma'];
     const bw = 48;
     const bh = 54;
-    const hp = 220 + this.flameLevel * 120;
+    const hp = 150 + (this.flameLevel - 1) * 300;
     this.barriers.push({
       side,
       x: side === 'left' ? this.wallW : this.W - this.wallW - bw,
@@ -207,58 +228,86 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
   private update(dt: number): void {
     this.elapsed += dt;
 
-    // 1. Player side-to-side movement
-    const speed = 290;
+    // Tick active power-up timers
+    if (this.speedBoostTimer > 0) this.speedBoostTimer = Math.max(0, this.speedBoostTimer - dt);
+    if (this.slowTimeTimer > 0) this.slowTimeTimer = Math.max(0, this.slowTimeTimer - dt);
+    if (this.flameBoostTimer > 0) this.flameBoostTimer = Math.max(0, this.flameBoostTimer - dt);
+
+    // 1. Player side-to-side movement (50% speed boost when active)
+    const speed = this.speedBoostTimer > 0 ? 435 : 290;
     if (this.keys.left) this.px -= speed * dt;
     if (this.keys.right) this.px += speed * dt;
     this.px = Math.max(this.wallW + 18, Math.min(this.W - this.wallW - 18, this.px));
 
-    // 2. Shoot flames upward
+    // 2. Shoot flames upward (+ two 45-degree diagonal streams when Flame Boost is active)
     this.fireCooldown -= dt;
     if (this.keys.fire && this.fireCooldown <= 0) {
       const rate = Math.max(0.038, 0.056 - this.flameLevel * 0.004);
       this.fireCooldown = rate;
       const streams = this.flameLevel >= 3 ? 3 : this.flameLevel >= 2 ? 2 : 1;
+      const baseSpeed = 540 + this.flameLevel * 28 + Math.random() * 55;
+      const baseR = 7 + Math.min(5, this.flameLevel * 1.1);
+      const baseLife = 1.45 + Math.min(0.35, this.flameLevel * 0.07);
+      const baseDmg = 0.75 + (this.flameLevel - 1) * 0.24;
+      const isHot = this.flameLevel >= 3 || this.flameBoostTimer > 0;
+
       for (let s = 0; s < streams; s++) {
         const spread = (s - (streams - 1) / 2) * 34 + (Math.random() - 0.5) * 24;
         this.flames.push({
           x: this.px + (Math.random() - 0.5) * 6,
           y: this.py - 22,
           vx: spread,
-          vy: -(540 + this.flameLevel * 28 + Math.random() * 55),
-          r: 7 + Math.min(5, this.flameLevel * 1.1),
+          vy: -baseSpeed,
+          r: baseR,
           life: 0,
-          maxLife: 1.45 + Math.min(0.35, this.flameLevel * 0.07),
-          dmg: 0.75 + (this.flameLevel - 1) * 0.24,
-          hot: this.flameLevel >= 3
+          maxLife: baseLife,
+          dmg: baseDmg,
+          hot: isHot
         });
+      }
+
+      if (this.flameBoostTimer > 0) {
+        const diagSpeed = baseSpeed * Math.SQRT1_2;
+        for (const dir of [-1, 1]) {
+          this.flames.push({
+            x: this.px + dir * 6,
+            y: this.py - 22,
+            vx: dir * diagSpeed + (Math.random() - 0.5) * 18,
+            vy: -diagSpeed + (Math.random() - 0.5) * 18,
+            r: baseR,
+            life: 0,
+            maxLife: baseLife,
+            dmg: baseDmg,
+            hot: true
+          });
+        }
       }
     }
 
-    // 3. Steeply ramping snowstorm in late game
-    this.wave = 1 + Math.floor(this.elapsed / 15);
+    // 3. Gradually ramping snowstorm difficulty
+    this.wave = 1 + Math.floor(this.elapsed / 22);
     this.snowTimer -= dt;
     if (this.snowTimer <= 0) {
-      const interval = Math.max(0.10, 1.25 - this.elapsed * 0.017);
+      const interval = Math.max(0.18, 1.45 - this.elapsed * 0.0085);
       this.snowTimer = interval;
-      const doubleChance = this.elapsed > 25 ? Math.min(0.65, (this.elapsed - 25) * 0.012) : 0;
-      const tripleChance = this.elapsed > 50 ? Math.min(0.4, (this.elapsed - 50) * 0.01) : 0;
+      const doubleChance = this.elapsed > 40 ? Math.min(0.55, (this.elapsed - 40) * 0.006) : 0;
+      const tripleChance = this.elapsed > 85 ? Math.min(0.35, (this.elapsed - 85) * 0.005) : 0;
       const count = Math.random() < tripleChance ? 3 : Math.random() < doubleChance ? 2 : 1;
       for (let c = 0; c < count; c++) {
-        const bigChance = Math.min(0.65, 0.1 + this.elapsed * 0.008);
+        const bigChance = Math.min(0.55, 0.08 + this.elapsed * 0.004);
         const big = Math.random() < bigChance;
         const glacial = big && this.wave >= 4 && Math.random() < 0.35;
-        const r = glacial ? 26 + Math.random() * 5 : big ? 20 + Math.random() * 7 : 11 + Math.random() * 5;
-        const lateBonus = Math.floor(Math.max(0, this.elapsed - 40) / 8);
+        const r = glacial ? 32 + Math.random() * 5 : big ? 25 + Math.random() * 6 : 18 + Math.random() * 4;
+        const lateBonus = Math.floor(Math.max(0, this.elapsed - 65) / 14);
         const hp = glacial
-          ? 14 + lateBonus * 3
+          ? 12 + lateBonus * 2
           : big
-            ? 4 + Math.floor(this.elapsed / 10) + lateBonus * 2
-            : 1.5 + Math.floor(this.elapsed / 14) + Math.floor(lateBonus * 0.7);
+            ? 4 + Math.floor(this.elapsed / 18) + lateBonus
+            : 1.5 + Math.floor(this.elapsed / 24) + Math.floor(lateBonus * 0.5);
         this.snows.push({
           x: this.wallW + 58 + Math.random() * (this.W - (this.wallW + 58) * 2),
           y: -r - c * 18,
-          vy: (glacial ? 72 : big ? 76 : 100) + Math.min(280, this.elapsed * 3.1),
+          vy: (glacial ? 65 : big ? 70 : 90) + Math.min(210, this.elapsed * 1.45),
           r,
           hp,
           maxHp: hp,
@@ -283,7 +332,7 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
       f.y += f.vy * dt;
       f.r += 9 * dt;
       f.life += dt;
-      if (f.life >= f.maxLife || f.y < -30) {
+      if (f.life >= f.maxLife || f.y < -30 || f.x < this.wallW - 8 || f.x > this.W - this.wallW + 8) {
         this.flames.splice(i, 1);
         continue;
       }
@@ -327,6 +376,18 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
           this.flames.splice(i, 1);
           if (s.hp <= 0) {
             this.score += Math.round(10 * s.maxHp);
+            // Rare power-up drop from broken snowballs (8% chance)
+            if (Math.random() < 0.08) {
+              const kinds: PowerUpKind[] = ['speed', 'slow', 'flame'];
+              this.powerUps.push({
+                x: s.x,
+                y: s.y,
+                vy: 90,
+                r: 14,
+                kind: kinds[Math.floor(Math.random() * kinds.length)],
+                pulse: 0
+              });
+            }
             this.snows.splice(j, 1);
           }
           break;
@@ -371,14 +432,41 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // 6. Update falling snow -> freeze player if snow reaches player/bottom!
+    // 6. Update falling snow (50% speed when Slow Time is active)
+    const snowSlowFactor = this.slowTimeTimer > 0 ? 0.5 : 1;
     for (const s of this.snows) {
-      s.y += s.vy * dt;
-      s.spin += 1.5 * dt;
+      s.y += s.vy * snowSlowFactor * dt;
+      s.spin += 1.5 * snowSlowFactor * dt;
       const hitPlayer = Math.hypot(s.x - this.px, s.y - this.py) < s.r + 16;
       if (hitPlayer || s.y + s.r >= this.H - 12) {
         this.triggerFreeze();
         break;
+      }
+    }
+
+    // 6b. Update falling power-up drops & collect on player contact
+    for (let i = this.powerUps.length - 1; i >= 0; i--) {
+      const pu = this.powerUps[i];
+      pu.y += pu.vy * dt;
+      pu.pulse += dt * 6;
+      if (Math.hypot(pu.x - this.px, pu.y - this.py) < pu.r + 22) {
+        if (pu.kind === 'speed') this.speedBoostTimer = 6;
+        else if (pu.kind === 'slow') this.slowTimeTimer = 6;
+        else this.flameBoostTimer = 6;
+        this.score += 50;
+        for (let k = 0; k < 10; k++) {
+          this.sparks.push({
+            x: pu.x,
+            y: pu.y,
+            vx: (Math.random() - 0.5) * 120,
+            vy: (Math.random() - 0.5) * 120,
+            color: pu.kind === 'speed' ? '#facc15' : pu.kind === 'slow' ? '#38bdf8' : '#f97316',
+            life: 0.4
+          });
+        }
+        this.powerUps.splice(i, 1);
+      } else if (pu.y - pu.r > this.H) {
+        this.powerUps.splice(i, 1);
       }
     }
 
@@ -448,6 +536,16 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
         ctx.fillRect(b.x + 4, b.y - 8, b.w - 8, 4);
         ctx.fillStyle = '#f59e0b';
         ctx.fillRect(b.x + 4, b.y - 8, ((b.w - 8) * b.hp) / b.maxHp, 4);
+
+        // Barrel HP number
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#1c1917';
+        ctx.strokeText(`${Math.ceil(b.hp)}`, b.x + b.w * 0.5, b.y + b.h * 0.5);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillText(`${Math.ceil(b.hp)}`, b.x + b.w * 0.5, b.y + b.h * 0.5);
       } else {
         // Glowing Upgrade Crate ready to pick up!
         const bob = Math.sin(tSec * 5) * 3;
@@ -465,63 +563,200 @@ export class FlamethrowerComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // 3. Textured 3D-shaded falling snow chunks with depth & ice facets
+    // 3. Detailed 3D-shaded falling snowballs with ice crystals, damage cracks & HP numbers
     for (const s of this.snows) {
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(s.spin);
 
-      // Subtle icy outer frost halo
-      ctx.shadowColor = 'rgba(125, 211, 252, 0.45)';
-      ctx.shadowBlur = 10;
+      // Icy frost halo
+      ctx.shadowColor = this.slowTimeTimer > 0 ? 'rgba(56, 189, 248, 0.75)' : 'rgba(125, 211, 252, 0.48)';
+      ctx.shadowBlur = 12;
 
-      const sGrad = ctx.createRadialGradient(-s.r * 0.32, -s.r * 0.32, s.r * 0.1, 0, 0, s.r);
+      const sGrad = ctx.createRadialGradient(-s.r * 0.34, -s.r * 0.34, s.r * 0.08, 0, 0, s.r);
       sGrad.addColorStop(0, '#ffffff');
-      sGrad.addColorStop(0.55, '#bae6fd');
-      sGrad.addColorStop(0.88, '#38bdf8');
-      sGrad.addColorStop(1, '#0369a1');
+      sGrad.addColorStop(0.45, '#e0f2fe');
+      sGrad.addColorStop(0.78, '#7dd3fc');
+      sGrad.addColorStop(1, '#0284c7');
       ctx.fillStyle = sGrad;
       ctx.beginPath();
-      ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+      // Slightly faceted organic snowball contour
+      const pts = 12;
+      for (let i = 0; i < pts; i++) {
+        const a = (i / pts) * Math.PI * 2;
+        const jitter = i % 2 === 0 ? 1.04 : 0.96;
+        const px = Math.cos(a) * s.r * jitter;
+        const py = Math.sin(a) * s.r * jitter;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Crystalline ice facets & snow surface craters for depth
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      // Internal 6-point ice crystal facets
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 1;
+      for (let k = 0; k < 3; k++) {
+        const a = (k * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * s.r * 0.65, Math.sin(a) * s.r * 0.65);
+        ctx.lineTo(-Math.cos(a) * s.r * 0.65, -Math.sin(a) * s.r * 0.65);
+        ctx.stroke();
+      }
+
+      // Specular highlight & surface craters
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
       ctx.beginPath();
-      ctx.arc(-s.r * 0.28, -s.r * 0.28, s.r * 0.32, 0, Math.PI * 2);
+      ctx.arc(-s.r * 0.3, -s.r * 0.3, s.r * 0.28, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(7, 89, 133, 0.28)';
+      ctx.fillStyle = 'rgba(3, 105, 161, 0.25)';
       ctx.beginPath();
-      ctx.arc(s.r * 0.28, s.r * 0.22, s.r * 0.22, 0, Math.PI * 2);
-      ctx.arc(-s.r * 0.12, s.r * 0.36, s.r * 0.16, 0, Math.PI * 2);
+      ctx.arc(s.r * 0.28, s.r * 0.24, s.r * 0.2, 0, Math.PI * 2);
+      ctx.arc(-s.r * 0.14, s.r * 0.36, s.r * 0.14, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+      // Melt cracks when damaged
+      const dmgRatio = 1 - Math.max(0, s.hp) / s.maxHp;
+      if (dmgRatio > 0.2) {
+        ctx.strokeStyle = 'rgba(12, 74, 110, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-s.r * 0.2, -s.r * 0.5);
+        ctx.lineTo(0, -s.r * 0.1);
+        ctx.lineTo(s.r * 0.35, s.r * 0.2);
+        if (dmgRatio > 0.55) {
+          ctx.moveTo(0, -s.r * 0.1);
+          ctx.lineTo(-s.r * 0.4, s.r * 0.3);
+        }
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.8)';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
+      ctx.restore();
+
+      // Upright health number centered and fully contained within the snowball
+      ctx.save();
+      ctx.font = `bold ${Math.max(15, Math.round(s.r * 0.84))}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#0f172a';
+      ctx.strokeText(`${Math.ceil(s.hp)}`, s.x, s.y);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(`${Math.ceil(s.hp)}`, s.x, s.y);
       ctx.restore();
     }
 
-    // 4. Rising flames
+    // 4. Detailed Multi-Layered Rising Flames
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const f of this.flames) {
       const t = f.life / f.maxLife;
       const alpha = Math.max(0, 1 - t);
-      ctx.fillStyle = f.hot
-        ? `rgba(56, 189, 248, ${(alpha * 0.85).toFixed(2)})`
-        : t < 0.35
-          ? `rgba(254, 240, 138, ${(alpha * 0.9).toFixed(2)})`
-          : `rgba(249, 115, 22, ${(alpha * 0.8).toFixed(2)})`;
+      const angle = Math.atan2(f.vy, f.vx) + Math.PI * 0.5;
+
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(angle);
+
+      // Outer flame aura (elongated teardrop)
+      const outerGrad = ctx.createRadialGradient(0, 0, f.r * 0.1, 0, 0, f.r * 1.25);
+      if (f.hot) {
+        outerGrad.addColorStop(0, `rgba(224, 242, 254, ${(alpha * 0.95).toFixed(2)})`);
+        outerGrad.addColorStop(0.45, `rgba(56, 189, 248, ${(alpha * 0.8).toFixed(2)})`);
+        outerGrad.addColorStop(1, 'rgba(3, 105, 161, 0)');
+      } else {
+        outerGrad.addColorStop(0, `rgba(254, 249, 195, ${(alpha * 0.95).toFixed(2)})`);
+        outerGrad.addColorStop(0.4, `rgba(249, 115, 22, ${(alpha * 0.85).toFixed(2)})`);
+        outerGrad.addColorStop(0.75, `rgba(220, 38, 38, ${(alpha * 0.5).toFixed(2)})`);
+        outerGrad.addColorStop(1, 'rgba(153, 27, 27, 0)');
+      }
+      ctx.fillStyle = outerGrad;
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, f.r * 0.95, f.r * 1.4, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Bright inner core
+      if (t < 0.65) {
+        ctx.fillStyle = f.hot
+          ? `rgba(255, 255, 255, ${(alpha * 0.75).toFixed(2)})`
+          : `rgba(254, 240, 138, ${(alpha * 0.75).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, f.r * 0.15, f.r * 0.42, f.r * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
     ctx.restore();
+
+    // 4b. Power-up drops with custom vector symbols
+    for (const pu of this.powerUps) {
+      const glow = 0.75 + Math.sin(pu.pulse) * 0.25;
+      ctx.save();
+      ctx.translate(pu.x, pu.y);
+
+      const bgColor = pu.kind === 'speed' ? '#eab308' : pu.kind === 'slow' ? '#0284c7' : '#ea580c';
+      const borderColor = pu.kind === 'speed' ? '#fef08a' : pu.kind === 'slow' ? '#bae6fd' : '#fed7aa';
+      ctx.shadowColor = borderColor;
+      ctx.shadowBlur = 10 * glow;
+
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, pu.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (pu.kind === 'speed') {
+        // Lightning bolt
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(2, -9);
+        ctx.lineTo(-5, 1);
+        ctx.lineTo(0, 1);
+        ctx.lineTo(-2, 9);
+        ctx.lineTo(6, -1);
+        ctx.lineTo(1, -1);
+        ctx.closePath();
+        ctx.fill();
+      } else if (pu.kind === 'slow') {
+        // Hourglass
+        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = '#e0f2fe';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-6, -7);
+        ctx.lineTo(6, -7);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(6, 7);
+        ctx.lineTo(-6, 7);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Fire symbol
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(0, -9);
+        ctx.quadraticCurveTo(7, -2, 5, 5);
+        ctx.quadraticCurveTo(0, 10, -5, 5);
+        ctx.quadraticCurveTo(-7, -2, 0, -9);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 3, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
 
     // 5. Sparks & steam
     for (const sp of this.sparks) {

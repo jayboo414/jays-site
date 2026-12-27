@@ -18,6 +18,15 @@
     <span>Score: <strong>{{ score }}</strong></span>
     <span>Flame Lv: <strong>{{ flameLevel }}</strong> ({{ upgradeLabel }})</span>
     <span>Best: <strong>{{ bestScore }}</strong></span>
+    @if (speedBoostTimer > 0) {
+      <span class="buff-pill speed">⚡ {{ speedBoostTimer.toFixed(1) }}s</span>
+    }
+    @if (slowTimeTimer > 0) {
+      <span class="buff-pill slow">⏳ {{ slowTimeTimer.toFixed(1) }}s</span>
+    }
+    @if (flameBoostTimer > 0) {
+      <span class="buff-pill flame">🔥 {{ flameBoostTimer.toFixed(1) }}s</span>
+    }
   </div>
 
   <div class="arena-wrap">

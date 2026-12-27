@@ -11,8 +11,17 @@ import {
 import { GameInstructionsComponent } from '../../../../../../misc/game-instructions/game-instructions.component';
 import { UserDataService } from '../../../../../../services/user-data.service';
 
+type GameMode = 'zen' | 'rush';
 type BoardStage = 'empty' | 'roll' | 'prep' | 'slice' | 'box';
-type PrepTool = 'sauce' | 'cheese' | 'pepperoni' | 'mushroom' | 'olive' | 'pepper';
+type PrepTool =
+  | 'roller'
+  | 'sauce'
+  | 'cheese'
+  | 'pepperoni'
+  | 'mushroom'
+  | 'olive'
+  | 'pepper'
+  | 'slicer';
 type ToppingKind = 'pepperoni' | 'mushroom' | 'olive' | 'pepper';
 
 interface PlacedTopping {
@@ -38,6 +47,8 @@ interface CustomerOrder {
   wantCheese: boolean;
   toppings: Partial<Record<ToppingKind, number>>;
   targetCuts: number;
+  visualToppings: Array<{ kind: ToppingKind; cx: number; cy: number }>;
+  visualCuts: Array<{ x1: number; y1: number; x2: number; y2: number }>;
 }
 
 interface PizzaWork {
@@ -98,11 +109,11 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
   ];
   customers: CustomerOrder[] = [];
 
-  // 3 Prep & Cutting Stations across the counter
+  // 3 Prep & Cutting Stations spread across the full counter width
   readonly boardCenters = [
-    { x: 112, y: 152 },
-    { x: 214, y: 152 },
-    { x: 316, y: 152 }
+    { x: 66, y: 150 },
+    { x: 192, y: 150 },
+    { x: 318, y: 150 }
   ];
   boards: BoardStation[] = [];
 
@@ -112,18 +123,24 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
     { slotIndex: 1, pizza: null },
     { slotIndex: 2, pizza: null }
   ];
-  private readonly ovenSlotCenters = [
+  readonly ovenSlotCenters = [
     { x: 238, y: 58 },
     { x: 292, y: 58 },
     { x: 346, y: 58 }
   ];
 
   showInstructions = true;
-  selectedTool: PrepTool = 'sauce';
+  selectedTool: PrepTool = 'roller';
+
+  gameMode: GameMode = 'zen';
+  rushSecondsLeft = 180;
+  rushOver = false;
 
   cash = 0;
   ordersServed = 0;
   bestCash = 0;
+  totalRatingPoints = 0;
+  totalMaxRatingPoints = 0;
   feedbackMsg = '';
 
   private activeBoardIdx: number | null = null;
@@ -179,8 +196,48 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
     return Math.round(b.pizza?.doughProgress ?? 0);
   }
 
+  setMode(mode: GameMode): void {
+    this.gameMode = mode;
+    this.restartShift();
+  }
+
+  restartShift(): void {
+    this.cash = 0;
+    this.ordersServed = 0;
+    this.totalRatingPoints = 0;
+    this.totalMaxRatingPoints = 0;
+    this.rushSecondsLeft = 180;
+    this.rushOver = false;
+    this.feedbackMsg =
+      this.gameMode === 'rush' ? 'Rush Hour! 3 minutes on the clock!' : 'Zen Mode: Take your time!';
+    this.customers = [
+      this.createRandomOrder(),
+      this.createRandomOrder(),
+      this.createRandomOrder()
+    ];
+    this.boards = this.boardCenters.map((bc, idx) => ({
+      index: idx,
+      stage: 'roll',
+      pizza: this.createBlankPizza(),
+      boxX: bc.x,
+      boxY: bc.y
+    }));
+    for (const slot of this.ovenSlots) {
+      slot.pizza = null;
+    }
+  }
+
+  formatTimer(): string {
+    const secs = Math.max(0, Math.ceil(this.rushSecondsLeft));
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
   formatOrder(o: CustomerOrder): string {
     const parts: string[] = [];
+    if (o.wantSauce) parts.push('Sauce');
+    if (o.wantCheese) parts.push('Cheese');
     for (const k of ['pepperoni', 'mushroom', 'olive', 'pepper'] as ToppingKind[]) {
       const v = o.toppings[k];
       if (v) parts.push(`${v}× ${k}`);
@@ -203,16 +260,47 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
       chosenToppings[tk] = 2 + Math.floor(Math.random() * 4);
     }
 
+    const targetCuts = Math.random() < 0.5 ? 3 : 4;
+    const visualToppings: Array<{ kind: ToppingKind; cx: number; cy: number }> = [];
+    let idx = 0;
+    const totalToppings = Object.values(chosenToppings).reduce((sum, n) => sum + (n ?? 0), 0);
+    for (const tk of toppingList) {
+      const count = chosenToppings[tk] ?? 0;
+      for (let i = 0; i < count; i++) {
+        const angle = (idx / Math.max(1, totalToppings)) * Math.PI * 2 + 0.35;
+        const radius = idx % 2 === 0 ? 7.5 : 4.2;
+        visualToppings.push({
+          kind: tk,
+          cx: 16 + Math.cos(angle) * radius,
+          cy: 16 + Math.sin(angle) * radius
+        });
+        idx++;
+      }
+    }
+
+    const visualCuts: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+    for (let c = 0; c < targetCuts; c++) {
+      const a = (c / targetCuts) * Math.PI;
+      visualCuts.push({
+        x1: 16 + Math.cos(a) * 12,
+        y1: 16 + Math.sin(a) * 12,
+        x2: 16 - Math.cos(a) * 12,
+        y2: 16 - Math.sin(a) * 12
+      });
+    }
+
     return {
       customerName: names[Math.floor(Math.random() * names.length)],
       shirtColor: shirts[Math.floor(Math.random() * shirts.length)],
       hairColor: hairs[Math.floor(Math.random() * hairs.length)],
       skinColor: skins[Math.floor(Math.random() * skins.length)],
       hasHat: Math.random() < 0.45,
-      wantSauce: true,
-      wantCheese: true,
+      wantSauce: Math.random() < 0.85,
+      wantCheese: Math.random() < 0.9,
       toppings: chosenToppings,
-      targetCuts: Math.random() < 0.5 ? 3 : 4
+      targetCuts,
+      visualToppings,
+      visualCuts
     };
   }
 
@@ -293,21 +381,46 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
     const ord = this.customers[custIdx];
     if (!p || !ord) return;
 
-    let score = 22;
+    let earnedPts = 0;
+    let maxPts = 0;
+
+    let score = 20;
     if (p.doughProgress >= 95) score += 5;
-    if (ord.wantSauce && p.sauceSpots.length >= 14) score += 5;
-    if (ord.wantCheese && p.cheeseSpots.length >= 16) score += 5;
+
+    if (ord.wantSauce) {
+      maxPts++;
+      if (p.sauceSpots.length >= 10) {
+        earnedPts++;
+        score += 5;
+      }
+    }
+    if (ord.wantCheese) {
+      maxPts++;
+      if (p.cheeseSpots.length >= 12) {
+        earnedPts++;
+        score += 5;
+      }
+    }
 
     let toppingDiff = 0;
     for (const tk of ['pepperoni', 'mushroom', 'olive', 'pepper'] as ToppingKind[]) {
       const want = ord.toppings[tk] ?? 0;
       const got = p.placedToppings.filter((t) => t.kind === tk).length;
+      if (want > 0) {
+        maxPts++;
+        if (got === want) {
+          earnedPts++;
+        }
+      }
       toppingDiff += Math.abs(want - got);
     }
     score += Math.max(0, 12 - toppingDiff * 2);
 
+    // Perfect bake is 1 rating point (missed if undercooked or burnt)
+    maxPts++;
     let bakeLabel = 'Perfect Bake!';
     if (p.bakeProgress >= 55 && p.bakeProgress <= 82) {
+      earnedPts++;
       score += 14;
     } else if (p.bakeProgress < 55) {
       bakeLabel = 'Undercooked!';
@@ -317,21 +430,28 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
       score -= 5;
     }
 
+    // Cuts is 1 rating point
+    maxPts++;
     const cutDiff = Math.abs(p.cuts.length - ord.targetCuts);
+    if (cutDiff === 0) {
+      earnedPts++;
+    }
     score += Math.max(0, 8 - cutDiff * 3);
     score = Math.max(6, score);
 
+    this.totalRatingPoints += earnedPts;
+    this.totalMaxRatingPoints += maxPts;
     this.cash += score;
     this.ordersServed++;
     const cw = this.customerWindows[custIdx];
     this.popups.push({
       x: cw.x,
       y: cw.y - 26,
-      text: `+$${score}`,
+      text: `+$${score} (${earnedPts}/${maxPts}★)`,
       color: '#4ade80',
       life: 65
     });
-    this.feedbackMsg = `${ord.customerName} (#${custIdx + 1}): "${bakeLabel}" (+$${score})`;
+    this.feedbackMsg = `${ord.customerName} (#${custIdx + 1}): ${earnedPts}/${maxPts}★ — ${bakeLabel} (+$${score})`;
     this.playTone(660, 1040, 0.14);
 
     this.userData.incrementStat('pizzaShopServed');
@@ -367,6 +487,7 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
   }
 
   onPointerDown(event: PointerEvent): void {
+    if (this.rushOver) return;
     const pt = this.toGrid(event);
 
     // 1. Check oven slots first
@@ -395,11 +516,23 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
     this.activeBoardIdx = bIdx;
 
     if (board.stage === 'roll') {
+      if (this.selectedTool !== 'roller') {
+        this.feedbackMsg = 'Select the Roller tool to roll dough!';
+        return;
+      }
       this.lastRollPos = pt;
       this.rollDoughAt(bIdx, pt, 12);
     } else if (board.stage === 'prep') {
+      if (this.selectedTool === 'roller' || this.selectedTool === 'slicer') {
+        this.feedbackMsg = 'Select Sauce, Cheese, or a Topping!';
+        return;
+      }
       this.applyPrepAt(bIdx, pt, true);
     } else if (board.stage === 'slice') {
+      if (this.selectedTool !== 'slicer') {
+        this.feedbackMsg = 'Select the Slicer tool to cut the pizza!';
+        return;
+      }
       this.dragStart = pt;
       this.dragCurr = pt;
     }
@@ -420,6 +553,7 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
     const board = this.boards[bIdx];
 
     if (board.stage === 'roll') {
+      if (this.selectedTool !== 'roller') return;
       const dist = this.lastRollPos ? Math.hypot(pt.x - this.lastRollPos.x, pt.y - this.lastRollPos.y) : 4;
       this.lastRollPos = pt;
       this.rollDoughAt(bIdx, pt, Math.min(14, Math.max(2, dist * 0.8)));
@@ -428,7 +562,9 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
         this.applyPrepAt(bIdx, pt, false);
       }
     } else if (board.stage === 'slice') {
-      this.dragCurr = pt;
+      if (this.selectedTool === 'slicer') {
+        this.dragCurr = pt;
+      }
     }
   }
 
@@ -455,7 +591,7 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
 
     if (this.activeBoardIdx !== null) {
       const b = this.boards[this.activeBoardIdx];
-      if (b.stage === 'slice' && b.pizza && this.dragStart && this.dragCurr) {
+      if (b.stage === 'slice' && this.selectedTool === 'slicer' && b.pizza && this.dragStart && this.dragCurr) {
         const bc = this.boardCenters[this.activeBoardIdx];
         const d1 = Math.hypot(this.dragStart.x - bc.x, this.dragStart.y - bc.y);
         const d2 = Math.hypot(this.dragCurr.x - bc.x, this.dragCurr.y - bc.y);
@@ -509,6 +645,8 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
     const dist = Math.hypot(dx, dy);
     if (dist > this.pizzaR - 4) return;
 
+    if (this.selectedTool === 'roller' || this.selectedTool === 'slicer') return;
+
     if (this.selectedTool === 'sauce') {
       const tooClose = b.pizza.sauceSpots.some((s) => Math.hypot(s.x - dx, s.y - dy) < 5.5);
       if (!tooClose) {
@@ -561,9 +699,19 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
     this.lastTime = now;
     const tSec = now / 1000;
 
-    for (const slot of this.ovenSlots) {
-      if (slot.pizza) {
-        slot.pizza.bakeProgress = Math.min(100, slot.pizza.bakeProgress + dt * 14);
+    if (this.gameMode === 'rush' && !this.rushOver && !this.showInstructions) {
+      this.rushSecondsLeft = Math.max(0, this.rushSecondsLeft - dt);
+      if (this.rushSecondsLeft <= 0) {
+        this.rushOver = true;
+        this.feedbackMsg = `Time's up! Served ${this.ordersServed} pies ($${this.cash})`;
+      }
+    }
+
+    if (!this.rushOver) {
+      for (const slot of this.ovenSlots) {
+        if (slot.pizza) {
+          slot.pizza.bakeProgress = Math.min(100, slot.pizza.bakeProgress + dt * 14);
+        }
       }
     }
 
@@ -620,14 +768,6 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(cw.x - 21, 21, 42, 51);
       this.drawPixelCustomer(ctx, cw.x, cw.y, cust, tSec + cw.index);
 
-      // Window # badge
-      ctx.fillStyle = '#18181b';
-      ctx.fillRect(cw.x - 19, 22, 12, 9);
-      ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 6px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`#${cw.index + 1}`, cw.x - 13, 29);
-
       if (this.draggingBoxBoardIdx !== null) {
         ctx.strokeStyle = '#4ade80';
         ctx.lineWidth = 2;
@@ -649,38 +789,17 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // Stainless steel topping tray bar on far left
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(8, 92, 48, 114);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(10, 94, 44, 110);
-    const binColors = ['#dc2626', '#fef08a', '#ef4444', '#d6d3d1', '#18181b', '#16a34a'];
-    for (let b = 0; b < 6; b++) {
-      const bx = 13 + (b % 2) * 20;
-      const by = 100 + Math.floor(b / 2) * 34;
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(bx, by, 18, 28);
-      ctx.fillStyle = binColors[b];
-      ctx.fillRect(bx + 2, by + 2, 14, 24);
-    }
-
-    // 5. Three Wooden Prep & Cutting Stations across the counter
+    // 5. Three Wooden Prep & Cutting Stations spread across the entire counter
     for (let i = 0; i < this.boards.length; i++) {
       const bc = this.boardCenters[i];
       const b = this.boards[i];
 
       ctx.fillStyle = '#451a03';
-      ctx.fillRect(bc.x - 46, bc.y - 44, 92, 88);
+      ctx.fillRect(bc.x - 52, bc.y - 44, 104, 88);
       ctx.fillStyle = '#92400e';
-      ctx.fillRect(bc.x - 43, bc.y - 41, 86, 82);
+      ctx.fillRect(bc.x - 49, bc.y - 41, 98, 82);
       ctx.fillStyle = '#d97706';
-      ctx.fillRect(bc.x - 41, bc.y - 39, 82, 78);
-
-      // Station number tag
-      ctx.fillStyle = '#451a03';
-      ctx.font = 'bold 6px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`STATION ${i + 1}`, bc.x, bc.y - 32);
+      ctx.fillRect(bc.x - 47, bc.y - 39, 94, 78);
 
       if (b.stage !== 'box' && b.pizza) {
         this.drawPixelPizza(ctx, bc.x, bc.y + 2, b.pizza);
@@ -766,11 +885,6 @@ export class PizzaShopComponent implements AfterViewInit, OnDestroy {
       ctx.fillRect(oc.x - 14, oc.y - 8 + flick, 28, 8 - flick);
       ctx.fillStyle = '#fde047';
       ctx.fillRect(oc.x - 9, oc.y - 5 - flick, 18, 5 + flick);
-
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 6px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`OVEN ${i + 1}`, oc.x, 26);
 
       if (slot.pizza) {
         const crust =

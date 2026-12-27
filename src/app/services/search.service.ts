@@ -61,7 +61,7 @@ export class SearchService {
     { title: 'Sushi Maze', route: '/games/sushi-maze', displayPath: 'home/games/sushi-maze' },
     { title: 'Penguin Fly', route: '/games/penguin-fly', displayPath: 'home/games/penguin-fly' },
     { title: 'Parkour', route: '/games/parkour', displayPath: 'home/games/parkour' },
-    { title: 'Platformer', route: '/games/platformer', displayPath: 'home/games/platformer' },
+    { title: 'Lava Tower', route: '/games/platformer', displayPath: 'home/games/platformer' },
     { title: 'Pizza Shop', route: '/games/pizza-shop', displayPath: 'home/games/pizza-shop' },
     { title: 'Flamethrower', route: '/games/flamethrower', displayPath: 'home/games/flamethrower' },
     { title: 'Infection', route: '/games/infection', displayPath: 'home/games/infection' },

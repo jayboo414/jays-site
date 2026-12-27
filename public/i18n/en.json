@@ -239,7 +239,8 @@
     "WEATHER": "WEATHER",
     "WIKIPEDIA": "WIKIPEDIA",
     "WORD_GUESSER": "WORD GUESSER",
-    "WRITING": "WRITING"
+    "WRITING": "WRITING",
+    "LAVA_TOWER": "LAVA TOWER"
   },
   "DISCLAIMER": {
     "TITLE": "Third-Party Data Disclaimer:",

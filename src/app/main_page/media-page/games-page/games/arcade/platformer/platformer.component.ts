@@ -17,17 +17,10 @@ interface Platform {
   y: number;
   w: number;
   h: number;
-  kind: 'girder' | 'stone' | 'tunnel_ceiling' | 'bounce' | 'moving' | 'goal';
+  kind: 'girder' | 'stone' | 'bounce' | 'moving' | 'goal';
   vx?: number;
   minX?: number;
   maxX?: number;
-}
-
-interface TunnelTube {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
 interface Coin {
@@ -103,7 +96,6 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
 
   // Level geometry & atmosphere
   private platforms: Platform[] = [];
-  private tubes: TunnelTube[] = [];
   private coins: Coin[] = [];
   private goal = { x: 380, y: 120 };
   private lavaBubbles: LavaBubble[] = [];
@@ -223,11 +215,15 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
 
   private generateLevel(lvl: number): void {
     this.platforms = [];
-    this.tubes = [];
     this.coins = [];
 
+    // Lower levels are dense with extra platforms; higher levels become progressively sparser
+    const sparsity = Math.min(1, Math.max(0, (lvl - 1) / 6));
+    const widthBonus = Math.round(32 * (1 - sparsity) - 14 * sparsity);
+    const stepScale = 0.86 + sparsity * 0.22;
+
     const sectionCount = 12 + Math.min(6, lvl - 1);
-    const avgStepY = 112;
+    const avgStepY = Math.round(112 * stepScale);
     this.levelH = sectionCount * avgStepY + 320;
     const baseY = this.levelH - 70;
 
@@ -258,13 +254,15 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
 
       const dir: 1 | -1 = curX < this.viewW * 0.5 ? 1 : -1;
 
+      const prevY = curY;
+
       if (pattern === 0) {
-        // Low-ceiling stone tunnel with a mid-tunnel pit trap
-        const tunY = curY - (68 + Math.floor(Math.random() * 14));
-        const tunW = Math.min(this.viewW - 120, 340 + Math.floor(Math.random() * 140));
+        // Two-tier stone ledges with a central gap (jumpable from below)
+        const tunY = curY - Math.round((64 + Math.floor(Math.random() * 14)) * stepScale);
+        const tunW = Math.min(this.viewW - 100, 340 + widthBonus + Math.floor(Math.random() * 120));
         const startX = clampX(dir === 1 ? curX - 48 : curX - tunW + 48, tunW);
         const split = Math.floor(tunW * (0.42 + Math.random() * 0.14));
-        const pitW = 48 + Math.floor(Math.random() * 20);
+        const pitW = Math.max(36, 48 - Math.round(10 * (1 - sparsity)) + Math.floor(Math.random() * 18));
 
         this.platforms.push({ x: startX, y: tunY, w: split, h: 16, kind: 'stone' });
         this.platforms.push({
@@ -275,24 +273,22 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
           kind: 'stone'
         });
 
-        const ceilY = tunY - 56;
-        this.platforms.push({ x: startX + 24, y: ceilY, w: tunW - 48, h: 16, kind: 'tunnel_ceiling' });
-        this.tubes.push({ x: startX + 10, y: ceilY, w: 22, h: 56 });
-        this.tubes.push({ x: startX + tunW - 32, y: ceilY, w: 22, h: 56 });
+        const ceilY = tunY - Math.round(56 * stepScale);
+        this.platforms.push({ x: startX + 24, y: ceilY, w: Math.max(120, tunW - 48), h: 16, kind: 'stone' });
 
         this.coins.push({ x: startX + split + pitW * 0.5, y: tunY - 26, collected: false, phase: s });
         curX = dir === 1 ? startX + tunW - 40 : startX + 40;
         curY = tunY;
       } else if (pattern === 1) {
-        // Staggered small floating islands zigzagging upward with guaranteed reachable gaps
-        const islands = 3 + Math.floor(Math.random() * 2);
+        // Staggered floating islands zigzagging upward with guaranteed reachable gaps
+        const islands = (lvl <= 2 ? 4 : lvl <= 4 ? 3 : 2) + Math.floor(Math.random() * 2);
         let ix = curX;
         let iy = curY;
         let stepDir = dir;
         for (let i = 0; i < islands; i++) {
-          iy -= 64 + Math.floor(Math.random() * 16);
-          const iw = 82 + Math.floor(Math.random() * 32);
-          const jumpDist = 85 + Math.floor(Math.random() * 45);
+          iy -= Math.round((62 + Math.floor(Math.random() * 16)) * stepScale);
+          const iw = Math.max(66, 84 + widthBonus + Math.floor(Math.random() * 28));
+          const jumpDist = 82 + Math.floor(Math.random() * 42);
           const nextX = clampX(ix + stepDir * jumpDist - iw * 0.5, iw);
           this.platforms.push({ x: nextX, y: iy, w: iw, h: 14, kind: 'girder' });
           if (i % 2 === 1) {
@@ -306,31 +302,35 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
         curX = ix;
         curY = iy;
       } else if (pattern === 2) {
-        // Moving steel shuttle girders over an open drop
-        const mY1 = curY - 72;
-        const mY2 = mY1 - 72;
-        const w1 = 112;
-        const w2 = 104;
+        // Moving steel shuttle girders oscillating in a tight local range
+        const mY1 = curY - Math.round(70 * stepScale);
+        const mY2 = mY1 - Math.round(70 * stepScale);
+        const w1 = Math.max(88, 112 + Math.round(widthBonus * 0.6));
+        const w2 = Math.max(82, 104 + Math.round(widthBonus * 0.6));
+        const range = 48;
+
+        const x1 = clampX(curX - w1 * 0.5, w1);
         this.platforms.push({
-          x: clampX(curX - w1 * 0.5, w1),
+          x: x1,
           y: mY1,
           w: w1,
           h: 15,
           kind: 'moving',
-          vx: (dir === 1 ? 1 : -1) * (84 + lvl * 7),
-          minX: this.wallW + 16,
-          maxX: this.viewW - this.wallW - 16 - w1
+          vx: (dir === 1 ? 1 : -1) * (76 + Math.min(45, lvl * 6)),
+          minX: Math.max(this.wallW + 10, x1 - range),
+          maxX: Math.min(this.viewW - this.wallW - 10 - w1, x1 + range)
         });
-        const x2 = clampX(curX + dir * 80 - w2 * 0.5, w2);
+
+        const x2 = clampX(curX + dir * 70 - w2 * 0.5, w2);
         this.platforms.push({
           x: x2,
           y: mY2,
           w: w2,
           h: 15,
           kind: 'moving',
-          vx: (dir === 1 ? -1 : 1) * (92 + lvl * 7),
-          minX: this.wallW + 16,
-          maxX: this.viewW - this.wallW - 16 - w2
+          vx: (dir === 1 ? -1 : 1) * (84 + Math.min(45, lvl * 6)),
+          minX: Math.max(this.wallW + 10, x2 - range),
+          maxX: Math.min(this.viewW - this.wallW - 10 - w2, x2 + range)
         });
         this.coins.push({ x: x2 + w2 * 0.5, y: mY2 - 26, collected: false, phase: s });
         curX = x2 + w2 * 0.5;
@@ -382,6 +382,25 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
         curX = ux + 60;
         curY = upperY;
       }
+
+      // Add extra stepping-stone platforms on lower levels; fade them out as levels get harder
+      const extraFloat = (1 - sparsity) * 2.4;
+      const extraCount = Math.floor(extraFloat) + (Math.random() < extraFloat % 1 ? 1 : 0);
+      for (let e = 0; e < extraCount; e++) {
+        const ew = Math.max(76, 98 + Math.round(widthBonus * 0.7) + Math.floor(Math.random() * 26));
+        const ey = Math.round(prevY - (prevY - curY) * ((e + 1) / (extraCount + 1)));
+        const ex = clampX(
+          this.wallW + 18 + Math.random() * (this.viewW - this.wallW * 2 - 36 - ew),
+          ew
+        );
+        this.platforms.push({
+          x: ex,
+          y: ey,
+          w: ew,
+          h: 14,
+          kind: e % 2 === 0 ? 'girder' : 'stone'
+        });
+      }
     }
 
     // Top goal platform & exit flagpole (always within one easy jump from curX, curY)
@@ -401,7 +420,6 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
     const topMostY = Math.min(goalY - 90, ...this.platforms.map((p) => p.y));
     const shiftY = 110 - topMostY;
     for (const p of this.platforms) p.y += shiftY;
-    for (const t of this.tubes) t.y += shiftY;
     for (const c of this.coins) c.y += shiftY;
     this.goal.y += shiftY;
     const shiftedBaseY = baseY + shiftY;
@@ -509,14 +527,6 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
           this.onGround = true;
           this.ridingPlat = plat;
         }
-      } else if (
-        plat.kind === 'tunnel_ceiling' &&
-        this.vy < 0 &&
-        prevY >= plat.y + plat.h - 4 &&
-        this.py <= plat.y + plat.h
-      ) {
-        this.py = plat.y + plat.h;
-        this.vy = 40;
       }
     }
 
@@ -709,25 +719,7 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    // 4. Cylindrical 3D-shaded Green Tunnel Tubes
-    for (const tube of this.tubes) {
-      if (tube.y + tube.h < this.camY - 40 || tube.y > this.camY + this.viewH + 40) continue;
-      const tGrad = ctx.createLinearGradient(tube.x, 0, tube.x + tube.w, 0);
-      tGrad.addColorStop(0, '#14532d');
-      tGrad.addColorStop(0.35, '#4ade80');
-      tGrad.addColorStop(0.7, '#16a34a');
-      tGrad.addColorStop(1, '#052e16');
-      ctx.fillStyle = tGrad;
-      ctx.fillRect(tube.x + 2, tube.y, tube.w - 4, tube.h);
-      ctx.fillRect(tube.x, tube.y, tube.w, 8);
-      ctx.fillRect(tube.x, tube.y + tube.h - 8, tube.w, 8);
-      ctx.strokeStyle = '#052e16';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(tube.x, tube.y, tube.w, 8);
-      ctx.strokeRect(tube.x, tube.y + tube.h - 8, tube.w, 8);
-    }
-
-    // 5. Goal Flagpole at the top
+    // 4. Goal Flagpole at the top
     const gx = this.goal.x;
     const gy = this.goal.y;
     ctx.fillStyle = '#e2e8f0';
@@ -763,8 +755,8 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
       ctx.stroke();
     }
 
-    // 7. Retro Pixel Climber
-    this.drawClimber(ctx);
+    // 6. Snowman Climber
+    this.drawSnowman(ctx);
 
     // 8. Glowing Fast-Rising Lava with heat aura, waves & bubbles
     const lavaTop = Math.round(this.lavaY);
@@ -802,51 +794,79 @@ export class PlatformerComponent implements AfterViewInit, OnDestroy {
     ctx.restore();
   }
 
-  private drawClimber(ctx: CanvasRenderingContext2D): void {
+  private drawSnowman(ctx: CanvasRenderingContext2D): void {
     const x = Math.round(this.px + this.pw * 0.5);
     const y = Math.round(this.py + this.ph);
-    const step = this.onGround ? Math.round(Math.sin(this.walkAnim) * 3) : 2;
+    const bob = this.onGround ? Math.abs(Math.round(Math.sin(this.walkAnim) * 2)) : 1;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(this.facing, 1);
 
-    // Boots with sole highlight
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(-8 + step, -6, 7, 6);
-    ctx.fillRect(2 - step, -6, 7, 6);
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(-8 + step, -2, 7, 2);
-    ctx.fillRect(2 - step, -2, 7, 2);
+    // Stick arms
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -18 - bob);
+    ctx.lineTo(-13, -22 - bob);
+    ctx.moveTo(6, -18 - bob);
+    ctx.lineTo(13, -22 - bob);
+    ctx.stroke();
 
-    // Blue overalls & gold buttons
-    ctx.fillStyle = '#2563eb';
-    ctx.fillRect(-8, -16, 16, 10);
-    ctx.fillStyle = '#1d4ed8';
-    ctx.fillRect(-8, -16, 4, 10);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(-5, -14, 2, 2);
-    ctx.fillRect(3, -14, 2, 2);
+    const drawSnowball = (cx: number, cy: number, r: number) => {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Red tunic & white gloves
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx - 1, cy - 1, r - 1.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+
+    // Bottom, middle, and head snowballs
+    drawSnowball(0, -8, 9);
+    drawSnowball(0, -18 - bob, 7);
+    drawSnowball(0, -27 - bob, 5.5);
+
+    // Coal buttons on torso
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(1, -20 - bob, 2, 2);
+    ctx.fillRect(1, -16 - bob, 2, 2);
+
+    // Cozy red scarf + trailing tail
     ctx.fillStyle = '#dc2626';
-    ctx.fillRect(-9, -22, 18, 7);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-11, -18, 4, 4);
-    ctx.fillRect(7, -18, 4, 4);
+    ctx.fillRect(-6, -23 - bob, 12, 3);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-8, -21 - bob, 4, 5);
 
-    // Face & eye
-    ctx.fillStyle = '#fed7aa';
-    ctx.fillRect(-7, -28, 14, 7);
-    ctx.fillStyle = '#18181b';
-    ctx.fillRect(2, -26, 2, 2);
+    // Coal eyes
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0.5, -29 - bob, 1.8, 1.8);
+    ctx.fillRect(3.2, -29 - bob, 1.8, 1.8);
 
-    // Red cap & visor brim
+    // Carrot nose
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(2, -27 - bob);
+    ctx.lineTo(9, -26 - bob);
+    ctx.lineTo(2, -25 - bob);
+    ctx.closePath();
+    ctx.fill();
+
+    // Top hat with red band
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-7, -33 - bob, 14, 2);
+    ctx.fillRect(-4.5, -39 - bob, 9, 6);
     ctx.fillStyle = '#dc2626';
-    ctx.fillRect(-8, -33, 16, 5);
-    ctx.fillRect(-5, -30, 14, 3);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(-2, -32, 4, 3);
+    ctx.fillRect(-4.5, -35 - bob, 9, 1.5);
 
     ctx.restore();
   }

@@ -51,7 +51,7 @@ export class GamesPageComponent implements OnInit, AfterViewInit, OnDestroy {
       { title: 'MATCH', link: '/games/match' },
       { title: 'PAINT', link: '/games/paint' },
       { title: 'PARKOUR', link: '/games/parkour' },
-      { title: 'PLATFORMER', link: '/games/platformer' },
+      { title: 'LAVA TOWER', link: '/games/platformer' },
       { title: 'PIZZA SHOP', link: '/games/pizza-shop' },
       { title: 'FLAMETHROWER', link: '/games/flamethrower' },
       { title: 'PENGUIN FLY', link: '/games/penguin-fly' },
